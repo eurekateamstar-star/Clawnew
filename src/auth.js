@@ -38,7 +38,7 @@ export function lineLogin(c) {
 }
 
 export async function lineCallback(c) {
-  const { redirectUri, sid: SID, oauth, cookie } = site(c), { line, channelId, channelSecret, store } = c.var;
+  const { redirectUri, oauth, cookie } = site(c), { line, channelId, channelSecret } = c.var;
   const saved = getCookie(c, oauth)?.split('.');
   deleteCookie(c, oauth, cookie);
   const { code, state, error } = c.req.query();
@@ -60,10 +60,31 @@ export async function lineCallback(c) {
     console.error('LINE 登入失敗', e.message);
     return c.redirect('/?login=failed');
   }
-  const sid = rand();
-  await store.login({ id: profile.sub, name: profile.name || 'LINE 使用者', picture: profile.picture || null }, hash(sid), SESSION_DAYS);
-  setCookie(c, SID, sid, { ...cookie, maxAge: SESSION_DAYS * 86_400 });
+  await signIn(c, profile);
   return c.redirect('/');
+}
+
+async function signIn(c, profile) {
+  const { sid: SID, cookie } = site(c), sid = rand();
+  await c.var.store.login({ id: profile.sub, name: profile.name || 'LINE 使用者', picture: profile.picture || null }, hash(sid), SESSION_DAYS);
+  setCookie(c, SID, sid, { ...cookie, maxAge: SESSION_DAYS * 86_400 });
+}
+
+/** 從 LINE 裡（LIFF）打開時：用 LINE 給的 ID token 直接登入，不用再按登入 */
+export async function liffLogin(c) {
+  const { line, channelId } = c.var, { idToken } = await c.req.json().catch(() => ({}));
+  if (typeof idToken !== 'string' || idToken.length > 5000) throw new HttpError(400, '登入資料不正確');
+  let profile;
+  try {
+    // 簽章和期限由 LINE 驗證，再確認這個 token 是發給我們的 channel
+    profile = await postForm(line.verify, { id_token: idToken, client_id: channelId });
+    if (!/^[\w-]{1,64}$/.test(profile.sub ?? '') || profile.aud !== channelId) throw new Error('ID token 內容不符');
+  } catch (e) {
+    console.error('LIFF 登入失敗', e.message);
+    throw new HttpError(401, 'LINE 登入沒有成功，請關掉再重新打開');
+  }
+  await signIn(c, profile);
+  return c.body(null, 204);
 }
 
 export async function requireUser(c, next) {

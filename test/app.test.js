@@ -126,3 +126,18 @@ test('過期的登入會失效', async () => {
   await q.docs[0].ref.update({ expiresAt: new Date(Date.now() - 1000) });
   assert.equal((await u.call('GET', '/me')).status, 401);
 });
+
+test('LIFF 登入：和一般 LINE 登入是同一個使用者，拒絕無效或別的 channel 的 token', async () => {
+  const post = (idToken, h = { 'X-Requested-With': 'claw' }) => fetch(`${t.base}/api/liff-login`, { method: 'POST', body: JSON.stringify({ idToken }), headers: h });
+  t.line.nextUser = { sub: 'U-a', name: '阿明' };
+  const ok = await post('liff-good');
+  assert.equal(ok.status, 204);
+  const cookie = ok.headers.getSetCookie()[0].split(';')[0];
+  assert.deepEqual(await (await fetch(`${t.base}/api/records`, { headers: { cookie } })).json(), (await a.call('GET', '/records')).data);
+  for (const bad of ['liff-other', 'liff-expired', undefined, 'x'.repeat(6000)]) {
+    const r = await post(bad);
+    assert.ok(r.status === 401 || r.status === 400);
+    assert.deepEqual(r.headers.getSetCookie(), []);
+  }
+  assert.equal((await post('liff-good', {})).status, 403);
+});

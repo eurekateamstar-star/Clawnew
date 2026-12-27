@@ -27,6 +27,10 @@ export function fakeLine() {
       tokens.set(`id${count}`, c);
       return json(200, { id_token: `id${count}` });
     }
+    if (b.get('id_token')?.startsWith('liff-')) {          // LIFF 給的 token
+      const good = b.get('id_token') === 'liff-good';
+      return good || b.get('id_token') === 'liff-other' ? json(200, { ...s.nextUser, aud: good ? 'chan' : 'other' }) : json(400, { error: 'invalid_request' });
+    }
     const c = tokens.get(b.get('id_token'));
     json(200, { ...c.user, aud: 'chan', nonce: s.tamperNonce ? 'bad' : c.nonce });
   });

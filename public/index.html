@@ -174,8 +174,13 @@
         #cashflow-wrap summary { list-style: none; min-height: 52px; display: flex; align-items: center; justify-content: center; border: 2px solid #CBD4F3; border-radius: 16px; font-size: 18px; font-weight: 900; color: #171A4D; cursor: pointer; }
         #cashflow-wrap summary::-webkit-details-marker { display: none; }
         #cashflow-health-panel { zoom: 1.15; }
-        #qe-cards { grid-template-columns: minmax(0, 1fr) !important; zoom: 1.4; }
-        #qe-progress { zoom: 1.2; }
+        #quick-entry-overlay .qe-sheet { position: relative; width: 100%; max-width: 480px; height: 100%; border-radius: 0; }
+        .qe-body { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 12px 12px; }
+        #qe-flash { position: absolute; left: 14px; right: 14px; bottom: 14px; z-index: 5; pointer-events: none; box-shadow: 0 6px 20px rgba(23,26,77,0.25); border-radius: 12px; }
+        #quick-date { height: 46px; width: 158px; padding: 0 8px; border: 2px solid #CBD4F3; border-radius: 12px; background: #FFF; color: #171A4D; font-size: 17px; font-weight: 800; }
+        #qe-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: clamp(92px, calc((100dvh - 147px) / 4), 138px); gap: 8px; margin-top: 8px; }
+        .ma.patrolled { background: #E6F5EE; box-shadow: 0 2px 0 #B7DDCC; } .ma.on { outline: 3px solid #20249A; outline-offset: -3px; }
+        .ma span.ma-chip { line-height: 30px; }
         #qe-panel { zoom: 1.18; }
         #page-inventory, #page-rent { zoom: 1.12; }
         .mc { background: #F5F7FE; border: 2px solid #CBD4F3; border-radius: 22px; padding: 16px 14px; margin-top: 12px; cursor: pointer; }
@@ -212,7 +217,7 @@
         .ma-name { font-family: Huninn, "PingFang TC", sans-serif; font-size: 21px; line-height: 26px; color: #171A4D; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
         .ma-chip { flex: none; min-height: 30px; padding: 0 10px; border: 0; border-radius: 15px; background: #FCE1E9; color: #A81E48; font-size: 14px; font-weight: 800; cursor: pointer; }
         .ma-chip.done { background: #DDF1E9; color: #155C46; }
-        .ma-net { font: 800 28px/32px RoundNum, sans-serif; white-space: nowrap; }
+        .ma-net { font: 800 28px/32px RoundNum, sans-serif; white-space: nowrap; color: #171A4D; }
         .ma-foot { font-size: 15px; font-weight: 700; color: #4A4F85; letter-spacing: -0.2px; }
         .home-more { padding: 2px 0 14px; text-align: center; font-size: 15px; font-weight: 700; color: #4A4F85; }
         .hero-amount, .h-stat-item .val, .mc-grid b { font-family: RoundNum, "PingFang TC", sans-serif; font-weight: 800; }
@@ -5717,19 +5722,16 @@ window.openQuickEntry = () => {
     const old = document.getElementById('quick-entry-overlay'); if (old) old.remove();
     document.body.insertAdjacentHTML('beforeend', `
     <div id="quick-entry-overlay" class="modal-overlay" style="display:flex; z-index:40000; align-items:flex-end;">
-        <div class="bottom-sheet" style="height:92vh; padding:0; display:flex; flex-direction:column;">
-            <div class="sheet-header">
-                <div class="sheet-title">⚡ 快速巡台輸入</div>
-                <div class="close-btn" onclick="document.getElementById('quick-entry-overlay').remove()"><i class="fa-solid fa-xmark" style="color:white;font-size:17px;"></i></div>
+        <div class="bottom-sheet qe-sheet">
+            <div class="set-head">
+                <b>巡台</b>
+                <input type="date" id="quick-date" aria-label="巡台日期" value="${window._qe.date}" onchange="qeSetDate(this.value)">
+                <button class="set-x" aria-label="關閉" onclick="document.getElementById('quick-entry-overlay').remove()"><i class="fa-solid fa-xmark"></i></button>
             </div>
-            <div style="flex:1; overflow-y:auto; padding:10px 14px 24px;">
-                <div style="background:white; border-radius:14px; padding:8px 14px; border:2px solid #DFE5FB; display:flex; justify-content:space-between; align-items:center;">
-                    <label for="quick-date" style="font-size:13px; color:#3A42B8; font-weight:900;">🗓 巡台日期</label>
-                    <input type="date" id="quick-date" value="${window._qe.date}" onchange="qeSetDate(this.value)" style="border:none; outline:none; font-size:16px; font-weight:900; color:#171A4D; background:transparent; text-align:right; width:150px;">
-                </div>
-                <div id="qe-progress" style="margin-top:10px;"></div>
+            <div class="qe-body">
+                <div id="qe-progress"></div>
                 <div id="qe-flash"></div>
-                <div id="qe-cards" style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px;"></div>
+                <div id="qe-cards"></div>
             </div>
         </div>
         <div id="qe-pop" onclick="if (event.target === this) qeClose()" style="display:none; position:fixed; inset:0; z-index:40001; background:rgba(41,37,36,0.55); justify-content:center; align-items:flex-start; padding:10vh 14px 0; box-sizing:border-box;">
@@ -5756,25 +5758,19 @@ window.qeRenderCards = () => {
         if (n) done++;
         const last = ps[n - 1];
         const per = last && last.inc > 0 && last.holes > 0 ? Math.round(last.inc / last.holes) : 0;
-        const border = on ? '3px solid #20249A' : (n ? '2px solid #1C7358' : '2px solid #DFE5FB');
-        const bg = n > 1 ? '#D1FAE5' : (n ? '#ECFDF5' : '#FFFFFF');
-        const thumbImg = (window._machineAvatars || {})[m.id];
-        const thumb = thumbImg ? `<img src="${timg(thumbImg)}" alt="" style="position:absolute; right:8px; bottom:8px; width:42px; height:42px; border-radius:10px; object-fit:cover; border:2px solid #FFF; box-shadow:0 2px 6px rgba(0,0,0,0.15);">` : '';
-        return `<div onclick="qePick('${m.id}')" style="position:relative; cursor:pointer; min-height:84px; box-sizing:border-box; border-radius:16px; border:${border}; background:${bg}; padding:8px 10px; display:flex; flex-direction:column; justify-content:space-between; gap:3px;">${thumb}
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:4px;">
-                <b style="font-size:15px; color:#171A4D; white-space:nowrap; overflow:hidden;">${m.icon || ''}${m.name}</b>
-                <span style="flex-shrink:0; font-size:10px; font-weight:900; padding:2px 7px; border-radius:8px; background:${n ? '#1C7358' : '#F1F3FA'}; color:${n ? '#FFF' : '#4A4F85'};">${n ? '✓ 已巡 ×' + n : '還沒巡'}</span>
-            </div>
-            <div style="font-size:11px; font-weight:900; color:${n ? '#1C7358' : '#4A4F85'}; padding-right:${thumb ? 46 : 0}px;">${n ? '最後 ' + qeTime(last.ts) + (per ? ' · 每洞 $' + per : '') : '累計 ' + qeFmt(b.inc)}</div>
-            <div style="font-size:11px; font-weight:800; color:#3A3F78; padding-right:${thumb ? 46 : 0}px;">${n ? '本次 +' + qeFmt(last.inc) + ' · +' + last.holes + ' 洞' : b.holes + ' 洞'}</div>
+        return `<div class="ma ${n ? 'patrolled' : ''} ${on ? 'on' : ''}" role="button" onclick="qePick('${m.id}')">
+            <div class="ma-top"><span class="ma-name">${m.name}</span><span class="ma-chip ${n ? 'done' : ''}">${n ? '已巡' + (n > 1 ? ' ' + n + '次' : '') : '還沒巡'}</span></div>
+            <div class="ma-net">${n ? '+' + qeFmt(last.inc) : qeFmt(b.inc)}</div>
+            <div class="ma-foot"><span>${n ? '+' + last.holes + ' 洞' : b.holes + ' 洞'}</span><span>${n ? (per ? '均出 $' + per : qeTime(last.ts)) : '目前累計'}</span></div>
         </div>`;
     }).join('');
     document.getElementById('qe-cards').innerHTML = html;
     const fl = document.getElementById('qe-flash');
-    if (fl) fl.innerHTML = window._qe.flash ? `<div style="margin-top:10px; background:#ECFDF5; color:#1C7358; font-weight:900; font-size:14px; border-radius:12px; padding:9px 12px; border:2px solid #A7F3D0;">${window._qe.flash}</div>` : '';
+    if (fl) fl.innerHTML = window._qe.flash ? `<div style="margin-top:8px; background:#ECFDF5; color:#1C7358; font-weight:900; font-size:16px; border-radius:12px; padding:9px 12px; border:2px solid #A7F3D0;">${window._qe.flash}</div>` : '';
+    if (window._qe.flash) { clearTimeout(window._qeFlashT); window._qeFlashT = setTimeout(() => { window._qe.flash = ''; const el = document.getElementById('qe-flash'); if (el) el.innerHTML = ''; }, 3000); }
     document.getElementById('qe-progress').innerHTML = `<div style="display:flex; align-items:center; gap:10px;">
         <div style="flex:1; height:10px; border-radius:5px; background:#DFE5FB; overflow:hidden;"><div style="width:${done / ms.length * 100}%; height:100%; background:#1C7358; border-radius:5px;"></div></div>
-        <span style="font-size:13px; font-weight:900; color:#065F46;">今日已巡 ${done} / ${ms.length} 台</span></div>`;
+        <span style="font-size:17px; font-weight:900; color:#065F46;">已巡 ${done} / ${ms.length} 台</span></div>`;
 };
 
 window.qeRenderPanel = () => {

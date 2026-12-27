@@ -15,7 +15,7 @@ async function call(method, path, body, headers = {}) {
   if (r.status === 204) return null;
   const data = await r.json().catch(() => ({}));
   if (!r.ok) {
-    if (r.status === 401 && me) showLogin('登入已過期，請重新登入');
+    if (r.status === 401 && me) showLogin('登入已過期，請重新登入', inLiff);
     throw Object.assign(new ApiError(data.error || '系統發生錯誤，請稍後再試'), { status: r.status });
   }
   return data;
@@ -49,19 +49,45 @@ function showLogin(msg = '', retry = false) {
   try { if (new URLSearchParams(location.search).has('patrol')) sessionStorage.setItem('claw_patrol', '1'); } catch {}
 }
 
+/* ── LIFF：從 LINE 聊天室打開時沒有網頁工具列，而且自動登入 ── */
+const LIFF_ID = '';                            // LINE Developers → LINE Login channel → LIFF
+const q0 = new URLSearchParams(location.search);
+const inLiff = !!LIFF_ID && (/\bLIFF\b/i.test(navigator.userAgent) || q0.has('liff.state') || location.hash.includes('access_token='));
+async function startLiff() {
+  await new Promise((ok, no) => {
+    const el = document.createElement('script');
+    el.src = 'https://static.line-scdn.net/liff/edge/2/sdk.js';
+    el.onload = ok; el.onerror = () => no(new ApiError('LINE 元件載入失敗，請檢查網路'));
+    document.head.append(el);
+  });
+  await window.liff.init({ liffId: LIFF_ID });
+}
+
 let me = null;
 const loginStatus = new URLSearchParams(location.search).get('login');
 if (loginStatus) history.replaceState(null, '', '/');
-try { me = await call('GET', '/me'); }
+try {
+  if (inLiff) await startLiff();
+  try { me = await call('GET', '/me'); }
+  catch (e) {
+    const idToken = inLiff && e.status === 401 && window.liff.getIDToken();
+    if (!idToken) throw e;
+    await call('POST', '/liff-login', { idToken });
+    me = await call('GET', '/me');
+  }
+}
 catch (e) {
-  if (e.status === 401) showLogin(LOGIN_MSG[loginStatus]); else showLogin(e.message, true);
+  if (e.status === 401 && !inLiff) showLogin(LOGIN_MSG[loginStatus]); else showLogin(e.message, true);
   await new Promise(() => {});                 // 停在登入畫面
 }
 try {
   if (sessionStorage.getItem('claw_patrol')) { sessionStorage.removeItem('claw_patrol'); history.replaceState(null, '', '/?patrol=1'); }
 } catch {}
 export const currentUser = me;
-export async function logout() { await call('POST', '/logout'); location.href = '/'; }
+export async function logout() {
+  await call('POST', '/logout');
+  if (inLiff) window.liff.closeWindow(); else location.href = '/';
+}
 
 // 原本的畫面有些地方沒有處理儲存失敗，統一在這裡提示，不會默默沒存到
 addEventListener('unhandledrejection', e => {

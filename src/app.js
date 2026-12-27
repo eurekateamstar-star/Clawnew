@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import { createApi } from './api.js';
-import { LINE, lineCallback, lineLogin, logout, requireUser } from './auth.js';
+import { LINE, lineCallback, liffLogin, lineLogin, logout, requireUser } from './auth.js';
 import { connect, HttpError } from './firestore.js';
 import { createStore } from './store.js';
 
@@ -39,6 +39,7 @@ export function createApp(overrides = () => ({})) {
   });
   app.get('/api/health', async c => { await c.var.store.ping(); return c.text('ok'); });
   app.post('/api/logout', logout);
+  app.post('/api/liff-login', liffLogin);
   app.use('/api/*', requireUser);
   app.route('/api', createApi());
 

@@ -77,7 +77,8 @@ try {
   }
 }
 catch (e) {
-  if (e.status === 401 && !inLiff) showLogin(LOGIN_MSG[loginStatus]); else showLogin(e.message, true);
+  // LIFF 網址在電腦或一般瀏覽器打開時沒有自動登入，改用一般的 LINE 登入按鈕
+  if (e.status === 401 && !(inLiff && window.liff?.isInClient?.())) showLogin(LOGIN_MSG[loginStatus]); else showLogin(e.message, true);
   await new Promise(() => {});                 // 停在登入畫面
 }
 try {

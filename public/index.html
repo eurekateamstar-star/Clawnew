@@ -139,24 +139,6 @@
         .month-card { background: white; border-radius: 25px; padding: 15px 20px; margin-bottom: 12px; border: 3px solid #FFF7ED; box-shadow: 0 4px 0 #FFF7ED; }
         .month-title { font-size: 18px; font-weight: 900; color: #7C2D12; margin-bottom: 10px; border-bottom: 2px dashed #FED7AA; padding-bottom: 8px; }
         .month-stat-row { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 4px; font-weight: 800; }
-        /* 替換原本的 #all-machine-comparison 與 #comp-grid-container */
-#all-machine-comparison {
-    display: none; 
-    margin: 15px -10px 0; 
-    padding-top: 15px; 
-    border-top: 3px dashed #FED7AA;
-    overflow-x: auto;      /* ★ 新增：允許橫向滑動 */
-    padding-bottom: 10px;
-}
-
-#comp-grid-container {
-    display: grid;
-    gap: 2px; 
-    text-align: center;
-    font-size: 10px;       /* ★ 新增：縮小字體 */
-    align-items: center;
-    min-width: 350px;      /* ★ 新增：強制最小寬度，防止被擠壓 */
-}
 /* 針對機台名稱標籤的優化 */
 .machine-label-item {
     font-size: 9px !important; 
@@ -166,9 +148,55 @@
     text-overflow: ellipsis; /* 如果名字太長會變... */
     border-radius: 6px !important;
 }
+        /* ── 大字清楚版 ── */
+        .hero-card { margin: 14px 14px; padding: 20px 18px; border-radius: 28px; }
+        .hero-label { font-size: 19px; margin-bottom: 0; }
+        .hero-amount { font-size: 60px; line-height: 1.2; margin-top: 6px; }
+        .h-stat-item .label { font-size: 16px; color: #78716C; }
+        .h-stat-item .val { font-size: 26px; }
+        .section-header { font-size: 25px; padding: 22px 18px 12px; }
+        .history-btn { width: 44px; height: 44px; font-size: 18px; }
+        .record-item { padding: 18px 16px; }
+        .record-name { font-size: 19px; }
+        .record-date { font-size: 16px; color: #78716C; }
+        .record-val { font-size: 23px; }
+        .row-content label { font-size: 17px; }
+        .content-area { padding-bottom: 150px; }
+        .bottom-nav { padding: 12px 14px calc(16px + env(safe-area-inset-bottom)); gap: 12px; border-radius: 28px 28px 0 0; }
+        .bottom-nav { align-items: center; }
+        .nav-item { flex-direction: row; justify-content: center; gap: 10px; min-height: 60px; border-radius: 20px; font-size: 22px; color: #78716C; background: #F5F5F4; }
+        .nav-item i { font-size: 24px; }
+        .nav-item.active { color: #FFF; background: #EA580C; }
+.patrol-btn { flex: 0 0 84px; height: 84px; margin-top: -34px; border: 5px solid #FFF; border-radius: 50%; background: #C2410C; color: #FFF; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 18px; font-weight: 900; box-shadow: 0 6px 16px rgba(124,45,18,0.3); cursor: pointer; }
+        .patrol-btn i { font-size: 24px; }
+        #cashflow-wrap { margin-top: 16px; }
+        #cashflow-wrap summary { list-style: none; min-height: 52px; display: flex; align-items: center; justify-content: center; border: 2px solid #FED7AA; border-radius: 16px; font-size: 18px; font-weight: 900; color: #7C2D12; cursor: pointer; }
+        #cashflow-wrap summary::-webkit-details-marker { display: none; }
+        #cashflow-health-panel { zoom: 1.15; }
+        #qe-cards { grid-template-columns: minmax(0, 1fr) !important; zoom: 1.4; }
+        #qe-progress { zoom: 1.2; }
+        #qe-panel { zoom: 1.18; }
+        #page-inventory, #page-rent { zoom: 1.12; }
+        .mc { background: #FFF7ED; border: 2px solid #FED7AA; border-radius: 22px; padding: 16px 14px; margin-top: 12px; cursor: pointer; }
+        .mc-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+        .mc-name { font-size: 23px; font-weight: 900; color: #431407; min-width: 0; overflow-wrap: anywhere; }
+        .mc-net { font-size: 30px; font-weight: 900; white-space: nowrap; }
+        .mc-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+        .mc-grid > div { background: #FFF; border-radius: 14px; padding: 10px 4px; text-align: center; }
+        .mc-grid span { display: block; font-size: 15px; font-weight: 800; color: #78716C; }
+        .mc-grid b { font-size: 22px; font-weight: 900; color: #1C1917; overflow-wrap: anywhere; }
+        .mc-foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; margin-top: 12px; font-size: 17px; font-weight: 800; color: #57534E; }
+        .mc.total { background: #EA580C; border-color: #EA580C; cursor: default; }
+        .mc.total .mc-name, .mc.total .mc-net { color: #FFF; }
+        .mc-sort { width: 100%; height: 48px; padding: 0 12px; border: 2px solid #FED7AA; border-radius: 14px; background: #FFF; color: #7C2D12; font-size: 18px; font-weight: 900; }
+        .more-btn { flex: 1; min-height: 60px; border: 2px solid #FED7AA; border-radius: 20px; background: #FFF; color: #7C2D12; font-size: 19px; font-weight: 900; cursor: pointer; }
+        #prize-picker-end, #prize-picker-start { grid-template-columns: 1fr 1fr !important; gap: 14px !important; padding: 10px 18px !important; }
+        #scr-sheet-overlay .section-header { font-size: 21px !important; }
+        @media (max-width: 350px) { .hero-amount { font-size: 48px; } .mc-grid b { font-size: 19px; } .mc-net { font-size: 25px; } }
+
         /* Colors */
-        .text-green  { color: #10B981; }
-        .text-red    { color: #EF4444; }
+        .text-green  { color: #047857; }
+        .text-red    { color: #DC2626; }
         .text-blue   { color: #3B82F6; }
         .text-purple { color: #8B5CF6; }
         .text-orange { color: #FB923C; }
@@ -363,32 +391,32 @@
             <div class="hero-card">
                 <!-- 月份切換器 -->
                 <div style="display:flex; justify-content:space-between; align-items:center; background:#FFF7ED; padding:10px 15px; border-radius:20px; margin-bottom:15px; border:2px dashed #FED7AA;">
-                    <div style="width:35px; height:35px; background:white; border-radius:12px; display:flex; align-items:center; justify-content:center; cursor:pointer; color:#FB923C; box-shadow:0 3px 0 #FED7AA;" onclick="changeDashMonth(-1)">
+                    <div style="width:46px; height:46px; font-size:19px; background:white; border-radius:14px; display:flex; align-items:center; justify-content:center; cursor:pointer; color:#FB923C; box-shadow:0 3px 0 #FED7AA;" onclick="changeDashMonth(-1)">
                         <i class="fa-solid fa-chevron-left"></i>
                     </div>
-                    <div id="dash-month-display" style="font-weight:900; color:#7C2D12; font-size:18px; cursor:pointer; padding:0 10px;" onclick="changeDashMonth(0)"></div>
-                    <div style="width:35px; height:35px; background:white; border-radius:12px; display:flex; align-items:center; justify-content:center; cursor:pointer; color:#FB923C; box-shadow:0 3px 0 #FED7AA;" onclick="changeDashMonth(1)">
+                    <div id="dash-month-display" style="font-weight:900; color:#7C2D12; font-size:23px; cursor:pointer; padding:0 6px;" onclick="changeDashMonth(0)"></div>
+                    <div style="width:46px; height:46px; font-size:19px; background:white; border-radius:14px; display:flex; align-items:center; justify-content:center; cursor:pointer; color:#FB923C; box-shadow:0 3px 0 #FED7AA;" onclick="changeDashMonth(1)">
                         <i class="fa-solid fa-chevron-right"></i>
                     </div>
                 </div>
 
                <div style="display:flex; justify-content:space-between; align-items:center;">
-                    <div class="hero-label">🌟 實質淨利 (點擊看每月)</div>
+                    <div class="hero-label">🌟 實質淨利</div>
                     <div style="display:flex; gap:10px; align-items:center;">
-                        <div onclick="openHub(1)" role="button" style="cursor:pointer; display:flex; align-items:center; gap:5px; height:34px; padding:0 12px; border-radius:17px; background:linear-gradient(135deg,#8B5CF6,#3B82F6); color:white; font-size:14px; font-weight:900; box-shadow:0 3px 0 #6D28D9; white-space:nowrap;">📊 看分析</div>
+                        <div onclick="openHub(1)" role="button" style="cursor:pointer; display:flex; align-items:center; gap:5px; height:46px; padding:0 16px; border-radius:23px; background:linear-gradient(135deg,#7C3AED,#2563EB); color:white; font-size:18px; font-weight:900; box-shadow:0 3px 0 #6D28D9; white-space:nowrap;">📊 看分析</div>
                     </div>
                 </div>
                 <div class="hero-amount" id="dash-profit" onclick="showDetail('profit')">0<span style="font-size:24px;">元</span></div>
                 
                 <!-- 總覽模式比較面板 -->
                 <div id="all-machine-comparison" style="display:none; margin-top:15px; padding-top:15px; border-top:3px dashed #FED7AA;">
-                    <div style="font-size:12px; font-weight:900; color:#A8A29E; margin-bottom:8px; text-align:center;">點欄位排序 · 點店名看現況 · 點每洞看歷史</div>
-                    <div style="display:grid; grid-template-columns: 65px 1fr 1fr 1fr; gap: 6px; text-align: right; font-size: 14px; align-items: center;" id="comp-grid-container">
+                    <div style="font-size:16px; font-weight:800; color:#78716C; margin-bottom:10px;">點機台可以看詳細</div>
+                    <div id="comp-grid-container">
                         <!-- 由 JS 動態產生 -->
                     </div>
                 </div>
                 <!-- ★ 新增：現金流與死錢健康度健檢面板 -->
-                <div id="cashflow-health-panel" style="display:none; margin-top:15px; padding-top:15px; border-top:3px solid #F3F4F6;"></div>
+                <details id="cashflow-wrap"><summary>📋 更多經營數據</summary><div id="cashflow-health-panel" style="display:none; margin-top:15px; padding-top:15px; border-top:3px solid #F3F4F6;"></div></details>
                 <!-- 單機模式顯示的數據區塊 -->
                <div class="hero-stats-grid" id="single-machine-stats">
     <div class="h-stat-item"><div class="label">總收幣</div><div class="val text-green clickable-value" id="dash-income" onclick="showDetail('income')">0</div></div>
@@ -399,10 +427,10 @@
             </div>
 
             <div class="section-header">
-                <span>🗓 歷史紀錄</span>
+                <span>🗓 紀錄</span>
                 <div class="history-nav">
                     <div class="history-btn" onclick="changeViewDate(-1)"><i class="fa-solid fa-chevron-left"></i></div>
-                    <input type="date" id="history-date-picker" style="border:none;background:transparent;font-weight:900;color:#7C2D12;width:125px;font-size:15px;" onchange="setViewDate(this.value)">
+                    <input type="date" id="history-date-picker" style="border:none;background:transparent;font-weight:900;color:#7C2D12;width:138px;font-size:17px;" onchange="setViewDate(this.value)">
                     <div class="history-btn" onclick="changeViewDate(1)"><i class="fa-solid fa-chevron-right"></i></div>
                 </div>
             </div>
@@ -519,9 +547,14 @@
 
         <!-- 結算 -->
         <div id="page-scratch" class="page">
-            <div class="section-header">🏁 結算換檔 <span style="font-size:13px; color:#A8A29E; font-weight:800;">點一台開始結算</span></div>
+            <div class="section-header">🏁 結算換檔</div>
             <!-- ★ K2：6 台結算卡，點一台從下面彈出那台的結算 -->
-            <div id="scr-machine-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:0 20px 20px;"></div>
+            <div style="padding:0 18px 12px; font-size:18px; font-weight:800; color:#78716C;">點一台開始結算</div>
+            <div id="scr-machine-grid" style="display:grid; grid-template-columns:minmax(0,1fr); gap:14px; padding:0 14px 20px;"></div>
+            <div style="display:flex; gap:12px; padding:0 14px 20px;">
+                <button class="more-btn" onclick="switchPage('inventory', document.getElementById('nav-scratch'))">🎁 新貨入庫</button>
+                <button class="more-btn" onclick="switchPage('rent', document.getElementById('nav-scratch'))">💸 記支出</button>
+            </div>
             <div id="scr-sheet-overlay" class="modal-overlay" style="display:none; z-index:20000; align-items:flex-end;" onclick="if(event.target===this)closeScratchSheet()">
                 <div class="bottom-sheet" style="height:90vh; padding:0;">
                     <div class="sheet-header">
@@ -568,14 +601,10 @@
     </div>
 
     <!-- ⚡ 懸浮快速輸入按鈕 -->
-    <div class="fab-btn" onclick="openQuickEntry()"><i class="fa-solid fa-bolt"></i></div>
-
     <div class="bottom-nav">
-        <div class="nav-item active" onclick="switchPage('home',this)"><i class="fa-solid fa-house-crack"></i><span>首頁</span></div>
-        <div class="nav-item" onclick="switchPage('daily',this)"><i class="fa-solid fa-coins"></i><span>巡台</span></div>
-        <div class="nav-item" onclick="switchPage('inventory',this)"><i class="fa-solid fa-box-open"></i><span>庫存</span></div>
-        <div class="nav-item" onclick="switchPage('scratch',this)"><i class="fa-solid fa-flag-checkered"></i><span>結算</span></div>
-        <div class="nav-item" onclick="switchPage('rent',this)"><i class="fa-solid fa-tools"></i><span>支出</span></div>
+        <div class="nav-item active" role="button" onclick="switchPage('home',this)"><i class="fa-solid fa-house"></i><span>首頁</span></div>
+        <div class="patrol-btn" role="button" onclick="openQuickEntry()"><i class="fa-solid fa-bolt"></i>巡台</div>
+        <div class="nav-item" id="nav-scratch" role="button" onclick="switchPage('scratch',this)"><i class="fa-solid fa-flag-checkered"></i><span>結算</span></div>
     </div>
 </div>
 
@@ -1032,81 +1061,38 @@ window.showMachineCurrentStatus = (mId) => {
 
 // ── 明細彈窗邏輯 ──
 // ★ E2a：全部分店總覽表（可排序 + 格內長條）
-window.compSort = window.compSort || { key: 'net', desc: true };
+window.compSort = window.compSort || { key: 'net' };
 window.setCompSort = (key) => {
     const cs = window.compSort;
-    window.compSort = { key, desc: cs.key === key ? !cs.desc : true };
+    window.compSort = { key };
     window.renderCompTable();
 };
 window.renderCompTable = () => {
-    // ★ I3a：六欄分組（損益＝淨利、預估／營運＝收幣、每洞、大獎／比較＝上檔），每組淡色直條，等寬數字，可點欄位排序
+    // ★ 一台一張大卡片（原本是六欄小表格，手機上字太小）
     const d = window._compData; const box = document.getElementById('comp-grid-container');
     if (!d || !box) return;
-    const cs = window.compSort;
-    const fmt = v => (v < 0 ? '−' : '') + Math.abs(v).toLocaleString();
-    const cols = [['net', '淨利'], ['est', '預估'], ['inc', '收幣'], ['avg', '每洞'], ['cost', '大獎'], ['cur', '本檔']];
-    const avgAll = d.total.avg;
-    const BAND = ['#FFF7ED', '#FFF7ED', '#FAFAF9', '#FAFAF9', '#FAFAF9', '#F5F3FF'];
-    const MONO = "font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;";
-    const GRID = 'display:grid; grid-template-columns:46px repeat(6, minmax(0,1fr)); column-gap:3px; align-items:stretch;';
+    const cs = window.compSort, t = d.total;
+    const fmt = v => (v < 0 ? '−$' : '$') + Math.abs(v).toLocaleString();
     const pn = v => v >= 0 ? '#047857' : '#B91C1C';
-    const cell = (j, val, sub, color, subColor, click) => `
-        <div ${click ? `onclick="${click}"` : ''} style="height:38px; background:${BAND[j]}; display:flex; flex-direction:column; align-items:flex-end; justify-content:center; line-height:1.2; padding-right:3px; min-width:0; overflow:hidden; ${click ? 'cursor:pointer;' : ''}">
-            <b style="${MONO} font-size:11px; color:${color}; white-space:nowrap;">${val}</b>${sub ? `<span style="font-size:8px; font-weight:800; color:${subColor || '#78716C'}; white-space:nowrap;">${sub}</span>` : ''}
-        </div>`;
-    const sv = (r) => (r[cs.key] === null || r[cs.key] === undefined) ? -Infinity : r[cs.key];
-    const rows = d.rows.slice().sort((a, b) => cs.desc ? sv(b) - sv(a) : sv(a) - sv(b));
+    const sv = r => (r[cs.key] === null || r[cs.key] === undefined) ? -Infinity : r[cs.key];
+    const rows = d.rows.slice().sort((a, b) => sv(b) - sv(a));
+    const cell = (label, val, color, click) => `<div ${click ? `onclick="event.stopPropagation(); ${click}"` : ''}><span>${label}</span><b${color ? ` style="color:${color};"` : ''}>${val}</b></div>`;
 
-    const gh = (span, bg, fg, label) => `<div style="grid-column:span ${span}; background:${bg}; color:${fg}; border-radius:8px 8px 0 0; padding:3px 0; text-align:center; font-size:10px; font-weight:900; white-space:nowrap;">${label}</div>`;
-    let h = `<div style="${GRID}"><div></div>${gh(2, '#FFEDD5', '#9A3412', '💰 損益')}${gh(3, '#F5F5F4', '#44403C', '🕹️ 營運')}${gh(1, '#EDE9FE', '#6D28D9', '🎟️ 本檔')}</div>`;
-    h += `<div style="${GRID} border-bottom:2px dashed #FED7AA;">
-        <div style="font-size:10px; font-weight:900; color:#A8A29E; display:flex; align-items:center;">名次</div>`;
-    cols.forEach(([k, label], j) => {
-        const on = k === cs.key;
-        h += `<div onclick="setCompSort('${k}')" style="cursor:pointer; text-align:right; padding:6px 3px; font-size:11px; font-weight:900; white-space:nowrap; background:${on ? '#FED7AA' : BAND[j]}; color:${on ? '#C2410C' : '#9A3412'};">${label}${on ? (cs.desc ? '▼' : '▲') : ''}</div>`;
-    });
-    h += `</div>`;
-
-    rows.forEach((r, i) => {
-        h += `<div style="${GRID} border-bottom:1px solid #FFFFFF;">
-            <div onclick="showMachineCurrentStatus('${r.id}')" style="cursor:pointer; display:flex; align-items:center; gap:3px; min-width:0;">
-                <span style="flex-shrink:0; width:16px; height:16px; border-radius:8px; background:${i === 0 ? '#F59E0B' : '#F5F5F4'}; color:${i === 0 ? '#FFF' : '#78716C'}; font-size:9px; font-weight:900; display:flex; align-items:center; justify-content:center;">${i + 1}</span>
-                <span style="font-size:13px; font-weight:900; color:#431407; white-space:nowrap; overflow:hidden;">${r.name}</span>
-            </div>
-            ${cell(0, fmt(r.net), '', pn(r.net))}
-            ${cell(1, fmt(r.est), '', pn(r.est))}
-            ${cell(2, fmt(r.inc), '', '#1C1917')}
-            ${cell(3, '$' + r.avg, r.avg >= avgAll ? '▲平均' : '▼平均', '#6D28D9', null, `showDetail('avg_history','${r.id}')`)}
-            ${cell(4, fmt(r.cost), r.segs + ' 檔', '#B91C1C')}
-            ${(r.cur === null || r.cur === undefined) ? cell(5, '—', '沒有本檔', '#A8A29E') : cell(5, fmt(r.cur), '營收 ' + fmt(r.curInc || 0), pn(r.cur), '#57534E')}
+    let h = rows.length > 1 ? `<select class="mc-sort" aria-label="排序方式" onchange="setCompSort(this.value)">
+        ${[['net', '淨利'], ['inc', '收幣'], ['avg', '均出'], ['cost', '大獎成本'], ['cur', '本檔損益'], ['est', '預估淨利']].map(([k, l]) => `<option value="${k}" ${k === cs.key ? 'selected' : ''}>依${l}排序（高到低）</option>`).join('')}</select>` : '';
+    rows.forEach(r => {
+        const has = r.cur !== null && r.cur !== undefined;
+        h += `<div class="mc" onclick="showMachineCurrentStatus('${r.id}')">
+            <div class="mc-top"><span class="mc-name">${(machineList.find(x => x.id === r.id) || r).name}</span><span class="mc-net" style="color:${pn(r.net)};">${fmt(r.net)}</span></div>
+            <div class="mc-grid">${cell('收幣', fmt(r.inc))}${cell('均出', '$' + r.avg, '#6D28D9', `showDetail('avg_history','${r.id}')`)}${cell('大獎', fmt(r.cost), '#B91C1C')}</div>
+            <div class="mc-foot"><span>本檔 ${has ? `<b style="color:${pn(r.cur)};">${fmt(r.cur)}</b>` : '還沒開台'}</span><span>預估 <b style="color:${pn(r.est)};">${fmt(r.est)}</b></span></div>
         </div>`;
     });
-
-    const t = d.total;
-    const tc = (val, sub, click) => `<div ${click ? `onclick="${click}"` : ''} style="text-align:center; line-height:1.15; min-width:0; ${click ? 'cursor:pointer;' : ''}"><b style="font-size:11px; white-space:nowrap;">${val}</b><br><span style="font-size:8px; font-weight:800; opacity:0.9; white-space:nowrap;">${sub}</span></div>`;
-    h += `<div style="${GRID} margin-top:6px; padding:8px 4px; background:#EA580C; color:#FFF; border-radius:12px;">
-        <div style="font-size:13px; font-weight:900;">總計</div>
-        ${tc(fmt(t.net), '')}
-        ${tc(fmt(t.est), '')}
-        ${tc(fmt(t.inc), '今日 ' + fmt(t.today), "showDetail('income')")}
-        ${tc('$' + t.avg, '全店', "showDetail('avg_history','ALL')")}
-        ${tc(fmt(t.cost), t.segs + ' 檔', "showDetail('cost')")}
-        ${tc(fmt(d.rows.reduce((x, r) => x + (r.cur || 0), 0)), '營收 ' + fmt(d.rows.reduce((x, r) => x + (r.curInc || 0), 0)))}
+    if (rows.length > 1) h += `<div class="mc total">
+        <div class="mc-top"><span class="mc-name">全部機台</span><span class="mc-net">${fmt(t.net)}</span></div>
+        <div class="mc-grid">${cell('收幣', fmt(t.inc), '', "showDetail('income')")}${cell('均出', '$' + t.avg, '#6D28D9', "showDetail('avg_history','ALL')")}${cell('大獎', fmt(t.cost), '#B91C1C', "showDetail('cost')")}</div>
     </div>`;
-
-    h += `<div style="display:flex; justify-content:center; gap:10px; margin-top:6px; font-size:10px; font-weight:800; color:#78716C;">
-        <span style="color:#047857;">綠字＝賺</span><span style="color:#B91C1C;">紅字＝賠</span><span>本檔＝這檔目前損益（收幣−台上大獎），下面是這檔營收</span></div>`;
-
-    const chip = (label, val, color, click) => `<div onclick="${click}" style="cursor:pointer; flex:1; background:#FFF7ED; border-radius:10px; padding:6px 8px;"><div style="font-size:10px; font-weight:800; color:#A8A29E;">${label}</div><div style="font-size:13px; font-weight:900; color:${color};">${val}</div></div>`;
-    h += `<div style="display:flex; gap:6px; margin-top:8px;">
-        ${chip('每洞平均', '$' + t.avg, '#8B5CF6', "showDetail('avg_history','ALL')")}
-        ${chip('倉庫價值', '$' + d.invV.toLocaleString(), '#3B82F6', "showDetail('inventory_val')")}
-        ${chip('賣出淨收', (d.sellInc >= 0 ? '+' : '') + '$' + d.sellInc.toLocaleString(), d.sellInc >= 0 ? '#D97706' : '#EF4444', "showDetail('sell_income')")}
-    </div>`;
-
-    box.style.display = 'block';
-    box.style.minWidth = '0';
-    box.style.fontSize = '12px';
+    h += `<div class="mc-foot"><span onclick="showDetail('income')">今日收幣 <b>${fmt(t.today)}</b></span><span onclick="showDetail('inventory_val')">倉庫價值 <b>${fmt(d.invV)}</b></span><span onclick="showDetail('sell_income')">賣出淨收 <b>${fmt(d.sellInc)}</b></span></div>`;
     box.innerHTML = h;
 };
 
@@ -1168,13 +1154,13 @@ window.renderMachineSwitchBtn = () => {
     const ids = getActiveMachines().map(m => m.id).concat(['ALL']);
     strip.innerHTML = ids.map(id => {
         const m = machineList.find(x => x.id === id);
-        const short = id === 'ALL' ? '全部' : m.name.replace(/台$/, '');
+        const short = id === 'ALL' ? '全部' : m.name;
         const on = id === currentMachineId;
-        return `<div onclick="pickMachineFromSwitcher('${id}')" data-mid="${id}" style="cursor:pointer; flex:0 0 auto; width:48px; display:flex; flex-direction:column; align-items:center; gap:2px;">
-            <span style="width:44px; height:44px; border-radius:50%; padding:2px; box-sizing:border-box; background:${on ? '#EA580C' : '#FED7AA'}; display:flex; transform:${on ? 'scale(1.05)' : 'none'};">
-                <span style="width:100%; height:100%; border-radius:50%; border:2px solid #FFF; box-sizing:border-box; overflow:hidden; display:flex;">${machineAvatarHtml(id, 36).replace(/border:2px solid #FB923C;/, '')}</span>
+        return `<div onclick="pickMachineFromSwitcher('${id}')" data-mid="${id}" style="cursor:pointer; flex:0 0 auto; width:72px; display:flex; flex-direction:column; align-items:center; gap:4px;">
+            <span style="width:56px; height:56px; border-radius:50%; padding:3px; box-sizing:border-box; background:${on ? '#EA580C' : '#FED7AA'}; display:flex; transform:${on ? 'scale(1.05)' : 'none'};">
+                <span style="width:100%; height:100%; border-radius:50%; border:2px solid #FFF; box-sizing:border-box; overflow:hidden; display:flex;">${machineAvatarHtml(id, 46).replace(/border:2px solid #FB923C;/, '')}</span>
             </span>
-            <span style="font-size:11px; font-weight:900; color:${on ? '#EA580C' : '#7C2D12'}; white-space:nowrap; max-width:48px; overflow:hidden; text-overflow:ellipsis;">${short}</span>
+            <span style="font-size:16px; font-weight:900; color:${on ? '#C2410C' : '#7C2D12'}; white-space:nowrap; max-width:72px; overflow:hidden; text-overflow:ellipsis;">${short}</span>
         </div>`;
     }).join('');
     const cur = strip.querySelector(`[data-mid="${currentMachineId}"]`);
@@ -1214,19 +1200,16 @@ window.renderScratchGrid = () => {
         const g = (window.globalMachineStats || {})[m.id] || { income: 0 };
         const photo = b.img
             ? `<img src="${timg(b.img, 640)}" alt="" style="width:100%; height:100%; object-fit:cover;">`
-            : `<span style="font-size:28px;">${b.count ? '🎁' : '🈳'}</span>`;
-        return `<div onclick="openScratchFor('${m.id}')" style="cursor:pointer; background:white; border-radius:20px; border:3px solid ${b.count ? '#FFEDD5' : '#F5F5F4'}; padding:8px; display:flex; flex-direction:column; gap:6px; box-shadow:0 4px 0 #FED7AA;">
-            <div style="display:flex; align-items:center; gap:6px; min-width:0;">
-                ${machineAvatarHtml(m.id, 28)}
-                <b style="font-size:15px; color:#7C2D12; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${m.name}</b>
-            </div>
-            <div style="position:relative; height:88px; border-radius:12px; background:#FFF7ED; overflow:hidden; display:flex; align-items:center; justify-content:center;">
+            : `<span>${b.count ? '🎁' : '🈳'}</span>`;
+        return `<div onclick="openScratchFor('${m.id}')" style="cursor:pointer; background:white; border-radius:24px; border:3px solid #FFEDD5; padding:12px; display:flex; gap:14px; align-items:center; box-shadow:0 4px 0 #FED7AA;">
+            <div style="position:relative; flex:0 0 112px; height:112px; border-radius:18px; background:#FFF7ED; overflow:hidden; display:flex; align-items:center; justify-content:center; font-size:44px;">
                 ${photo}
-                ${b.count > 1 ? `<span style="position:absolute; right:5px; top:5px; background:#EA580C; color:#FFF; font-size:10px; font-weight:900; padding:1px 6px; border-radius:8px;">共 ${b.count} 件</span>` : ''}
+                ${b.count > 1 ? `<span style="position:absolute; right:5px; top:5px; background:#C2410C; color:#FFF; font-size:15px; font-weight:900; padding:2px 8px; border-radius:10px;">${b.count} 件</span>` : ''}
             </div>
-            <div style="font-size:12px; font-weight:900; color:#EA580C; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${b.count ? b.names.join('、') : '空台，點這裡開台'}</div>
-            <div style="display:flex; justify-content:space-between; font-size:11px; font-weight:800; color:#78716C;">
-                <span>成本 $${b.cost.toLocaleString()}</span><span>收 $${(g.income || 0).toLocaleString()}</span>
+            <div style="flex:1; min-width:0;">
+                <div style="font-size:24px; font-weight:900; color:#7C2D12; overflow-wrap:anywhere;">${m.name}</div>
+                <div style="font-size:18px; font-weight:900; color:#C2410C; margin-top:2px; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;">${b.count ? b.names.join('、') : '空台，點這裡開台'}</div>
+                <div style="font-size:18px; font-weight:800; color:#57534E; margin-top:6px; line-height:1.45;">收幣 <b style="color:#047857;">$${(g.income || 0).toLocaleString()}</b><br>成本 <b style="color:#B91C1C;">$${b.cost.toLocaleString()}</b></div>
             </div>
         </div>`;
     }).join('');
@@ -4584,7 +4567,7 @@ async function loadDashboard() {
             document.getElementById('board-avg').innerText    = '-';
             
             const cashflowPanel = document.getElementById('cashflow-health-panel');
-            if(cashflowPanel) cashflowPanel.style.display = 'block';
+            if(cashflowPanel) { cashflowPanel.style.display = 'block'; cashflowPanel.parentElement.style.display = ''; }
 
             let totalPurchaseCost = 0;
             allInv.forEach(p => {
@@ -4917,7 +4900,7 @@ async function loadDashboard() {
 
         } else {
             const cashflowPanel = document.getElementById('cashflow-health-panel');
-            if(cashflowPanel) cashflowPanel.style.display = 'none';
+            if(cashflowPanel) cashflowPanel.parentElement.style.display = 'none';
 
             document.getElementById('all-machine-comparison').style.display = 'none';
             document.getElementById('single-machine-stats').style.display = 'grid';
@@ -5574,15 +5557,15 @@ function renderPrizePickers() {
 
             if (isWon) {
                 themeColor = '#EF4444'; 
-                overlayText = '<div style="position:absolute; top:-10px; left:-10px; background:#EF4444; color:white; font-size:11px; padding:3px 8px; border-radius:8px; font-weight:900; box-shadow:0 2px 5px rgba(0,0,0,0.2); z-index:5;">🔴 被夾走</div>';
+                overlayText = '<div style="position:absolute; top:-10px; left:-10px; background:#EF4444; color:white; font-size:16px; padding:4px 10px; border-radius:10px; z-index:2; font-weight:900; box-shadow:0 2px 5px rgba(0,0,0,0.2); z-index:5;">🔴 被夾走</div>';
             } else if (isKept) {
                 themeColor = '#9CA3AF'; 
                 opacity = '0.5';
-                overlayText = '<div style="position:absolute; top:-10px; left:-10px; background:#6B7280; color:white; font-size:11px; padding:3px 8px; border-radius:8px; font-weight:900; box-shadow:0 2px 5px rgba(0,0,0,0.2); z-index:5;">🔄 留台上</div>';
+                overlayText = '<div style="position:absolute; top:-10px; left:-10px; background:#6B7280; color:white; font-size:16px; padding:4px 10px; border-radius:10px; z-index:2; font-weight:900; box-shadow:0 2px 5px rgba(0,0,0,0.2); z-index:5;">🔄 留台上</div>';
             } else if (isRet) {
                 themeColor = '#3B82F6'; 
                 opacity = '0.5';
-                overlayText = '<div style="position:absolute; top:-10px; left:-10px; background:#3B82F6; color:white; font-size:11px; padding:3px 8px; border-radius:8px; font-weight:900; box-shadow:0 2px 5px rgba(0,0,0,0.2); z-index:5;">📥 退倉庫</div>';
+                overlayText = '<div style="position:absolute; top:-10px; left:-10px; background:#3B82F6; color:white; font-size:16px; padding:4px 10px; border-radius:10px; z-index:2; font-weight:900; box-shadow:0 2px 5px rgba(0,0,0,0.2); z-index:5;">📥 退倉庫</div>';
             }
 
             endEl.appendChild(chip(p, () => {
@@ -5603,12 +5586,12 @@ function renderPrizePickers() {
                 const idx = selectedStartIds.indexOf(p.id);
                 if (idx > -1) selectedStartIds.splice(idx, 1); else selectedStartIds.push(p.id);
                 renderPrizePickers();
-            }, sel, '#10B981', sel ? '1' : '0.5'));
+            }, sel, '#10B981', '1', sel ? '<div style="position:absolute; top:-10px; left:-8px; background:#047857; color:#FFF; font-size:16px; font-weight:900; padding:4px 10px; border-radius:10px; z-index:2;">✓ 已選</div>' : ''));
         }
     });
     
     if (startEl.innerHTML === '') {
-         startEl.innerHTML = '<div style="grid-column:span 3;text-align:center;color:#A8A29E;font-size:13px;padding:10px;">(倉庫沒有可選的獎品)</div>';
+         startEl.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:#57534E;font-size:18px;font-weight:800;padding:10px;">倉庫還沒有獎品<br><button class="more-btn" style="width:100%; margin-top:12px;" onclick="switchPage(\'inventory\', document.getElementById(\'nav-scratch\'))">🎁 先去新貨入庫</button></div>';
     }
 }
 
@@ -5618,10 +5601,10 @@ function chip(p, onClick, selected, themeColor = '#FB923C', opacity = '1', overl
     const bgCol = selected ? '#FFF' : '#F9FAFB'; 
     // ★ 修正：沒填位置時視為「大倉庫」，跟「我的大倉庫」頁面的判斷規則(p.location || '大倉庫')保持一致，
     //   避免同一批商品在倉庫頁面顯示有位置、結算頁卻顯示「未設定位置」的不一致情況
-    const locTag = `<div style="font-size:9px;color:#FB923C;font-weight:900;margin-top:2px;">📍${p.location || '大倉庫'}</div>`;
+    const locTag = `<div style="font-size:15px;color:#C2410C;font-weight:800;margin-top:4px;">📍${p.location || '大倉庫'}</div>`;
     
     div.style.cssText = `position:relative; background:${bgCol}; border-radius:18px; padding:8px; text-align:center; border:3px solid ${borderCol}; cursor:pointer; opacity:${opacity}; transition:all 0.2s;`;
-    div.innerHTML = `${overlayHtml}${p.img?`<img src="${timg(p.img)}" style="width:100%;height:55px;object-fit:cover;border-radius:12px;">`:''}<div style="font-size:11px;font-weight:900;margin-top:4px;">${p.desc||''}</div><b style="color:#EF4444;font-size:11px;">$${(p.amount||0)}</b>${locTag}`;
+    div.innerHTML = `${overlayHtml}<img src="${p.img ? timg(p.img) : '/noimg.svg'}" alt="" style="width:100%;height:110px;object-fit:cover;border-radius:12px;"><div style="font-size:19px;font-weight:900;margin-top:6px;">${p.desc||''}</div><b style="color:#B91C1C;font-size:20px;">$${(p.amount||0)}</b>${locTag}`;
     if (onClick) div.onclick = onClick;
     return div;
 }

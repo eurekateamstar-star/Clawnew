@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
-import { createApi, HttpError } from './api.js';
+import { createApi } from './api.js';
 import { createAuth } from './auth.js';
+import { HttpError } from './store.js';
 
 // 安全標頭只寫在 vercel.json 一處，兩種部署方式共用
 const headers = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8')).headers[0].headers;
@@ -20,9 +21,9 @@ export function createApp(opts) {
     if (req.method !== 'GET' && req.get('X-Requested-With') !== 'claw') throw new HttpError(403, '請求來源不正確');
     next();
   });
-  app.get('/api/health', async (req, res) => { await opts.pool.query('SELECT 1'); res.send('ok'); });
+  app.get('/api/health', async (req, res) => { await opts.store.ping(); res.send('ok'); });
   app.post('/api/logout', auth.logout);
-  app.use('/api', auth.requireUser, createApi(opts.pool));
+  app.use('/api', auth.requireUser, createApi(opts.store));
   app.use('/api', () => { throw new HttpError(404, '找不到'); });
   app.use(express.static(fileURLToPath(new URL('../public', import.meta.url))));
 

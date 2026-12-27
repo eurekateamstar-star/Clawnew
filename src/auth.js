@@ -9,6 +9,7 @@ const LINE = {
 };
 const rand = () => randomBytes(32).toString('base64url');
 const sha256 = s => createHash('sha256').update(s).digest();
+const hash = s => sha256(s).toString('hex');     // 資料庫只存雜湊，外洩也無法冒用登入
 const same = (a, b) => timingSafeEqual(sha256(a), sha256(b));
 
 function readCookie(req, name) {
@@ -19,7 +20,7 @@ function readCookie(req, name) {
   return null;
 }
 
-export function createAuth({ pool, baseUrl, channelId, channelSecret, line = LINE }) {
+export function createAuth({ store, baseUrl, channelId, channelSecret, line = LINE }) {
   const secure = baseUrl.startsWith('https://');
   const prefix = secure ? '__Host-' : '';
   const SID = `${prefix}sid`, OAUTH = `${prefix}oauth`;
@@ -63,29 +64,21 @@ export function createAuth({ pool, baseUrl, channelId, channelSecret, line = LIN
       });
       // 由 LINE 驗證 ID token 的簽章與期限，對象和 nonce 自己再比對一次
       profile = await postForm(line.verify, { id_token: token.id_token, client_id: channelId, nonce });
-      if (!profile.sub || profile.aud !== channelId || profile.nonce !== nonce) throw new Error('ID token 內容不符');
+      if (!/^[\w-]{1,64}$/.test(profile.sub ?? '') || profile.aud !== channelId || profile.nonce !== nonce) throw new Error('ID token 內容不符');
     } catch (e) {
       console.error('LINE 登入失敗', e.message);
       return res.redirect('/?login=failed');
     }
 
-    const { rows: [user] } = await pool.query(
-      `INSERT INTO claw.users (line_user_id, display_name, picture_url) VALUES ($1, $2, $3)
-       ON CONFLICT (line_user_id) DO UPDATE
-         SET display_name = EXCLUDED.display_name, picture_url = EXCLUDED.picture_url, last_login_at = now()
-       RETURNING id`, [profile.sub, profile.name || 'LINE 使用者', profile.picture || null]);
     const sid = rand();
-    await pool.query('DELETE FROM claw.sessions WHERE expires_at < now()');
-    await pool.query(`INSERT INTO claw.sessions VALUES ($1, $2, now() + $3 * interval '1 day')`, [sha256(sid), user.id, SESSION_DAYS]);
+    await store.login({ id: profile.sub, name: profile.name || 'LINE 使用者', picture: profile.picture || null }, hash(sid), SESSION_DAYS);
     res.cookie(SID, sid, { ...cookie, maxAge: SESSION_DAYS * 86_400_000 });
     res.redirect('/');
   });
 
   async function requireUser(req, res, next) {
     const sid = readCookie(req, SID);
-    const { rows: [user] } = sid ? await pool.query(
-      `SELECT u.id, u.display_name, u.picture_url FROM claw.sessions s JOIN claw.users u ON u.id = s.user_id
-       WHERE s.token_hash = $1 AND s.expires_at > now()`, [sha256(sid)]) : { rows: [] };
+    const user = sid && await store.session(hash(sid));
     if (!user) return res.status(401).json({ error: '請先登入' });
     req.user = user;
     next();
@@ -93,7 +86,7 @@ export function createAuth({ pool, baseUrl, channelId, channelSecret, line = LIN
 
   async function logout(req, res) {
     const sid = readCookie(req, SID);
-    if (sid) await pool.query('DELETE FROM claw.sessions WHERE token_hash = $1', [sha256(sid)]);
+    if (sid) await store.logout(hash(sid));
     res.clearCookie(SID, cookie);
     res.status(204).end();
   }

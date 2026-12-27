@@ -1,7 +1,10 @@
 import http from 'node:http';
 import { createHash } from 'node:crypto';
 import { createApp } from '../src/app.js';
-import { createPool, migrate } from '../src/db.js';
+import { spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import net from 'node:net';
+import { connect, createStore } from '../src/store.js';
 
 /** 假的 LINE 伺服器：檢查 client_secret、PKCE，並回傳指定的使用者 */
 export function fakeLine() {
@@ -32,11 +35,19 @@ export function fakeLine() {
 }
 
 export async function start() {
-  const url = process.env.TEST_DATABASE_URL;
-  if (!url) throw new Error('請設定 TEST_DATABASE_URL（測試會清空這個資料庫）');
-  const pool = createPool(url);
-  await pool.query('DROP SCHEMA IF EXISTS claw CASCADE');
-  await migrate(pool);
+  // 沒有指定模擬器時，自己開一個；測試不會連到真正的 Firebase
+  let emulator;
+  if (!process.env.FIRESTORE_EMULATOR_HOST) {
+    const port = 20000 + process.pid % 20000;
+    emulator = spawn(process.execPath, [fileURLToPath(import.meta.resolve('hidane/bin/hidane.js')), '--host', '127.0.0.1', '--port', String(port)], { stdio: 'ignore' });
+    const up = () => new Promise(r => { const c = net.connect(port, '127.0.0.1', () => { c.destroy(); r(true); }).on('error', () => r(false)); });
+    for (let i = 0; !(await up()); i++) {
+      if (i > 50) throw new Error('Firestore 模擬器沒有啟動');
+      await new Promise(r => setTimeout(r, 100));
+    }
+    process.env.FIRESTORE_EMULATOR_HOST = `127.0.0.1:${port}`;
+  }
+  const db = connect();
   const line = fakeLine();
   await new Promise(r => line.server.listen(0, '127.0.0.1', r));
   const L = `http://127.0.0.1:${line.server.address().port}`;
@@ -44,7 +55,7 @@ export async function start() {
   await new Promise(r => server.listen(Number(process.env.TEST_PORT) || 0, '127.0.0.1', r));
   const base = `http://127.0.0.1:${server.address().port}`;
   server.on('request', createApp({
-    pool, baseUrl: base, channelId: 'chan', channelSecret: 'secret',
+    store: createStore(db), baseUrl: base, channelId: 'chan', channelSecret: 'secret',
     line: { authorize: `${L}/authorize`, token: `${L}/token`, verify: `${L}/verify` },
   }));
 
@@ -66,6 +77,6 @@ export async function start() {
     };
     return { call, sid, oauth, callbackUrl: b.headers.get('location'), location: c.headers.get('location') };
   }
-  const stop = async () => { server.close(); server.closeAllConnections(); line.server.close(); line.server.closeAllConnections(); await pool.end(); };
-  return { pool, line, base, login, stop };
+  const stop = async () => { server.close(); server.closeAllConnections(); line.server.close(); line.server.closeAllConnections(); await db.terminate(); emulator?.kill(); };
+  return { db, line, base, login, stop };
 }

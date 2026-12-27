@@ -2,10 +2,10 @@
 import { boot } from './config.js';
 
 try {
-  const { app, pool, baseUrl } = await boot();
+  const { app, db, baseUrl } = await boot();
   const port = Number(process.env.PORT) || 3000;
   const server = app.listen(port, () => console.log(`已啟動：${baseUrl}（port ${port}）`));
-  for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => server.close(() => pool.end().then(() => process.exit(0))));
+  for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => server.close(() => db.terminate().then(() => process.exit(0))));
 } catch (e) {
   console.error('啟動失敗：', e.message);
   process.exit(1);

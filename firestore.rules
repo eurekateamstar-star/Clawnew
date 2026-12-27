@@ -1,0 +1,7 @@
+// 瀏覽器一律不能直接讀寫；只有伺服器（服務帳戶）可以，服務帳戶不受規則限制。
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} { allow read, write: if false; }
+  }
+}

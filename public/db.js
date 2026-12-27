@@ -1,4 +1,4 @@
-// 取代原本的 Firebase SDK：函式名稱和用法相同，底層改呼叫自己的 API（資料存在 Supabase）。
+// 取代原本的 Firebase SDK：函式名稱和用法相同，底層改呼叫自己的 API（資料存在 Firebase Firestore）。
 // 這個模組會先確認 LINE 登入；沒登入就顯示登入畫面，後面的程式不會執行。
 
 class ApiError extends Error {}

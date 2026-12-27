@@ -4,7 +4,7 @@ import { boot } from '../src/config.js';
 let ready;
 export default async function handler(req, res) {
   try {
-    ready ??= boot({ max: 2 });
+    ready ??= boot();
     (await ready).app(req, res);
   } catch (e) {
     ready = undefined;                         // 下一個請求再重試

@@ -3,8 +3,8 @@
   "framework": null,
   "buildCommand": "",
   "outputDirectory": "public",
-  "regions": ["hnd1"],
-  "functions": { "api/index.js": { "includeFiles": "{migrations/**,vercel.json}", "maxDuration": 30 } },
+  "regions": ["hkg1"],
+  "functions": { "api/index.js": { "includeFiles": "vercel.json", "maxDuration": 30 } },
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api/index" },
     { "source": "/auth/(.*)", "destination": "/api/index" }

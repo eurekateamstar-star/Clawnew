@@ -19,7 +19,8 @@ const upload = (u, thumb, full, size = thumb.length) => fetch(`${t.base}/api/ima
 test('LINE 登入：同一個 LINE 帳號重複登入是同一個使用者', async () => {
   const again = await t.login('U-a', '阿明新名字');
   assert.equal((await again.call('GET', '/me')).data.name, '阿明新名字');
-  assert.equal((await t.pool.query(`SELECT COUNT(*) AS n FROM claw.users WHERE line_user_id = 'U-a'`)).rows[0].n, 1);
+  assert.deepEqual(await all(again), await all(a));
+  assert.equal((await t.db.collection('clawUsers').doc('U-a').get()).get('name'), '阿明新名字');
 });
 
 test('LINE 登入：拒絕錯誤的 state、重複使用的 code、不符的 nonce', async () => {
@@ -54,7 +55,7 @@ test('紀錄：依時間排序、修改只動指定欄位、刪除', async () =>
 test('一次多筆：其中一筆失敗就全部不寫', async () => {
   const u = await t.login('U-tx', 'tx');
   assert.equal((await batch(u, add(rec()), add(rec({ amount: 'x' })))).status, 400);
-  assert.equal((await batch(u, add(rec()), { op: 'update', id: '00000000-0000-0000-0000-000000000000', data: { amount: 1 } })).status, 404);
+  assert.equal((await batch(u, add(rec()), { op: 'update', id: '1-0000000000000000', data: { amount: 1 } })).status, 404);
   assert.deepEqual(await all(u), []);
 });
 
@@ -68,9 +69,7 @@ test('台主之間資料隔離', async () => {
   await batch(b, { op: 'delete', id });
   assert.equal((await b.call('GET', img)).status, 404);
   assert.equal((await b.call('GET', '/settings/machines')).data, null);
-  // 別人就算在自己的紀錄引用這張照片再刪除，也刪不到原本的照片
-  const own = (await batch(b, add(rec({ img: `/api${img}` })))).data.ids[0];
-  await batch(b, { op: 'delete', id: own });
+  assert.equal((await batch(b, add(rec({ img: `/api${img}` })))).status, 400);   // 不能引用別人的照片
   assert.equal((await a.call('GET', img)).status, 200);
   assert.deepEqual(await all(a), before);
 });
@@ -94,4 +93,31 @@ test('照片：大小圖、格式檢查、最後一筆引用刪除時一起刪',
   assert.equal((await u.call('GET', url.slice(4))).status, 200);
   await batch(u, { op: 'delete', id: ids[1] });
   assert.equal((await u.call('GET', url.slice(4))).status, 404);
+});
+
+test('超過一包 300 筆會自動分包，順序、修改、刪除都正確', async () => {
+  const u = await t.login('U-many', 'm');
+  const n = i => add(rec({ timestamp: i, amount: i }));
+  const first = (await batch(u, ...Array.from({ length: 500 }, (_, i) => n(i)))).data.ids;
+  await batch(u, ...Array.from({ length: 200 }, (_, i) => n(500 + i)));
+  assert.deepEqual((await all(u)).map(r => r.data.amount), Array.from({ length: 700 }, (_, i) => i));
+  assert.equal((await t.db.collection('clawUsers').doc('U-many').collection('ledger').get()).size, 3);
+  await batch(u, { op: 'update', id: first[0], data: { amount: 9999 } }, { op: 'delete', id: first[499] });
+  const list = await all(u);
+  assert.deepEqual([list.length, list[0].data.amount, list.some(r => r.id === first[499])], [699, 9999, false]);
+});
+
+test('同時送出多筆不會互相覆蓋', async () => {
+  const u = await t.login('U-race', 'r');
+  const rs = await Promise.all(Array.from({ length: 5 }, (_, i) => batch(u, add(rec({ timestamp: i })))));
+  const ok = rs.filter(r => r.status === 200).length;
+  assert.equal((await all(u)).length, ok);      // 回報成功的一定都在
+  assert.equal(ok, 5);
+});
+
+test('過期的登入會失效', async () => {
+  const u = await t.login('U-exp', 'e');
+  const q = await t.db.collection('clawSessions').where('userId', '==', 'U-exp').get();
+  await q.docs[0].ref.update({ expiresAt: new Date(Date.now() - 1000) });
+  assert.equal((await u.call('GET', '/me')).status, 401);
 });

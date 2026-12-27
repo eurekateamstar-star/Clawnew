@@ -233,6 +233,18 @@
         .st-up { display: flex; flex-direction: column; gap: 8px; max-height: 27vh; overflow-y: auto; }
         .qpanel .st-tog { flex: 0 0 76px; border-radius: 14px; background: #20249A; color: #FFF; font-size: 17px; font-weight: 700; }
         .qpanel .st-tog.keep { background: #DDF1E9; color: #155C46; }
+        #hi-pop { display: none; position: fixed; left: 0; right: 0; top: var(--vt, 0px); height: var(--vh, 100%); z-index: 41000; background: rgba(41,37,36,0.55); justify-content: center; align-items: flex-start; }
+        #hi-panel { max-height: calc(100% - 20px - env(safe-area-inset-bottom)); user-select: text; -webkit-user-select: text; }
+        .hi-t { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .hi-t div { background: #F5F7FE; border-radius: 14px; padding: 7px 10px; } .hi-t small { display: block; font-size: 14px; font-weight: 700; color: #4A4F85; } .hi-t b { font: 800 21px/26px RoundNum, sans-serif; color: #171A4D; }
+        .hi-bar { flex: none; height: 10px; border-radius: 5px; background: #DFE5FB; overflow: hidden; } .hi-bar i { display: block; height: 100%; border-radius: 5px; background: #1C7358; }
+        .hi-l { min-height: 120px; overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 10px; }
+        .hi-l > * { flex: none; }
+        .hi-b { background: #F5F7FE; border-radius: 16px; padding: 10px 12px 4px; }
+        .hi-h { display: flex; align-items: baseline; gap: 8px; } .hi-h b { font: 400 20px Huninn, "PingFang TC", sans-serif; color: #171A4D; } .hi-h span { flex: 1; font-size: 14px; font-weight: 700; color: #4A4F85; } .hi-h em { font: 800 17px sans-serif; }
+        .hi-s { font-size: 15px; font-weight: 700; line-height: 22px; color: #4A4F85; padding: 2px 0 6px; }
+        .hi-v { display: grid; grid-template-columns: 1fr auto 58px 56px; align-items: center; gap: 6px; min-height: 46px; border-top: 1px solid #DFE5FB; font-size: 15px; font-weight: 700; color: #4A4F85; } .hi-v b { font: 800 19px RoundNum, sans-serif; color: #171A4D; } .hi-v span:nth-child(3) { text-align: right; }
+        .qpanel .hi-v button { height: 36px; border-radius: 11px; background: #FCE1E9; color: #B81F4E; font-size: 14px; font-weight: 700; }
         #st-pop { display: none; position: fixed; left: 0; right: 0; top: var(--vt, 0px); height: var(--vh, 100%); z-index: 41000; background: rgba(41,37,36,0.55); justify-content: center; align-items: flex-start; overflow-y: auto; }
         #st-flash { position: fixed; left: 14px; right: 14px; bottom: 96px; z-index: 9000; max-width: 452px; margin: 0 auto; pointer-events: none; }
         .st-head { display: flex; align-items: center; justify-content: space-between; padding: 6px 14px 8px; font: 400 23px Huninn, "PingFang TC", sans-serif; color: #171A4D; }
@@ -584,7 +596,7 @@
                <div class="hero-stats-grid" id="single-machine-stats">
     <div class="h-stat-item"><div class="label">總收幣</div><div class="val text-green clickable-value" id="dash-income" onclick="showDetail('income')">0</div></div>
     <div class="h-stat-item"><div class="label">大獎成本</div><div class="val text-red clickable-value" id="dash-used-prize" onclick="showDetail('cost')">0</div></div>
-    <div class="h-stat-item"><div class="label">場租支出</div><div class="val text-red" id="dash-rent-exp">0</div></div>
+    <div class="h-stat-item" style="display:none;"><div class="label">場租支出</div><div class="val text-red" id="dash-rent-exp">0</div></div>
     <div class="h-stat-item"><div class="label">其他支出</div><div class="val text-red clickable-value" id="dash-oper-exp" onclick="showDetail('expense')">0</div></div>
 </div>
             </div>
@@ -714,7 +726,7 @@
             <div id="scr-machine-grid" class="ma-grid"></div>
             <div id="st-log"></div>
             <div style="display:flex; gap:12px; padding:0 14px 20px;">
-                <button class="more-btn" onclick="switchPage('rent', document.getElementById('nav-scratch'))">記房租、支出</button>
+                <button class="more-btn" onclick="switchPage('rent', document.getElementById('nav-scratch'))">記支出</button>
             </div>
             <div id="scr-sheet-overlay" class="modal-overlay" style="display:none; z-index:20000; align-items:flex-end;" onclick="if(event.target===this)closeScratchSheet()">
                 <div class="bottom-sheet" style="height:90vh; padding:0;">
@@ -744,17 +756,9 @@
             <div class="section-header">💸 紀錄支出</div>
             <div class="form-list">
                 <div class="form-row"><div class="row-content"><label>日期</label><input type="date" id="rnt-date"></div></div>
-                <div class="form-row">
-                    <div class="row-content">
-                        <label>支出類別</label>
-                        <select id="rnt-category" style="width:100%; border:none; outline:none; font-size:20px; font-weight:900; color:#171A4D; background:transparent; appearance:none;">
-                            <option value="rent">🏠 場租</option>
-                            <option value="expense">💸 其他支出</option>
-                        </select>
-                    </div>
-                </div>
+                <input type="hidden" id="rnt-category" value="expense">
                 <div class="form-row"><div class="row-content"><label>金額 ($)</label><input type="number" id="rnt-amount" inputmode="numeric" placeholder="0"></div></div>
-                <div class="form-row"><div class="row-content"><label>說明</label><input type="text" id="rnt-desc" placeholder="例：8月台租、買抹布"></div></div>
+                <div class="form-row"><div class="row-content"><label>說明</label><input type="text" id="rnt-desc" placeholder="例：買抹布、電費"></div></div>
             </div>
             <button class="btn-submit" style="background:#444;box-shadow:0 8px 0 #000;" onclick="submitRent()">紀錄支出</button>
         </div>
@@ -1122,110 +1126,48 @@ document.getElementById('history-date-picker').value = viewDate;
 
 
 // ── ★ 究極完全體：戰情儀表板 ──
-window.showMachineCurrentStatus = (mId) => {
-    const mObj = machineList.find(m => m.id === mId);
-    if (!mObj) return;
-
-    const recs = globalRecords.filter(r => r.machineId === mId || (!r.machineId && mId === machineList[0].id));
-    const segments = buildSegments(recs);
-    const curSeg = segments.find(s => s.isCurrent) || segments[segments.length-1];
-
-    if (!curSeg) {
-        return appAlert(`<div style="font-weight:900; color:#171A4D;">${mObj.icon} ${mObj.name} 尚無任何資料</div>`);
-    }
-
-    const st = segStats(curSeg, recs, inventory);
-    const prizeNames = curSeg.prizeNames.length > 0 ? curSeg.prizeNames.join('、') : '尚未設定';
-
-    // ★ St4：一句話總結 + 本檔進度路線（開始 → 回本 → 現在 → 滿台）
-    const diff = st.cost - st.inc;
-    const maxHoles = mObj.totalHoles || 0;
-    const guaranteedProfit = (maxHoles * st.avg) - st.cost;
-    const fmtM = v => (v < 0 ? '−$' : '$') + Math.abs(v).toLocaleString();
-    const imgP = (curSeg.prizeIds || []).map(id => inventory.find(p => p.id === id)).find(p => p && p.img);
-    const photo = imgP ? `<img src="${timg(imgP.img)}" alt="" style="width:52px; height:52px; border-radius:14px; object-fit:cover; flex-shrink:0;">`
-                       : `<div style="width:52px; height:52px; border-radius:14px; background:#DFE5FB; display:flex; align-items:center; justify-content:center; font-size:24px; flex-shrink:0;">${mObj.icon || '🎁'}</div>`;
-
-    // 客群／熱度
-    let chips = '', playerWord = '', heatWord = '';
-    const dailyPace = st.days > 0 ? Math.round(st.inc / st.days) : 0;
-    if (st.holes > 0 && st.days > 0) {
-        let pT, pC, pI, pBg;
-        if (st.avg < 25) { pT = '職業高手 / 防禦崩壞'; pC = '#C9285A'; pBg = '#FDEBF0'; pI = '⚠️'; playerWord = '偏低，可能被高手打'; }
-        else if (st.avg <= 45) { pT = '一般散客 / 穩定輸出'; pC = '#1C7358'; pBg = '#ECFDF5'; pI = '👥'; playerWord = '很穩'; }
-        else { pT = '死力客 / 難度偏高'; pC = '#B45309'; pBg = '#FFFBEB'; pI = '💸'; playerWord = '偏高，難度較硬'; }
-        let hT, hC, hI, hBg;
-        if (dailyPace < 80) { hT = '嚴重冰凍'; hC = '#2563EB'; hBg = '#EFF6FF'; hI = '🧊'; heatWord = '很冷清'; }
-        else if (dailyPace <= 300) { hT = '常溫狀態'; hC = '#3A42B8'; hBg = '#F5F3FF'; hI = '☕'; heatWord = '正常營業'; }
-        else { hT = '瘋狂發爐'; hC = '#C9285A'; hBg = '#FDEBF0'; hI = '🔥'; heatWord = '人氣很旺'; }
-        chips = `<div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:12px;">
-            <span style="padding:5px 10px; border-radius:12px; background:${pBg}; color:${pC}; font-size:12px; font-weight:900;">${pI} ${pT}</span>
-            <span style="padding:5px 10px; border-radius:12px; background:${hBg}; color:${hC}; font-size:12px; font-weight:900;">${hI} 日收 $${dailyPace} ${hT}</span>
-        </div>`;
-    }
-    const subLine = (st.holes > 0 && st.days > 0) ? `每洞 $${st.avg} ${playerWord}，一天收 $${dailyPace}，${heatWord}。` : '還沒有巡台資料，打幾洞後就會有預估。';
-
-    // 一句話總結
-    let sumBg, sumC, sumTxt;
-    if (st.cost === 0) { sumBg = '#F1F3FA'; sumC = '#3A3F78'; sumTxt = '⚙️ 還沒設定大獎成本，先到庫存設定才能算回本。'; }
-    else if (diff <= 0) { sumBg = '#ECFDF5'; sumC = '#065F46'; sumTxt = `🎉 已經回本，現在淨賺 <span style="font-size:20px;">$${Math.abs(diff).toLocaleString()}</span>。`; }
-    else {
-        const more = st.avg > 0 ? `，照目前每洞大約再 <span style="font-size:18px;">${Math.ceil(diff / st.avg)}</span> 洞` : '';
-        sumBg = '#FDEBF0'; sumC = '#8F173C'; sumTxt = `📉 還差 <span style="font-size:20px;">$${diff.toLocaleString()}</span> 回本${more}。`;
-    }
-    const summary = `<div style="background:${sumBg}; border-radius:16px; padding:12px 14px; font-size:15px; font-weight:900; color:${sumC}; line-height:1.5; margin-top:12px;">${sumTxt}<br><span style="font-size:12px; font-weight:800; opacity:0.85;">${subLine}</span></div>`;
-
-    // 進度路線
-    const beHoles = (st.cost > 0 && st.avg > 0) ? Math.ceil(st.cost / st.avg) : null;
-    const scale = maxHoles > 0 ? maxHoles : Math.max(beHoles || 0, st.holes, 1);
-    const P = h => Math.min(100, Math.max(0, h / scale * 100));
-    const curP = P(st.holes);
-    const dot = (pct, size, bg) => `<div style="position:absolute; left:${pct}%; top:50%; transform:translate(-50%,-50%); width:${size}px; height:${size}px; border-radius:50%; background:${bg}; border:3px solid #FFF; box-shadow:0 1px 3px rgba(0,0,0,0.25);"></div>`;
-    const lab = (pct, above, color, html) => {
-        const tx = pct < 12 ? 0 : (pct > 88 ? 100 : 50);
-        return `<div style="position:absolute; left:${pct}%; ${above ? 'bottom:16px' : 'top:16px'}; transform:translateX(-${tx}%); text-align:${tx === 0 ? 'left' : tx === 100 ? 'right' : 'center'}; white-space:nowrap; font-size:10px; font-weight:800; color:${color}; line-height:1.3;">${html}</div>`;
-    };
-    let marks = '';
-    if (curP >= 15) marks += dot(0, 14, '#AEB9EC') + lab(0, true, '#2F3470', '開始<br>$0');
-    if (beHoles && beHoles <= scale) marks += dot(P(beHoles), 16, '#2563EB') + lab(P(beHoles), false, '#2563EB', `回本<br>第 ${beHoles} 洞`);
-    if (maxHoles > 0) marks += dot(100, 14, '#4A4F85') + lab(100, curP < 75, '#3A3F78', `滿台 ${maxHoles} 洞<br>約 ${fmtM(guaranteedProfit)}`);
-    marks += dot(curP, 22, diff <= 0 ? '#1C7358' : '#20249A') + lab(curP, true, diff <= 0 ? '#1C7358' : '#14176B', `<b style="font-size:12px;">現在 ${st.holes} 洞</b><br>${st.cost > 0 ? (diff <= 0 ? '+' : '') + fmtM(-diff) : ''}`);
-    const pathHtml = `<div style="margin-top:14px;">
-        <div style="font-size:12px; font-weight:900; color:#171A4D; margin-bottom:46px;">🛣️ 這檔走到哪${maxHoles > 0 ? '' : '<span style="font-size:10px; color:#6B7099;">（沒填總洞數，只畫到回本）</span>'}</div>
-        <div style="position:relative; height:10px; border-radius:5px; background:#F1F3FA; margin:0 8px;">
-            <div style="width:${curP}%; height:100%; border-radius:5px; background:linear-gradient(90deg,#AEB9EC,${diff <= 0 ? '#1C7358' : '#20249A'});"></div>
-            ${marks}
-        </div>
-        <div style="height:40px;"></div>
+// 點機台：這板現在怎麼樣＋每一板、每一次巡台的歷史紀錄
+window._hi = { id: null, max: 3 };
+window.showMachineCurrentStatus = mId => {
+    window._hi = { id: mId, max: 3 };
+    if (!document.getElementById('hi-pop')) document.body.insertAdjacentHTML('beforeend', '<div id="hi-pop" onclick="if (event.target === this) hiClose()"><div class="qpanel" id="hi-panel"></div></div>');
+    document.getElementById('hi-pop').style.display = 'flex'; hiRender();
+};
+window.hiClose = () => { window._hi.id = null; const p = document.getElementById('hi-pop'); if (p) p.style.display = 'none'; };
+window.hiRender = () => {
+    const m = machineList.find(x => x.id === window._hi.id); if (!m) return;
+    const recs = (window._allRecords || []).filter(x => (x.machineId || machineList[0].id) === m.id), goods = window._allRecords.filter(x => x.isPrize);
+    const day = d => (d || '').slice(5).replace('-', '/');
+    const boards = buildSegments(recs).map(g => {
+        const st = segStats(g, recs, goods), inside = recs.filter(x => x.timestamp >= g.startTs && x.timestamp < g.endTs), visits = {};
+        inside.forEach(x => {
+            if (x.type !== 'income' && x.type !== 'scratch_normal') return;
+            const v = visits[x.patrolId || 't' + Math.floor(x.timestamp / 3000)] ??= { ids: [], inc: 0, holes: 0, ts: 0, date: x.date };
+            v.ids.push(x.id); v.inc += x.type === 'income' ? x.amount || 0 : 0; v.holes += x.type === 'scratch_normal' ? x.holes || 0 : 0; v.ts = Math.max(v.ts, x.timestamp);
+        });
+        const ids = g.isCurrent ? g.prizeIds : g.wonPrizeIds, names = (ids || []).map(id => goods.find(x => x.id === id)?.desc).filter(Boolean);
+        return { g, st, names, visits: Object.values(visits).sort((a, b) => b.ts - a.ts), reset: g.isCurrent ? null : recs.find(x => x.type === 'scratch_reset' && Math.abs(x.timestamp - g.endTs) < 5000) };
+    }).filter(b => b.g.isCurrent || b.visits.length || b.names.length).map((b, i) => ({ ...b, no: i + 1 })).reverse();
+    const now = boards[0], st = now.st, up = now.names.length, total = m.totalHoles || 0, left = Math.max(0, total - st.holes), est = st.inc - st.cost;
+    const say = !up ? '台上還沒有獎' : !st.inc ? '已上獎，還沒收幣' : est >= 0 ? `已經回本，現在賺 ${qeFmt(est)}` : `還差 ${qeFmt(-est)} 回本${st.avg ? `，大約再 ${Math.ceil(-est / st.avg)} 洞` : ''}`;
+    const good = !up || !st.inc || est >= 0;
+    const card = b => `<div class="hi-b">
+        <div class="hi-h"><b>${b.g.isCurrent ? '這一板' : `第 ${b.no} 板`}</b><span>${b.visits.length ? day(b.visits[b.visits.length - 1].date) + (b.g.isCurrent ? ' 開始' : ' ～ ' + day(b.reset?.date || b.visits[0].date)) : ''}</span>${b.g.isCurrent ? '' : `<em style="color:${b.st.profit >= 0 ? '#1C7358' : '#B81F4E'};">${b.st.profit >= 0 ? '賺' : '賠'} ${qeFmt(Math.abs(b.st.profit))}</em>`}</div>
+        <div class="hi-s">收 ${qeFmt(b.st.inc)} · ${b.st.holes} 洞 · 均出 $${b.st.avg}${b.st.cost ? ` · 獎 ${qeFmt(b.st.cost)}` : ''}${b.names.length ? `<br>獎：${escAttr(b.names.join('、'))}` : ''}${b.reset ? stLogCnt(b.reset) : ''}</div>
+        ${b.visits.map(v => `<div class="hi-v"><span>${day(v.date)} ${qeTime(v.ts)}</span><b>+${qeFmt(v.inc)}</b><span>${v.holes} 洞</span>${b.g.isCurrent ? `<button type="button" onclick="hiDel('${v.ids.join(',')}')">刪除</button>` : '<i></i>'}</div>`).join('') || '<div class="hi-s">還沒有巡台紀錄</div>'}
     </div>`;
-
-    // 兩格數字
-    const remain = Math.max(0, maxHoles - st.holes);
-    const box1 = maxHoles > 0
-        ? `<div style="font-size:11px; font-weight:800; color:#2F3470;">剩餘 · 下一抽勝率</div><div style="font-size:18px; font-weight:900; color:#C9285A;">${remain} 洞 · ${remain > 0 ? (100 / remain).toFixed(1) : 100}%</div>`
-        : `<div style="font-size:11px; font-weight:800; color:#2F3470;">累計洞數 · 天數</div><div style="font-size:18px; font-weight:900; color:#171A4D;">${st.holes} 洞 · ${st.days} 天</div>`;
-    const boxes = `<div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-        <div style="background:#F5F7FE; border-radius:14px; padding:10px 12px;">${box1}</div>
-        <div style="background:#F5F7FE; border-radius:14px; padding:10px 12px;"><div style="font-size:11px; font-weight:800; color:#2F3470;">收幣 · 每洞</div><div style="font-size:18px; font-weight:900; color:#1C1917;">$${st.inc.toLocaleString()} · $${st.avg}</div></div>
-    </div>`;
-
-    const html = `
-        <div style="text-align:left;">
-            <div style="display:flex; align-items:center; gap:10px;">
-                ${photo}
-                <div style="flex:1; min-width:0;">
-                    <div style="font-size:18px; font-weight:900; color:#171A4D; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${mObj.name} · ${prizeNames}</div>
-                    <div style="font-size:12px; font-weight:800; color:#2F3470;">大獎 $${st.cost.toLocaleString()} · 第 ${st.days} 天</div>
-                </div>
-            </div>
-            ${summary}
-            ${pathHtml}
-            ${boxes}
-            ${chips}
-        </div>
-    `;
-
-    appAlert(html);
+    document.getElementById('hi-panel').innerHTML = `
+        <div class="qp-head">${maPic(m.id)}<div class="qp-name">${m.name}<small>${up ? '獎：' + escAttr(now.names.join('、')) : '還沒上獎'}</small></div>
+            <button type="button" class="set-x" onclick="hiClose()" aria-label="關閉"><i class="fa-solid fa-xmark"></i></button></div>
+        <div class="qp-msg" style="background:${good ? '#ECFDF5' : '#FCE1E9'}; color:${good ? '#1C7358' : '#B81F4E'};">${say}</div>
+        <div class="hi-t"><div><small>這板收幣</small><b>${qeFmt(st.inc)}</b></div><div><small>均出</small><b>$${st.avg}</b></div><div><small>${total ? '剩幾洞' : '已打'}</small><b>${total ? left : st.holes}</b></div></div>
+        ${total ? `<div class="hi-bar"><i style="width:${Math.min(100, st.holes / total * 100)}%;"></i></div>` : ''}
+        <div class="st-cap">歷史紀錄</div>
+        <div class="hi-l">${boards.slice(0, window._hi.max).map(card).join('')}${boards.length > window._hi.max ? '<button type="button" class="qp-add" onclick="_hi.max += 10; hiRender()">看更早的</button>' : ''}</div>`;
+};
+window.hiDel = async ids => {
+    if (!(await appConfirm('要刪除這次巡台嗎？<br>收幣和洞數會一起扣掉，不能復原。'))) return;
+    const w = writeBatch(); ids.split(',').forEach(id => w.delete(id)); await w.commit(); await loadDashboard(); hiRender();
 };
 
 // ── 明細彈窗邏輯 ──
@@ -1676,10 +1618,10 @@ window.showDetail = (type, targetId) => {
                     <span style="color:#6B7099;">大獎成本</span>
                     <span class="text-red">-$${d.cost.toLocaleString()}</span>
                 </div>
-                <div class="month-stat-row">
+                ${d.rent ? `<div class="month-stat-row">
                     <span style="color:#6B7099;">場租支出</span>
                     <span class="text-red">-$${d.rent.toLocaleString()}</span>
-                </div>
+                </div>` : ''}
                 <div class="month-stat-row">
                     <span style="color:#6B7099;">其他支出</span>
                     <span class="text-red">-$${d.exp.toLocaleString()}</span>
@@ -2276,7 +2218,7 @@ function renderAnalyticsChart() {
             ${makeCard('業外賣出', dCur.sellInc, dPrev.sellInc, false, '🤝', '#F59E0B')}
             <div style="font-size:16px; font-weight:900; color:#171A4D; margin-bottom:10px; padding-left:5px; margin-top:20px;">🔴 支出分析</div>
             ${makeCard('大獎成本', dCur.cost, dPrev.cost, true, '🎁', '#C9285A')}
-            ${makeCard('場租支出', dCur.rent, dPrev.rent, true, '🏠', '#C9285A')}
+            ${dCur.rent || dPrev.rent ? makeCard('場租支出', dCur.rent, dPrev.rent, true, '🏠', '#C9285A') : ''}
             ${makeCard('其他雜支', dCur.exp, dPrev.exp, true, '💸', '#C9285A')}
         `;
 
@@ -3032,6 +2974,7 @@ window.switchPage = (id, el) => {
     document.getElementById('app-container').dataset.page = id;
     document.querySelector('.content-area').scrollTop = 0;
     if (id === 'home') { currentMachineId = 'ALL'; renderMachineSelector(); }
+    if (id === 'rent' && currentMachineId === 'ALL') { currentMachineId = getActiveMachines()[0].id; renderMachineSelector(); if (window.renderMachineSwitchBtn) renderMachineSwitchBtn(); }
     if (window.closeScratchSheet) window.closeScratchSheet();
     document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
     document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
@@ -4191,7 +4134,7 @@ function renderStructureCard(title, colorBorder, totalInc, totalSellInc, totalRe
         ${structureBar('業外賣出', Math.max(0,totalSellInc), totalRevenue, '#F59E0B')}
         <div style="font-size:12px; color:#8F173C; font-weight:900; margin:12px 0 8px;">💸 支出去向 (共 $${totalOutflow.toLocaleString()})</div>
         ${structureBar('大獎成本', totalCost, totalOutflow, '#C9285A')}
-        ${structureBar('場租支出', totalRent, totalOutflow, '#20249A')}
+        ${totalRent ? structureBar('場租支出', totalRent, totalOutflow, '#20249A') : ''}
         ${structureBar('其他雜支', totalExp, totalOutflow, '#A855F7')}
         <div style="margin-top:10px; padding-top:10px; border-top:2px dashed ${colorBorder}; display:flex; justify-content:space-between; align-items:center;">
             <span style="font-size:13px; font-weight:900; color:#312E81;">淨利</span>
@@ -4970,55 +4913,6 @@ async function loadDashboard() {
             let todayObj = new Date();
             let currentDay = todayObj.getDate();
 
-            let perMachineRentHtml = '';
-            getMachinesForMonth(dashboardMonth).forEach(m => {
-                let mRent = stats[m.id].rent;
-                // ★ Bug修正：原本只扣已結算檔次成本(stats[m.id].cost)，沒扣目前台上進行中、尚未換檔的大獎成本，
-                // 導致房租解鎖進度被高估。這裡加上 mActiveCost（目前在這台機台上的庫存大獎成本）一起扣除。
-                let mActiveCost = 0;
-                allInv.forEach(p => {
-                    if (globalActivePrizes[p.id] === m.id) mActiveCost += (p.amount || 0);
-                });
-                if (mRent > 0) {
-                    let mGross = stats[m.id].inc - stats[m.id].cost - mActiveCost;
-                    let mRentPct = Math.max(0, Math.min(100, (mGross / mRent) * 100));
-                    let mRentDone = mGross >= mRent;
-                    let barColor = mRentDone ? '#1C7358' : '#F59E0B';
-
-                    let dailyPace = mGross / currentDay;
-                    let estDay = dailyPace > 0 ? Math.ceil(mRent / dailyPace) : 999;
-                    let estText = '';
-
-                    if (mRentDone) {
-                        estText = `🎉 已解鎖 <span style="font-size:10px;color:#64709A;">(約第 ${estDay} 天達標)</span>`;
-                    } else {
-                        if (estDay <= 31) {
-                            estText = `還差 $${(mRent - mGross).toLocaleString()} <span style="font-size:10px;color:#64709A;">(估第 ${estDay} 天過)</span>`;
-                        } else {
-                            estText = `還差 $${(mRent - mGross).toLocaleString()} <span style="font-size:10px;color:#C9285A;">(本月恐難達標)</span>`;
-                        }
-                    }
-
-                    perMachineRentHtml += `
-                        <div style="margin-bottom:10px;">
-                            <div style="display:flex; justify-content:space-between; font-size:11px; font-weight:900; color:#475569; margin-bottom:4px;">
-                                <span>${m.icon} ${m.name} <span style="color:#64709A;">(租金 $${mRent.toLocaleString()})</span></span>
-                                <span style="color:${barColor};">${estText}</span>
-                            </div>
-                            <div style="width:100%; height:6px; background:#F1F5F9; border-radius:3px; overflow:hidden;">
-                                <div style="width:${mRentPct}%; height:100%; background:${barColor}; border-radius:3px; transition:width 0.5s ease;"></div>
-                            </div>
-                        </div>
-                    `;
-                } else {
-                    perMachineRentHtml += `
-                        <div style="margin-bottom:10px; display:flex; justify-content:space-between; font-size:11px; font-weight:900; color:#64709A;">
-                            <span>${m.icon} ${m.name}</span>
-                            <span>無設定場租</span>
-                        </div>
-                    `;
-                }
-            });
 
             let perMachineStatusHtml = '';
             const opsCards = [];
@@ -5254,12 +5148,6 @@ async function loadDashboard() {
                         <i class="fa-solid fa-chart-pie" style="margin-right:8px; color:#64748B;"></i> 企業級戰情中心
                     </div>
                     
-                    <!-- 各台房租進度 -->
-                    <div style="background:white; border-radius:12px; padding:12px; border:1px solid #E2E8F0; margin-bottom:12px;">
-                        <div style="font-size:12px; font-weight:900; color:#475569; margin-bottom:10px; border-bottom:1px solid #F1F5F9; padding-bottom:5px;">🏠 各台房租解鎖進度</div>
-                        ${perMachineRentHtml}
-                    </div>
-
                     <!-- 各台營運狀況比較 -->
                     <div style="background:white; border-radius:12px; padding:12px; border:1px solid #E2E8F0; margin-bottom:12px;">
                         <div style="font-size:12px; font-weight:900; color:#475569; margin-bottom:8px; border-bottom:1px solid #F1F5F9; padding-bottom:5px;">📊 各台營運狀況比較</div>

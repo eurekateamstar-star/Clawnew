@@ -181,8 +181,8 @@
         #qe-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: clamp(92px, calc((100dvh - 147px) / 4), 138px); gap: 8px; margin-top: 8px; }
         .ma.patrolled { background: #E6F5EE; box-shadow: 0 2px 0 #B7DDCC; } .ma.on { outline: 3px solid #20249A; outline-offset: -3px; }
         .ma span.ma-chip { line-height: 30px; }
-        /* 巡台輸入：用自己的數字鍵盤，不叫出手機鍵盤，整頁一次看完 */
-        #qe-panel { box-sizing: border-box; width: 100%; max-width: 480px; height: 100%; max-height: 860px; background: #FFF; padding: 10px 12px max(10px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 8px; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+        /* 巡台輸入：小卡片；點欄位才浮出自己的數字鍵盤（不叫出手機鍵盤） */
+        #qe-panel { box-sizing: border-box; width: calc(100% - 20px); max-width: 440px; margin: 10px auto; border-radius: 24px; box-shadow: 0 12px 30px rgba(0,0,0,0.25); background: #FFF; padding: 12px; display: flex; flex-direction: column; gap: 8px; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
         #qe-panel button { font-family: inherit; border: 0; cursor: pointer; touch-action: manipulation; }
         .qp-head { display: flex; align-items: center; gap: 10px; }
         .qp-head img { width: 46px; height: 46px; border-radius: 12px; object-fit: cover; }
@@ -202,10 +202,13 @@
         #qe-panel .qp-seg button.on { background: #20249A; color: #FFF; }
         #qe-hint { text-align: center; font-size: 15px; font-weight: 700; color: #2F3470; min-height: 20px; margin: -2px 0; }
         #qe-msg { text-align: center; font-size: 16px; font-weight: 800; border-radius: 12px; padding: 8px 10px; }
-        .qp-keys { flex: 1; min-height: 150px; max-height: 400px; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(4, 1fr); gap: 7px; }
-        #qe-panel .qp-keys button { border-radius: 14px; background: #EDF1FC; color: #171A4D; font: 800 28px RoundNum, sans-serif; box-shadow: 0 2px 0 #CBD4F3; }
-        #qe-panel .qp-keys button.fn { background: #DFE5FB; color: #20249A; font: 700 18px Huninn, "PingFang TC", sans-serif; }
-        #qe-panel .qp-keys button:active { background: #CBD4F3; }
+        #qe-pad { display: none; position: absolute; left: 50%; bottom: max(10px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 2; width: min(330px, calc(100% - 28px)); box-sizing: border-box; padding: 10px; border-radius: 22px; background: #FFF; border: 3px solid #20249A; box-shadow: 0 10px 34px rgba(23,26,77,0.45); grid-template-columns: repeat(4, 1fr); grid-auto-rows: 48px; gap: 7px; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+        #qe-pad.show { display: grid; animation: padUp 0.16s ease-out; }
+        @keyframes padUp { from { opacity: 0; transform: translate(-50%, 24px); } }
+        #qe-pad button { border: 0; cursor: pointer; touch-action: manipulation; border-radius: 13px; background: #EDF1FC; color: #171A4D; font: 800 25px RoundNum, sans-serif; padding: 0; }
+        #qe-pad button.fn { background: #DFE5FB; color: #20249A; font: 700 16px Huninn, "PingFang TC", sans-serif; }
+        #qe-pad button.ok { grid-column: span 2; background: #1C7358; color: #FFF; font: 700 19px Huninn, "PingFang TC", sans-serif; }
+        #qe-pad button:active { filter: brightness(0.88); }
         #qe-panel #qe-submit { flex: 0 0 56px; border-radius: 16px; color: #FFF; font-size: 21px; font-weight: 800; margin-bottom: 5px; }
         #page-inventory, #page-rent { zoom: 1.12; }
         .mc { background: #F5F7FE; border: 2px solid #CBD4F3; border-radius: 22px; padding: 16px 14px; margin-top: 12px; cursor: pointer; }
@@ -5758,8 +5761,9 @@ window.openQuickEntry = () => {
                 <div id="qe-cards"></div>
             </div>
         </div>
-        <div id="qe-pop" onclick="if (event.target === this) qeClose()" style="display:none; position:fixed; inset:0; z-index:40001; background:rgba(41,37,36,0.55); justify-content:center; align-items:flex-end; box-sizing:border-box;">
+        <div id="qe-pop" onclick="qeOutside(event)" style="display:none; position:fixed; inset:0; z-index:40001; background:rgba(41,37,36,0.55); justify-content:center; align-items:flex-start; box-sizing:border-box;">
             <div id="qe-panel"></div>
+            <div id="qe-pad"></div>
         </div>
     </div>`);
     qeRenderCards(); qeRenderPanel();
@@ -5769,9 +5773,9 @@ window.qeSetDate = v => { window._qe.date = v || qeLocalDate(); qeRenderCards();
 // ★ 點機台卡 → 跳出輸入彈窗；送出或點外面就關掉
 window.qePick = id => {
     window._qe.sel = id; window._qe.flash = ''; window._qe.open = true;
-    qeRenderCards(); qeRenderPanel(); qeField('inc');
+    window._qe.f = null; qeRenderCards(); qeRenderPanel();
 };
-window.qeClose = () => { window._qe.open = false; qeRenderPanel(); };
+window.qeClose = () => { window._qe.open = false; window._qe.f = null; qeRenderPanel(); };
 
 window.qeRenderCards = () => {
     const ms = getActiveMachines(), date = window._qe.date;
@@ -5806,7 +5810,7 @@ window.qeRenderPanel = () => {
     const av = (window._machineAvatars || {})[m.id];
     const hb = qeHoleBase(m);
     const hm = hb.total > 0 ? window._qe.hm : 'done';
-    const f = window._qe.f || 'inc', key = k => `<button type="button" onclick="qeKey('${k}')">${k}</button>`;
+    const f = window._qe.f, key = k => `<button type="button" onclick="qeKey('${k}')">${k}</button>`;
     document.getElementById('qe-panel').innerHTML = `
         <div class="qp-head">
             ${av ? `<img src="${timg(av)}" alt="">` : ''}
@@ -5825,26 +5829,32 @@ window.qeRenderPanel = () => {
         </div>
         <div id="qe-hint"></div>
         <div id="qe-msg"></div>
-        <div class="qp-keys">
-            ${key(1)}${key(2)}${key(3)}<button type="button" class="fn" onclick="qeKey('del')" aria-label="刪除一個數字"><i class="fa-solid fa-delete-left"></i></button>
-            ${key(4)}${key(5)}${key(6)}<button type="button" class="fn" onclick="qeKey('clear')">清除</button>
-            ${key(7)}${key(8)}${key(9)}<button type="button" class="fn" id="qe-next" style="grid-row: span 2;" onclick="qeKey('next')"></button>
-            <button type="button" style="grid-column: span 2;" onclick="qeKey('0')">0</button>${key('00')}
-        </div>
         <button type="button" id="qe-submit" onclick="qeSubmit()"></button>`;
+    document.getElementById('qe-pad').innerHTML = `
+        ${key(1)}${key(2)}${key(3)}<button type="button" class="fn" onclick="qeKey('del')" aria-label="刪除一個數字"><i class="fa-solid fa-delete-left"></i></button>
+        ${key(4)}${key(5)}${key(6)}<button type="button" class="fn" onclick="qeKey('clear')">清除</button>
+        ${key(7)}${key(8)}${key(9)}<button type="button" class="fn" id="qe-next" onclick="qeKey('next')"></button>
+        ${key(0)}${key('00')}<button type="button" class="ok" onclick="qeField(null)">完成</button>`;
     qeField(f);
     qeCheck();
 };
 
-// ★ 自己的數字鍵盤：選欄位 → 按數字。剛選到欄位時，第一個數字會蓋掉原本的
+// 點外面：鍵盤開著就先收鍵盤，再點一次才關卡片
+window.qeOutside = e => {
+    if (e.target.closest('.qp-f, #qe-pad, button')) return;
+    if (window._qe.f) qeField(null); else if (e.target.id === 'qe-pop') qeClose();
+};
+// ★ 自己的數字鍵盤：點欄位才浮出來。剛選到欄位時，第一個數字會蓋掉原本的
 window.qeField = f => {
     window._qe.f = f; window._qe.fresh = true;
     for (const x of ['inc', 'holes']) document.getElementById('qp-' + x)?.classList.toggle('on', x === f);
-    const nx = document.getElementById('qe-next'); if (nx) nx.innerHTML = f === 'inc' ? '換<br>洞數' : '換<br>收幣';
+    const nx = document.getElementById('qe-next'); if (nx) nx.textContent = f === 'inc' ? '換洞數' : '換收幣';
+    document.getElementById('qe-pad')?.classList.toggle('show', !!f);
 };
 window.qeKey = k => {
     if (window._qe.saving) return;
-    const f = window._qe.f || 'inc', el = document.getElementById('qe-' + f);
+    if (!window._qe.f) qeField('inc');
+    const f = window._qe.f, el = document.getElementById('qe-' + f);
     if (k === 'next') return qeField(f === 'inc' ? 'holes' : 'inc');
     if (k === 'clear') el.value = '';
     else if (k === 'del') el.value = el.value.slice(0, -1);
@@ -5857,10 +5867,10 @@ document.addEventListener('keydown', e => {
     if (!window._qe.open || !document.getElementById('qe-inc') || document.getElementById('custom-modal-overlay').style.display === 'flex' || e.ctrlKey || e.metaKey) return;
     const k = /^\d$/.test(e.key) ? e.key : { Backspace: 'del', Delete: 'clear', Tab: 'next' }[e.key];
     if (k) { e.preventDefault(); qeKey(k); }
-    else if (e.key === 'Escape') qeClose();
+    else if (e.key === 'Escape') window._qe.f ? qeField(null) : qeClose();
 });
 
-window.qeStep = d => { const el = document.getElementById('qe-holes'); const cur = el.value === '' ? Number(el.placeholder) || 0 : Number(el.value) || 0; el.value = Math.max(0, cur + d); qeField('holes'); qeCheck(); };
+window.qeStep = d => { const el = document.getElementById('qe-holes'); const cur = el.value === '' ? Number(el.placeholder) || 0 : Number(el.value) || 0; el.value = Math.max(0, cur + d); window._qe.fresh = true; qeCheck(); };
 
 // ★ 洞數可以輸入「牆上還剩幾洞」，自動換算成累計洞數（總洞數 − 剩下，再加上這檔之前的累計）
 window._qe = window._qe || {};
@@ -5877,7 +5887,7 @@ function qeHoleBase(m) {
     return { total, segHoles, offset, left: Math.max(0, total - segHoles) };
 }
 window.qeHoleMode = md => { window._qe.hm = md; try { localStorage.setItem('qe_hm', md); } catch (e) {} 
-    const inc = document.getElementById('qe-inc').value; qeRenderPanel(); document.getElementById('qe-inc').value = inc; qeField('holes'); qeCheck(); };
+    const inc = document.getElementById('qe-inc').value; qeRenderPanel(); document.getElementById('qe-inc').value = inc; if (window._qe.f) qeField('holes'); qeCheck(); };
 // 把輸入框的數字換成「面板累計洞數」
 function qeHolesValue(m) {
     const el = document.getElementById('qe-holes'), hb = qeHoleBase(m), b = qeBase(m);
@@ -5939,7 +5949,7 @@ window.qeSubmit = async () => {
     const ops = [];
     if (e.dInc > 0) ops.push({ machineId: e.m.id, type: 'income', date, amount: e.dInc, desc: '快速巡台收幣', patrolId, timestamp: ts++ });
     if (e.dH > 0) ops.push({ machineId: e.m.id, type: 'scratch_normal', date, holes: e.dH, amount: 0, desc: `快速巡台累計 ${e.holes} 洞`, patrolId, timestamp: ts++ });
-    window._qe.saving = true; qeCheck();
+    window._qe.saving = true; qeField(null); qeCheck();
     try {
         const batch = writeBatch(); ops.forEach(batch.add); await batch.commit();
         await loadDashboard();

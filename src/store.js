@@ -111,7 +111,25 @@ export function createStore(db) {
 
     /* ── 機台設定 ── */
     machines: async uid => parse(await db.get(`${user(uid)}/settings/machines`), null),
-    saveMachines: (uid, data) => db.commit([db.set(`${user(uid)}/settings/machines`, { json: JSON.stringify(data) })]),
+    /** 機台照片和獎品照片共用同一份使用次數，換掉的照片沒有別處用到就刪除 */
+    saveMachines(uid, data) {
+      const path = `${user(uid)}/settings/machines`, metaPath = `${user(uid)}/settings/meta`;
+      const keys = d => (d?.list ?? []).filter(m => m.img).map(m => m.img.slice(12));
+      return db.transaction(async read => {
+        const [old, m] = await read([path, metaPath]);
+        const meta = parse(m, NEW_META), was = keys(parse(old, null)), now = keys(data), dropped = [];
+        const writes = [db.set(path, { json: JSON.stringify(data) })];
+        if (was.length || now.length) {
+          for (const k of now) {
+            if (!Object.hasOwn(meta.images, k)) throw new HttpError(400, '找不到這張照片，請重新上傳');
+            meta.images[k]++;
+          }
+          for (const k of was) if (Object.hasOwn(meta.images, k) && --meta.images[k] <= 0) { delete meta.images[k]; dropped.push(k); }
+          writes.push(db.set(metaPath, { json: JSON.stringify(meta) }), ...dropped.flatMap(k => [db.delete(`${user(uid)}/images/${k}`), db.delete(`${user(uid)}/photos/${k}`)]));
+        }
+        return { writes };
+      });
+    },
 
     /* ── 照片 ── */
     addImage(uid, mime, thumb, full) {

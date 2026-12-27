@@ -146,3 +146,17 @@ test('LIFF 登入：和一般 LINE 登入是同一個使用者，拒絕無效或
   }
   assert.equal((await post('liff-good', {})).status, 403);
 });
+
+test('機台照片：換掉就刪除，獎品還在用的留著', async () => {
+  const u = await t.login('U-mp', 'mp'), url = async () => (await (await upload(u, jpg(200), jpg(300))).json()).url;
+  const save = img => u.call('PUT', '/settings/machines', { list: [{ id: 'A', name: '甲', icon: '🎰', status: 'active', img }] });
+  const get = x => fetch(t.base + x, { headers: { cookie: u.sid } }).then(r => r.status);
+  const one = await url(), two = await url();
+  await batch(u, add(rec({ type: 'cost', isPrize: true, img: two })));
+  assert.equal((await save(one)).status, 204);
+  assert.equal((await save(two)).status, 204);
+  assert.deepEqual([await get(one), await get(two)], [404, 200]);
+  assert.equal((await save(undefined)).status, 204);
+  assert.equal(await get(two), 200);
+  assert.equal((await save('/api/images/00000000-0000-4000-8000-000000000000')).status, 400);
+});

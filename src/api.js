@@ -35,7 +35,8 @@ function machines(d) {
     && typeof shop === 'object' && Object.entries(shop).every(([k, v]) => ['name', 'branch'].includes(k) && str(20)(v)) && list(m => m && typeof m === 'object'
     && FIELDS.machineId(m.id) && str(50)(m.name) && str(20)(m.icon) && ['active', 'retired'].includes(m.status)
     && [m.createdDate, m.retiredDate].every(x => x == null || date(x)) && (m.totalHoles == null || (num(m.totalHoles) && m.totalHoles >= 0))
-    && Object.keys(m).every(k => ['id', 'name', 'icon', 'status', 'createdDate', 'retiredDate', 'totalHoles'].includes(k)), 300)(d.list)
+    && (m.img == null || FIELDS.img(m.img))
+    && Object.keys(m).every(k => ['id', 'name', 'icon', 'img', 'status', 'createdDate', 'retiredDate', 'totalHoles'].includes(k)), 300)(d.list)
     && d.list.length > 0 && new Set(d.list.map(m => m.id)).size === d.list.length;
   if (!ok) throw bad('機台設定不正確，至少要保留一台');
   return d;

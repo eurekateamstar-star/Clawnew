@@ -233,9 +233,15 @@
         .st-up { display: flex; flex-direction: column; gap: 8px; max-height: 27vh; overflow-y: auto; }
         .qpanel .st-tog { flex: 0 0 76px; border-radius: 14px; background: #20249A; color: #FFF; font-size: 17px; font-weight: 700; }
         .qpanel .st-tog.keep { background: #DDF1E9; color: #155C46; }
-        #hi-pop, #ex-pop { display: none; position: fixed; left: 0; right: 0; top: var(--vt, 0px); height: var(--vh, 100%); z-index: 41000; background: rgba(41,37,36,0.55); justify-content: center; align-items: flex-start; }
+        #hi-pop, #ex-pop, #sr-pop { display: none; position: fixed; left: 0; right: 0; top: var(--vt, 0px); height: var(--vh, 100%); z-index: 41000; background: rgba(41,37,36,0.55); justify-content: center; align-items: flex-start; }
         #ex-panel .hi-l { min-height: 0; }
-        #ex-panel, #hi-panel { max-height: calc(100% - 20px - env(safe-area-inset-bottom)); user-select: text; -webkit-user-select: text; }
+        .top-shop { cursor: pointer; } #shop-sub { display: flex; align-items: center; gap: 8px; white-space: nowrap; } #shop-sub b { display: inline-flex; align-items: center; gap: 6px; padding: 1px 10px; border-radius: 13px; background: #FFF; color: #20249A; font-weight: 400; line-height: 24px; box-shadow: 0 1px 4px rgba(32,36,154,0.18); } #shop-sub i { font: 900 13px 'Font Awesome 6 Free'; }
+        .set-head b small { display: block; font-size: 14px; line-height: 17px; color: #2B3070; }
+        .set-del { width: 100%; height: 48px; margin-top: 14px; border: 0; border-radius: 14px; background: #FCE1E9; color: #A81E48; font-size: 16px; font-weight: 800; }
+        .qpanel .sr-i { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 66px; padding: 8px 14px; border-radius: 18px; background: #F5F7FE; text-align: left; color: #171A4D; } .qpanel .sr-i.on { background: #EDF1FC; box-shadow: inset 0 0 0 3px #20249A; }
+        .sr-i span { flex: 1; min-width: 0; } .sr-i b { display: block; font: 400 20px/26px Huninn, "PingFang TC", sans-serif; } .sr-i small { font-size: 14px; font-weight: 700; color: #4A4F85; } .sr-i em { font: 800 19px RoundNum, Huninn, sans-serif; white-space: nowrap; }
+        .sr-l { min-height: 0; padding: 3px; margin: -3px; }
+        #ex-panel, #sr-panel, #hi-panel { max-height: calc(100% - 20px - env(safe-area-inset-bottom)); user-select: text; -webkit-user-select: text; }
         .hi-t { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
         .hi-t div { background: #F5F7FE; border-radius: 14px; padding: 7px 10px; } .hi-t small { display: block; font-size: 14px; font-weight: 700; color: #4A4F85; } .hi-t b { font: 800 21px/26px RoundNum, sans-serif; color: #171A4D; }
         .hi-bar { flex: none; height: 10px; border-radius: 5px; background: #DFE5FB; overflow: hidden; } .hi-bar i { display: block; height: 100%; border-radius: 5px; background: #1C7358; }
@@ -508,7 +514,7 @@
 <div id="app-container" data-page="home">
    <div class="top">
         <div class="avatar" role="button" aria-label="設定"><i class="fa-solid fa-gear"></i></div>
-        <div class="top-shop"><h1 id="shop-name"></h1><div id="shop-sub"></div></div>
+        <div class="top-shop" role="button" aria-label="換分店" onclick="srOpen()"><h1 id="shop-name"></h1><div id="shop-sub"></div></div>
         <div class="top-net" role="button" onclick="showDetail('profit')"><div id="top-net-label">淨利</div><b id="top-net">$0</b></div>
     </div>
     <select id="machine-selector" onchange="switchMachine(this.value)" style="display:none;"></select>
@@ -819,10 +825,31 @@ let machineList = [
     { id: 'A', name: '第一台', icon: '🅰️', status: 'active', createdDate: null, retiredDate: null }
 ];
 
+// 分店：同一個店名底下有好幾間，各有自己的機台、帳目和支出。
+// machineList 永遠是「現在這間」的機台，其他程式不用管有幾間；allMachines 才是全部
+let stores = [{ id: 'S0', name: '' }], storeId = 'S0', allMachines = [];
+const storeOf = m => m.store || stores[0].id;
+const shopKey = id => id === stores[0].id ? 'SHOP' : 'SHOP_' + id;   // 店裡支出記在這個代號
+function useStore(id) {
+    storeId = id; machineList = allMachines.filter(m => storeOf(m) === id); shop.branch = stores.find(x => x.id === id).name;
+    try { localStorage.setItem('claw_store', id); } catch {}
+}
+// 哪些紀錄屬於這間；機台已經永久刪除的舊紀錄算在第一間
+function storeRecords(all, id) {
+    const mine = new Set(allMachines.filter(m => storeOf(m) === id).map(m => m.id).concat(shopKey(id)));
+    const known = new Set(allMachines.map(m => m.id).concat(stores.map(x => shopKey(x.id))));
+    return all.filter(x => mine.has(x.machineId) || (id === stores[0].id && !known.has(x.machineId)));
+}
+// 把現在這間的修改併回全部機台再存
+async function saveShop() {
+    const list = stores.flatMap(x => x.id === storeId ? machineList.map(m => ({ ...m, store: storeId })) : allMachines.filter(m => storeOf(m) === x.id).map(m => ({ ...m, store: x.id })));
+    await setDoc(doc(db, 'settings', 'machines'), { list, shop: { name: shop.name, branch: stores[0].name }, stores });
+    allMachines = list; machineList = list.filter(m => m.store === storeId);
+}
 let shop = { name: '', branch: '' };   // 店名和分店，每個台主自己設定
 function renderTop(net) {
     document.getElementById('shop-name').textContent = shop.name || '小抓抓台主助手';
-    document.getElementById('shop-sub').textContent = [shop.branch, dashboardMonth === 'ALL' ? '歷史總計' : Number(dashboardMonth.slice(5)) + '月'].filter(Boolean).join('・');
+    document.getElementById('shop-sub').innerHTML = `<b>${escAttr(shop.branch || '設定分店')}<i class="fa-solid fa-caret-down"></i></b>${dashboardMonth === 'ALL' ? '歷史總計' : Number(dashboardMonth.slice(5)) + '月'}`;
     if (net === undefined) return;
     document.getElementById('top-net-label').textContent = dashboardMonth === 'ALL' ? '總淨利' : dashboardMonth === localDate().slice(0, 7) ? '本月淨利' : '當月淨利';
     document.getElementById('top-net').textContent = (net < 0 ? '−$' : '$') + Math.abs(net).toLocaleString();
@@ -903,11 +930,15 @@ async function initApp() {
     try {
         const docSnap = await getDoc(doc(db, 'settings', 'machines'));
         if (docSnap.exists() && docSnap.data().list) {
-            machineList = docSnap.data().list.map(normalizeMachine);
-            shop = { name: '', branch: '', ...docSnap.data().shop };
+            const d = docSnap.data();
+            allMachines = d.list.map(normalizeMachine);
+            shop = { name: '', branch: '', ...d.shop };
+            stores = d.stores?.length ? d.stores : [{ id: 'S0', name: shop.branch }];
         } else {
-            machineList = machineList.map(normalizeMachine);
+            allMachines = machineList.map(normalizeMachine);
         }
+        let last = null; try { last = localStorage.getItem('claw_store'); } catch {}
+        useStore(stores.some(x => x.id === last) ? last : stores[0].id);
     } catch(e) { console.error(e); return appAlert('機台設定讀取失敗，請檢查網路後重新整理'); }
     
     renderMachineSelector();
@@ -944,6 +975,7 @@ function renderMachineSelector() {
 // ── 機台管理設定 (UI) ──
 window.closeMachineSettings = () => { setPhotos = {};   // 不儲存就還原
     machineList = JSON.parse(window._setBackup);
+    allMachines = stores.flatMap(x => x.id === storeId ? machineList : allMachines.filter(m => storeOf(m) === x.id));
     document.getElementById('machine-settings-overlay').remove();
 };
 window.openMachineSettings = () => {
@@ -952,7 +984,7 @@ window.openMachineSettings = () => {
     <div id="machine-settings-overlay" class="modal-overlay" style="display:flex; z-index:40000; align-items:flex-end;">
         <div class="bottom-sheet set-sheet">
             <div class="set-head">
-                <b>機台設定</b>
+                <b>${escAttr(shop.branch || '機台設定')}</b>
                 <button class="set-save" onclick="saveMachineSettings()">儲存</button>
                 <button class="set-x" aria-label="關閉，不儲存" onclick="closeMachineSettings()"><i class="fa-solid fa-xmark"></i></button>
             </div>
@@ -964,6 +996,7 @@ window.openMachineSettings = () => {
                 <div class="set-row set-cap"><span>照片</span><span>機台名稱</span><span>總洞數</span><span></span></div>
                 <div id="machine-settings-list"></div>
                 <button class="set-add" onclick="addMachine()">+ 新增機台</button>
+                ${stores.length > 1 ? '<button class="set-del" onclick="srDelete()">刪除這間分店</button>' : ''}
                 <div class="set-acct">
                     <img id="acct-pic" alt="">
                     <div><div id="acct-name"></div><small>已綁定 LINE 帳號</small></div>
@@ -1056,7 +1089,8 @@ window.saveMachineSettings = async () => {
     
     try {
         for (const m of machineList) if (setPhotos[m.id]) { m.img = await uploadImage(setPhotos[m.id].file); delete setPhotos[m.id]; }
-        await setDoc(doc(db, 'settings', 'machines'), { list: machineList, shop });
+        stores = stores.map(x => x.id === storeId ? { ...x, name: shop.branch } : x);
+        await saveShop();
         renderMachineSelector();
         loadDashboard();
         document.getElementById('custom-modal-overlay').style.display = 'none';
@@ -1144,7 +1178,75 @@ document.getElementById('history-date-picker').value = viewDate;
 
 
 // ── ★ 究極完全體：戰情儀表板 ──
-// 支出：整間店記一筆，不分機台（machineId 固定寫 SHOP）
+// ★ 分店：看每間損益、切換、新增
+// 和首頁同一套算法：收幣 − 已出的獎 −（有收幣的）台上的獎 − 支出
+function storeSum(id) {
+    const mon = dashboardMonth, hit = d => mon === 'ALL' || (d || '').startsWith(mon), now = mon === 'ALL' || mon === today().slice(0, 7);
+    const recs = storeRecords(window._everyRecords || [], id), goods = recs.filter(x => x.isPrize), ms = allMachines.filter(m => storeOf(m) === id), on = ms.filter(m => m.status !== 'retired');
+    let est = 0;
+    recs.forEach(x => { if (hit(x.date)) est += x.type === 'income' || x.type === 'sell_income' ? x.amount || 0 : x.type === 'expense' || x.type === 'rent' ? -(x.amount || 0) : 0; });
+    ms.forEach(m => {
+        const mine = recs.filter(x => x.machineId === m.id);
+        buildSegments(mine).forEach(g => { const st = segStats(g, mine, goods); if (g.isCurrent ? now && st.inc > 0 : hit(g.endDate || g.startDate)) est -= st.cost; });
+    });
+    const day = qeLocalDate(), done = new Set(recs.filter(x => x.date === day && (x.type === 'income' || x.type === 'scratch_normal')).map(x => x.machineId));
+    return { est, n: on.length, done: on.filter(m => done.has(m.id)).length };
+}
+window._sr = { add: false, n: '', k: 8, saving: false };
+window.srOpen = () => {
+    window._sr = { add: false, n: '', k: 8, saving: false };
+    if (!document.getElementById('sr-pop')) document.body.insertAdjacentHTML('beforeend', '<div id="sr-pop" onclick="if (event.target === this) srClose()"><div class="qpanel" id="sr-panel"></div></div>');
+    document.getElementById('sr-pop').style.display = 'flex'; srRender();
+};
+window.srClose = () => { const p = document.getElementById('sr-pop'); if (p) p.style.display = 'none'; };
+window.srRender = () => {
+    const x = window._sr, L = stores.map(q => ({ ...q, ...storeSum(q.id) })), all = L.reduce((t, q) => t + q.est, 0), col = v => v >= 0 ? '#1C7358' : '#B81F4E', say = v => v === 0 ? '$0' : (v > 0 ? '賺 ' : '虧 ') + qeFmt(Math.abs(v));
+    document.getElementById('sr-panel').innerHTML = `
+        <div class="qp-head"><div class="qp-name">${escAttr(shop.name || '我的店')}<small>${L.length} 間分店・${dashboardMonth === 'ALL' ? '全部' : Number(dashboardMonth.slice(5)) + ' 月'}預估損益 <b style="color:${col(all)};">${say(all)}</b></small></div>
+            <button type="button" class="set-x" onclick="srClose()" aria-label="關閉"><i class="fa-solid fa-xmark"></i></button></div>
+        <div class="hi-l sr-l">${L.map(q => `<button type="button" class="sr-i ${q.id === storeId ? 'on' : ''}" onclick="srPick('${q.id}')"><span><b>${escAttr(q.name || '未命名分店')}</b><small>${q.n} 台・今天巡 ${q.done}/${q.n}${q.id === storeId ? '・現在這間' : ''}</small></span><em style="color:${col(q.est)};">${say(q.est)}</em></button>`).join('')}</div>
+        ${x.add ? `<div class="hi-b" style="padding-bottom:12px; display:flex; flex-direction:column; gap:8px;">
+            <input class="qp-name-in" id="sr-n" style="flex:none; background:#FFF;" type="text" maxlength="12" enterkeyhint="done" aria-label="分店名稱" placeholder="分店名稱，例：板橋亞東店" oninput="_sr.n = this.value" onkeydown="if (event.key === 'Enter' && !event.isComposing) this.blur()">
+            <div class="qp-row"><button type="button" class="qp-step" onclick="srK(-1)" aria-label="少一台">−</button><div class="qp-f" style="cursor:default; background:#FFF;"><label>幾台</label><input readonly tabindex="-1" aria-label="機台數" value="${x.k}"></div><button type="button" class="qp-step" onclick="srK(1)" aria-label="多一台">+</button></div>
+            <button type="button" class="qp-go" id="sr-go" style="background:#1C7358; box-shadow:0 5px 0 #12503D;" onclick="srSave()">${x.saving ? '儲存中…' : '新增這間分店'}</button></div>` : '<button type="button" class="qp-add" onclick="_sr.add = true; srRender()">＋ 新增分店</button>'}`;
+    const n = document.getElementById('sr-n'); if (n) n.value = x.n;
+};
+window.srK = d => { const x = window._sr; x.k = Math.min(60, Math.max(1, x.k + d)); srRender(); };
+window.srPick = async id => {
+    srClose(); if (id === storeId) return;
+    useStore(id); currentMachineId = 'ALL'; renderMachineSelector(); renderTop();
+    switchPage('home', document.querySelectorAll('.nav-item')[0]);
+};
+window.srSave = async () => {
+    const x = window._sr, name = x.n.trim(); if (x.saving) return;
+    if (!name) return appAlert('請輸入分店名稱');
+    if (stores.some(q => q.name === name)) return appAlert('已經有這個名稱的分店了');
+    x.saving = true; srRender();
+    const old = { stores, allMachines, machineList, storeId, branch: shop.branch }, now = Date.now(), id = 'S' + now, holes = getActiveMachines().at(-1)?.totalHoles || 0;
+    try {
+        stores = [...stores, { id, name }];
+        allMachines = allMachines.map(m => ({ ...m, store: m.store || old.stores[0].id })).concat(Array.from({ length: x.k }, (_, i) => ({ id: `M${now}_${i}`, name: `${i + 1}號台`, icon: '🎰', status: 'active', createdDate: today(), retiredDate: null, totalHoles: holes, store: id })));
+        machineList = allMachines.filter(m => m.store === id); storeId = id;
+        await saveShop();
+    } catch (err) {
+        ({ stores, allMachines, machineList, storeId } = old); shop.branch = old.branch; x.saving = false; srRender();
+        return appAlert('分店沒有存成功，請檢查網路再試一次');
+    }
+    srClose(); useStore(id); currentMachineId = 'ALL'; renderMachineSelector(); renderTop();
+    switchPage('home', document.querySelectorAll('.nav-item')[0]);
+    toast(`✓ 已新增 ${name}`); openMachineSettings();
+};
+window.srDelete = async () => {
+    if (storeRecords(window._everyRecords || [], storeId).length) return appAlert('這間分店已經有帳目，不能刪除。<br>不做了的話，把機台都設成退租就好。');
+    if (!(await appConfirm(`要刪除「${escAttr(shop.branch)}」和裡面的機台嗎？<br>這個動作不能復原。`))) return;
+    const gone = storeId, old = { stores, allMachines };
+    try { stores = stores.filter(x => x.id !== gone); allMachines = allMachines.filter(m => (m.store || old.stores[0].id) !== gone); useStore(stores[0].id); await saveShop(); }
+    catch (err) { ({ stores, allMachines } = old); useStore(gone); return appAlert('沒有刪除成功，請檢查網路再試一次'); }
+    document.getElementById('machine-settings-overlay').remove(); setPhotos = {}; currentMachineId = 'ALL'; renderMachineSelector(); renderTop();
+    switchPage('home', document.querySelectorAll('.nav-item')[0]); toast('✓ 已刪除分店');
+};
+
+// 支出：整間店記一筆，不分機台（machineId 寫 SHOP 或 SHOP_分店代號）
 window._ex = { open: false, n: '', a: '', d: '', pad: false, fresh: true, saving: false };
 window.exOpen = () => {
     window._ex = { open: true, n: '', a: '', d: today(), pad: false, fresh: true, saving: false };
@@ -1184,7 +1286,7 @@ window.exSave = async () => {
     const x = window._ex; if (x.saving) return;
     if (!Number(x.a)) return appAlert('請輸入金額');
     x.saving = true; x.pad = false; exShow();
-    try { await addDoc(collection(db, 'records'), { machineId: 'SHOP', type: 'expense', date: x.d, amount: Number(x.a), desc: x.n.trim() || '支出', timestamp: Date.now() }); }
+    try { await addDoc(collection(db, 'records'), { machineId: shopKey(storeId), type: 'expense', date: x.d, amount: Number(x.a), desc: x.n.trim() || '支出', timestamp: Date.now() }); }
     catch (err) { x.saving = false; exShow(); return appAlert('沒有存成功，請檢查網路再試一次'); }
     await loadDashboard(); x.saving = false; x.n = ''; x.a = ''; exRender(); toast('✓ 已記支出');
 };
@@ -1392,7 +1494,7 @@ const stStart = id => (window._allRecords || []).filter(x => x.type === 'scratch
 // 上一版把「第一次上獎」記成虧錢的紀錄：獎是在同一次結算裡才新增的
 const stWrong = pid => { const x = (window._allRecords || []).find(k => k.patrolId === pid && k.type === 'scratch_start'); return !!(x && x.oldPrizeIds?.length && x.oldPrizeIds.every(id => window._allRecords.find(k => k.id === id)?.patrolId === pid)); };
 // 拿掉獎的紀錄；同名的只剩這筆就留著，清單上才還看得到照片
-const stDrop = (w, list) => list.forEach(x => { if (window._allRecords.some(k => k.type === 'cost' && k.isPrize && k.desc === x.desc && !list.includes(k))) w.delete(x.id); });
+const stDrop = (w, list) => list.forEach(x => { if (window._everyRecords.some(k => k.type === 'cost' && k.isPrize && k.desc === x.desc && !list.some(q => q.id === k.id))) w.delete(x.id); });
 // 這次結算收幣比計數器多（正）或少（負）多少；沒對過帳就是 null
 const stDiff = x => {
     if (x.counterPrev === undefined || x.counter === undefined) return null;
@@ -1434,7 +1536,7 @@ window.stOpen = id => {
 // 用過的東西：每種只留最近一次的照片和價格；這台用過的排前面
 window.stGoods = id => {
     const seen = new Map();
-    (window._allRecords || []).filter(x => x.type === 'cost' && x.isPrize && x.desc).sort((a, b) => b.timestamp - a.timestamp).forEach(x => {
+    (window._everyRecords || []).filter(x => x.type === 'cost' && x.isPrize && x.desc).sort((a, b) => b.timestamp - a.timestamp).forEach(x => {
         const g = seen.get(x.desc);
         if (!g) seen.set(x.desc, { n: x.desc, a: String(x.amount || ''), img: x.img || '', here: x.machineId === id });
         else { g.here = g.here || x.machineId === id; g.img = g.img || x.img || ''; }
@@ -4697,6 +4799,8 @@ async function loadDashboard() {
         const snap = await getDocs(query(collection(db,'records'), orderBy('timestamp','asc')));
         let allRecords = [];
         snap.forEach(d => allRecords.push({ id: d.id, ...d.data() }));
+        window._everyRecords = allRecords;            // 全部分店
+        allRecords = storeRecords(allRecords, storeId);   // 下面只算現在這間
 
         const allInv = allRecords.filter(r => r.isPrize);
 
@@ -6010,7 +6114,7 @@ window.openQuickEntry = () => {
     <div id="quick-entry-overlay" class="modal-overlay" style="display:flex; z-index:40000; align-items:flex-end;">
         <div class="bottom-sheet qe-sheet">
             <div class="set-head">
-                <b>巡台</b>
+                <b>巡台${stores.length > 1 ? `<small>${escAttr(shop.branch)}</small>` : ''}</b>
                 <input type="date" id="quick-date" aria-label="巡台日期" value="${window._qe.date}" onchange="qeSetDate(this.value)">
                 <button class="set-x" aria-label="關閉" onclick="document.getElementById('quick-entry-overlay').remove()"><i class="fa-solid fa-xmark"></i></button>
             </div>

@@ -87,6 +87,10 @@ test('欄位檢查', async () => {
   assert.equal((await b.call('PUT', '/settings/machines', { list: okList, shop })).status, 204);
   assert.deepEqual((await b.call('GET', '/settings/machines')).data, { list: okList, shop });
   assert.equal((await b.call('PUT', '/settings/machines', { list: okList, shop: { x: 'y' } })).status, 400);
+  const stores = [{ id: 'S0', name: '四維店' }, { id: 'S1', name: '亞東店' }], put = (list, st = stores) => b.call('PUT', '/settings/machines', { list, shop, stores: st }).then(r => r.status);
+  assert.equal(await put([{ ...okList[0], store: 'S1' }]), 204);
+  assert.equal(await put([{ ...okList[0], store: 'S9' }]), 400);
+  assert.equal(await put(okList, [stores[0], stores[0]]), 400);
   for (const list of [[], [{ id: 'A' }], [{ id: 'A', name: 'a', icon: 'x', status: 'active' }, { id: 'A', name: 'b', icon: 'x', status: 'active' }]])
     assert.equal((await b.call('PUT', '/settings/machines', { list })).status, 400);
 });

@@ -32,13 +32,16 @@ function fields(d) {
   return d;
 }
 function machines(d) {
-  const shop = d?.shop ?? {};
-  const ok = d && Object.keys(d).every(k => ['list', 'shop'].includes(k))
+  const shop = d?.shop ?? {}, stores = d?.stores ?? [];
+  // 分店：[{id, name}]；機台的 store 指到其中一間
+  if (!list(x => x && typeof x === 'object' && FIELDS.machineId(x.id) && str(20)(x.name) && Object.keys(x).every(k => ['id', 'name'].includes(k)), 50)(stores)
+    || new Set(stores.map(x => x.id)).size !== stores.length) throw bad('分店設定不正確');
+  const ok = d && Object.keys(d).every(k => ['list', 'shop', 'stores'].includes(k))
     && typeof shop === 'object' && Object.entries(shop).every(([k, v]) => ['name', 'branch'].includes(k) && str(20)(v)) && list(m => m && typeof m === 'object'
     && FIELDS.machineId(m.id) && str(50)(m.name) && str(20)(m.icon) && ['active', 'retired'].includes(m.status)
     && [m.createdDate, m.retiredDate].every(x => x == null || date(x)) && (m.totalHoles == null || (num(m.totalHoles) && m.totalHoles >= 0))
-    && (m.img == null || FIELDS.img(m.img))
-    && Object.keys(m).every(k => ['id', 'name', 'icon', 'img', 'status', 'createdDate', 'retiredDate', 'totalHoles'].includes(k)), 300)(d.list)
+    && (m.img == null || FIELDS.img(m.img)) && (m.store == null || stores.some(x => x.id === m.store))
+    && Object.keys(m).every(k => ['id', 'name', 'icon', 'img', 'store', 'status', 'createdDate', 'retiredDate', 'totalHoles'].includes(k)), 300)(d.list)
     && d.list.length > 0 && new Set(d.list.map(m => m.id)).size === d.list.length;
   if (!ok) throw bad('機台設定不正確，至少要保留一台');
   return d;

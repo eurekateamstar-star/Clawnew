@@ -242,15 +242,16 @@
         .sr-i span { flex: 1; min-width: 0; } .sr-i b { display: block; font: 400 20px/26px Huninn, "PingFang TC", sans-serif; } .sr-i small { font-size: 14px; font-weight: 700; color: #4A4F85; } .sr-i em { font: 800 19px RoundNum, Huninn, sans-serif; white-space: nowrap; }
         .sr-l { min-height: 0; padding: 3px; margin: -3px; }
         .qpanel .sr-t { height: 50px; border-radius: 16px; background: #20249A; color: #FFF; font: 400 19px Huninn, "PingFang TC", sans-serif; flex: none; }
-        .tb-m { display: flex; align-items: center; justify-content: space-between; } .tb-m b { font: 400 19px Huninn, "PingFang TC", sans-serif; } .qpanel .tb-m button { width: 46px; height: 40px; border-radius: 13px; background: #DFE5FB; color: #20249A; font-size: 16px; } .tb-m button:disabled { opacity: 0.35; }
-        .tb-r { display: grid; grid-template-columns: minmax(0, 1fr) 57px 52px 46px 62px; gap: 4px; align-items: center; text-align: right; font: 800 15px RoundNum, sans-serif; color: #171A4D; }
-        .tb-r > b { text-align: left; font: 400 17px/22px Huninn, "PingFang TC", sans-serif; min-width: 0; } .tb-r small { display: block; font: 700 13px/17px sans-serif; color: #4A4F85; white-space: nowrap; letter-spacing: -0.3px; }
-        .tb-r em { font-style: normal; font-size: 16px; } .tb-r em.up { color: #1C7358; } .tb-r em.dn { color: #B81F4E; } .tb-r i { color: #1C7358; font-size: 14px; }
-        .tb-h { padding: 0 10px; font: 700 14px sans-serif; color: #4A4F85; } .tb-h span:first-child { text-align: left; }
-        .tb-all { flex: none; padding: 11px 10px; border-radius: 14px; background: #20249A; color: #FFF; } .tb-all em.up, .tb-all em.dn { color: #FFF; }
-        .tb-l { min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; } .tb-s { border-bottom: 1px solid #DFE5FB; } .tb-s > .tb-r { padding: 9px 10px; cursor: pointer; } .tb-s.on { background: #F5F7FE; border-radius: 14px; border-bottom: 0; }
-        .tb-d { padding: 0 10px 10px; } .tb-d .tb-r { padding: 6px 0; border-top: 1px solid #DFE5FB; } .tb-d .tb-r > b { font-size: 16px; line-height: 20px; } .tb-d .qp-add { width: 100%; margin-top: 6px; }
-        .tb-n { font-size: 14px; line-height: 19px; font-weight: 700; color: #4A4F85; }
+        .tb-m { display: flex; align-items: center; gap: 8px; } .tb-m b { font: 400 20px Huninn, "PingFang TC", sans-serif; min-width: 56px; text-align: center; } .tb-m .tb-t { flex: 1; font-size: 25px; text-align: left; } .qpanel .tb-m button { flex: none; width: 44px; height: 44px; border-radius: 14px; background: #DFE5FB; color: #20249A; font-size: 17px; } .tb-m button:disabled { opacity: 0.35; } .qpanel .tb-m .set-x { margin-left: 14px; }
+        .tb-all { flex: none; padding: 10px 14px; border-radius: 16px; background: #20249A; color: #FFF; } .tb-all small { font: 700 14px/20px sans-serif; }
+        .tb-all div, .tb-sh, .tb-d div { display: flex; justify-content: space-between; align-items: center; } .tb-all b, .tb-sh b, .tb-d div b { font: 400 18px/26px Huninn, "PingFang TC", sans-serif; }
+        #tb-panel em { font: 800 18px RoundNum, Huninn, sans-serif; color: #171A4D; } #tb-panel em.up { color: #1C7358; } #tb-panel em.dn { color: #B81F4E; } #tb-panel .tb-all em { color: #FFF; font-size: 24px; }
+        .tb-l { min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; margin: 0 -4px; padding: 0 4px 4px; } .tb-sh { min-height: 40px; cursor: pointer; } .tb-sh i { margin-left: 7px; font-size: 13px; color: #20249A; } .tb-s + .tb-s { margin-top: 8px; }
+        .tb-g { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; } .tb-g > div { border-radius: 16px; padding: 5px 5px 6px; text-align: center; cursor: pointer; } .tb-g .on { box-shadow: 0 0 0 3px #20249A; }
+        .tb-g .ma-pic { display: flex; align-items: center; justify-content: center; width: 100%; height: 62px; border-radius: 12px; background: #FFF; font-size: 32px; object-fit: cover; } .tb-g span:not(.ma-pic) { display: block; font: 400 15px/21px Huninn, "PingFang TC", sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .tb-g b { display: block; font: 800 16px/19px RoundNum, sans-serif; }
+        #tb-panel .h3 { background: #1C7358; color: #FFF; } #tb-panel .h2 { background: #8FD3BA; color: #0E3B2D; } #tb-panel .h1 { background: #D3EFE3; color: #14533F; } #tb-panel .h0 { background: #E9ECF7; color: #4A4F85; } #tb-panel .hn { background: #F7C6D4; color: #8F1239; }
+        .tb-d { margin-top: 8px; padding: 9px 13px; border: 3px solid #20249A; border-radius: 16px; } .tb-d p { display: grid; grid-template-columns: repeat(4, 1fr); margin: 4px 0 0; text-align: center; } .tb-d p span { font: 700 14px/20px sans-serif; color: #4A4F85; } .tb-d p b { display: block; font: 800 17px/22px RoundNum, sans-serif; color: #171A4D; } .tb-d small { font: 700 14px/22px sans-serif; color: #4A4F85; }
+        .tb-k { display: flex; align-items: center; justify-content: center; font: 700 14px sans-serif; color: #4A4F85; } .tb-k i { width: 15px; height: 15px; border-radius: 5px; margin: 0 5px 0 13px; }
         #tb-panel, #ex-panel, #sr-panel, #hi-panel { max-height: calc(100% - 20px - env(safe-area-inset-bottom)); user-select: text; -webkit-user-select: text; }
         .hi-t { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
         .hi-t div { background: #F5F7FE; border-radius: 14px; padding: 7px 10px; } .hi-t small { display: block; font-size: 14px; font-weight: 700; color: #4A4F85; } .hi-t b { font: 800 21px/26px RoundNum, sans-serif; color: #171A4D; }
@@ -1196,9 +1197,10 @@ function storeSum(id, mon = dashboardMonth) {
     const sum = (list, ok, f) => list.reduce((t, x) => t + (ok(x) ? f(x) || 0 : 0), 0), coin = x => x.type === 'income' || x.type === 'sell_income', amt = x => x.amount;
     const rows = ms.map(m => {
         const mine = recs.filter(x => x.machineId === m.id), here = mine.filter(x => hit(x.date));
-        const prize = buildSegments(mine).reduce((t, g) => { const st = segStats(g, mine, goods); return t + ((g.isCurrent ? now && st.inc > 0 : hit(g.endDate || g.startDate)) ? st.cost : 0); }, 0);
+        const segs = buildSegments(mine), cur = segs.find(g => g.isCurrent), on = ((cur && cur.prizeIds) || []).map(i => (window._everyRecords || []).find(y => y.id === i)).find(y => y && y.img);
+        const prize = segs.reduce((t, g) => { const st = segStats(g, mine, goods); return t + ((g.isCurrent ? now && st.inc > 0 : hit(g.endDate || g.startDate)) ? st.cost : 0); }, 0);
         const inc = sum(here, coin, amt), holes = sum(here, x => x.type === 'scratch_normal', x => x.holes);
-        return { m, inc, prize, holes, est: inc - prize, avg: holes ? Math.round(inc / holes) : 0, done: mine.some(x => x.date === day && (x.type === 'income' || x.type === 'scratch_normal')) };
+        return { m, pic: m.img || (on ? on.img : ''), inc, prize, holes, est: inc - prize, avg: holes ? Math.round(inc / holes) : 0, done: mine.some(x => x.date === day && (x.type === 'income' || x.type === 'scratch_normal')) };
     });
     const inMon = recs.filter(x => hit(x.date)), inc = sum(inMon, coin, amt), prize = rows.reduce((t, x) => t + x.prize, 0), spend = sum(inMon, x => x.type === 'expense' || x.type === 'rent', amt);
     return { rows: rows.filter(x => x.m.status !== 'retired' || x.inc || x.prize), inc, prize, spend, est: inc - prize - spend, today: sum(recs, x => x.date === day && x.type === 'income', amt), n: on.length, done: rows.filter(x => x.done && x.m.status !== 'retired').length };
@@ -1206,7 +1208,7 @@ function storeSum(id, mon = dashboardMonth) {
 // ★ 總表：全部分店排在同一張表，點分店展開每一台
 window._tb = { mon: '', open: null };
 window.tbOpen = () => {
-    srClose(); window._tb = { mon: today().slice(0, 7), open: stores.length === 1 ? storeId : null };
+    srClose(); window._tb = { mon: today().slice(0, 7), open: null };
     if (!document.getElementById('tb-pop')) document.body.insertAdjacentHTML('beforeend', '<div id="tb-pop" onclick="if (event.target === this) tbClose()"><div class="qpanel" id="tb-panel"></div></div>');
     document.getElementById('tb-pop').style.display = 'flex'; tbRender();
 };
@@ -1214,19 +1216,17 @@ window.tbClose = () => { const p = document.getElementById('tb-pop'); if (p) p.s
 window.tbMon = d => { const [y, m] = window._tb.mon.split('-').map(Number), x = new Date(y, m - 1 + d, 1), v = `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}`; if (v > today().slice(0, 7)) return; window._tb.mon = v; tbRender(); };
 window.tbRender = () => {
     const x = window._tb, isNow = x.mon === today().slice(0, 7), L = stores.map(q => ({ ...q, ...storeSum(q.id, x.mon) })), add = k => L.reduce((t, q) => t + q[k], 0), n = v => v.toLocaleString();
-    const pl = v => `<em class="${v > 0 ? 'up' : v < 0 ? 'dn' : ''}">${v > 0 ? '+' : v < 0 ? '−' : ''}${n(Math.abs(v))}</em>`;
+    const wl = v => `<em class="${v > 0 ? 'up' : v < 0 ? 'dn' : ''}">${v ? (v > 0 ? '賺 ' : '虧 ') : ''}$${n(Math.abs(v))}</em>`, old = document.querySelector('#tb-panel .tb-l'), top = old ? old.scrollTop : 0;
+    const lv = k => !k.inc && !k.prize ? 'h0' : k.est >= 2000 ? 'h3' : k.est >= 1000 ? 'h2' : k.est >= 0 ? 'h1' : 'hn';
     document.getElementById('tb-panel').innerHTML = `
-        <div class="qp-head"><div class="qp-name">總表<small>${isNow ? `今天全部收 <b>${qeFmt(add('today'))}</b>・巡 ${add('done')}/${add('n')} 台` : escAttr(shop.name || '')}</small></div>
-            <button type="button" class="set-x" onclick="tbClose()" aria-label="關閉"><i class="fa-solid fa-xmark"></i></button></div>
-        <div class="tb-m"><button type="button" onclick="tbMon(-1)" aria-label="上個月"><i class="fa-solid fa-chevron-left"></i></button><b>${x.mon.replace('-', ' 年 ').replace(/ 0/, ' ')} 月</b><button type="button" onclick="tbMon(1)" aria-label="下個月" ${isNow ? 'disabled' : ''}><i class="fa-solid fa-chevron-right"></i></button></div>
-        <div class="tb-r tb-h"><span>分店</span><span>收幣</span><span>獎</span><span>支出</span><span>損益</span></div>
-        <div class="tb-r tb-all"><b>全部 ${L.length} 間</b><span>${n(add('inc'))}</span><span>${n(add('prize'))}</span><span>${n(add('spend'))}</span>${pl(add('est'))}</div>
-        <div class="tb-l">${L.map(q => `
-            <div class="tb-s ${x.open === q.id ? 'on' : ''}">
-                <div class="tb-r" role="button" aria-expanded="${x.open === q.id}" onclick="_tb.open = _tb.open === '${q.id}' ? null : '${q.id}'; tbRender()"><b>${escAttr(q.name || '未命名分店')}${isNow ? `<small>今天收 ${n(q.today)}</small>` : `<small>${q.n} 台</small>`}</b><span>${n(q.inc)}</span><span>${n(q.prize)}</span><span>${n(q.spend)}</span>${pl(q.est)}</div>
-                ${x.open === q.id ? `<div class="tb-d">${q.rows.map(k => `<div class="tb-r"><b>${k.m.name}<small>${k.holes} 洞・均出 $${k.avg}</small></b><span>${n(k.inc)}</span><span>${n(k.prize)}</span><span>${isNow && k.done ? '<i class="fa-solid fa-check" title="今天巡過"></i>' : ''}</span>${pl(k.est)}</div>`).join('')}${q.id === storeId ? '' : `<button type="button" class="qp-add" onclick="tbClose(); srPick('${q.id}')">切到${escAttr(q.name)}</button>`}</div>` : ''}
-            </div>`).join('')}</div>
-        <div class="tb-n">損益 ＝ 收幣 − 獎 − 支出，台上還沒出的獎也先扣。點分店看每一台。</div>`;
+        <div class="tb-m"><b class="tb-t">總表</b><button type="button" onclick="tbMon(-1)" aria-label="上個月"><i class="fa-solid fa-chevron-left"></i></button><b>${x.mon.startsWith(today().slice(0, 4)) ? '' : x.mon.slice(0, 4) + '/'}${+x.mon.slice(5)} 月</b><button type="button" onclick="tbMon(1)" aria-label="下個月" ${isNow ? 'disabled' : ''}><i class="fa-solid fa-chevron-right"></i></button><button type="button" class="set-x" onclick="tbClose()" aria-label="關閉"><i class="fa-solid fa-xmark"></i></button></div>
+        <div class="tb-all"><div><b>全部 ${add('n')} 台</b>${wl(add('est'))}</div><small>收幣 ${n(add('inc'))} − 獎 ${n(add('prize'))} − 支出 ${n(add('spend'))}${isNow ? `<br>今天收 ${n(add('today'))}・巡 ${add('done')}/${add('n')} 台` : ''}</small></div>
+        <div class="tb-l">${L.map(q => { const o = q.rows.find(k => k.m.id === x.open); return `
+            <div class="tb-s"><div class="tb-sh" role="button" onclick="tbClose(); srPick('${q.id}')"><b>${escAttr(q.name || '未命名分店')}<i class="fa-solid fa-chevron-right"></i></b>${wl(q.est)}</div>
+            <div class="tb-g">${q.rows.map(k => `<div class="${lv(k)} ${o === k ? 'on' : ''}" role="button" aria-pressed="${o === k}" onclick="_tb.open = _tb.open === '${k.m.id}' ? null : '${k.m.id}'; tbRender()"><span class="ma-pic">${k.pic ? `<img src="${timg(k.pic)}" alt="">` : escAttr(k.m.icon || '🎰')}</span><span>${k.m.name}</span><b>${k.inc || k.prize ? (k.est > 0 ? '+' : k.est < 0 ? '−' : '') + n(Math.abs(k.est)) : '–'}</b></div>`).join('')}</div>
+            ${o ? `<div class="tb-d"><div><b>${o.m.name}</b>${wl(o.est)}</div><p><span>收幣<b>${n(o.inc)}</b></span><span>獎<b>${n(o.prize)}</b></span><span>洞數<b>${n(o.holes)}</b></span><span>均出<b>$${n(o.avg)}</b></span></p>${isNow ? `<small>${o.done ? '今天巡過了' : '今天還沒巡'}</small>` : ''}</div>` : ''}</div>`; }).join('')}</div>
+        <div class="tb-k"><i class="h3"></i>賺多<i class="h1"></i>賺少<i class="hn"></i>虧錢<i class="h0"></i>還沒記</div>`;
+    document.querySelector('#tb-panel .tb-l').scrollTop = top;
 };
 window._sr = { add: false, n: '', k: 8, saving: false };
 window.srOpen = () => {

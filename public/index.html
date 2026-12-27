@@ -233,8 +233,9 @@
         .st-up { display: flex; flex-direction: column; gap: 8px; max-height: 27vh; overflow-y: auto; }
         .qpanel .st-tog { flex: 0 0 76px; border-radius: 14px; background: #20249A; color: #FFF; font-size: 17px; font-weight: 700; }
         .qpanel .st-tog.keep { background: #DDF1E9; color: #155C46; }
-        #hi-pop { display: none; position: fixed; left: 0; right: 0; top: var(--vt, 0px); height: var(--vh, 100%); z-index: 41000; background: rgba(41,37,36,0.55); justify-content: center; align-items: flex-start; }
-        #hi-panel { max-height: calc(100% - 20px - env(safe-area-inset-bottom)); user-select: text; -webkit-user-select: text; }
+        #hi-pop, #ex-pop { display: none; position: fixed; left: 0; right: 0; top: var(--vt, 0px); height: var(--vh, 100%); z-index: 41000; background: rgba(41,37,36,0.55); justify-content: center; align-items: flex-start; }
+        #ex-panel .hi-l { min-height: 0; }
+        #ex-panel, #hi-panel { max-height: calc(100% - 20px - env(safe-area-inset-bottom)); user-select: text; -webkit-user-select: text; }
         .hi-t { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
         .hi-t div { background: #F5F7FE; border-radius: 14px; padding: 7px 10px; } .hi-t small { display: block; font-size: 14px; font-weight: 700; color: #4A4F85; } .hi-t b { font: 800 21px/26px RoundNum, sans-serif; color: #171A4D; }
         .hi-bar { flex: none; height: 10px; border-radius: 5px; background: #DFE5FB; overflow: hidden; } .hi-bar i { display: block; height: 100%; border-radius: 5px; background: #1C7358; }
@@ -246,7 +247,7 @@
         .hi-v { display: grid; grid-template-columns: 1fr auto 58px 56px; align-items: center; gap: 6px; min-height: 46px; border-top: 1px solid #DFE5FB; font-size: 15px; font-weight: 700; color: #4A4F85; } .hi-v b { font: 800 19px RoundNum, sans-serif; color: #171A4D; } .hi-v span:nth-child(3) { text-align: right; }
         .qpanel .hi-v button { height: 36px; border-radius: 11px; background: #FCE1E9; color: #B81F4E; font-size: 14px; font-weight: 700; }
         #st-pop { display: none; position: fixed; left: 0; right: 0; top: var(--vt, 0px); height: var(--vh, 100%); z-index: 41000; background: rgba(41,37,36,0.55); justify-content: center; align-items: flex-start; overflow-y: auto; }
-        #st-flash { position: fixed; left: 14px; right: 14px; bottom: 96px; z-index: 9000; max-width: 452px; margin: 0 auto; pointer-events: none; }
+        #st-flash { position: fixed; left: 14px; right: 14px; bottom: 96px; z-index: 41500; max-width: 452px; margin: 0 auto; pointer-events: none; }
         .st-head { display: flex; align-items: center; justify-content: space-between; padding: 6px 14px 8px; font: 400 23px Huninn, "PingFang TC", sans-serif; color: #171A4D; }
         .st-head input { height: 42px; border: 2px solid #CBD4F3; border-radius: 14px; background: #FFF; padding: 0 10px; font: 700 16px sans-serif; color: #171A4D; }
         #scr-machine-grid.ma-grid { display: grid !important; grid-auto-rows: clamp(112px, calc((100dvh - 290px) / 4), 122px); }
@@ -302,6 +303,7 @@
         #fab i { margin-right: 6px; font-size: 18px; } #fab span { font: 800 17px RoundNum, sans-serif; }
         #fab:active { transform: translateY(2px); box-shadow: 0 2px 0 #12503D; }
         [data-page=home] #fab { display: block; }
+        #fab.off { opacity: 0; pointer-events: none; transform: translateY(20px); } #fab { transition: opacity 0.15s, transform 0.15s; }
         [data-page=home] .home-more { text-align: left; padding-left: 16px; }
         [data-page=home] .content-area { padding-bottom: 150px !important; }
         #home-grid .ma-pic { width: 40px; height: 40px; }
@@ -726,7 +728,7 @@
             <div id="scr-machine-grid" class="ma-grid"></div>
             <div id="st-log"></div>
             <div style="display:flex; gap:12px; padding:0 14px 20px;">
-                <button class="more-btn" onclick="switchPage('rent', document.getElementById('nav-scratch'))">記支出</button>
+                <button class="more-btn" onclick="exOpen()">記支出</button>
             </div>
             <div id="scr-sheet-overlay" class="modal-overlay" style="display:none; z-index:20000; align-items:flex-end;" onclick="if(event.target===this)closeScratchSheet()">
                 <div class="bottom-sheet" style="height:90vh; padding:0;">
@@ -993,6 +995,9 @@ function renderSettingsList() {
         </div>`).join('');
 }
 
+// 往下看總計和紀錄時，懸浮巡台按鈕先收起來，不擋字
+document.querySelector('.content-area').addEventListener('scroll', e => document.getElementById('fab').classList.toggle('off', e.target.scrollTop > 60), { passive: true });
+
 window.addMachine = () => {
     syncSettings();
     const on = machineList.filter(m => m.status !== 'retired'), last = on[on.length - 1];
@@ -1126,6 +1131,52 @@ document.getElementById('history-date-picker').value = viewDate;
 
 
 // ── ★ 究極完全體：戰情儀表板 ──
+// 支出：整間店記一筆，不分機台（machineId 固定寫 SHOP）
+window._ex = { open: false, n: '', a: '', d: '', pad: false, fresh: true, saving: false };
+window.exOpen = () => {
+    window._ex = { open: true, n: '', a: '', d: today(), pad: false, fresh: true, saving: false };
+    if (!document.getElementById('ex-pop')) document.body.insertAdjacentHTML('beforeend', '<div id="ex-pop" onclick="exOutside(event)"><div class="qpanel" id="ex-panel"></div><div class="numpad" id="ex-pad"></div></div>');
+    document.getElementById('ex-pop').style.display = 'flex'; exRender();
+};
+window.exClose = () => { window._ex.open = false; const p = document.getElementById('ex-pop'); if (p) p.style.display = 'none'; };
+window.exOutside = e => { if (e.target.closest('.qp-f, .numpad, button, input')) return; if (window._ex.pad) exPad(false); else if (e.target.id === 'ex-pop') exClose(); };
+window.exPad = on => { const x = window._ex; x.pad = on; x.fresh = true; if (on) document.activeElement?.blur?.(); exShow(); };
+window.exKey = k => {
+    const x = window._ex; if (x.saving) return;
+    if (k === 'clear') x.a = ''; else if (k === 'del') x.a = x.a.slice(0, -1);
+    else { const v = (x.fresh ? '' : x.a) + k; if (v.length > 7) return; x.a = String(Number(v)); }
+    x.fresh = false; exShow();
+};
+window.exShow = () => {
+    const x = window._ex, f = document.getElementById('ex-amt'); f.classList.toggle('on', x.pad); f.querySelector('input').value = x.a;
+    document.getElementById('ex-pad').classList.toggle('show', x.pad);
+    const go = document.getElementById('ex-go'); go.textContent = x.saving ? '儲存中…' : '記下來'; go.style.background = x.saving ? '#6B7099' : '#20249A'; go.style.boxShadow = x.saving ? 'none' : '0 5px 0 #14176B';
+};
+window.exRender = () => {
+    const x = window._ex, mon = x.d.slice(0, 7), list = (window._allRecords || []).filter(k => (k.type === 'expense' || k.type === 'rent') && k.date?.startsWith(mon)).sort((a, b) => b.date.localeCompare(a.date) || b.timestamp - a.timestamp);
+    document.getElementById('ex-panel').innerHTML = `
+        <div class="qp-head"><div class="qp-name">${escAttr(shop.branch || shop.name || '店裡')} 支出<small>${Number(mon.slice(5))} 月共 ${qeFmt(list.reduce((t, k) => t + (k.amount || 0), 0))}</small></div>
+            <button type="button" class="set-x" onclick="exClose()" aria-label="關閉"><i class="fa-solid fa-xmark"></i></button></div>
+        <div class="qp-row"><input class="qp-name-in" id="ex-n" type="text" maxlength="60" enterkeyhint="done" aria-label="買什麼" placeholder="買什麼？例：抹布、電費" onfocus="exPad(false)" oninput="_ex.n = this.value" onkeydown="if (event.key === 'Enter' && !event.isComposing) this.blur()"></div>
+        <div class="qp-f" id="ex-amt" onclick="exPad(true)"><label>金額 $</label><input readonly tabindex="-1" aria-label="金額" placeholder="0"></div>
+        <div class="st-head" style="padding:0 2px; font-size:18px;"><span>日期</span><input type="date" id="ex-d" aria-label="支出日期" onchange="_ex.d = this.value || today(); exRender()"></div>
+        <button type="button" class="qp-go" id="ex-go" onclick="exSave()"></button>
+        ${list.length ? `<div class="hi-l" style="gap:0;"><div class="hi-b" style="padding:2px 12px;">${list.map(k => { const m = machineList.find(q => q.id === k.machineId); return `<div class="hi-v" style="grid-template-columns:44px minmax(0,1fr) auto 56px;"><span>${k.date.slice(5).replace('-', '/')}</span><span style="text-align:left; overflow:hidden; text-overflow:ellipsis;">${escAttr(k.desc || '支出')}${m ? `（${m.name}）` : ''}</span><b>${qeFmt(k.amount || 0)}</b><button type="button" onclick="exDel('${k.id}')">刪除</button></div>`; }).join('')}</div></div>` : ''}`;
+    document.getElementById('ex-n').value = x.n; document.getElementById('ex-d').value = x.d;
+    const key = k => `<button type="button" onclick="exKey('${k}')">${k}</button>`;
+    document.getElementById('ex-pad').innerHTML = `${key(1)}${key(2)}${key(3)}<button type="button" class="fn" onclick="exKey('del')" aria-label="刪除一個數字"><i class="fa-solid fa-delete-left"></i></button>${key(4)}${key(5)}${key(6)}<button type="button" class="fn" onclick="exKey('clear')">清除</button>${key(7)}${key(8)}${key(9)}${key('00')}<button type="button" style="grid-column: span 2;" onclick="exKey('0')">0</button><button type="button" class="ok" onclick="exPad(false)">完成</button>`;
+    exShow();
+};
+window.exSave = async () => {
+    const x = window._ex; if (x.saving) return;
+    if (!Number(x.a)) return appAlert('請輸入金額');
+    x.saving = true; x.pad = false; exShow();
+    try { await addDoc(collection(db, 'records'), { machineId: 'SHOP', type: 'expense', date: x.d, amount: Number(x.a), desc: x.n.trim() || '支出', timestamp: Date.now() }); }
+    catch (err) { x.saving = false; exShow(); return appAlert('沒有存成功，請檢查網路再試一次'); }
+    await loadDashboard(); x.saving = false; x.n = ''; x.a = ''; exRender(); toast('✓ 已記支出');
+};
+window.exDel = async id => { if (!(await appConfirm('要刪除這筆支出嗎？'))) return; await deleteDoc(doc(db, 'records', id)); await loadDashboard(); exRender(); };
+
 // 點機台：這板現在怎麼樣＋每一板、每一次巡台的歷史紀錄
 window._hi = { id: null, max: 3 };
 window.showMachineCurrentStatus = mId => {
@@ -1202,7 +1253,7 @@ window.renderCompTable = () => {
     }).join('');
     document.getElementById('fab-n').textContent = `${d.rows.filter(r => qePatrols(machineList.find(x => x.id === r.id) || r, day).length).length}/${d.rows.length}`;
     let h = `<div class="mc-grid">${cell('收幣', fmt(t.inc), '', "showDetail('income')")}${cell('均出', '$' + t.avg, '', "showDetail('avg_history','ALL')")}${cell('大獎', fmt(t.cost), '#B81F4E', "showDetail('cost')")}</div>`;
-    h += `<div class="mc-foot"><span onclick="showDetail('income')">今日收幣 <b>${fmt(t.today)}</b></span><span onclick="showDetail('inventory_val')">倉庫價值 <b>${fmt(d.invV)}</b></span><span onclick="showDetail('sell_income')">賣出淨收 <b>${fmt(d.sellInc)}</b></span></div>`;
+    h += `<div class="mc-foot"><span onclick="showDetail('income')">今日收幣 <b>${fmt(t.today)}</b></span><span onclick="exOpen()">店裡支出 <b>${fmt(t.oper + t.rent)}</b></span></div>`;
     box.innerHTML = h;
 };
 
@@ -1677,7 +1728,7 @@ window.showDetail = (type, targetId) => {
         
         bodyEl.innerHTML = expRecs.map(r => {
             const mObj = machineList.find(x => x.id === r.machineId);
-            const mBadge = currentMachineId === 'ALL' ? (mObj ? `[${mObj.icon} ${mObj.name}] ` : '[🏪 總部] ') : '';
+            const mBadge = currentMachineId === 'ALL' ? `[${mObj ? mObj.name : escAttr(shop.branch || '整間店')}] ` : '';
             return `<div class="record-item" style="padding:15px; margin-bottom:8px;">
                 <div style="font-size:22px; margin-right:12px;">💸</div>
                 <div class="record-info">
@@ -3802,7 +3853,6 @@ function renderAdvancedAnalysis() {
             html += analyzeClawHealth();
             html += analyzeConsecutiveLoss();
             html += analyzeAudienceProfile();
-            html += analyzeCrossMachineAllocation();
             html += analyzeWeeklySummary();
         } else {
             html += analyzeGoldenPriceRange();
@@ -5145,7 +5195,7 @@ async function loadDashboard() {
             if(cashflowPanel) {
                 cashflowPanel.innerHTML = `
                     <div style="font-size:15px; font-weight:900; color:#334155; margin-bottom:12px; display:flex; align-items:center;">
-                        <i class="fa-solid fa-chart-pie" style="margin-right:8px; color:#64748B;"></i> 企業級戰情中心
+                        <i class="fa-solid fa-chart-pie" style="margin-right:8px; color:#64748B;"></i> 各台比較
                     </div>
                     
                     <!-- 各台營運狀況比較 -->
@@ -5159,8 +5209,6 @@ async function loadDashboard() {
                         <div style="font-size:12px; font-weight:800; color:#475569; display:flex; flex-direction:column; gap:6px; line-height:1.5;">
                             ${forecastHtml}
                             ${marginHtml}
-                            ${burnHtml}
-                            ${healthAdvice}
                         </div>
                     </div>
                 `;
@@ -5323,15 +5371,15 @@ const net = tInc + tSellInc - tOper - tRent - tUsedP;
                 }
                 return text;
             }},
-            scratch_start:  { color:'text-orange', icon:'🏁', val: d => '換檔開始' },
-            scratch_reset:  { color:'text-purple', icon:'🏆', val: d => '結清紀錄' },
+            scratch_start:  { color:'text-orange', icon:'🏁', val: d => '上獎' },
+            scratch_reset:  { color:'text-purple', icon:'🏆', val: d => '結算' },
         };
 
         list.innerHTML = dailyRecs.map(data => {
             if (data.isPrize && !data.isUsed) return '';
             const t = typeMap[data.type]; if (!t) return '';
             const mObj = machineList.find(x => x.id === data.machineId);
-            const mBadge = currentMachineId === 'ALL' ? (mObj ? `[${mObj.icon} ${mObj.name}] ` : '[🏪 總部] ') : '';
+            const mBadge = currentMachineId === 'ALL' ? `[${mObj ? mObj.name : escAttr(shop.branch || '整間店')}] ` : '';
             let colorCls = typeof t.color === 'function' ? t.color(data) : t.color;
             return `<div class="record-item">
                 <div style="font-size:22px;margin-right:12px;">${t.icon}</div>
@@ -5340,7 +5388,7 @@ const net = tInc + tSellInc - tOper - tRent - tUsedP;
                     <div class="record-date">${data.date||''}</div>
                 </div>
                 <div class="record-val ${colorCls}" style="text-align:right;">${t.val(data, dailyRecs)}</div>
-                <i class="fa-solid fa-trash-alt" style="color:#F0A3B8;margin-left:15px;cursor:pointer;flex-shrink:0;" onclick="deleteRec('${data.id}')"></i>
+                ${['income', 'scratch_normal', 'expense', 'rent', 'sell_income'].includes(data.type) ? `<i class="fa-solid fa-trash-alt" role="button" aria-label="刪除" style="color:#F0A3B8;margin-left:15px;cursor:pointer;flex-shrink:0;" onclick="deleteRec('${data.id}')"></i>` : '<i style="width:36px; flex-shrink:0;"></i>'}
             </div>`;
         }).join('') || `<p style="text-align:center;padding:50px;color:#6B7099;">${viewDate} 沒有紀錄</p>`;
 
@@ -6034,6 +6082,11 @@ window.qeKey = k => {
 };
 // 用電腦時，實體鍵盤也能打
 document.addEventListener('keydown', e => {
+    if (window._ex.open && window._ex.pad) {
+        const k = /^\d$/.test(e.key) ? e.key : { Backspace: 'del', Delete: 'clear' }[e.key];
+        if (k) { e.preventDefault(); exKey(k); } else if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); exPad(false); }
+        return;
+    }
     if (window._st.id && window._st.row !== null && !e.ctrlKey && !e.metaKey) {
         const k = /^\d$/.test(e.key) ? e.key : { Backspace: 'del', Delete: 'clear' }[e.key];
         if (k) { e.preventDefault(); stKey(k); } else if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); stRow(null); }

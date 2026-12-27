@@ -51,6 +51,16 @@ LINE 的使用者 ID 依 Provider 而不同。上線後如果換 Provider，原�
 
 **密碼和 secret 只填在主機的環境變數，不要寫進程式碼。**
 
+## 4. 綁定 LINE 官方帳號（選用）
+
+讓台主登入時順便加好友，之後從聊天室選單就能打開系統。不需要 Webhook，也不用填額外的環境變數。
+
+1. 建立 LINE 官方帳號，到 [Official Account Manager](https://manager.line.biz/) 的「設定 → Messaging API」啟用，Provider 選**和 LINE Login 同一個**
+2. LINE Developers Console → LINE Login channel → Basic settings → **Linked LINE Official Account** → 選這個官方帳號
+3. Official Account Manager → 圖文選單 → 建立，版型選「小型、左右兩格」，背景圖上傳 `line/richmenu.png`
+   - 左格：連結 `https://你的網址/?patrol=1`，標籤「快速巡台」
+   - 右格：連結 `https://你的網址/`，標籤「打開帳本」
+
 ## 本機執行
 
 需要 Node.js 22 以上。

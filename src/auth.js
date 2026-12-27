@@ -42,6 +42,7 @@ export function createAuth({ store, baseUrl, channelId, channelSecret, line = LI
     const q = new URLSearchParams({
       response_type: 'code', client_id: channelId, redirect_uri: redirectUri,
       scope: 'openid profile', state, nonce,
+      bot_prompt: 'aggressive',                // 登入同意後，另開一頁詢問要不要加官方帳號好友（要先在 LINE 後台連結）
       code_challenge: sha256(verifier).toString('base64url'), code_challenge_method: 'S256',
     });
     res.redirect(`${line.authorize}?${q}`);

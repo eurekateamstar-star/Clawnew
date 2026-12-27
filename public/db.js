@@ -45,6 +45,8 @@ function showLogin(msg = '', retry = false) {
   a.textContent = retry ? '重新載入' : '使用 LINE 登入';
   a.href = retry ? '/' : '/auth/line';
   document.body.append(el);
+  // 從 LINE 選單點「快速巡台」但還沒登入：記住，登入後直接打開
+  try { if (new URLSearchParams(location.search).has('patrol')) sessionStorage.setItem('claw_patrol', '1'); } catch {}
 }
 
 let me = null;
@@ -55,6 +57,9 @@ catch (e) {
   if (e.status === 401) showLogin(LOGIN_MSG[loginStatus]); else showLogin(e.message, true);
   await new Promise(() => {});                 // 停在登入畫面
 }
+try {
+  if (sessionStorage.getItem('claw_patrol')) { sessionStorage.removeItem('claw_patrol'); history.replaceState(null, '', '/?patrol=1'); }
+} catch {}
 export const currentUser = me;
 export async function logout() { await call('POST', '/logout'); location.href = '/'; }
 

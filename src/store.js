@@ -58,6 +58,12 @@ export function createStore(db) {
 
         const changed = new Set(), ids = [], dropped = [];
         const size = new Map([...packs].map(([n, p]) => [n, Buffer.byteLength(JSON.stringify(p))]));
+        // 「@0」換成同一批第 0 筆真正的編號
+        const real = d => {
+          const out = { ...d };
+          for (const k of ['prizeIds', 'oldPrizeIds']) if (out[k]) out[k] = out[k].map(x => x[0] === '@' ? ids[x.slice(1)] : x);
+          return out;
+        };
         for (const o of ops) {
           if (o.op === 'add') {
             if (o.data.img) {
@@ -69,7 +75,7 @@ export function createStore(db) {
               packs.set(++meta.pack, {}); size.set(meta.pack, 2);
             }
             const id = `${meta.pack}-${randomBytes(8).toString('hex')}`;
-            packs.get(meta.pack)[id] = o.data.oldPrizeIds ? { ...o.data, oldPrizeIds: o.data.oldPrizeIds.map(x => x[0] === '@' ? ids[x.slice(1)] : x) } : o.data;
+            packs.get(meta.pack)[id] = real(o.data);
             size.set(meta.pack, size.get(meta.pack) + Buffer.byteLength(JSON.stringify(o.data)) + 40);
             changed.add(meta.pack); ids.push(id);
             meta.count++;
@@ -79,7 +85,7 @@ export function createStore(db) {
             ids.push(o.id);
             if (o.op === 'update') {
               if (!rec) throw missing();
-              Object.assign(rec, o.data);
+              Object.assign(rec, real(o.data));
               changed.add(n);
             } else if (rec) {
               delete pack[o.id];

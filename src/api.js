@@ -49,20 +49,24 @@ function mimeOf(b) {
 /** 整批先檢查完才開始寫入 */
 function checkOps(ops) {
   if (!Array.isArray(ops) || !ops.length || ops.length > 600) throw bad('資料格式不正確');
+  // prizeIds、oldPrizeIds 可以寫「@0」，代表同一批裡第 0 筆剛新增的紀錄（獎品和開板、結算一起存）
+  const notRef = i => x => !(/^@\d{1,3}$/.test(x) && Number(x.slice(1)) < i && ops[Number(x.slice(1))].op === 'add');
+  const checked = (d, i) => {
+    const plain = { ...d };
+    for (const k of ['prizeIds', 'oldPrizeIds']) if (Array.isArray(plain[k])) plain[k] = plain[k].filter(notRef(i));
+    fields(d && typeof d === 'object' && !Array.isArray(d) ? plain : d);
+    return d;
+  };
   return ops.map((o, i) => {
     if (o?.op === 'add') {
-      // oldPrizeIds 可以寫「@0」，代表同一批裡第 0 筆剛新增的紀錄（結算時獎品和結算一起存）
-      const isRef = x => /^@\d{1,3}$/.test(x) && Number(x.slice(1)) < i && ops[Number(x.slice(1))].op === 'add';
-      const old = o.data?.oldPrizeIds;
-      fields(Array.isArray(old) ? { ...o.data, oldPrizeIds: old.filter(x => !isRef(x)) } : o.data);
-      const d = o.data;
+      const d = checked(o.data, i);
       if (!d.type || !d.date || d.timestamp === undefined || !d.machineId) throw bad('紀錄缺少必要欄位');
       return { op: 'add', data: d };
     }
     if (!['update', 'delete'].includes(o?.op)) throw bad('資料格式不正確');
     if (!recId(o.id)) throw new HttpError(404, '找不到這筆資料');
     if (o.op === 'delete') return { op: 'delete', id: o.id };
-    if (Object.hasOwn(fields(o.data), 'img')) throw bad('照片只能在入庫時設定');
+    if (Object.hasOwn(checked(o.data, i), 'img')) throw bad('照片只能在入庫時設定');
     return { op: 'update', id: o.id, data: o.data };
   });
 }

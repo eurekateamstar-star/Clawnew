@@ -276,16 +276,17 @@
         .more-btn { flex: 1; min-height: 60px; border: 2px solid #CBD4F3; border-radius: 20px; background: #FFF; color: #171A4D; font-size: 19px; font-weight: 900; cursor: pointer; }
         #prize-picker-end, #prize-picker-start { grid-template-columns: 1fr 1fr !important; gap: 14px !important; padding: 10px 18px !important; }
         #scr-sheet-overlay .section-header { font-size: 21px !important; }
-        .top { position: relative; flex: none; height: 92px; background: #20249A; color: #FFF; display: flex; align-items: center; gap: 11px; padding: 0 16px 12px 12px; font-family: Huninn, "PingFang TC", sans-serif; z-index: 10; }
+        .top { position: relative; flex: none; height: 68px; background: #EDF1FC; color: #171A4D; display: flex; align-items: center; gap: 12px; padding: 0 18px 0 16px; font-family: Huninn, "PingFang TC", sans-serif; z-index: 10; }
+        [data-page=home] .top-net { display: none; }
         .top * { font-family: inherit; }
         .top svg { position: absolute; left: 0; bottom: -1px; width: 100%; height: 16px; display: block; }
-        .top .avatar { flex: none; width: 46px; height: 46px; border: 0; background: #3A42B8; color: #FFF; font-size: 21px; }
+        .top .avatar { flex: none; width: 44px; height: 44px; border: 0; background: #DFE5FB; color: #20249A; font-size: 20px; }
         .top .avatar i { font-family: "Font Awesome 6 Free"; }
         .top-shop { flex: 1; min-width: 0; }
         #shop-name { font-size: 22px; font-weight: 400; line-height: 28px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        #shop-sub { font-size: 15px; line-height: 20px; color: #D5DCFA; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        #shop-sub { font-size: 15px; line-height: 20px; color: #4A4F85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .top-net { flex: none; text-align: right; cursor: pointer; }
-        .top-net div { font-size: 15px; line-height: 18px; color: #D5DCFA; }
+        .top-net div { font-size: 15px; line-height: 18px; color: #4A4F85; }
         .top-net b { font: 800 28px/34px RoundNum, sans-serif; }
         #machine-switch-btn { display: none; flex: none; }
         [data-page=inventory] #machine-switch-btn, [data-page=rent] #machine-switch-btn { display: flex; }
@@ -298,18 +299,26 @@
         .ma-est div { display: flex; justify-content: space-between; align-items: baseline; line-height: 21px; }
         .ma-est b { font: 800 18px/21px RoundNum, sans-serif; }
         .ma-est small { display: block; font-size: 13px; line-height: 16px; overflow: hidden; text-overflow: ellipsis; }
-        /* 深綠邊＝今天還沒巡，整張淺綠＝已巡 */
-        #home-grid .ma { padding: 8px 12px 7px 14px; border-left: 7px solid #1C7358; }
-        #home-grid .ma.patrolled { border-left-color: #A6DBC4; }
-        #fab { display: none; position: absolute; right: 14px; bottom: calc(80px + env(safe-area-inset-bottom)); z-index: 40; height: 54px; padding: 0 20px; border: 0; border-radius: 27px; background: #1C7358; color: #FFF; font: 400 21px Huninn, "PingFang TC", sans-serif; box-shadow: 0 4px 0 #12503D, 0 10px 22px rgba(23,26,77,0.35); cursor: pointer; }
-        #fab i { margin-right: 6px; font-size: 18px; } #fab span { font: 800 17px RoundNum, sans-serif; }
-        #fab:active { transform: translateY(2px); box-shadow: 0 2px 0 #12503D; }
-        [data-page=home] #fab { display: block; }
-        #fab.off { opacity: 0; pointer-events: none; transform: translateY(20px); } #fab { transition: opacity 0.15s, transform 0.15s; }
+        #fab { flex: none; width: 82px; height: 82px; margin: -30px 0 -2px; box-sizing: border-box; border: 5px solid #FFF; border-radius: 50%; background: #1C7358; color: #FFF; font: 400 20px/24px Huninn, "PingFang TC", sans-serif; box-shadow: 0 6px 16px rgba(23,26,77,0.28); cursor: pointer; padding: 0; }
+        #fab span { display: block; font: 800 16px/19px RoundNum, sans-serif; }
+        #fab:active { transform: scale(0.95); }
         [data-page=home] .home-more { text-align: left; padding-left: 16px; }
-        [data-page=home] .content-area { padding-bottom: 150px !important; }
-        #home-grid .ma-pic { width: 40px; height: 40px; }
-        #home-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: clamp(114px, calc((100dvh - 272px - env(safe-area-inset-bottom)) / 4), 134px); gap: 8px; padding: 6px 12px 10px; }
+        .content-area { padding-bottom: calc(112px + env(safe-area-inset-bottom)) !important; }
+        #home-grid { min-height: calc(var(--full, 100dvh) - 200px - env(safe-area-inset-bottom)); display: flex; flex-direction: column; padding: 2px 16px 4px; }
+        .hs { background: #FFF; border-radius: 26px; padding: 16px 20px 14px; }
+        .hs-l { font-size: 17px; line-height: 22px; font-weight: 700; color: #4A4F85; }
+        .hs-b { font: 400 24px/54px Huninn, "PingFang TC", sans-serif; } .hs-b b { margin-left: 8px; font: 800 44px/54px RoundNum, sans-serif; }
+        .hs-r { display: flex; margin-top: 8px; padding-top: 10px; border-top: 1px solid #E6EAF8; } .hs-r div { flex: 1; min-width: 0; cursor: pointer; }
+        .hs-r span { display: block; font-size: 15px; line-height: 20px; font-weight: 700; color: #4A4F85; } .hs-r b { font: 800 19px/25px RoundNum, sans-serif; color: #171A4D; }
+        .hs-c { display: flex; justify-content: space-between; align-items: baseline; padding: 16px 4px 0; font: 400 19px/24px Huninn, "PingFang TC", sans-serif; } .hs-c small { font-size: 14px; color: #1C7358; }
+        .hs-g { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-content: space-evenly; gap: 18px 4px; padding: 14px 0; }
+        .ht { min-width: 0; text-align: center; cursor: pointer; }
+        .ht-p { position: relative; width: 70px; height: 70px; margin: 0 auto 8px; border-radius: 21px; box-shadow: 0 0 0 4px #FFF; } .ht-p.done { box-shadow: 0 0 0 4px #A6DBC4; }
+        .ht-p .ma-pic { width: 70px; height: 70px; border-radius: 21px; background: #FFF; font-size: 34px; }
+        .ht-p i { position: absolute; right: -8px; top: -8px; width: 26px; height: 26px; border-radius: 13px; background: #1C7358; color: #FFF; font-size: 14px; line-height: 26px; }
+        .ht-n { font: 400 17px/22px Huninn, "PingFang TC", sans-serif; color: #171A4D; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .ht b { display: block; font: 800 17px/23px RoundNum, Huninn, "PingFang TC", sans-serif; white-space: nowrap; letter-spacing: -0.3px; } .ht b.none { font: 700 14px/23px sans-serif; color: #4A4F85; }
+        .ht small { display: block; font-size: 14px; line-height: 18px; font-weight: 700; color: #4A4F85; white-space: nowrap; }
         .ma { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; background: #FFF; border-radius: 18px; padding: 8px 12px 10px; box-shadow: 0 2px 0 #CBD4F3; cursor: pointer; }
         .ma-top, .ma-foot { display: flex; justify-content: space-between; align-items: center; gap: 6px; white-space: nowrap; }
         .ma-name { font-family: Huninn, "PingFang TC", sans-serif; font-size: 21px; line-height: 26px; color: #171A4D; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
@@ -325,7 +334,6 @@
         .nav-item i i { font-size: 19px; }
         .nav-item { background: #F1F3FA; color: #4A4F85; }
         .nav-item.active { background: #DFE5FB; color: #20249A; }
-        .content-area { padding-bottom: 92px !important; }
         /* 鍵盤打開時，視窗只佔看得到的範圍（--vh 由程式更新） */
         .modal-overlay { top: var(--vt, 0px); height: var(--vh, 100%); }
         .bottom-sheet { max-height: 100%; }
@@ -497,7 +505,6 @@
         <div class="avatar" role="button" aria-label="設定"><i class="fa-solid fa-gear"></i></div>
         <div class="top-shop"><h1 id="shop-name"></h1><div id="shop-sub"></div></div>
         <div class="top-net" role="button" onclick="showDetail('profit')"><div id="top-net-label">淨利</div><b id="top-net">$0</b></div>
-        <svg aria-hidden="true" viewBox="0 0 393 16" preserveAspectRatio="none"><path d="M0 8 C60 -4 110 -2 170 7 S300 18 393 4 V16 H0 Z" fill="#EDF1FC"></path></svg>
     </div>
     <select id="machine-selector" onchange="switchMachine(this.value)" style="display:none;"></select>
     <div id="machine-switch-btn" class="machine-strip" style="gap:6px; overflow-x:auto; -webkit-overflow-scrolling:touch; padding:4px 14px 8px;"></div>
@@ -769,10 +776,9 @@
 
     </div>
 
-    <!-- 懸浮巡台按鈕：打開 8 台巡台畫面 -->
-    <button type="button" id="fab" onclick="openQuickEntry()"><i class="fa-solid fa-bolt"></i>巡台 <span id="fab-n"></span></button>
     <div class="bottom-nav">
         <div class="nav-item active" role="button" onclick="switchPage('home',this)"><i class="fa-solid fa-house"></i><span>首頁</span></div>
+        <button type="button" id="fab" onclick="openQuickEntry()" aria-label="打開巡台">巡台<span id="fab-n"></span></button>
         <div class="nav-item" id="nav-scratch" role="button" onclick="switchPage('scratch',this)"><i class="fa-solid fa-flag-checkered"></i><span>結算</span></div>
     </div>
 </div>
@@ -996,9 +1002,6 @@ function renderSettingsList() {
             <button onclick="retireMachine(${i})">退租</button>
         </div>`).join('');
 }
-
-// 往下看總計和紀錄時，懸浮巡台按鈕先收起來，不擋字
-document.querySelector('.content-area').addEventListener('scroll', e => document.getElementById('fab').classList.toggle('off', e.target.scrollTop > 60), { passive: true });
 
 window.addMachine = () => {
     syncSettings();
@@ -1243,18 +1246,28 @@ window.renderCompTable = () => {
 
     const day = qeLocalDate();
     const now = dashboardMonth === 'ALL' || dashboardMonth === today().substring(0, 7);
-    document.getElementById('home-grid').innerHTML = d.rows.map(r => {
+    let prizes = 0;
+    const tiles = d.rows.map(r => {
         const m = machineList.find(x => x.id === r.id) || r, done = qePatrols(m, day).length > 0;
-        // 預估收益＝營業額 − 已出的獎 − 台上的獎；剛上獎還沒收幣的先不扣，免得看起來像虧錢
+        // 預估損益＝收幣 − 已出的獎 − 台上的獎；剛上獎還沒收幣的先不扣，免得看起來像虧錢
         const up = now ? r.net - r.est : 0, prize = r.cost + (r.curInc > 0 ? up : 0), est = r.inc - prize;
-        const note = prize > 0 ? `− 獎 $${prize.toLocaleString()}` : up > 0 ? `已上獎 $${up.toLocaleString()}` : '還沒上獎';
-        return `<div class="ma ${done ? 'patrolled' : 'todo'}" role="button" aria-label="${m.name}，今天${done ? '已巡' : '還沒巡'}" onclick="showMachineCurrentStatus('${r.id}')">
-            ${maId(m, `均出 $${r.avg}`)}
-            <div class="ma-mid ${(fmt(r.inc) + note).length > 14 ? 'long' : ''}">${maAmt(fmt(r.inc))}<span>${note}</span></div>
-            <div class="ma-est"><div><span>預估收益</span><b style="color:${pn(est)};">${fmt(est)}</b></div></div>
+        prizes += prize;
+        const word = r.inc || prize ? (est === 0 ? '打平' : (est > 0 ? '賺 ' : '虧 ') + qeFmt(Math.abs(est))) : up ? '已上獎' : '還沒上獎', long = word.length > 8;
+        return `<div class="ht" role="button" aria-label="${m.name}，今天${done ? '已巡' : '還沒巡'}" onclick="showMachineCurrentStatus('${r.id}')">
+            <div class="ht-p ${done ? 'done' : ''}">${maPic(m.id)}${done ? '<i class="fa-solid fa-check"></i>' : ''}</div>
+            <div class="ht-n">${m.name}</div>
+            <b class="${r.inc || prize ? '' : 'none'}" style="${r.inc || prize ? `color:${pn(est)};` : ''}${long ? 'font-size:15px;' : ''}">${word}</b>
+            <small>收 ${r.inc.toLocaleString()}</small>
         </div>`;
     }).join('');
-    document.getElementById('fab-n').textContent = `${d.rows.filter(r => qePatrols(machineList.find(x => x.id === r.id) || r, day).length).length}/${d.rows.length}`;
+    const spend = t.oper + t.rent, all = t.inc + d.sellInc - prizes - spend;
+    document.getElementById('home-grid').innerHTML = `<div class="hs">
+            <div class="hs-l">${dashboardMonth === 'ALL' ? '全部' : Number(dashboardMonth.slice(5)) + ' 月'}預估損益</div>
+            <div class="hs-b" style="color:${pn(all)};">${all >= 0 ? '賺' : '虧'}<b>${qeFmt(Math.abs(all))}</b></div>
+            <div class="hs-r"><div role="button" onclick="showDetail('income')"><span>收幣</span><b>${fmt(t.inc)}</b></div><div><span>− 獎</span><b>${fmt(prizes)}</b></div><div role="button" onclick="exOpen()"><span>− 支出</span><b>${fmt(spend)}</b></div></div>
+        </div>
+        <div class="hs-c"><span>每台預估損益</span><small>✓ 今天巡過</small></div>
+        <div class="hs-g">${tiles}</div>`;
     let h = `<div class="mc-grid">${cell('收幣', fmt(t.inc), '', "showDetail('income')")}${cell('均出', '$' + t.avg, '', "showDetail('avg_history','ALL')")}${cell('大獎', fmt(t.cost), '#B81F4E', "showDetail('cost')")}</div>`;
     h += `<div class="mc-foot"><span onclick="showDetail('income')">今日收幣 <b>${fmt(t.today)}</b></span><span onclick="exOpen()">店裡支出 <b>${fmt(t.oper + t.rent)}</b></span></div>`;
     box.innerHTML = h;
@@ -5395,6 +5408,8 @@ const net = tInc + tSellInc - tOper - tRent - tUsedP;
             </div>`;
         }).join('') || `<p style="text-align:center;padding:50px;color:#6B7099;">${viewDate} 沒有紀錄</p>`;
 
+        const on = getActiveMachines();
+        document.getElementById('fab-n').textContent = `${on.filter(m => qePatrols(m, qeLocalDate()).length).length}/${on.length}`;
         updateHolesHint();
         if (document.getElementById('warehouse-overlay').style.display === 'flex') renderWarehouse();
         if (document.getElementById('page-scratch').classList.contains('active')) { renderPrizePickers(); if (window.renderScratchGrid) window.renderScratchGrid(); }

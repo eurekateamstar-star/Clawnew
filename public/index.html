@@ -19,7 +19,7 @@
     <link rel="stylesheet" href="/vendor/fonts/fonts.css">
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: "PingFang TC", "Microsoft JhengHei", sans-serif; -webkit-tap-highlight-color: transparent; }
-        body { background-color: #EDF1FC; display: flex; justify-content: center; position: fixed; inset: 0; overflow: hidden; overscroll-behavior: none; color: #171A4D; }
+        body { background-color: #EDF1FC; display: flex; justify-content: center; position: fixed; top: 0; left: 0; right: 0; height: var(--full, 100%); overflow: hidden; overscroll-behavior: none; color: #171A4D; }
         #app-container { width: 100%; max-width: 480px; height: 100%; background-color: #EDF1FC; position: relative; display: flex; flex-direction: column; }
         .header { padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; background: #DFE5FB; border-radius: 0 0 25px 25px; box-shadow: 0 4px 0 #CBD4F3; z-index: 10; }
         .avatar { width: 40px; height: 40px; background: #3A42B8; border: 2px solid white; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 20px; }
@@ -226,6 +226,9 @@
         .st-photo .st-pic { height: 58px; font-size: 20px; }
         .st-photo input { position: absolute; inset: 0; opacity: 0; font-size: 40px; cursor: pointer; }
         .st-nm { flex: 1; min-width: 0; align-self: center; font: 400 19px/23px Huninn, "PingFang TC", sans-serif; color: #171A4D; max-height: 46px; overflow: hidden; }
+        #st-chk { font-size: 15px; font-weight: 700; line-height: 21px; color: #4A4F85; text-align: center; margin: -2px 0; }
+        #st-chk.good, #st-chk.bad { border-radius: 12px; padding: 7px 8px; background: #ECFDF5; color: #1C7358; } #st-chk.bad { background: #FCE1E9; color: #B81F4E; }
+        .qpanel .st-coin { flex: 0 0 62px; border-radius: 14px; background: #DFE5FB; color: #20249A; font-size: 14px; font-weight: 700; line-height: 20px; } .st-coin b { display: block; font: 800 18px/20px RoundNum, sans-serif; }
         .st-cap { font-size: 16px; font-weight: 700; color: #4A4F85; margin-bottom: -3px; }
         .st-up { display: flex; flex-direction: column; gap: 8px; max-height: 27vh; overflow-y: auto; }
         .qpanel .st-tog { flex: 0 0 76px; border-radius: 14px; background: #20249A; color: #FFF; font-size: 17px; font-weight: 700; }
@@ -1368,6 +1371,11 @@ const stStart = id => (window._allRecords || []).filter(x => x.type === 'scratch
 const stWrong = pid => { const x = (window._allRecords || []).find(k => k.patrolId === pid && k.type === 'scratch_start'); return !!(x && x.oldPrizeIds?.length && x.oldPrizeIds.every(id => window._allRecords.find(k => k.id === id)?.patrolId === pid)); };
 // 拿掉獎的紀錄；同名的只剩這筆就留著，清單上才還看得到照片
 const stDrop = (w, list) => list.forEach(x => { if (window._allRecords.some(k => k.type === 'cost' && k.isPrize && k.desc === x.desc && !list.includes(k))) w.delete(x.id); });
+const stLogCnt = x => {
+    if (x.counterPrev === undefined) return x.counter === undefined ? '' : `<br>計數器 ${x.counter.toLocaleString()}`;
+    const full = 10 ** String(x.counterPrev).length, d = (x.income || 0) - (x.counter - x.counterPrev + (x.counter < x.counterPrev ? full : 0)) * x.coin;
+    return `<br>計數器 ${x.counterPrev.toLocaleString()} → ${x.counter.toLocaleString()} ` + (d === 0 ? '<span style="color:#1C7358;">✓ 對得上</span>' : `<span style="color:#B81F4E;">${d > 0 ? '多' : '少'} $${Math.abs(d).toLocaleString()}</span>`);
+};
 window.renderScratchGrid = () => {
     const el = document.getElementById('scr-machine-grid'); if (!el) return;
     const day = document.getElementById('st-date'); if (!day.value) day.value = today();
@@ -1382,11 +1390,11 @@ window.renderScratchGrid = () => {
     const seen = new Set(), logs = (window._allRecords || []).filter(x => x.type === 'scratch_reset').sort((a, b) => b.timestamp - a.timestamp).slice(0, 8);
     document.getElementById('st-log').innerHTML = logs.length ? `<div class="st-head"><span>最近結算</span></div><div class="st-log">` + logs.map(x => {
         const m = machineList.find(k => k.id === x.machineId), p = x.profit || 0, last = !seen.has(x.machineId); seen.add(x.machineId);
-        return `<div><span style="flex:1; min-width:0;">${x.date.slice(5).replace('-', '/')} ${m ? m.name : ''}<br>收 ${stMoney(x.income || 0)} − 成本 ${stMoney(x.cost || 0)}</span><b style="color:${p >= 0 ? '#1C7358' : '#B81F4E'};">${p >= 0 ? '賺' : '賠'} ${qeFmt(Math.abs(p))}</b>${last && x.patrolId ? (stWrong(x.patrolId) ? `<button type="button" style="background:#1C7358; color:#FFF;" onclick="stFix('${x.patrolId}')">改成上獎</button>` : `<button type="button" onclick="stUndo('${x.patrolId}')">復原</button>`) : ''}</div>`;
+        return `<div><span style="flex:1; min-width:0;">${x.date.slice(5).replace('-', '/')} ${m ? m.name : ''}<br>收 ${stMoney(x.income || 0)} − 獎 ${stMoney(x.cost || 0)}${stLogCnt(x)}</span><b style="color:${p >= 0 ? '#1C7358' : '#B81F4E'};">${p >= 0 ? '賺' : '賠'} ${qeFmt(Math.abs(p))}</b>${last && x.patrolId ? (stWrong(x.patrolId) ? `<button type="button" style="background:#1C7358; color:#FFF;" onclick="stFix('${x.patrolId}')">改成上獎</button>` : `<button type="button" onclick="stUndo('${x.patrolId}')">復原</button>`) : ''}</div>`;
     }).join('') + '</div>' : '';
 };
 window.stOpen = id => {
-    window._st = { id, items: [], keep: new Set(), goods: stGoods(id), row: null, fresh: true, saving: false };
+    window._st = { id, cnt: { a: '' }, coin: stStart(id)?.coin || 10, items: [], keep: new Set(), goods: stGoods(id), row: null, fresh: true, saving: false };
     if (!document.getElementById('st-pop')) document.body.insertAdjacentHTML('beforeend', '<div id="st-pop" onclick="stOutside(event)"><div class="qpanel" id="st-panel"></div><div class="numpad" id="st-pad"></div></div>');
     document.getElementById('st-pop').style.display = 'flex';
     stRender();
@@ -1419,6 +1427,11 @@ window.stRender = () => {
             <div class="qp-name">${m.name} ${up.length ? '結算' : '上獎'}<small>${up.length || b.inc || b.holes ? `這板收 ${qeFmt(b.inc)} · ${b.holes} 洞 · 均出 $${b.avg}` : '台上還沒有獎'}</small></div>
             <button type="button" class="set-x" onclick="stClose()" aria-label="關閉"><i class="fa-solid fa-xmark"></i></button>
         </div>
+        <div class="qp-row">
+            <div class="qp-f" id="st-cnt" onclick="stRow('c')"><label>計數器號碼</label><input readonly tabindex="-1" aria-label="計數器號碼" placeholder="0"></div>
+            <button type="button" class="st-coin" onclick="stCoin()" aria-label="每跳多少錢，點一下更換">每跳<b>$${st.coin}</b></button>
+        </div>
+        <div id="st-chk"></div>
         ${up.length ? `<div class="st-cap">台上的獎</div><div class="st-up">${up.map((x, i) => `<div class="qp-row">
             <div class="st-photo"><span class="st-pic">${x.img ? `<img src="${timg(x.img)}" alt="">` : '<i class="fa-solid fa-gift"></i>'}</span></div>
             <div class="st-nm up"></div>
@@ -1454,9 +1467,24 @@ window.stRender = () => {
         ${key(0)}${key('00')}<button type="button" class="ok" onclick="stRow(null)">完成</button>`;
     stShow();
 };
+window.stCoin = () => { const st = window._st, L = [10, 1, 5, 20, 50]; if (st.saving) return; st.coin = L[(L.indexOf(st.coin) + 1) % L.length]; stRender(); };
+// 計數器對帳：（這次號碼 − 上次號碼）× 每跳金額，要等於這板收幣
+const stCheck = () => {
+    const st = window._st, prev = stStart(st.id)?.counter, inc = qeBase(machineList.find(x => x.id === st.id)).inc, up = stBoard(st.id).length, n = v => v.toLocaleString();
+    if (st.cnt.a === '') return { ok: null, text: prev === undefined ? '看機台上的計數器，打現在的號碼' : `上次是 ${n(prev)}，打現在的號碼` };
+    const cur = Number(st.cnt.a);
+    if (prev === undefined || !up) return { ok: null, cur, text: '先記下這個號碼，下次結算就能對帳' };
+    const full = 10 ** String(prev).length, jump = cur >= prev ? cur - prev : prev > full * 0.9 ? cur + full - prev : -1;   // 數字跑滿會從 0 重來
+    if (jump < 0) return { ok: false, cur, prev, text: `比上次的 ${n(prev)} 還小，打錯了嗎？` };
+    const money = jump * st.coin, d = inc - money;
+    return { ok: d === 0, cur, prev, text: `${n(cur)} − ${n(prev)} ＝ ${n(jump)} 跳 ＝ $${n(money)}<br>` + (d === 0 ? `✓ 跟收幣 $${n(inc)} 一樣` : `收幣 $${n(inc)}，${d > 0 ? '多' : '少'}了 $${n(Math.abs(d))}`) };
+};
 window.stShow = () => {
     const st = window._st, b = qeBase(machineList.find(x => x.id === st.id));
     document.querySelectorAll('#st-items .qp-f').forEach((el, i) => { el.classList.toggle('on', st.row === i); el.querySelector('input').value = st.items[i].a; });
+    const cf = document.getElementById('st-cnt'), chk = stCheck(), ce = document.getElementById('st-chk');
+    cf.classList.toggle('on', st.row === 'c'); cf.querySelector('input').value = st.cnt.a;
+    ce.innerHTML = chk.text; ce.className = chk.ok === null ? '' : chk.ok ? 'good' : 'bad';
     document.getElementById('st-pad').classList.toggle('show', st.row !== null);
     const up = stBoard(st.id), cost = up.reduce((t, x) => t + (st.keep.has(x.id) ? 0 : x.amount || 0), 0), p = b.inc - cost, msg = document.getElementById('st-msg'), ok = !up.length || p >= 0;
     const next = st.items.reduce((t, x) => t + (Number(x.a) || 0) * x.q, 0);
@@ -1469,10 +1497,10 @@ window.stRow = i => { window._st.row = i; window._st.fresh = true; if (i !== nul
 window.stAdd = () => { const st = window._st; if (st.saving || st.items.length >= 20) return; st.items.push({ n: '', a: '', img: '', q: 1 }); st.row = null; stRender(); const el = document.getElementById('st-items'); el.scrollTop = el.scrollHeight; };
 window.stDel = i => { if (window._st.saving) return; const x = window._st.items[i]; if (x.q > 1) x.q--; else window._st.items.splice(i, 1); window._st.row = null; stRender(); };
 window.stKey = k => {
-    const st = window._st, x = st.items[st.row]; if (!x || st.saving) return;
+    const st = window._st, x = st.row === 'c' ? st.cnt : st.items[st.row]; if (!x || st.saving) return;
     if (k === 'clear') x.a = '';
     else if (k === 'del') x.a = x.a.slice(0, -1);
-    else { const v = (st.fresh ? '' : x.a) + k; if (v.length > 7) return; x.a = String(Number(v)); }
+    else { const v = (st.fresh ? '' : x.a) + k; if (v.length > (st.row === 'c' ? 8 : 7)) return; x.a = String(Number(v)); }
     st.fresh = false; stShow();
 };
 window.stOutside = e => { if (e.target.closest('.qp-f, .numpad, button, .qp-name-in, .st-photo')) return; if (window._st.row !== null) stRow(null); else if (e.target.id === 'st-pop') stClose(); };
@@ -1505,7 +1533,13 @@ window.stSubmit = async (addOnly = false) => {
     if (items.length > 200) return appAlert('東西太多了，一次最多 200 個');
     const settle = up.length > 0 && !addOnly;
     if (!settle && !items.length) return appAlert('先點要放上去的獎');
+    const chk = stCheck();
+    if (!addOnly) {
+        if (chk.cur === undefined) { if (!(await appConfirm(`還沒輸入計數器號碼，${settle ? '這次就不能對帳' : '第一板結算時就不能對帳'}，要繼續嗎？`))) return; }
+        else if (chk.ok === false && !(await appConfirm(`計數器和收幣對不起來：<br>${chk.text}<br><br>確定還是要結算嗎？`))) return;
+    }
     if (settle && !items.length && st.keep.size === 0 && !(await appConfirm('下一板還沒選獎，要先結算、台子空著嗎？<br>之後再點這台上獎就可以。'))) return;
+    const cnt = addOnly || chk.cur === undefined ? {} : { counter: chk.cur, coin: st.coin };
     const won = up.filter(x => !st.keep.has(x.id)), kept = up.filter(x => st.keep.has(x.id));
     const cost = won.reduce((t, x) => t + (x.amount || 0), 0), profit = b.inc - cost, now = Date.now(), patrolId = 's' + now;
     st.saving = true; st.row = null; stShow();
@@ -1516,11 +1550,11 @@ window.stSubmit = async (addOnly = false) => {
         items.forEach((x, i) => w.add({ ...base, type: 'cost', isPrize: true, isUsed: false, amount: x.a, desc: x.n, img: x.x.img, timestamp: now + i }));
         const start = stStart(m.id), before = up.map(x => x.desc || '');
         if (settle) {
-            w.add({ ...base, type: 'scratch_start', amount: 0, desc: '🏁 新的一板', prizeIds: [...kept.map(x => x.id), ...refs], prizeNames: [...kept.map(x => x.desc || ''), ...names], oldPrizeIds: won.map(x => x.id), oldPrizeNames: won.map(x => x.desc || ''), timestamp: now + 300 });
-            w.add({ ...base, type: 'scratch_reset', amount: 0, desc: '🏆 結清紀錄', income: b.inc, cost, profit, timestamp: now + 400 });
+            w.add({ ...base, type: 'scratch_start', amount: 0, desc: '🏁 新的一板', prizeIds: [...kept.map(x => x.id), ...refs], prizeNames: [...kept.map(x => x.desc || ''), ...names], oldPrizeIds: won.map(x => x.id), oldPrizeNames: won.map(x => x.desc || ''), ...cnt, timestamp: now + 300 });
+            w.add({ ...base, type: 'scratch_reset', amount: 0, desc: '🏆 結清紀錄', income: b.inc, cost, profit, ...cnt, ...(cnt.coin && chk.prev !== undefined && { counterPrev: chk.prev }), timestamp: now + 400 });
             won.forEach(x => w.update(x.id, { isUsed: true, usedDate: date, usedTimestamp: now }));
-        } else if (start) w.update(start.id, { prizeIds: [...up.map(x => x.id), ...refs], prizeNames: [...before, ...names] });
-        else w.add({ ...base, type: 'scratch_start', amount: 0, desc: '🚀 開第一板', prizeIds: refs, prizeNames: names, oldPrizeIds: [], oldPrizeNames: [], timestamp: now + 300 });
+        } else if (start) w.update(start.id, { prizeIds: [...up.map(x => x.id), ...refs], prizeNames: [...before, ...names], ...cnt });
+        else w.add({ ...base, type: 'scratch_start', amount: 0, desc: '🚀 開第一板', prizeIds: refs, prizeNames: names, oldPrizeIds: [], oldPrizeNames: [], ...cnt, timestamp: now + 300 });
         await w.commit();
     } catch (err) { st.saving = false; stShow(); return appAlert('沒有存成功，請檢查網路再試一次'); }
     await stDone(settle ? `${m.name} 已結算，${profit >= 0 ? '賺' : '賠'} ${qeFmt(Math.abs(profit))}` : `${m.name} 已上獎`);
@@ -6733,13 +6767,22 @@ window.openInventoryRadar = () => {
 // 手機鍵盤打開時，把彈出視窗縮到鍵盤上方
 if (window.visualViewport) {
     const vv = window.visualViewport, full = { h: vv.height, w: vv.width };
+    // LINE 裡收起鍵盤或選完照片後，畫面高度有時會少掉底部橫條那一段（約 34px），下面就空一條；記住原本的高度補回來
+    let tall = { w: innerWidth, h: innerHeight };
+    const fill = () => {
+        if (innerWidth !== tall.w || innerHeight > tall.h) tall = { w: innerWidth, h: innerHeight };
+        const lost = tall.h - innerHeight, fix = /\bLIFF\b/i.test(navigator.userAgent) && lost > 15 && lost <= 50;
+        document.documentElement.style.setProperty('--full', fix ? tall.h + 'px' : '100%');
+    };
+    addEventListener('resize', fill);
     const fit = () => {
+        fill();
         if (vv.width !== full.w || vv.height > full.h) { full.w = vv.width; full.h = vv.height; }
         const root = document.documentElement;
         // 有在打字才讓開鍵盤；LINE 裡收起鍵盤後高度有時沒更新，會把視窗切掉一半
         const a = document.activeElement, typing = a && !a.readOnly && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && !['date', 'file', 'checkbox', 'radio', 'button'].includes(a.type)));
         const kb = !!typing && vv.height < full.h * 0.75;
-        root.style.setProperty('--vh', kb ? vv.height - 28 + 'px' : '100%');   // iPhone 鍵盤上方那條（︿﹀✓）會蓋住一點，先讓開
+        root.style.setProperty('--vh', kb ? vv.height - 28 + 'px' : 'var(--full, 100%)');   // iPhone 鍵盤上方那條（︿﹀✓）會蓋住一點，先讓開
         root.style.setProperty('--vt', kb ? vv.offsetTop + 'px' : '0px');
         root.classList.toggle('kb', kb);
     };

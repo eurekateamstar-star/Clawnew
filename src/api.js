@@ -20,7 +20,7 @@ const FIELDS = {
   machineId: v => typeof v === 'string' && /^\w{1,40}$/.test(v), type: v => TYPES.includes(v),
   date, usedDate: date, timestamp: ts, usedTimestamp: ts,
   amount: num, income: num, cost: num, profit: num, holes: v => Number.isInteger(v) && v >= 0 && v <= 1e6,
-  counter: count, counterPrev: count, coin: v => Number.isInteger(v) && v > 0 && v <= 1000,   // 計數器號碼、上次號碼、每跳多少錢
+  counter: count, counterPrev: count, counterAt: ts, counterInc: num, coin: v => Number.isInteger(v) && v > 0 && v <= 1000,   // 計數器號碼、上次號碼、每跳多少錢
   desc: str(5000), location: str(100), patrolId: str(40),
   img: v => v === '' || (typeof v === 'string' && v.startsWith('/api/images/') && UUID.test(v.slice(12))),
   isPrize: bool, isUsed: bool, isSold: bool,

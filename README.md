@@ -57,9 +57,10 @@ LINE 的使用者 ID 依 Provider 而不同。上線後如果換 Provider，原�
 
 1. 建立 LINE 官方帳號，到 [Official Account Manager](https://manager.line.biz/) 的「設定 → Messaging API」啟用，Provider 選**和 LINE Login 同一個**
 2. LINE Developers Console → LINE Login channel → Basic settings → **Linked LINE Official Account** → 選這個官方帳號
-3. Official Account Manager → 圖文選單 → 建立，版型選「小型、左右兩格」，背景圖上傳 `line/richmenu.png`
-   - 左格：連結 `https://你的網址/?patrol=1`，標籤「快速巡台」
-   - 右格：連結 `https://你的網址/`，標籤「打開帳本」
+3. LINE Login channel → **LIFF** → Add：Size 選 Full、Endpoint URL 填 `https://你的網址/`、Scope 勾 `openid` 和 `profile`，把 LIFF ID 填進 `public/db.js` 的 `LIFF_ID`。用 LIFF 網址打開時沒有下方工具列，而且自動登入
+4. Official Account Manager → 圖文選單 → 建立，版型選「小型、左右兩格」，背景圖上傳 `line/richmenu.png`
+   - 左格：連結 `https://liff.line.me/你的LIFF_ID?patrol=1`，標籤「快速巡台」
+   - 右格：連結 `https://liff.line.me/你的LIFF_ID`，標籤「打開帳本」
 
 ## 本機執行
 

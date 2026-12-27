@@ -2,7 +2,7 @@
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>小抓抓台主助手</title>
 <!-- 讓手機識別這是 Web App -->
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -238,6 +238,9 @@
         .st-head { display: flex; align-items: center; justify-content: space-between; padding: 6px 14px 8px; font: 400 23px Huninn, "PingFang TC", sans-serif; color: #171A4D; }
         .st-head input { height: 42px; border: 2px solid #CBD4F3; border-radius: 14px; background: #FFF; padding: 0 10px; font: 700 16px sans-serif; color: #171A4D; }
         #scr-machine-grid.ma-grid { display: grid !important; grid-auto-rows: clamp(112px, calc((100dvh - 290px) / 4), 122px); }
+        .st-bad { display: inline-block; margin-top: 3px; padding: 1px 9px; border-radius: 9px; background: #FCE1E9; color: #B81F4E; }
+        .st-flt { min-height: 40px; padding: 0 14px; border: 0; border-radius: 14px; background: #FCE1E9; color: #B81F4E; font: 700 16px Huninn, "PingFang TC", sans-serif; } .st-flt.on { background: #DFE5FB; color: #20249A; }
+        .st-more { display: block; width: calc(100% - 24px); margin: 0 12px 12px; }
         .st-log { margin: 0 12px 10px; background: #FFF; border-radius: 18px; padding: 4px 14px; }
         .st-log > div { display: flex; align-items: center; gap: 8px; padding: 10px 0; font-size: 16px; font-weight: 700; color: #4A4F85; }
         .st-log > div + div { border-top: 1px solid #DFE5FB; }
@@ -290,7 +293,7 @@
         [data-page=home] .home-more { text-align: left; padding-left: 16px; }
         [data-page=home] .content-area { padding-bottom: 150px !important; }
         #home-grid .ma-pic { width: 40px; height: 40px; }
-        #home-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: clamp(114px, calc((100dvh - 272px) / 4), 134px); gap: 8px; padding: 6px 12px 10px; }
+        #home-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: clamp(114px, calc((100dvh - 272px - env(safe-area-inset-bottom)) / 4), 134px); gap: 8px; padding: 6px 12px 10px; }
         .ma { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; background: #FFF; border-radius: 18px; padding: 8px 12px 10px; box-shadow: 0 2px 0 #CBD4F3; cursor: pointer; }
         .ma-top, .ma-foot { display: flex; justify-content: space-between; align-items: center; gap: 6px; white-space: nowrap; }
         .ma-name { font-family: Huninn, "PingFang TC", sans-serif; font-size: 21px; line-height: 26px; color: #171A4D; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
@@ -1371,11 +1374,18 @@ const stStart = id => (window._allRecords || []).filter(x => x.type === 'scratch
 const stWrong = pid => { const x = (window._allRecords || []).find(k => k.patrolId === pid && k.type === 'scratch_start'); return !!(x && x.oldPrizeIds?.length && x.oldPrizeIds.every(id => window._allRecords.find(k => k.id === id)?.patrolId === pid)); };
 // 拿掉獎的紀錄；同名的只剩這筆就留著，清單上才還看得到照片
 const stDrop = (w, list) => list.forEach(x => { if (window._allRecords.some(k => k.type === 'cost' && k.isPrize && k.desc === x.desc && !list.includes(k))) w.delete(x.id); });
-const stLogCnt = x => {
-    if (x.counterPrev === undefined) return x.counter === undefined ? '' : `<br>計數器 ${x.counter.toLocaleString()}`;
-    const full = 10 ** String(x.counterPrev).length, d = (x.income || 0) - (x.counter - x.counterPrev + (x.counter < x.counterPrev ? full : 0)) * x.coin;
-    return `<br>計數器 ${x.counterPrev.toLocaleString()} → ${x.counter.toLocaleString()} ` + (d === 0 ? '<span style="color:#1C7358;">✓ 對得上</span>' : `<span style="color:#B81F4E;">${d > 0 ? '多' : '少'} $${Math.abs(d).toLocaleString()}</span>`);
+// 這次結算收幣比計數器多（正）或少（負）多少；沒對過帳就是 null
+const stDiff = x => {
+    if (x.counterPrev === undefined || x.counter === undefined) return null;
+    const full = 10 ** String(x.counterPrev).length;
+    return (x.income || 0) - (x.counter - x.counterPrev + (x.counter < x.counterPrev ? full : 0)) * x.coin;
 };
+const stLogCnt = x => {
+    const d = stDiff(x);
+    if (d === null) return x.counter === undefined ? '' : `<br>計數器 ${x.counter.toLocaleString()}`;
+    return `<br>計數器 ${x.counterPrev.toLocaleString()} → ${x.counter.toLocaleString()}` + (d === 0 ? '<br><span style="color:#1C7358;">✓ 對得上</span>' : `<br><span class="st-bad">對不上，${d > 0 ? '多' : '少'} $${Math.abs(d).toLocaleString()}</span>`);
+};
+window._stLog = { bad: false, max: 8 };
 window.renderScratchGrid = () => {
     const el = document.getElementById('scr-machine-grid'); if (!el) return;
     const day = document.getElementById('st-date'); if (!day.value) day.value = today();
@@ -1387,11 +1397,14 @@ window.renderScratchGrid = () => {
             <div class="ma-foot"><span>獎 ${qeFmt(up.reduce((t, x) => t + (x.amount || 0), 0))}</span></div>
         </div>`;
     }).join('');
-    const seen = new Set(), logs = (window._allRecords || []).filter(x => x.type === 'scratch_reset').sort((a, b) => b.timestamp - a.timestamp).slice(0, 8);
-    document.getElementById('st-log').innerHTML = logs.length ? `<div class="st-head"><span>最近結算</span></div><div class="st-log">` + logs.map(x => {
-        const m = machineList.find(k => k.id === x.machineId), p = x.profit || 0, last = !seen.has(x.machineId); seen.add(x.machineId);
+    const seen = new Set(), logs = (window._allRecords || []).filter(x => x.type === 'scratch_reset').sort((a, b) => b.timestamp - a.timestamp);
+    const lastOf = new Set(logs.filter(x => !seen.has(x.machineId) && seen.add(x.machineId)).map(x => x.id)), bad = logs.filter(x => stDiff(x)), L = window._stLog;
+    if (!bad.length) L.bad = false;
+    const list = L.bad ? bad : logs, show = list.slice(0, L.max);
+    document.getElementById('st-log').innerHTML = logs.length ? `<div class="st-head"><span>結算紀錄</span>${bad.length ? `<button type="button" class="st-flt ${L.bad ? 'on' : ''}" onclick="_stLog.bad = !_stLog.bad; _stLog.max = 8; renderScratchGrid()">${L.bad ? '看全部' : `只看對不上 ${bad.length} 筆`}</button>` : ''}</div><div class="st-log">` + show.map(x => {
+        const m = machineList.find(k => k.id === x.machineId), p = x.profit || 0, last = lastOf.has(x.id);
         return `<div><span style="flex:1; min-width:0;">${x.date.slice(5).replace('-', '/')} ${m ? m.name : ''}<br>收 ${stMoney(x.income || 0)} − 獎 ${stMoney(x.cost || 0)}${stLogCnt(x)}</span><b style="color:${p >= 0 ? '#1C7358' : '#B81F4E'};">${p >= 0 ? '賺' : '賠'} ${qeFmt(Math.abs(p))}</b>${last && x.patrolId ? (stWrong(x.patrolId) ? `<button type="button" style="background:#1C7358; color:#FFF;" onclick="stFix('${x.patrolId}')">改成上獎</button>` : `<button type="button" onclick="stUndo('${x.patrolId}')">復原</button>`) : ''}</div>`;
-    }).join('') + '</div>' : '';
+    }).join('') + '</div>' + (list.length > show.length ? '<button type="button" class="more-btn st-more" onclick="_stLog.max += 20; renderScratchGrid()">看更早的</button>' : '') : '';
 };
 window.stOpen = id => {
     window._st = { id, cnt: { a: '' }, coin: stStart(id)?.coin || 10, items: [], keep: new Set(), goods: stGoods(id), row: null, fresh: true, saving: false };

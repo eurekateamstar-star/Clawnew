@@ -239,10 +239,11 @@
         .hi-t { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
         .hi-t div { background: #F5F7FE; border-radius: 14px; padding: 7px 10px; } .hi-t small { display: block; font-size: 14px; font-weight: 700; color: #4A4F85; } .hi-t b { font: 800 21px/26px RoundNum, sans-serif; color: #171A4D; }
         .hi-bar { flex: none; height: 10px; border-radius: 5px; background: #DFE5FB; overflow: hidden; } .hi-bar i { display: block; height: 100%; border-radius: 5px; background: #1C7358; }
-        .hi-l { min-height: 120px; overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 10px; }
+        .hi-l { min-height: 80px; overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 10px; }
         .hi-l > * { flex: none; }
         .hi-b { background: #F5F7FE; border-radius: 16px; padding: 10px 12px 4px; }
         .hi-h { display: flex; align-items: baseline; gap: 8px; } .hi-h b { font: 400 20px Huninn, "PingFang TC", sans-serif; color: #171A4D; } .hi-h span { flex: 1; font-size: 14px; font-weight: 700; color: #4A4F85; } .hi-h em { font: 800 17px sans-serif; }
+        .hi-h em.d { padding: 2px 10px; border-radius: 10px; background: #DDF1E9; color: #155C46; font-size: 15px; } .hi-b.now { background: #EDF1FC; box-shadow: inset 0 0 0 2px #CBD4F3; }
         .hi-s { font-size: 15px; font-weight: 700; line-height: 22px; color: #4A4F85; padding: 2px 0 6px; }
         .hi-v { display: grid; grid-template-columns: 1fr auto 58px 56px; align-items: center; gap: 6px; min-height: 46px; border-top: 1px solid #DFE5FB; font-size: 15px; font-weight: 700; color: #4A4F85; } .hi-v b { font: 800 19px RoundNum, sans-serif; color: #171A4D; } .hi-v span:nth-child(3) { text-align: right; }
         .qpanel .hi-v button { height: 36px; border-radius: 11px; background: #FCE1E9; color: #B81F4E; font-size: 14px; font-weight: 700; }
@@ -291,6 +292,7 @@
         .ma-mid { display: flex; align-items: center; justify-content: space-between; gap: 4px; white-space: nowrap; }
         .ma-mid b { font: 800 24px/30px RoundNum, sans-serif; color: #171A4D; }
         .ma-mid > span:not(.ma-chip) { font-size: 14px; font-weight: 700; color: #4A4F85; letter-spacing: -0.3px; }
+        .ma-mid.long b { font-size: 19px !important; } .ma-mid.long > span { font-size: 13px !important; letter-spacing: -0.5px !important; }
         .ma-est { font-size: 15px; font-weight: 700; color: #4A4F85; letter-spacing: -0.2px; }
         .ma-est { border-top: 1px solid #DFE5FB; padding-top: 4px; white-space: nowrap; }
         .ma-est div { display: flex; justify-content: space-between; align-items: baseline; line-height: 21px; }
@@ -1178,9 +1180,9 @@ window.exSave = async () => {
 window.exDel = async id => { if (!(await appConfirm('要刪除這筆支出嗎？'))) return; await deleteDoc(doc(db, 'records', id)); await loadDashboard(); exRender(); };
 
 // 點機台：這板現在怎麼樣＋每一板、每一次巡台的歷史紀錄
-window._hi = { id: null, max: 3 };
+window._hi = { id: null, max: 10 };
 window.showMachineCurrentStatus = mId => {
-    window._hi = { id: mId, max: 3 };
+    window._hi = { id: mId, max: 10 };
     if (!document.getElementById('hi-pop')) document.body.insertAdjacentHTML('beforeend', '<div id="hi-pop" onclick="if (event.target === this) hiClose()"><div class="qpanel" id="hi-panel"></div></div>');
     document.getElementById('hi-pop').style.display = 'flex'; hiRender();
 };
@@ -1202,10 +1204,15 @@ window.hiRender = () => {
     const now = boards[0], st = now.st, up = now.names.length, total = m.totalHoles || 0, left = Math.max(0, total - st.holes), est = st.inc - st.cost;
     const say = !up ? '台上還沒有獎' : !st.inc ? '已上獎，還沒收幣' : est >= 0 ? `已經回本，現在賺 ${qeFmt(est)}` : `還差 ${qeFmt(-est)} 回本${st.avg ? `，大約再 ${Math.ceil(-est / st.avg)} 洞` : ''}`;
     const good = !up || !st.inc || est >= 0;
-    const card = b => `<div class="hi-b">
-        <div class="hi-h"><b>${b.g.isCurrent ? '這一板' : `第 ${b.no} 板`}</b><span>${b.visits.length ? day(b.visits[b.visits.length - 1].date) + (b.g.isCurrent ? ' 開始' : ' ～ ' + day(b.reset?.date || b.visits[0].date)) : ''}</span>${b.g.isCurrent ? '' : `<em style="color:${b.st.profit >= 0 ? '#1C7358' : '#B81F4E'};">${b.st.profit >= 0 ? '賺' : '賠'} ${qeFmt(Math.abs(b.st.profit))}</em>`}</div>
-        <div class="hi-s">收 ${qeFmt(b.st.inc)} · ${b.st.holes} 洞 · 均出 $${b.st.avg}${b.st.cost ? ` · 獎 ${qeFmt(b.st.cost)}` : ''}${b.names.length ? `<br>獎：${escAttr(b.names.join('、'))}` : ''}${b.reset ? stLogCnt(b.reset) : ''}</div>
-        ${b.visits.map(v => `<div class="hi-v"><span>${day(v.date)} ${qeTime(v.ts)}</span><b>+${qeFmt(v.inc)}</b><span>${v.holes} 洞</span>${b.g.isCurrent ? `<button type="button" onclick="hiDel('${v.ids.join(',')}')">刪除</button>` : '<i></i>'}</div>`).join('') || '<div class="hi-s">還沒有巡台紀錄</div>'}
+    // 幾天換板：從這板開始那天，算到結算那天（還沒結算就算到今天），當天換算 1 天
+    boards.forEach(b => {
+        b.from = b.g.startDate; b.to = b.g.isCurrent ? today() : b.reset?.date || b.g.endDate || b.from;
+        b.days = Math.max(1, Math.round((Date.parse(b.to) - Date.parse(b.from)) / 86400000));
+    });
+    const past = boards.filter(b => !b.g.isCurrent), avgDays = past.length ? Math.round(past.reduce((t, b) => t + b.days, 0) / past.length * 10) / 10 : 0;
+    const card = b => `<div class="hi-b ${b.g.isCurrent ? 'now' : ''}">
+        <div class="hi-h"><b>第 ${b.no} 板</b><em class="d">${b.g.isCurrent ? `已開 ${b.days} 天` : `${b.days} 天換板`}</em><span></span>${b.g.isCurrent ? '<em style="color:#20249A;">現在</em>' : `<em style="color:${b.st.profit >= 0 ? '#1C7358' : '#B81F4E'};">${b.st.profit >= 0 ? '賺' : '賠'} ${qeFmt(Math.abs(b.st.profit))}</em>`}</div>
+        <div class="hi-s">${day(b.from)} ～ ${b.g.isCurrent ? '今天' : day(b.to)}<br>收 ${qeFmt(b.st.inc)} · ${b.st.holes} 洞 · 均出 $${b.st.avg}<br>${b.names.length ? `獎 ${qeFmt(b.st.cost)}：${escAttr(b.names.join('、'))}` : '沒有上獎'}${b.reset ? stLogCnt(b.reset) : ''}</div>
     </div>`;
     document.getElementById('hi-panel').innerHTML = `
         <div class="qp-head">${maPic(m.id)}<div class="qp-name">${m.name}<small>${up ? '獎：' + escAttr(now.names.join('、')) : '還沒上獎'}</small></div>
@@ -1213,12 +1220,8 @@ window.hiRender = () => {
         <div class="qp-msg" style="background:${good ? '#ECFDF5' : '#FCE1E9'}; color:${good ? '#1C7358' : '#B81F4E'};">${say}</div>
         <div class="hi-t"><div><small>這板收幣</small><b>${qeFmt(st.inc)}</b></div><div><small>均出</small><b>$${st.avg}</b></div><div><small>${total ? '剩幾洞' : '已打'}</small><b>${total ? left : st.holes}</b></div></div>
         ${total ? `<div class="hi-bar"><i style="width:${Math.min(100, st.holes / total * 100)}%;"></i></div>` : ''}
-        <div class="st-cap">歷史紀錄</div>
-        <div class="hi-l">${boards.slice(0, window._hi.max).map(card).join('')}${boards.length > window._hi.max ? '<button type="button" class="qp-add" onclick="_hi.max += 10; hiRender()">看更早的</button>' : ''}</div>`;
-};
-window.hiDel = async ids => {
-    if (!(await appConfirm('要刪除這次巡台嗎？<br>收幣和洞數會一起扣掉，不能復原。'))) return;
-    const w = writeBatch(); ids.split(',').forEach(id => w.delete(id)); await w.commit(); await loadDashboard(); hiRender();
+        <div class="hi-h"><b style="font-size:18px;">每一板紀錄</b><span style="text-align:right;">${avgDays ? `平均 ${avgDays} 天換一板` : ''}</span></div>
+        <div class="hi-l">${boards.length === 1 && !up && !now.visits.length ? '<div class="hi-b"><div class="hi-s">還沒開始。到「結算」點這台上獎，就會從第 1 板開始記。</div></div>' : boards.slice(0, window._hi.max).map(card).join('')}${boards.length > window._hi.max ? '<button type="button" class="qp-add" onclick="_hi.max += 10; hiRender()">看更早的</button>' : ''}</div>`;
 };
 
 // ── 明細彈窗邏輯 ──
@@ -1247,7 +1250,7 @@ window.renderCompTable = () => {
         const note = prize > 0 ? `− 獎 $${prize.toLocaleString()}` : up > 0 ? `已上獎 $${up.toLocaleString()}` : '還沒上獎';
         return `<div class="ma ${done ? 'patrolled' : 'todo'}" role="button" aria-label="${m.name}，今天${done ? '已巡' : '還沒巡'}" onclick="showMachineCurrentStatus('${r.id}')">
             ${maId(m, `均出 $${r.avg}`)}
-            <div class="ma-mid">${maAmt(fmt(r.inc))}<span>${note}</span></div>
+            <div class="ma-mid ${(fmt(r.inc) + note).length > 14 ? 'long' : ''}">${maAmt(fmt(r.inc))}<span>${note}</span></div>
             <div class="ma-est"><div><span>預估收益</span><b style="color:${pn(est)};">${fmt(est)}</b></div></div>
         </div>`;
     }).join('');

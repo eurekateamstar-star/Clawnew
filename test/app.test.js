@@ -1,0 +1,97 @@
+import assert from 'node:assert/strict';
+import { after, before, test } from 'node:test';
+import { start } from './helper.js';
+
+let t, a, b;
+before(async () => { t = await start(); a = await t.login('U-a', '阿明'); b = await t.login('U-b', '小美'); });
+after(() => t.stop());
+
+const rec = x => ({ machineId: 'A', type: 'income', date: '2026-01-02', amount: 100, desc: '收幣', timestamp: 1000, ...x });
+const batch = (u, ...ops) => u.call('POST', '/records/batch', { ops });
+const add = data => ({ op: 'add', data });
+const all = async u => (await u.call('GET', '/records')).data;
+const jpg = n => Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(n, 7)]);
+const upload = (u, thumb, full, size = thumb.length) => fetch(`${t.base}/api/images`, {
+  method: 'POST', body: Buffer.concat([thumb, full]),
+  headers: { cookie: u.sid, 'X-Requested-With': 'claw', 'Content-Type': 'application/octet-stream', 'X-Thumb-Size': String(size) },
+});
+
+test('LINE 登入：同一個 LINE 帳號重複登入是同一個使用者', async () => {
+  const again = await t.login('U-a', '阿明新名字');
+  assert.equal((await again.call('GET', '/me')).data.name, '阿明新名字');
+  assert.equal((await t.pool.query(`SELECT COUNT(*) AS n FROM claw.users WHERE line_user_id = 'U-a'`)).rows[0].n, 1);
+});
+
+test('LINE 登入：拒絕錯誤的 state、重複使用的 code、不符的 nonce', async () => {
+  const go = (url, cookie) => fetch(url, { redirect: 'manual', headers: { cookie } }).then(r => [r.headers.get('location'), r.headers.getSetCookie().some(c => /^sid=\w/.test(c))]);
+  const bad = new URL(a.callbackUrl); bad.searchParams.set('state', 'x');
+  assert.deepEqual(await go(bad, a.oauth), ['/?login=expired', false]);
+  assert.deepEqual(await go(a.callbackUrl, ''), ['/?login=expired', false]);
+  assert.deepEqual(await go(a.callbackUrl, a.oauth), ['/?login=failed', false]);
+  t.line.tamperNonce = true;
+  assert.equal((await t.login('U-z', 'z')).sid, undefined);
+  t.line.tamperNonce = false;
+});
+
+test('未登入、缺少防 CSRF 標頭、登出後都會被擋', async () => {
+  assert.equal((await fetch(`${t.base}/api/records`)).status, 401);
+  assert.equal((await fetch(`${t.base}/api/records/batch`, { method: 'POST', headers: { cookie: a.sid } })).status, 403);
+  const u = await t.login('U-out', 'x');
+  assert.equal((await u.call('POST', '/logout')).status, 204);
+  assert.equal((await u.call('GET', '/me')).status, 401);
+});
+
+test('紀錄：依時間排序、修改只動指定欄位、刪除', async () => {
+  const u = await t.login('U-r', 'r');
+  const { ids } = (await batch(u, add(rec({ timestamp: 20 })), add(rec({ timestamp: 3, type: 'scratch_normal', holes: 5 })))).data;
+  assert.deepEqual((await all(u)).map(r => r.id), [ids[1], ids[0]]);
+  await batch(u, { op: 'update', id: ids[0], data: { amount: 250 } });
+  assert.deepEqual((await all(u))[1].data, rec({ timestamp: 20, amount: 250 }));
+  await batch(u, { op: 'delete', id: ids[0] });
+  assert.equal((await all(u)).length, 1);
+});
+
+test('一次多筆：其中一筆失敗就全部不寫', async () => {
+  const u = await t.login('U-tx', 'tx');
+  assert.equal((await batch(u, add(rec()), add(rec({ amount: 'x' })))).status, 400);
+  assert.equal((await batch(u, add(rec()), { op: 'update', id: '00000000-0000-0000-0000-000000000000', data: { amount: 1 } })).status, 404);
+  assert.deepEqual(await all(u), []);
+});
+
+test('台主之間資料隔離', async () => {
+  const id = (await batch(a, add(rec()))).data.ids[0];
+  const img = (await (await upload(a, jpg(200), jpg(300))).json()).url.slice(4);
+  await a.call('PUT', '/settings/machines', { list: [{ id: 'A', name: '甲', icon: '🎰', status: 'active' }] });
+  const before = await all(a);
+  assert.deepEqual(await all(b), []);
+  assert.equal((await batch(b, { op: 'update', id, data: { amount: 1 } })).status, 404);
+  await batch(b, { op: 'delete', id });
+  assert.equal((await b.call('GET', img)).status, 404);
+  assert.equal((await b.call('GET', '/settings/machines')).data, null);
+  // 別人就算在自己的紀錄引用這張照片再刪除，也刪不到原本的照片
+  const own = (await batch(b, add(rec({ img: `/api${img}` })))).data.ids[0];
+  await batch(b, { op: 'delete', id: own });
+  assert.equal((await a.call('GET', img)).status, 200);
+  assert.deepEqual(await all(a), before);
+});
+
+test('欄位檢查', async () => {
+  for (const x of [{ type: 'hack' }, { date: '2026-02-30' }, { amount: 1e10 }, { holes: -1 }, { img: 'https://evil.test/x.png' }, { machineId: "A');alert(1)//" }, { nope: 1 }, { prizeIds: ['x'] }, { timestamp: undefined }])
+    assert.equal((await batch(b, add(rec(x)))).status, 400, JSON.stringify(x));
+  for (const list of [[], [{ id: 'A' }], [{ id: 'A', name: 'a', icon: 'x', status: 'active' }, { id: 'A', name: 'b', icon: 'x', status: 'active' }]])
+    assert.equal((await b.call('PUT', '/settings/machines', { list })).status, 400);
+});
+
+test('照片：大小圖、格式檢查、最後一筆引用刪除時一起刪', async () => {
+  const u = await t.login('U-img', 'i');
+  assert.equal((await upload(u, Buffer.alloc(200, 60), Buffer.alloc(200, 60))).status, 400);
+  assert.equal((await upload(u, jpg(200), jpg(300), 9999)).status, 400);
+  const { url } = await (await upload(u, jpg(200), jpg(300))).json();
+  const size = async q => (await (await fetch(t.base + url + q, { headers: { cookie: u.sid } })).arrayBuffer()).byteLength;
+  assert.deepEqual([await size(''), await size('?s=1')], [304, 204]);
+  const { ids } = (await batch(u, add(rec({ img: url })), add(rec({ img: url })))).data;
+  await batch(u, { op: 'delete', id: ids[0] });
+  assert.equal((await u.call('GET', url.slice(4))).status, 200);
+  await batch(u, { op: 'delete', id: ids[1] });
+  assert.equal((await u.call('GET', url.slice(4))).status, 404);
+});

@@ -1,0 +1,71 @@
+import http from 'node:http';
+import { createHash } from 'node:crypto';
+import { createApp } from '../src/app.js';
+import { createPool, migrate } from '../src/db.js';
+
+/** 假的 LINE 伺服器：檢查 client_secret、PKCE，並回傳指定的使用者 */
+export function fakeLine() {
+  const codes = new Map(), tokens = new Map();
+  let count = 0;
+  const s = { nextUser: { sub: 'U1', name: '阿明' }, tamperNonce: false };
+  const server = http.createServer(async (req, res) => {
+    const url = new URL(req.url, 'http://x');
+    if (url.pathname === '/authorize') {
+      const code = `code${++count}`, q = url.searchParams;
+      codes.set(code, { user: s.nextUser, nonce: q.get('nonce'), challenge: q.get('code_challenge') });
+      return res.writeHead(302, { location: `${q.get('redirect_uri')}?code=${code}&state=${q.get('state')}` }).end();
+    }
+    let body = '';
+    for await (const c of req) body += c;
+    const b = new URLSearchParams(body), json = (st, o) => res.writeHead(st, { 'content-type': 'application/json' }).end(JSON.stringify(o));
+    if (url.pathname === '/token') {
+      const c = codes.get(b.get('code'));
+      codes.delete(b.get('code'));
+      if (!c || b.get('client_secret') !== 'secret' || createHash('sha256').update(b.get('code_verifier')).digest('base64url') !== c.challenge) return json(400, { error: 'invalid_grant' });
+      tokens.set(`id${count}`, c);
+      return json(200, { id_token: `id${count}` });
+    }
+    const c = tokens.get(b.get('id_token'));
+    json(200, { ...c.user, aud: 'chan', nonce: s.tamperNonce ? 'bad' : c.nonce });
+  });
+  return Object.assign(s, { server });
+}
+
+export async function start() {
+  const url = process.env.TEST_DATABASE_URL;
+  if (!url) throw new Error('請設定 TEST_DATABASE_URL（測試會清空這個資料庫）');
+  const pool = createPool(url);
+  await pool.query('DROP SCHEMA IF EXISTS claw CASCADE');
+  await migrate(pool);
+  const line = fakeLine();
+  await new Promise(r => line.server.listen(0, '127.0.0.1', r));
+  const L = `http://127.0.0.1:${line.server.address().port}`;
+  const server = http.createServer();
+  await new Promise(r => server.listen(Number(process.env.TEST_PORT) || 0, '127.0.0.1', r));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  server.on('request', createApp({
+    pool, baseUrl: base, channelId: 'chan', channelSecret: 'secret',
+    line: { authorize: `${L}/authorize`, token: `${L}/token`, verify: `${L}/verify` },
+  }));
+
+  async function login(sub, name) {
+    line.nextUser = { sub, name };
+    const a = await fetch(`${base}/auth/line`, { redirect: 'manual' });
+    const oauth = a.headers.getSetCookie()[0].split(';')[0];
+    const b = await fetch(a.headers.get('location'), { redirect: 'manual' });
+    const c = await fetch(b.headers.get('location'), { redirect: 'manual', headers: { cookie: oauth } });
+    const sid = c.headers.getSetCookie().find(x => x.startsWith('sid='))?.split(';')[0];
+    const call = async (method, path, body) => {
+      const r = await fetch(`${base}/api${path}`, {
+        method, body: body && JSON.stringify(body),
+        headers: { cookie: sid ?? '', 'X-Requested-With': 'claw', 'Content-Type': 'application/json' },
+      });
+      const t = await r.text();
+      let data; try { data = JSON.parse(t); } catch { data = t; }
+      return { status: r.status, data };
+    };
+    return { call, sid, oauth, callbackUrl: b.headers.get('location'), location: c.headers.get('location') };
+  }
+  const stop = async () => { server.close(); server.closeAllConnections(); line.server.close(); line.server.closeAllConnections(); await pool.end(); };
+  return { pool, line, base, login, stop };
+}

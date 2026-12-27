@@ -1,0 +1,19 @@
+{
+  "name": "clawnew",
+  "version": "1.0.0",
+  "private": true,
+  "description": "小抓抓台主助手：LINE 登入 + Supabase 版",
+  "type": "module",
+  "engines": {
+    "node": ">=20.12"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --env-file=.env --watch src/server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "pg": "^8.23.1"
+  }
+}

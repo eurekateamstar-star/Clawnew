@@ -212,11 +212,22 @@
         .qpanel .qp-go { flex: 0 0 56px; border-radius: 16px; color: #FFF; font-size: 21px; font-weight: 800; margin-bottom: 5px; }
         .qp-name-in { flex: 1; min-width: 0; height: 58px; box-sizing: border-box; border: 3px solid #DFE5FB; border-radius: 16px; background: #F5F7FE; padding: 0 12px; font: 700 19px Huninn, "PingFang TC", sans-serif; color: #171A4D; outline: 0; }
         .qp-name-in:focus { border-color: #20249A; background: #FFF; }
-        .qp-row .qp-f.price { flex: 0 0 132px; padding: 0 10px; gap: 4px; }
-        .qp-f.price input { font-size: 26px; }
+        .qp-row .qp-f.price { flex: 0 0 104px; padding: 0 9px; gap: 3px; }
+        .qp-f.price input { font-size: 23px; }
         .qpanel .qp-del { flex: 0 0 40px; border-radius: 14px; background: #FCE1E9; color: #B81F4E; font-size: 18px; }
         .qpanel .qp-add { height: 46px; border: 2px dashed #AEB9EC; border-radius: 14px; background: #FFF; color: #20249A; font-size: 17px; font-weight: 700; }
         #st-items { display: flex; flex-direction: column; gap: 8px; max-height: 34vh; overflow-y: auto; }
+        .st-pick { display: flex; gap: 8px; overflow-x: auto; margin: 0 -12px; padding: 0 12px 4px; -webkit-overflow-scrolling: touch; }
+        .qpanel .st-pick button { flex: 0 0 84px; position: relative; padding: 0; background: #F5F7FE; border: 3px solid #DFE5FB; border-radius: 16px; overflow: hidden; color: #171A4D; }
+        .qpanel .st-pick button.on { border-color: #1C7358; }
+        .st-pic { display: flex; align-items: center; justify-content: center; width: 100%; height: 62px; background: #DFE5FB; color: #3A42B8; font-size: 24px; overflow: hidden; }
+        .st-pic img { width: 100%; height: 100%; object-fit: cover; }
+        .st-pick span:not(.st-pic) { display: block; padding: 2px 4px; font-size: 14px; font-weight: 700; line-height: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .st-pick i.n { position: absolute; top: 3px; right: 3px; min-width: 24px; height: 24px; border-radius: 12px; background: #1C7358; color: #FFF; font: 800 15px/24px RoundNum, sans-serif; }
+        .st-photo { position: relative; flex: 0 0 58px; height: 58px; border-radius: 14px; overflow: hidden; background: #DFE5FB; }
+        .st-photo .st-pic { height: 58px; font-size: 20px; }
+        .st-photo input { position: absolute; inset: 0; opacity: 0; font-size: 40px; cursor: pointer; }
+        .st-nm { flex: 1; min-width: 0; align-self: center; font: 400 19px/23px Huninn, "PingFang TC", sans-serif; color: #171A4D; max-height: 46px; overflow: hidden; }
         #st-pop { display: none; position: fixed; left: 0; right: 0; top: var(--vt, 0px); height: var(--vh, 100%); z-index: 41000; background: rgba(41,37,36,0.55); justify-content: center; align-items: flex-start; overflow-y: auto; }
         #st-flash { position: fixed; left: 14px; right: 14px; bottom: 96px; z-index: 30; pointer-events: none; }
         .st-head { display: flex; align-items: center; justify-content: space-between; padding: 6px 14px 8px; font: 400 23px Huninn, "PingFang TC", sans-serif; color: #171A4D; }
@@ -1329,10 +1340,29 @@ window.renderScratchGrid = () => {
 window.stOpen = id => {
     // 以前在倉庫登記過大獎的機台，照原本的方式結算，成本才會對
     if (((window._machineBoard || {})[id] || {}).count) return openScratchFor(id);
-    window._st = { id, items: [{ n: '', a: '' }], row: null, fresh: true, saving: false };
+    window._st = { id, items: [], goods: stGoods(id), row: null, fresh: true, saving: false };
     if (!document.getElementById('st-pop')) document.body.insertAdjacentHTML('beforeend', '<div id="st-pop" onclick="stOutside(event)"><div class="qpanel" id="st-panel"></div><div class="numpad" id="st-pad"></div></div>');
     document.getElementById('st-pop').style.display = 'flex';
     stRender();
+};
+// 用過的東西：每種只留最近一次的照片和價格；這台用過的排前面
+window.stGoods = id => {
+    const seen = new Map();
+    (window._allRecords || []).filter(x => x.type === 'cost' && x.isPrize && x.desc).sort((a, b) => b.timestamp - a.timestamp).forEach(x => {
+        const g = seen.get(x.desc);
+        if (!g) seen.set(x.desc, { n: x.desc, a: String(x.amount || ''), img: x.img || '', here: x.machineId === id });
+        else { g.here = g.here || x.machineId === id; g.img = g.img || x.img || ''; }
+    });
+    return [...seen.values()].sort((a, b) => b.here - a.here).slice(0, 30);
+};
+window.stPick = i => {
+    const st = window._st, g = st.goods[i], x = st.items.find(k => k.g === g); if (st.saving) return;
+    if (x) x.q++; else st.items.push({ g, n: g.n, a: g.a, img: g.img, q: 1 });
+    st.row = null; stRender();
+};
+window.stPhoto = (i, el) => {
+    const x = window._st.items[i], f = el.files[0]; if (!f) return;
+    x.file = f; if (x.url) URL.revokeObjectURL(x.url); x.url = URL.createObjectURL(f); stRender();
 };
 window.stClose = () => { window._st.id = null; const p = document.getElementById('st-pop'); if (p) p.style.display = 'none'; };
 window.stRender = () => {
@@ -1342,15 +1372,24 @@ window.stRender = () => {
             <div class="qp-name">${m.icon || ''}${m.name} 結算<small>這板收 ${qeFmt(b.inc)} · ${b.holes} 洞 · 均出 $${b.avg}</small></div>
             <button type="button" class="set-x" onclick="stClose()" aria-label="關閉"><i class="fa-solid fa-xmark"></i></button>
         </div>
-        <div id="st-items">${st.items.map((x, i) => `<div class="qp-row">
-            <input class="qp-name-in" type="text" maxlength="40" enterkeyhint="done" aria-label="東西名稱" placeholder="${m.name.replace(/"/g, '&quot;')}" onfocus="stRow(null)" oninput="_st.items[${i}].n = this.value" onkeydown="if (event.key === 'Enter' && !event.isComposing) this.blur()">
+        <div class="st-pick">
+            <button type="button" onclick="stAdd()"><span class="st-pic"><i class="fa-solid fa-plus"></i></span><span>新東西</span><span>拍照</span></button>
+            ${st.goods.map((g, i) => { const x = st.items.find(k => k.g === g); return `<button type="button" class="${x ? 'on' : ''}" onclick="stPick(${i})">${x ? `<i class="n" style="font-style:normal;">${x.q}</i>` : ''}<span class="st-pic">${g.img ? `<img src="${timg(g.img)}" alt="">` : '<i class="fa-solid fa-gift"></i>'}</span><span class="nm"></span><span>$${g.a}</span></button>`; }).join('')}
+        </div>
+        ${st.items.length ? `<div id="st-items">${st.items.map((x, i) => `<div class="qp-row">
+            <div class="st-photo"><span class="st-pic">${x.url || x.img ? `<img src="${x.url || timg(x.img)}" alt="">` : `<i class="fa-solid fa-${x.g ? 'gift' : 'camera'}"></i>`}</span>${x.g ? '' : `<input type="file" accept="image/*" aria-label="拍照" onchange="stPhoto(${i}, this)">`}</div>
+            ${x.g ? '<div class="st-nm"></div>' : `<input class="qp-name-in" type="text" maxlength="40" enterkeyhint="done" aria-label="東西名稱" placeholder="名稱" onfocus="stRow(null)" oninput="_st.items[${i}].n = this.value" onkeydown="if (event.key === 'Enter' && !event.isComposing) this.blur()">`}
             <div class="qp-f price" onclick="stRow(${i})"><label>$</label><input readonly tabindex="-1" aria-label="價格" placeholder="價格"></div>
-            ${st.items.length > 1 ? `<button type="button" class="qp-del" onclick="stDel(${i})" aria-label="刪除這樣"><i class="fa-solid fa-xmark"></i></button>` : ''}
-        </div>`).join('')}</div>
-        <button type="button" class="qp-add" onclick="stAdd()">＋ 再加一樣</button>
+            <button type="button" class="qp-del" onclick="stDel(${i})" aria-label="${x.q > 1 ? '少一個' : '拿掉'}"><i class="fa-solid fa-${x.q > 1 ? 'minus' : 'xmark'}"></i></button>
+        </div>`).join('')}</div>` : ''}
         <div class="qp-msg" id="st-msg"></div>
         <button type="button" class="qp-go" id="st-go" onclick="stSubmit()"></button>`;
-    document.querySelectorAll('#st-items .qp-name-in').forEach((el, i) => { el.value = st.items[i].n; });
+    document.querySelectorAll('#st-panel .nm').forEach((el, i) => { el.textContent = st.goods[i].n; });
+    document.querySelectorAll('#st-items .qp-row').forEach((el, i) => {
+        const x = st.items[i], nm = el.querySelector('.st-nm');
+        if (nm) nm.textContent = x.n + (x.q > 1 ? ` ×${x.q}` : ''); else el.querySelector('.qp-name-in').value = x.n;
+    });
+    const pk = document.querySelector('#st-panel .st-pick'); pk.scrollLeft = st.sx || 0; pk.onscroll = () => { st.sx = pk.scrollLeft; };
     const key = k => `<button type="button" onclick="stKey('${k}')">${k}</button>`;
     document.getElementById('st-pad').innerHTML = `
         ${key(1)}${key(2)}${key(3)}<button type="button" class="fn" onclick="stKey('del')" aria-label="刪除一個數字"><i class="fa-solid fa-delete-left"></i></button>
@@ -1363,15 +1402,15 @@ window.stShow = () => {
     const st = window._st, b = qeBase(machineList.find(x => x.id === st.id));
     document.querySelectorAll('#st-items .qp-f').forEach((el, i) => { el.classList.toggle('on', st.row === i); el.querySelector('input').value = st.items[i].a; });
     document.getElementById('st-pad').classList.toggle('show', st.row !== null);
-    const cost = st.items.reduce((t, x) => t + (Number(x.a) || 0), 0), p = b.inc - cost, msg = document.getElementById('st-msg');
+    const cost = st.items.reduce((t, x) => t + (Number(x.a) || 0) * x.q, 0), p = b.inc - cost, msg = document.getElementById('st-msg');
     msg.textContent = `收 ${qeFmt(b.inc)} − 成本 ${qeFmt(cost)} ＝ ${p >= 0 ? '賺' : '賠'} ${qeFmt(Math.abs(p))}`;
     msg.style.color = p >= 0 ? '#1C7358' : '#B81F4E'; msg.style.background = p >= 0 ? '#ECFDF5' : '#FCE1E9';
     const go = document.getElementById('st-go');
     go.textContent = st.saving ? '儲存中…' : '結算'; go.style.background = st.saving ? '#6B7099' : '#20249A'; go.style.boxShadow = st.saving ? 'none' : '0 5px 0 #14176B';
 };
 window.stRow = i => { window._st.row = i; window._st.fresh = true; if (i !== null) document.activeElement?.blur?.(); stShow(); };
-window.stAdd = () => { const st = window._st; if (st.saving || st.items.length >= 20) return; st.items.push({ n: '', a: '' }); st.row = null; stRender(); const el = document.getElementById('st-items'); el.scrollTop = el.scrollHeight; };
-window.stDel = i => { if (window._st.saving) return; window._st.items.splice(i, 1); window._st.row = null; stRender(); };
+window.stAdd = () => { const st = window._st; if (st.saving || st.items.length >= 20) return; st.items.push({ n: '', a: '', img: '', q: 1 }); st.row = null; stRender(); const el = document.getElementById('st-items'); el.scrollTop = el.scrollHeight; };
+window.stDel = i => { if (window._st.saving) return; const x = window._st.items[i]; if (x.q > 1) x.q--; else window._st.items.splice(i, 1); window._st.row = null; stRender(); };
 window.stKey = k => {
     const st = window._st, x = st.items[st.row]; if (!x || st.saving) return;
     if (k === 'clear') x.a = '';
@@ -1379,22 +1418,25 @@ window.stKey = k => {
     else { const v = (st.fresh ? '' : x.a) + k; if (v.length > 7) return; x.a = String(Number(v)); }
     st.fresh = false; stShow();
 };
-window.stOutside = e => { if (e.target.closest('.qp-f, .numpad, button, .qp-name-in')) return; if (window._st.row !== null) stRow(null); else if (e.target.id === 'st-pop') stClose(); };
+window.stOutside = e => { if (e.target.closest('.qp-f, .numpad, button, .qp-name-in, .st-photo')) return; if (window._st.row !== null) stRow(null); else if (e.target.id === 'st-pop') stClose(); };
 window.stSubmit = async () => {
     const st = window._st, m = machineList.find(x => x.id === st.id), b = qeBase(m), date = document.getElementById('st-date').value;
     if (st.saving) return;
     if (!date) return appAlert('請選擇日期');
-    if (st.items.some(x => x.n.trim() && !Number(x.a))) return appAlert('有東西還沒填價格');
-    const items = st.items.filter(x => Number(x.a) > 0).map(x => ({ n: x.n.trim() || m.name, a: Number(x.a) }));
-    if (!items.length && !b.inc && !b.holes) return appAlert('這台還沒有收幣，也沒有輸入東西，不用結算喔！');
-    if (!items.length && !(await appConfirm('還沒輸入東西的價格，成本會算 $0，確定要結算嗎？'))) return;
+    if (st.items.some(x => (x.n.trim() || x.file) && !Number(x.a))) return appAlert('有東西還沒填價格');
+    const items = st.items.filter(x => Number(x.a) > 0).flatMap(x => Array.from({ length: x.q }, () => ({ n: x.n.trim() || m.name, a: Number(x.a), x })));
+    if (items.length > 200) return appAlert('東西太多了，一次最多 200 個');
+    if (!items.length && !b.inc && !b.holes) return appAlert('這台還沒有收幣，也沒有選東西，不用結算喔！');
+    if (!items.length && !(await appConfirm('還沒選東西，成本會算 $0，確定要結算嗎？'))) return;
     const cost = items.reduce((t, x) => t + x.a, 0), profit = b.inc - cost, now = Date.now(), patrolId = 's' + now;
     st.saving = true; st.row = null; stShow();
     try {
+        // 新東西的照片先傳；傳過的不用重傳
+        for (const x of st.items) if (x.file) { x.img = await uploadImage(x.file); x.file = null; }
         const w = writeBatch(), base = { machineId: m.id, date, patrolId };
-        items.forEach((x, i) => w.add({ ...base, type: 'cost', isPrize: true, isUsed: true, usedDate: date, usedTimestamp: now, amount: x.a, desc: x.n, img: '', timestamp: now + i }));
-        w.add({ ...base, type: 'scratch_start', amount: 0, desc: '🏁 新的一板', prizeIds: [], prizeNames: [], oldPrizeIds: items.map((_, i) => '@' + i), oldPrizeNames: items.map(x => x.n), timestamp: now + 50 });
-        w.add({ ...base, type: 'scratch_reset', amount: 0, desc: '🏆 結清紀錄', income: b.inc, cost, profit, timestamp: now + 100 });
+        items.forEach((x, i) => w.add({ ...base, type: 'cost', isPrize: true, isUsed: true, usedDate: date, usedTimestamp: now, amount: x.a, desc: x.n, img: x.x.img, timestamp: now + i }));
+        w.add({ ...base, type: 'scratch_start', amount: 0, desc: '🏁 新的一板', prizeIds: [], prizeNames: [], oldPrizeIds: items.map((_, i) => '@' + i), oldPrizeNames: items.map(x => x.n), timestamp: now + 300 });
+        w.add({ ...base, type: 'scratch_reset', amount: 0, desc: '🏆 結清紀錄', income: b.inc, cost, profit, timestamp: now + 400 });
         await w.commit();
     } catch (err) { st.saving = false; stShow(); return appAlert('結算沒有存成功，請檢查網路再試一次'); }
     stClose();

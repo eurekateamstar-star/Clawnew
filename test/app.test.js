@@ -78,6 +78,10 @@ test('台主之間資料隔離', async () => {
 test('欄位檢查', async () => {
   for (const x of [{ type: 'hack' }, { date: '2026-02-30' }, { amount: 1e10 }, { holes: -1 }, { img: 'https://evil.test/x.png' }, { machineId: "A');alert(1)//" }, { nope: 1 }, { prizeIds: ['x'] }, { timestamp: undefined }])
     assert.equal((await batch(b, add(rec(x)))).status, 400, JSON.stringify(x));
+  const okList = [{ id: 'A', name: 'a', icon: 'x', status: 'active' }], shop = { name: '再夾5分鐘', branch: '板橋' };
+  assert.equal((await b.call('PUT', '/settings/machines', { list: okList, shop })).status, 204);
+  assert.deepEqual((await b.call('GET', '/settings/machines')).data, { list: okList, shop });
+  assert.equal((await b.call('PUT', '/settings/machines', { list: okList, shop: { x: 'y' } })).status, 400);
   for (const list of [[], [{ id: 'A' }], [{ id: 'A', name: 'a', icon: 'x', status: 'active' }, { id: 'A', name: 'b', icon: 'x', status: 'active' }]])
     assert.equal((await b.call('PUT', '/settings/machines', { list })).status, 400);
 });

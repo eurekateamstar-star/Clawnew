@@ -30,7 +30,9 @@ function fields(d) {
   return d;
 }
 function machines(d) {
-  const ok = d && Object.keys(d).length === 1 && list(m => m && typeof m === 'object'
+  const shop = d?.shop ?? {};
+  const ok = d && Object.keys(d).every(k => ['list', 'shop'].includes(k))
+    && typeof shop === 'object' && Object.entries(shop).every(([k, v]) => ['name', 'branch'].includes(k) && str(20)(v)) && list(m => m && typeof m === 'object'
     && FIELDS.machineId(m.id) && str(50)(m.name) && str(20)(m.icon) && ['active', 'retired'].includes(m.status)
     && [m.createdDate, m.retiredDate].every(x => x == null || date(x)) && (m.totalHoles == null || (num(m.totalHoles) && m.totalHoles >= 0))
     && Object.keys(m).every(k => ['id', 'name', 'icon', 'status', 'createdDate', 'retiredDate', 'totalHoles'].includes(k)), 300)(d.list)

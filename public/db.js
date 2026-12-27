@@ -29,15 +29,15 @@ function showLogin(msg = '', retry = false) {
   if (document.getElementById('login-overlay')) return;
   const el = document.createElement('div');
   el.id = 'login-overlay';
-  el.style.cssText = 'position:fixed; inset:0; z-index:50000; background:#FFF9F0; display:flex; align-items:center; justify-content:center; padding:24px;';
+  el.style.cssText = 'position:fixed; inset:0; z-index:50000; background:#EDF1FC; display:flex; align-items:center; justify-content:center; padding:24px;';
   el.innerHTML = `
     <div style="width:100%; max-width:360px; text-align:center;">
-      <img src="icon.jpg" alt="" style="width:120px; height:120px; object-fit:cover; border-radius:35px; border:4px solid white; box-shadow:0 8px 0 #FED7AA;">
-      <h1 style="font-size:28px; font-weight:900; color:#7C2D12; margin:24px 0 6px;">小抓抓台主助手</h1>
-      <p style="font-size:15px; font-weight:800; color:#9A3412;">巡台記帳，收幣、洞數、均出一次算好</p>
+      <img src="icon.jpg" alt="" style="width:120px; height:120px; object-fit:cover; border-radius:35px; border:4px solid white; box-shadow:0 8px 0 #CBD4F3;">
+      <h1 style="font-size:28px; font-weight:900; color:#171A4D; margin:24px 0 6px;">小抓抓台主助手</h1>
+      <p style="font-size:15px; font-weight:800; color:#20249A;">巡台記帳，收幣、洞數、均出一次算好</p>
       <p role="alert" style="margin-top:18px; padding:12px; border-radius:15px; background:#FEF2F2; color:#B91C1C; font-weight:900; font-size:14px;"></p>
       <a style="display:block; margin-top:22px; padding:17px; border-radius:20px; background:#06C755; box-shadow:0 5px 0 #048F3D; color:#04210F; font-size:18px; font-weight:900; text-decoration:none;"></a>
-      <p style="margin-top:22px; font-size:12px; line-height:1.7; color:#78716C; font-weight:700;">第一次登入會自動建立你的帳本。我們只取得 LINE 名稱、大頭貼和使用者識別碼，其他台主看不到你的資料。</p>
+      <p style="margin-top:22px; font-size:12px; line-height:1.7; color:#4A4F85; font-weight:700;">第一次登入會自動建立你的帳本。我們只取得 LINE 名稱、大頭貼和使用者識別碼，其他台主看不到你的資料。</p>
     </div>`;
   const alertEl = el.querySelector('[role=alert]'), a = el.querySelector('a');
   alertEl.textContent = msg;

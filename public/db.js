@@ -50,7 +50,7 @@ function showLogin(msg = '', retry = false) {
 }
 
 /* ── LIFF：從 LINE 聊天室打開時沒有網頁工具列，而且自動登入 ── */
-const LIFF_ID = '';                            // LINE Developers → LINE Login channel → LIFF
+const LIFF_ID = '2013455279-drsY2lEu'; // LINE Developers → LINE Login channel → LIFF
 const q0 = new URLSearchParams(location.search);
 const inLiff = !!LIFF_ID && (/\bLIFF\b/i.test(navigator.userAgent) || q0.has('liff.state') || location.hash.includes('access_token='));
 async function startLiff() {

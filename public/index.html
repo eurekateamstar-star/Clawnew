@@ -233,7 +233,7 @@
         .st-up { display: flex; flex-direction: column; gap: 8px; max-height: 27vh; overflow-y: auto; }
         .qpanel .st-tog { flex: 0 0 76px; border-radius: 14px; background: #20249A; color: #FFF; font-size: 17px; font-weight: 700; }
         .qpanel .st-tog.keep { background: #DDF1E9; color: #155C46; }
-        #hi-pop, #ex-pop, #sr-pop { display: none; position: fixed; left: 0; right: 0; top: var(--vt, 0px); height: var(--vh, 100%); z-index: 41000; background: rgba(41,37,36,0.55); justify-content: center; align-items: flex-start; }
+        #hi-pop, #ex-pop, #sr-pop, #tb-pop { display: none; position: fixed; left: 0; right: 0; top: var(--vt, 0px); height: var(--vh, 100%); z-index: 41000; background: rgba(41,37,36,0.55); justify-content: center; align-items: flex-start; }
         #ex-panel .hi-l { min-height: 0; }
         .top-shop { cursor: pointer; } #shop-sub { display: flex; align-items: center; gap: 8px; white-space: nowrap; } #shop-sub b { display: inline-flex; align-items: center; gap: 6px; padding: 1px 10px; border-radius: 13px; background: #FFF; color: #20249A; font-weight: 400; line-height: 24px; box-shadow: 0 1px 4px rgba(32,36,154,0.18); } #shop-sub i { font: 900 13px 'Font Awesome 6 Free'; }
         .set-head b small { display: block; font-size: 14px; line-height: 17px; color: #2B3070; }
@@ -241,7 +241,17 @@
         .qpanel .sr-i { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 66px; padding: 8px 14px; border-radius: 18px; background: #F5F7FE; text-align: left; color: #171A4D; } .qpanel .sr-i.on { background: #EDF1FC; box-shadow: inset 0 0 0 3px #20249A; }
         .sr-i span { flex: 1; min-width: 0; } .sr-i b { display: block; font: 400 20px/26px Huninn, "PingFang TC", sans-serif; } .sr-i small { font-size: 14px; font-weight: 700; color: #4A4F85; } .sr-i em { font: 800 19px RoundNum, Huninn, sans-serif; white-space: nowrap; }
         .sr-l { min-height: 0; padding: 3px; margin: -3px; }
-        #ex-panel, #sr-panel, #hi-panel { max-height: calc(100% - 20px - env(safe-area-inset-bottom)); user-select: text; -webkit-user-select: text; }
+        .qpanel .sr-t { height: 50px; border-radius: 16px; background: #20249A; color: #FFF; font: 400 19px Huninn, "PingFang TC", sans-serif; flex: none; }
+        .tb-m { display: flex; align-items: center; justify-content: space-between; } .tb-m b { font: 400 19px Huninn, "PingFang TC", sans-serif; } .qpanel .tb-m button { width: 46px; height: 40px; border-radius: 13px; background: #DFE5FB; color: #20249A; font-size: 16px; } .tb-m button:disabled { opacity: 0.35; }
+        .tb-r { display: grid; grid-template-columns: minmax(0, 1fr) 57px 52px 46px 62px; gap: 4px; align-items: center; text-align: right; font: 800 15px RoundNum, sans-serif; color: #171A4D; }
+        .tb-r > b { text-align: left; font: 400 17px/22px Huninn, "PingFang TC", sans-serif; min-width: 0; } .tb-r small { display: block; font: 700 13px/17px sans-serif; color: #4A4F85; white-space: nowrap; letter-spacing: -0.3px; }
+        .tb-r em { font-style: normal; font-size: 16px; } .tb-r em.up { color: #1C7358; } .tb-r em.dn { color: #B81F4E; } .tb-r i { color: #1C7358; font-size: 14px; }
+        .tb-h { padding: 0 10px; font: 700 14px sans-serif; color: #4A4F85; } .tb-h span:first-child { text-align: left; }
+        .tb-all { flex: none; padding: 11px 10px; border-radius: 14px; background: #20249A; color: #FFF; } .tb-all em.up, .tb-all em.dn { color: #FFF; }
+        .tb-l { min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; } .tb-s { border-bottom: 1px solid #DFE5FB; } .tb-s > .tb-r { padding: 9px 10px; cursor: pointer; } .tb-s.on { background: #F5F7FE; border-radius: 14px; border-bottom: 0; }
+        .tb-d { padding: 0 10px 10px; } .tb-d .tb-r { padding: 6px 0; border-top: 1px solid #DFE5FB; } .tb-d .tb-r > b { font-size: 16px; line-height: 20px; } .tb-d .qp-add { width: 100%; margin-top: 6px; }
+        .tb-n { font-size: 14px; line-height: 19px; font-weight: 700; color: #4A4F85; }
+        #tb-panel, #ex-panel, #sr-panel, #hi-panel { max-height: calc(100% - 20px - env(safe-area-inset-bottom)); user-select: text; -webkit-user-select: text; }
         .hi-t { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
         .hi-t div { background: #F5F7FE; border-radius: 14px; padding: 7px 10px; } .hi-t small { display: block; font-size: 14px; font-weight: 700; color: #4A4F85; } .hi-t b { font: 800 21px/26px RoundNum, sans-serif; color: #171A4D; }
         .hi-bar { flex: none; height: 10px; border-radius: 5px; background: #DFE5FB; overflow: hidden; } .hi-bar i { display: block; height: 100%; border-radius: 5px; background: #1C7358; }
@@ -310,7 +320,7 @@
         #fab { flex: none; width: 82px; height: 82px; margin: -30px 0 -2px; box-sizing: border-box; border: 5px solid #FFF; border-radius: 50%; background: #1C7358; color: #FFF; font: 400 20px/24px Huninn, "PingFang TC", sans-serif; box-shadow: 0 6px 16px rgba(23,26,77,0.28); cursor: pointer; padding: 0; }
         #fab span { display: block; font: 800 16px/19px RoundNum, sans-serif; }
         #fab:active { transform: scale(0.95); }
-        [data-page=home] .home-more { text-align: left; padding-left: 16px; }
+        [data-page=home] .home-more { text-align: left; padding: 0 16px 14px; } .hs-c button { min-height: 38px; padding: 0 14px; border: 0; border-radius: 19px; background: #FFF; color: #20249A; font: 400 17px Huninn, "PingFang TC", sans-serif; box-shadow: 0 2px 8px rgba(32,36,154,0.2); } .hs-c button i, .sr-t i { margin-right: 7px; font-size: 15px; }
         .content-area { padding-bottom: calc(124px + env(safe-area-inset-bottom)) !important; }
         #home-grid { min-height: calc(var(--full, 100dvh) - 200px - env(safe-area-inset-bottom)); display: flex; flex-direction: column; padding: 2px 16px 4px; }
         #shop-name { color: #14654C; font-size: 24px; -webkit-text-stroke: 5px #FFF; paint-order: stroke fill; } #shop-sub, .top-net div { color: #2B3070 !important; }
@@ -321,7 +331,7 @@
         .hs-b { font: 400 24px/54px Huninn, "PingFang TC", sans-serif; } .hs-b b { margin-left: 8px; font: 800 44px/54px RoundNum, sans-serif; }
         .hs-r { display: flex; margin-top: 8px; padding-top: 10px; border-top: 1px solid #E6EAF8; } .hs-r div { flex: 1; min-width: 0; cursor: pointer; }
         .hs-r span { display: block; font-size: 15px; line-height: 20px; font-weight: 700; color: #4A4F85; } .hs-r b { font: 800 19px/25px RoundNum, sans-serif; color: #171A4D; }
-        .hs-c { display: flex; justify-content: space-between; align-items: baseline; padding: 16px 4px 0; font: 400 19px/24px Huninn, "PingFang TC", sans-serif; } .hs-c small { font-size: 14px; color: #14654C; }
+        .hs-c { display: flex; align-items: center; gap: 10px; padding: 10px 0 0 4px; font: 400 19px/24px Huninn, "PingFang TC", sans-serif; } .hs-c small { flex: 1; font-size: 14px; color: #14654C; }
         .hs-g { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-content: space-evenly; gap: 18px 4px; padding: 14px 0; }
         .ht { min-width: 0; text-align: center; cursor: pointer; }
         .ht-p { position: relative; width: 70px; height: 70px; margin: 0 auto 8px; border-radius: 21px; box-shadow: 0 0 0 4px #FFF, 0 5px 12px rgba(32,60,130,0.25); } .ht-p.done { box-shadow: 0 0 0 4px #2E9E78, 0 5px 12px rgba(32,60,130,0.25); }
@@ -1180,18 +1190,44 @@ document.getElementById('history-date-picker').value = viewDate;
 // ── ★ 究極完全體：戰情儀表板 ──
 // ★ 分店：看每間損益、切換、新增
 // 和首頁同一套算法：收幣 − 已出的獎 −（有收幣的）台上的獎 − 支出
-function storeSum(id) {
-    const mon = dashboardMonth, hit = d => mon === 'ALL' || (d || '').startsWith(mon), now = mon === 'ALL' || mon === today().slice(0, 7);
+function storeSum(id, mon = dashboardMonth) {
+    const hit = d => mon === 'ALL' || (d || '').startsWith(mon), now = mon === 'ALL' || mon === today().slice(0, 7), day = qeLocalDate();
     const recs = storeRecords(window._everyRecords || [], id), goods = recs.filter(x => x.isPrize), ms = allMachines.filter(m => storeOf(m) === id), on = ms.filter(m => m.status !== 'retired');
-    let est = 0;
-    recs.forEach(x => { if (hit(x.date)) est += x.type === 'income' || x.type === 'sell_income' ? x.amount || 0 : x.type === 'expense' || x.type === 'rent' ? -(x.amount || 0) : 0; });
-    ms.forEach(m => {
-        const mine = recs.filter(x => x.machineId === m.id);
-        buildSegments(mine).forEach(g => { const st = segStats(g, mine, goods); if (g.isCurrent ? now && st.inc > 0 : hit(g.endDate || g.startDate)) est -= st.cost; });
+    const sum = (list, ok, f) => list.reduce((t, x) => t + (ok(x) ? f(x) || 0 : 0), 0), coin = x => x.type === 'income' || x.type === 'sell_income', amt = x => x.amount;
+    const rows = ms.map(m => {
+        const mine = recs.filter(x => x.machineId === m.id), here = mine.filter(x => hit(x.date));
+        const prize = buildSegments(mine).reduce((t, g) => { const st = segStats(g, mine, goods); return t + ((g.isCurrent ? now && st.inc > 0 : hit(g.endDate || g.startDate)) ? st.cost : 0); }, 0);
+        const inc = sum(here, coin, amt), holes = sum(here, x => x.type === 'scratch_normal', x => x.holes);
+        return { m, inc, prize, holes, est: inc - prize, avg: holes ? Math.round(inc / holes) : 0, done: mine.some(x => x.date === day && (x.type === 'income' || x.type === 'scratch_normal')) };
     });
-    const day = qeLocalDate(), done = new Set(recs.filter(x => x.date === day && (x.type === 'income' || x.type === 'scratch_normal')).map(x => x.machineId));
-    return { est, n: on.length, done: on.filter(m => done.has(m.id)).length };
+    const inMon = recs.filter(x => hit(x.date)), inc = sum(inMon, coin, amt), prize = rows.reduce((t, x) => t + x.prize, 0), spend = sum(inMon, x => x.type === 'expense' || x.type === 'rent', amt);
+    return { rows: rows.filter(x => x.m.status !== 'retired' || x.inc || x.prize), inc, prize, spend, est: inc - prize - spend, today: sum(recs, x => x.date === day && x.type === 'income', amt), n: on.length, done: rows.filter(x => x.done && x.m.status !== 'retired').length };
 }
+// ★ 總表：全部分店排在同一張表，點分店展開每一台
+window._tb = { mon: '', open: null };
+window.tbOpen = () => {
+    srClose(); window._tb = { mon: today().slice(0, 7), open: stores.length === 1 ? storeId : null };
+    if (!document.getElementById('tb-pop')) document.body.insertAdjacentHTML('beforeend', '<div id="tb-pop" onclick="if (event.target === this) tbClose()"><div class="qpanel" id="tb-panel"></div></div>');
+    document.getElementById('tb-pop').style.display = 'flex'; tbRender();
+};
+window.tbClose = () => { const p = document.getElementById('tb-pop'); if (p) p.style.display = 'none'; };
+window.tbMon = d => { const [y, m] = window._tb.mon.split('-').map(Number), x = new Date(y, m - 1 + d, 1), v = `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}`; if (v > today().slice(0, 7)) return; window._tb.mon = v; tbRender(); };
+window.tbRender = () => {
+    const x = window._tb, isNow = x.mon === today().slice(0, 7), L = stores.map(q => ({ ...q, ...storeSum(q.id, x.mon) })), add = k => L.reduce((t, q) => t + q[k], 0), n = v => v.toLocaleString();
+    const pl = v => `<em class="${v > 0 ? 'up' : v < 0 ? 'dn' : ''}">${v > 0 ? '+' : v < 0 ? '−' : ''}${n(Math.abs(v))}</em>`;
+    document.getElementById('tb-panel').innerHTML = `
+        <div class="qp-head"><div class="qp-name">總表<small>${isNow ? `今天全部收 <b>${qeFmt(add('today'))}</b>・巡 ${add('done')}/${add('n')} 台` : escAttr(shop.name || '')}</small></div>
+            <button type="button" class="set-x" onclick="tbClose()" aria-label="關閉"><i class="fa-solid fa-xmark"></i></button></div>
+        <div class="tb-m"><button type="button" onclick="tbMon(-1)" aria-label="上個月"><i class="fa-solid fa-chevron-left"></i></button><b>${x.mon.replace('-', ' 年 ').replace(/ 0/, ' ')} 月</b><button type="button" onclick="tbMon(1)" aria-label="下個月" ${isNow ? 'disabled' : ''}><i class="fa-solid fa-chevron-right"></i></button></div>
+        <div class="tb-r tb-h"><span>分店</span><span>收幣</span><span>獎</span><span>支出</span><span>損益</span></div>
+        <div class="tb-r tb-all"><b>全部 ${L.length} 間</b><span>${n(add('inc'))}</span><span>${n(add('prize'))}</span><span>${n(add('spend'))}</span>${pl(add('est'))}</div>
+        <div class="tb-l">${L.map(q => `
+            <div class="tb-s ${x.open === q.id ? 'on' : ''}">
+                <div class="tb-r" role="button" aria-expanded="${x.open === q.id}" onclick="_tb.open = _tb.open === '${q.id}' ? null : '${q.id}'; tbRender()"><b>${escAttr(q.name || '未命名分店')}${isNow ? `<small>今天收 ${n(q.today)}</small>` : `<small>${q.n} 台</small>`}</b><span>${n(q.inc)}</span><span>${n(q.prize)}</span><span>${n(q.spend)}</span>${pl(q.est)}</div>
+                ${x.open === q.id ? `<div class="tb-d">${q.rows.map(k => `<div class="tb-r"><b>${k.m.name}<small>${k.holes} 洞・均出 $${k.avg}</small></b><span>${n(k.inc)}</span><span>${n(k.prize)}</span><span>${isNow && k.done ? '<i class="fa-solid fa-check" title="今天巡過"></i>' : ''}</span>${pl(k.est)}</div>`).join('')}${q.id === storeId ? '' : `<button type="button" class="qp-add" onclick="tbClose(); srPick('${q.id}')">切到${escAttr(q.name)}</button>`}</div>` : ''}
+            </div>`).join('')}</div>
+        <div class="tb-n">損益 ＝ 收幣 − 獎 − 支出，台上還沒出的獎也先扣。點分店看每一台。</div>`;
+};
 window._sr = { add: false, n: '', k: 8, saving: false };
 window.srOpen = () => {
     window._sr = { add: false, n: '', k: 8, saving: false };
@@ -1204,6 +1240,7 @@ window.srRender = () => {
     document.getElementById('sr-panel').innerHTML = `
         <div class="qp-head"><div class="qp-name">${escAttr(shop.name || '我的店')}<small>${L.length} 間分店・${dashboardMonth === 'ALL' ? '全部' : Number(dashboardMonth.slice(5)) + ' 月'}預估損益 <b style="color:${col(all)};">${say(all)}</b></small></div>
             <button type="button" class="set-x" onclick="srClose()" aria-label="關閉"><i class="fa-solid fa-xmark"></i></button></div>
+        <button type="button" class="sr-t" onclick="tbOpen()"><i class="fa-solid fa-table-list"></i>看總表</button>
         <div class="hi-l sr-l">${L.map(q => `<button type="button" class="sr-i ${q.id === storeId ? 'on' : ''}" onclick="srPick('${q.id}')"><span><b>${escAttr(q.name || '未命名分店')}</b><small>${q.n} 台・今天巡 ${q.done}/${q.n}${q.id === storeId ? '・現在這間' : ''}</small></span><em style="color:${col(q.est)};">${say(q.est)}</em></button>`).join('')}</div>
         ${x.add ? `<div class="hi-b" style="padding-bottom:12px; display:flex; flex-direction:column; gap:8px;">
             <input class="qp-name-in" id="sr-n" style="flex:none; background:#FFF;" type="text" maxlength="12" enterkeyhint="done" aria-label="分店名稱" placeholder="分店名稱，例：板橋亞東店" oninput="_sr.n = this.value" onkeydown="if (event.key === 'Enter' && !event.isComposing) this.blur()">
@@ -1378,7 +1415,7 @@ window.renderCompTable = () => {
             <div class="hs-b" style="color:${pn(all)};">${all >= 0 ? '賺' : '虧'}<b${Math.abs(all) > 99999 ? ' style="font-size:32px;"' : Math.abs(all) > 9999 ? ' style="font-size:38px;"' : ''}>${qeFmt(Math.abs(all))}</b></div>
             <div class="hs-r"><div role="button" onclick="showDetail('income')"><span>收幣</span><b>${fmt(t.inc)}</b></div><div><span>− 獎</span><b>${fmt(prizes)}</b></div><div role="button" onclick="exOpen()"><span>− 支出</span><b>${fmt(spend)}</b></div></div>
         </div>
-        <div class="hs-c"><span>每台預估損益</span><small>✓ 今天巡過</small></div>
+        <div class="hs-c"><span>每台預估損益</span><small>✓ 今天巡過</small><button type="button" onclick="tbOpen()"><i class="fa-solid fa-table-list"></i>總表</button></div>
         <div class="hs-g">${tiles}</div>`;
     let h = `<div class="mc-grid">${cell('收幣', fmt(t.inc), '', "showDetail('income')")}${cell('均出', '$' + t.avg, '', "showDetail('avg_history','ALL')")}${cell('大獎', fmt(t.cost), '#B81F4E', "showDetail('cost')")}</div>`;
     h += `<div class="mc-foot"><span onclick="showDetail('income')">今日收幣 <b>${fmt(t.today)}</b></span><span onclick="exOpen()">店裡支出 <b>${fmt(t.oper + t.rent)}</b></span></div>`;

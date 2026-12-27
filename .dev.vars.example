@@ -1,0 +1,8 @@
+# 複製成 .dev.vars 給本機開發用。正式環境填在 Cloudflare 後台，不要寫在這裡
+
+# Firebase 控制台 → 專案設定 → 服務帳戶 → 產生新的私密金鑰。整個 JSON 放成一行，外面用單引號包住
+FIREBASE_SERVICE_ACCOUNT=
+
+# LINE Developers Console → LINE Login channel → Basic settings
+LINE_CHANNEL_ID=
+LINE_CHANNEL_SECRET=

@@ -1,37 +1,52 @@
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import express from 'express';
+import { Hono } from 'hono';
 import { createApi } from './api.js';
-import { createAuth } from './auth.js';
-import { HttpError } from './store.js';
+import { LINE, lineCallback, lineLogin, logout, requireUser } from './auth.js';
+import { connect, HttpError } from './firestore.js';
+import { createStore } from './store.js';
 
-// 安全標頭只寫在 vercel.json 一處，兩種部署方式共用
-const headers = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8')).headers[0].headers;
+const NEED = ['FIREBASE_SERVICE_ACCOUNT', 'LINE_CHANNEL_ID', 'LINE_CHANNEL_SECRET'];
 
-export function createApp(opts) {
-  const app = express();
-  const auth = createAuth(opts);
-  app.disable('x-powered-by');
-  app.use((req, res, next) => { for (const h of headers) res.set(h.key, h.value); next(); });
-  app.use(auth.router);
+/** overrides 只給測試用：換成模擬的 LINE 和 Firestore */
+export function createApp(overrides = () => ({})) {
+  const app = new Hono();
+  let store, storeKey;                         // 同一個執行個體重複使用連線和 access token
 
-  app.use('/api', (req, res, next) => {
-    res.set('Cache-Control', 'no-store');
-    // 跨站網頁無法自行加這個標頭，用來擋 CSRF
-    if (req.method !== 'GET' && req.get('X-Requested-With') !== 'claw') throw new HttpError(403, '請求來源不正確');
-    next();
+  app.use('*', async (c, next) => {
+    const o = overrides(c.env), env = c.env ?? {};
+    const missing = NEED.filter(k => !env[k] && !(k === 'FIREBASE_SERVICE_ACCOUNT' && o.emulator));
+    if (missing.length) {
+      console.error(`缺少設定：${missing.join('、')}`);
+      throw new HttpError(503, `系統還沒設定好，缺少 ${missing.join('、')}`);
+    }
+    const key = o.emulator ?? env.FIREBASE_SERVICE_ACCOUNT;
+    if (storeKey !== key) { store = createStore(connect({ serviceAccount: env.FIREBASE_SERVICE_ACCOUNT, emulator: o.emulator })); storeKey = key; }
+    c.set('store', store);
+    c.set('line', o.line ?? LINE);
+    c.set('channelId', env.LINE_CHANNEL_ID.trim());
+    c.set('channelSecret', env.LINE_CHANNEL_SECRET.trim());
+    c.header('Cache-Control', 'no-store');
+    c.header('X-Content-Type-Options', 'nosniff');
+    await next();
   });
-  app.get('/api/health', async (req, res) => { await opts.store.ping(); res.send('ok'); });
-  app.post('/api/logout', auth.logout);
-  app.use('/api', auth.requireUser, createApi(opts.store));
-  app.use('/api', () => { throw new HttpError(404, '找不到'); });
-  app.use(express.static(fileURLToPath(new URL('../public', import.meta.url))));
 
-  app.use((err, req, res, next) => {
-    if (res.headersSent) return next(err);
-    const status = err.status || 500;
-    if (status >= 500) console.error(err);
-    res.status(status).json({ error: err instanceof HttpError ? err.message : status === 413 ? '資料太大' : status < 500 ? '資料格式不正確' : '系統發生錯誤，請稍後再試' });
+  app.get('/auth/line', lineLogin);
+  app.get('/auth/line/callback', lineCallback);
+
+  app.use('/api/*', async (c, next) => {
+    // 跨站網頁無法自行加這個標頭，用來擋 CSRF
+    if (c.req.method !== 'GET' && c.req.header('X-Requested-With') !== 'claw') throw new HttpError(403, '請求來源不正確');
+    await next();
+  });
+  app.get('/api/health', async c => { await c.var.store.ping(); return c.text('ok'); });
+  app.post('/api/logout', logout);
+  app.use('/api/*', requireUser);
+  app.route('/api', createApi());
+
+  app.notFound(c => c.json({ error: '找不到' }, 404));
+  app.onError((err, c) => {
+    if (err instanceof HttpError) return c.json({ error: err.message }, err.status);
+    console.error(err.message);
+    return c.json({ error: '系統發生錯誤或連不上資料庫，請稍後再試' }, 500);
   });
   return app;
 }

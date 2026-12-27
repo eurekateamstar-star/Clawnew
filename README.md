@@ -8,10 +8,10 @@
 |---|---|
 | `public/index.html` | 小抓抓介面 |
 | `public/db.js` | 把介面的讀寫轉到自己的 API，並處理 LINE 登入 |
-| `src/` | Node.js（Express）後端：LINE 登入、紀錄、設定、照片 |
-| `src/store.js` | Firestore 的讀寫和資料格式 |
+| `src/worker.js` | Cloudflare Workers 進入點 |
+| `src/store.js`、`src/firestore.js` | 資料格式、Firestore 連線 |
+| `wrangler.jsonc` | Cloudflare 部署設定 |
 | `firestore.rules` | 安全規則：瀏覽器一律不能直接讀寫 |
-| `api/index.js`、`vercel.json` | Vercel 部署用 |
 
 ## 1. 設定 Firebase
 
@@ -26,30 +26,30 @@
 
 不需要開 Authentication 或 Storage。
 
-## 2. 設定 LINE 登入
+## 2. 部署到 Cloudflare
 
-1. 到 [LINE Developers Console](https://developers.line.biz/console/) 建立 **LINE Login** channel，App types 選 Web app
-2. 在 LINE Login 分頁的 Callback URL 填 `https://你的網址/auth/line/callback`（本機測試再加一行 `http://localhost:3000/auth/line/callback`）
-3. 開放給其他台主前，把 channel 從 Developing 改成 **Published**，否則只有管理員和測試者能登入
-
-LINE 的使用者 ID 依 Provider 而不同。上線後如果換 Provider，原本綁定的帳號會對不起來。
-
-## 3. 部署到 Vercel
-
-1. Vercel → Add New Project → 匯入這個 repo，其他選項不用改
-2. 在 Environment Variables 填入：
+1. Cloudflare 後台 → **Workers & Pages** → Create application → **Import a repository** → 選這個 repo
+2. 專案名稱要填 `clawnew`（和 `wrangler.jsonc` 的 `name` 相同），其他選項不用改，按 Save and Deploy
+3. 部署完會拿到網址 `https://clawnew.你的帳號.workers.dev`
+4. 進到這個 Worker 的 **Settings → Variables and Secrets**，新增三個，類型都選 **Secret**：
 
 | 名稱 | 內容 |
 |---|---|
-| `BASE_URL` | `https://你的網址`，要和 LINE 的 Callback URL 同網域 |
 | `FIREBASE_SERVICE_ACCOUNT` | 第 1 步的 JSON 檔，用記事本打開後全部複製貼上 |
-| `LINE_CHANNEL_ID`、`LINE_CHANNEL_SECRET` | LINE Login channel 的 Basic settings |
+| `LINE_CHANNEL_ID` | LINE Login channel 的 Channel ID |
+| `LINE_CHANNEL_SECRET` | LINE Login channel 的 Channel secret |
 
-3. Deploy。開 `https://你的網址/api/health`，看到 `ok` 就代表資料庫連上了
+要填在 Worker 的執行設定，不是 Build 的變數。**金鑰只填在 Cloudflare，不要寫進程式碼。**
 
-也可以部署到任何能跑 Node.js 或 Dockerfile 的主機，啟動指令是 `npm start`。
+全部填好後開 `https://你的網址/api/health`，看到 `ok` 就代表資料庫連上了。之後推到 GitHub 的 main，Cloudflare 會自動重新部署。
 
-**密碼和 secret 只填在主機的環境變數，不要寫進程式碼。**
+## 3. 設定 LINE 登入
+
+1. 到 [LINE Developers Console](https://developers.line.biz/console/) 建立 **LINE Login** channel，App types 選 Web app
+2. 在 LINE Login 分頁的 Callback URL 填 `https://你的網址/auth/line/callback`（本機測試再加一行 `http://localhost:8787/auth/line/callback`）
+3. 開放給其他台主前，把 channel 從 Developing 改成 **Published**，否則只有管理員和測試者能登入
+
+LINE 的使用者 ID 依 Provider 而不同。上線後如果換 Provider，原本綁定的帳號會對不起來。
 
 ## 4. 綁定 LINE 官方帳號（選用）
 
@@ -67,8 +67,8 @@ LINE 的使用者 ID 依 Provider 而不同。上線後如果換 Provider，原�
 
 ```bash
 npm install
-cp .env.example .env      # 填入 Firebase 和 LINE 的設定
-npm run dev               # http://localhost:3000
+cp .dev.vars.example .dev.vars    # 填入 Firebase 和 LINE 的設定
+npm run dev                       # http://localhost:8787
 ```
 
 ## 測試
@@ -77,7 +77,7 @@ npm run dev               # http://localhost:3000
 npm test
 ```
 
-會自動開一個本機的 Firestore 模擬器，不會連到真正的 Firebase。
+用 Cloudflare 的本機執行環境和 Firestore 模擬器，不會連到真正的 Firebase 或 LINE。
 
 ## 備註
 

@@ -71,12 +71,14 @@ addEventListener('unhandledrejection', e => {
 /* ── 和 Firestore 相同的介面 ── */
 export const collection = (_db, name) => ({ name });
 export const doc = (_db, name, id) => ({ name, id });
-export const orderBy = () => null;             // 伺服器固定依 timestamp 排序
+export const orderBy = () => null;             // getDocs 固定依 timestamp 排序
 export const query = c => c;
 
 const batch = async ops => (await call('POST', '/records/batch', { ops })).ids;
 export async function getDocs() {
-  const rows = await call('GET', '/records');
+  // 伺服器回傳一包一包的紀錄，在這裡攤平並依時間排序
+  const rows = (await call('GET', '/records')).flatMap(pack => Object.entries(pack).map(([id, data]) => ({ id, data })))
+    .sort((a, b) => a.data.timestamp - b.data.timestamp);
   return { forEach: fn => rows.forEach(r => fn({ id: r.id, data: () => r.data })) };
 }
 export const addDoc = async (_c, data) => ({ id: (await batch([{ op: 'add', data }]))[0] });

@@ -1,19 +1,9 @@
 import { randomBytes, randomUUID } from 'node:crypto';
-import { Firestore, Timestamp } from '@google-cloud/firestore';
+import { HttpError } from './firestore.js';
 
-export class HttpError extends Error {
-  constructor(status, message) { super(message); this.status = status; }
-}
 const missing = () => new HttpError(404, '找不到這筆資料');
 const LIMIT = { records: 20_000, images: 1000, packRecords: 300, packBytes: 400_000, packMax: 900_000 };
-
-export function connect(serviceAccount) {
-  if (process.env.FIRESTORE_EMULATOR_HOST) return new Firestore({ projectId: 'demo-claw' });
-  let key;
-  try { key = JSON.parse(serviceAccount); } catch { throw new Error('FIREBASE_SERVICE_ACCOUNT 不是完整的 JSON，請貼上整個金鑰檔的內容'); }
-  if (!key.project_id || !key.client_email || !key.private_key) throw new Error('FIREBASE_SERVICE_ACCOUNT 缺少欄位，請確認是「服務帳戶」的私密金鑰');
-  return new Firestore({ projectId: key.project_id, credentials: { client_email: key.client_email, private_key: key.private_key } });
-}
+const NEW_META = { pack: 1, count: 0, images: {} };
 
 /*
   Firestore 的資料位置（名稱都以 claw 開頭，不會碰到舊版的 records、settings）
@@ -29,48 +19,42 @@ export function connect(serviceAccount) {
   紀錄 id 的格式是「包號-亂數」，看 id 就知道在哪一包。
 */
 export function createStore(db) {
-  const users = db.collection('clawUsers'), sessions = db.collection('clawSessions');
-  const parse = (snap, empty) => snap.exists ? JSON.parse(snap.get('json')) : empty;
+  const user = uid => `clawUsers/${uid}`;
+  const parse = (d, empty) => d ? JSON.parse(d.json) : structuredClone(empty);
 
   return {
-    ping: () => sessions.doc('ping').get(),
+    ping: () => db.get('clawSessions/ping'),
 
     /* ── 使用者與登入 ── */
-    async login(profile, tokenHash, days) {
-      const user = { name: profile.name, picture: profile.picture };
-      const old = await sessions.where('expiresAt', '<', Timestamp.now()).limit(50).get();
-      const b = db.batch();
-      old.forEach(d => b.delete(d.ref));
-      b.set(users.doc(profile.id), { ...user, lastLoginAt: Timestamp.now() }, { merge: true });
-      b.set(sessions.doc(tokenHash), { ...user, userId: profile.id, expiresAt: Timestamp.fromMillis(Date.now() + days * 86_400_000) });
-      await b.commit();
+    async login({ id, name, picture }, tokenHash, days) {
+      const old = await db.before('clawSessions', 'expiresAt', 50);
+      await db.commit([
+        ...old.map(db.delete),
+        db.set(user(id), { name, picture, lastLoginAt: new Date() }),
+        db.set(`clawSessions/${tokenHash}`, { userId: id, name, picture, expiresAt: new Date(Date.now() + days * 86_400_000) }),
+      ]);
     },
     async session(tokenHash) {
-      const s = (await sessions.doc(tokenHash).get()).data();
-      return s && s.expiresAt.toMillis() > Date.now() ? { id: s.userId, name: s.name, picture: s.picture } : null;
+      const s = await db.get(`clawSessions/${tokenHash}`);
+      return s && s.expiresAt > new Date() ? { id: s.userId, name: s.name, picture: s.picture } : null;
     },
-    logout: tokenHash => sessions.doc(tokenHash).delete(),
+    logout: tokenHash => db.commit([db.delete(`clawSessions/${tokenHash}`)]),
 
     /* ── 紀錄 ── */
-    async records(uid) {
-      const snap = await users.doc(uid).collection('ledger').get();
-      return snap.docs.sort((a, b) => a.id - b.id)
-        .flatMap(d => Object.entries(parse(d)).map(([id, data]) => ({ id, data })))
-        .sort((a, b) => a.data.timestamp - b.data.timestamp);
-    },
+    /** 直接回傳每一包的原始 JSON，由瀏覽器攤平排序，節省伺服器運算時間 */
+    async recordsJson(uid) { return `[${(await db.list(`${user(uid)}/ledger`)).map(d => d.data.json).join(',')}]`; },
 
-    /** 多筆一起寫入：全部成功或全部不寫。兩支手機同時寫時，Firestore 會自動排隊重試 */
+    /** 多筆一起寫入：全部成功或全部不寫 */
     batch(uid, ops) {
-      const user = users.doc(uid), metaRef = user.collection('settings').doc('meta');
-      const packRef = n => user.collection('ledger').doc(String(n));
-      return db.runTransaction(async t => {
-        const meta = parse(await t.get(metaRef), { pack: 1, count: 0, images: {} });
+      const metaPath = `${user(uid)}/settings/meta`, packPath = n => `${user(uid)}/ledger/${n}`;
+      return db.transaction(async read => {
+        const meta = parse((await read([metaPath]))[0], NEW_META);
         const packOf = id => Number(id.split('-')[0]);
         const need = new Set(ops.filter(o => o.id).map(o => packOf(o.id)));
         if (ops.some(o => o.op === 'add')) need.add(meta.pack);
         const packs = new Map();
         const nums = [...need];
-        if (nums.length) (await t.getAll(...nums.map(packRef))).forEach((s, i) => packs.set(nums[i], parse(s, {})));
+        (await read(nums.map(packPath))).forEach((d, i) => packs.set(nums[i], parse(d, {})));
 
         const changed = new Set(), ids = [], dropped = [];
         const size = new Map([...packs].map(([n, p]) => [n, Buffer.byteLength(JSON.stringify(p))]));
@@ -107,38 +91,40 @@ export function createStore(db) {
           }
         }
         if (meta.count > LIMIT.records && ops.some(o => o.op === 'add')) throw new HttpError(409, '紀錄數量已達上限');
+        const writes = [];
         for (const n of changed) {
           const json = JSON.stringify(packs.get(n));
           if (Buffer.byteLength(json) > LIMIT.packMax) throw new HttpError(409, '資料太大，存不進去');
-          t.set(packRef(n), { json });
+          writes.push(db.set(packPath(n), { json }));
         }
-        for (const key of dropped) { t.delete(user.collection('images').doc(key)); t.delete(user.collection('photos').doc(key)); }
-        t.set(metaRef, { json: JSON.stringify(meta) });
-        return ids;
+        for (const key of dropped) writes.push(db.delete(`${user(uid)}/images/${key}`), db.delete(`${user(uid)}/photos/${key}`));
+        writes.push(db.set(metaPath, { json: JSON.stringify(meta) }));
+        return { writes, result: ids };
       });
     },
 
     /* ── 機台設定 ── */
-    async machines(uid) { return parse(await users.doc(uid).collection('settings').doc('machines').get(), null); },
-    saveMachines: (uid, data) => users.doc(uid).collection('settings').doc('machines').set({ json: JSON.stringify(data) }),
+    machines: async uid => parse(await db.get(`${user(uid)}/settings/machines`), null),
+    saveMachines: (uid, data) => db.commit([db.set(`${user(uid)}/settings/machines`, { json: JSON.stringify(data) })]),
 
     /* ── 照片 ── */
     addImage(uid, mime, thumb, full) {
-      const user = users.doc(uid), metaRef = user.collection('settings').doc('meta'), id = randomUUID();
-      return db.runTransaction(async t => {
-        const meta = parse(await t.get(metaRef), { pack: 1, count: 0, images: {} });
+      const metaPath = `${user(uid)}/settings/meta`, id = randomUUID();
+      return db.transaction(async read => {
+        const meta = parse((await read([metaPath]))[0], NEW_META);
         if (Object.keys(meta.images).length >= LIMIT.images) throw new HttpError(409, '照片數量已達上限');
         meta.images[id] = 0;
-        t.set(metaRef, { json: JSON.stringify(meta) });
-        t.set(user.collection('images').doc(id), { mime, data: thumb });
-        t.set(user.collection('photos').doc(id), { mime, data: full });
-        return id;
+        return { result: id, writes: [
+          db.set(metaPath, { json: JSON.stringify(meta) }),
+          db.set(`${user(uid)}/images/${id}`, { mime, data: thumb }),
+          db.set(`${user(uid)}/photos/${id}`, { mime, data: full }),
+        ] };
       });
     },
     async image(uid, id, small) {
-      const s = await users.doc(uid).collection(small ? 'images' : 'photos').doc(id).get();
-      if (!s.exists) throw new HttpError(404, '找不到照片');
-      return { mime: s.get('mime'), data: s.get('data') };
+      const d = await db.get(`${user(uid)}/${small ? 'images' : 'photos'}/${id}`);
+      if (!d) throw new HttpError(404, '找不到照片');
+      return d;
     },
   };
 }

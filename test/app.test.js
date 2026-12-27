@@ -9,7 +9,8 @@ after(() => t.stop());
 const rec = x => ({ machineId: 'A', type: 'income', date: '2026-01-02', amount: 100, desc: '收幣', timestamp: 1000, ...x });
 const batch = (u, ...ops) => u.call('POST', '/records/batch', { ops });
 const add = data => ({ op: 'add', data });
-const all = async u => (await u.call('GET', '/records')).data;
+const all = async u => (await u.call('GET', '/records')).data.flatMap(p => Object.entries(p).map(([id, data]) => ({ id, data })))
+  .sort((x, y) => x.data.timestamp - y.data.timestamp);
 const jpg = n => Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(n, 7)]);
 const upload = (u, thumb, full, size = thumb.length) => fetch(`${t.base}/api/images`, {
   method: 'POST', body: Buffer.concat([thumb, full]),

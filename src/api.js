@@ -1,6 +1,5 @@
-import { gzipSync } from 'node:zlib';
-import express, { Router } from 'express';
-import { HttpError } from './store.js';
+import { Hono } from 'hono';
+import { HttpError } from './firestore.js';
 
 const bad = msg => new HttpError(400, msg);
 
@@ -41,7 +40,7 @@ function machines(d) {
 }
 function mimeOf(b) {
   if (b.length > 100 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return 'image/jpeg';
-  if (b.length > 100 && b.subarray(0, 8).toString('latin1') === '\x89PNG\r\n\x1a\n') return 'image/png';
+  if (b.length > 100 && [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a].every((x, i) => b[i] === x)) return 'image/png';
   return null;
 }
 
@@ -62,40 +61,44 @@ function checkOps(ops) {
   });
 }
 
-export function createApi(store) {
-  const api = Router();
-  const json = express.json({ limit: '500kb' });
+/** 讀取請求內容，超過上限就拒絕 */
+async function readBody(c, max) {
+  if (Number(c.req.header('Content-Length')) > max) throw new HttpError(413, '資料太大');
+  const b = new Uint8Array(await c.req.arrayBuffer());
+  if (b.length > max) throw new HttpError(413, '資料太大');
+  return b;
+}
+async function readJson(c) {
+  const b = await readBody(c, 500_000);
+  try { return JSON.parse(new TextDecoder().decode(b)); } catch { throw bad('資料格式不正確'); }
+}
 
-  api.get('/me', (req, res) => res.json({ name: req.user.name, picture: req.user.picture }));
+export function createApi() {
+  const api = new Hono();
 
-  api.get('/records', async (req, res) => {
-    const body = JSON.stringify(await store.records(req.user.id));
-    res.type('json');
-    if (body.length > 2000 && req.acceptsEncodings('gzip')) res.set('Content-Encoding', 'gzip').send(gzipSync(body));
-    else res.send(body);
-  });
-  api.post('/records/batch', json, async (req, res) => {
-    res.json({ ids: await store.batch(req.user.id, checkOps(req.body?.ops)) });
-  });
+  api.get('/me', c => c.json({ name: c.var.user.name, picture: c.var.user.picture }));
 
-  api.get('/settings/machines', async (req, res) => res.json(await store.machines(req.user.id)));
-  api.put('/settings/machines', json, async (req, res) => {
-    await store.saveMachines(req.user.id, machines(req.body));
-    res.status(204).end();
+  api.get('/records', async c => c.body(await c.var.store.recordsJson(c.var.user.id), 200, { 'Content-Type': 'application/json; charset=utf-8' }));
+  api.post('/records/batch', async c => c.json({ ids: await c.var.store.batch(c.var.user.id, checkOps((await readJson(c))?.ops)) }));
+
+  api.get('/settings/machines', async c => c.json(await c.var.store.machines(c.var.user.id)));
+  api.put('/settings/machines', async c => {
+    await c.var.store.saveMachines(c.var.user.id, machines(await readJson(c)));
+    return c.body(null, 204);
   });
 
   /** 內容＝縮圖接著大圖，X-Thumb-Size 是縮圖的長度。Firestore 單筆上限 1 MB */
-  api.post('/images', express.raw({ type: 'application/octet-stream', limit: '900kb' }), async (req, res) => {
-    const cut = Number(req.get('X-Thumb-Size')), b = req.body;
-    if (!Buffer.isBuffer(b) || !Number.isInteger(cut) || cut <= 0 || cut >= b.length) throw bad('照片格式不正確');
+  api.post('/images', async c => {
+    const cut = Number(c.req.header('X-Thumb-Size')), b = await readBody(c, 900_000);
+    if (!Number.isInteger(cut) || cut <= 0 || cut >= b.length) throw bad('照片格式不正確');
     const thumb = b.subarray(0, cut), full = b.subarray(cut), mime = mimeOf(full);
     if (!mime || mimeOf(thumb) !== mime) throw bad('照片格式不支援，請改用 JPG 或 PNG');
-    res.status(201).json({ url: `/api/images/${await store.addImage(req.user.id, mime, thumb, full)}` });
+    return c.json({ url: `/api/images/${await c.var.store.addImage(c.var.user.id, mime, thumb, full)}` }, 201);
   });
-  api.get('/images/:id', async (req, res) => {
-    if (!UUID.test(req.params.id)) throw new HttpError(404, '找不到照片');
-    const { mime, data } = await store.image(req.user.id, req.params.id, !!req.query.s);
-    res.set({ 'Content-Type': mime, 'Cache-Control': 'private, max-age=31536000, immutable' }).send(Buffer.from(data));
+  api.get('/images/:id', async c => {
+    if (!UUID.test(c.req.param('id'))) throw new HttpError(404, '找不到照片');
+    const { mime, data } = await c.var.store.image(c.var.user.id, c.req.param('id'), !!c.req.query('s'));
+    return c.body(data, 200, { 'Content-Type': mime, 'Cache-Control': 'private, max-age=31536000, immutable' });
   });
 
   return api;

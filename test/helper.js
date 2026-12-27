@@ -1,10 +1,9 @@
 import http from 'node:http';
 import { createHash } from 'node:crypto';
-import { createApp } from '../src/app.js';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import net from 'node:net';
-import { connect, createStore } from '../src/store.js';
+import { Firestore } from '@google-cloud/firestore';
 
 /** 假的 LINE 伺服器：檢查 client_secret、PKCE，並回傳指定的使用者 */
 export function fakeLine() {
@@ -34,30 +33,38 @@ export function fakeLine() {
   return Object.assign(s, { server });
 }
 
+async function waitFor(port, name) {
+  const up = () => new Promise(r => { const c = net.connect(port, '127.0.0.1', () => { c.destroy(); r(true); }).on('error', () => r(false)); });
+  for (let i = 0; !(await up()); i++) {
+    if (i > 300) throw new Error(`${name} 沒有啟動`);
+    await new Promise(r => setTimeout(r, 100));
+  }
+}
+
 export async function start() {
   // 沒有指定模擬器時，自己開一個；測試不會連到真正的 Firebase
   let emulator;
   if (!process.env.FIRESTORE_EMULATOR_HOST) {
     const port = 20000 + process.pid % 20000;
     emulator = spawn(process.execPath, [fileURLToPath(import.meta.resolve('hidane/bin/hidane.js')), '--host', '127.0.0.1', '--port', String(port)], { stdio: 'ignore' });
-    const up = () => new Promise(r => { const c = net.connect(port, '127.0.0.1', () => { c.destroy(); r(true); }).on('error', () => r(false)); });
-    for (let i = 0; !(await up()); i++) {
-      if (i > 50) throw new Error('Firestore 模擬器沒有啟動');
-      await new Promise(r => setTimeout(r, 100));
-    }
+    await waitFor(port, 'Firestore 模擬器');
     process.env.FIRESTORE_EMULATOR_HOST = `127.0.0.1:${port}`;
   }
-  const db = connect();
+  const db = new Firestore({ projectId: 'demo-claw' });   // 用官方套件檢查寫進去的資料
   const line = fakeLine();
   await new Promise(r => line.server.listen(0, '127.0.0.1', r));
   const L = `http://127.0.0.1:${line.server.address().port}`;
-  const server = http.createServer();
-  await new Promise(r => server.listen(Number(process.env.TEST_PORT) || 0, '127.0.0.1', r));
-  const base = `http://127.0.0.1:${server.address().port}`;
-  server.on('request', createApp({
-    store: createStore(db), baseUrl: base, channelId: 'chan', channelSecret: 'secret',
-    line: { authorize: `${L}/authorize`, token: `${L}/token`, verify: `${L}/verify` },
-  }));
+  // 用 Cloudflare 的執行環境（workerd）跑，和正式環境相同
+  const port = 40000 + process.pid % 20000;
+  const root = fileURLToPath(new URL('..', import.meta.url));
+  const vars = { TEST_LINE: L, TEST_FIRESTORE: process.env.FIRESTORE_EMULATOR_HOST, LINE_CHANNEL_ID: 'chan', LINE_CHANNEL_SECRET: 'secret' };
+  const worker = spawn(process.execPath, [`${root}node_modules/wrangler/bin/wrangler.js`, 'dev', 'test/worker.js', '--config', 'wrangler.jsonc',
+    '--port', String(port), '--ip', '127.0.0.1', '--inspector-port', '0', '--env-file', '/dev/null', ...Object.entries(vars).flatMap(([k, v]) => ['--var', `${k}:${v}`])],
+  { cwd: root, stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, WRANGLER_SEND_METRICS: 'false', CI: '1' } });
+  let log = '';
+  for (const o of [worker.stdout, worker.stderr]) o.on('data', d => { log += d; if (process.env.WORKER_LOG) process.stderr.write(d); });
+  await waitFor(port, 'Worker').catch(e => { throw new Error(`${e.message}\n${log}`); });
+  const base = `http://127.0.0.1:${port}`;
 
   async function login(sub, name) {
     line.nextUser = { sub, name };
@@ -77,6 +84,6 @@ export async function start() {
     };
     return { call, sid, oauth, callbackUrl: b.headers.get('location'), location: c.headers.get('location') };
   }
-  const stop = async () => { server.close(); server.closeAllConnections(); line.server.close(); line.server.closeAllConnections(); await db.terminate(); emulator?.kill(); };
+  const stop = async () => { worker.kill(); line.server.close(); line.server.closeAllConnections(); await db.terminate(); emulator?.kill(); };
   return { db, line, base, login, stop };
 }

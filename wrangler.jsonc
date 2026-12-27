@@ -1,0 +1,11 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "clawnew",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": { "directory": "public", "run_worker_first": ["/api/*", "/auth/*"] },
+  // 重新部署時保留在 Cloudflare 後台填的設定
+  "keep_vars": true,
+  "observability": { "enabled": true }
+}

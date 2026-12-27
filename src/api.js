@@ -49,9 +49,13 @@ function mimeOf(b) {
 /** 整批先檢查完才開始寫入 */
 function checkOps(ops) {
   if (!Array.isArray(ops) || !ops.length || ops.length > 600) throw bad('資料格式不正確');
-  return ops.map(o => {
+  return ops.map((o, i) => {
     if (o?.op === 'add') {
-      const d = fields(o.data);
+      // oldPrizeIds 可以寫「@0」，代表同一批裡第 0 筆剛新增的紀錄（結算時獎品和結算一起存）
+      const isRef = x => /^@\d{1,3}$/.test(x) && Number(x.slice(1)) < i && ops[Number(x.slice(1))].op === 'add';
+      const old = o.data?.oldPrizeIds;
+      fields(Array.isArray(old) ? { ...o.data, oldPrizeIds: old.filter(x => !isRef(x)) } : o.data);
+      const d = o.data;
       if (!d.type || !d.date || d.timestamp === undefined || !d.machineId) throw bad('紀錄缺少必要欄位');
       return { op: 'add', data: d };
     }

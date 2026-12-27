@@ -117,6 +117,7 @@ export function writeBatch() {
   return {
     add: data => ops.push({ op: 'add', data }),
     update: (id, data) => ops.push({ op: 'update', id, data }),
+    delete: id => ops.push({ op: 'delete', id }),
     commit: () => batch(ops),
   };
 }

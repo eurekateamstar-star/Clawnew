@@ -182,8 +182,8 @@
         .ma.patrolled { background: #E6F5EE; box-shadow: 0 2px 0 #B7DDCC; } .ma.on { outline: 3px solid #20249A; outline-offset: -3px; }
         .ma span.ma-chip { line-height: 30px; }
         /* 巡台輸入：小卡片；點欄位才浮出自己的數字鍵盤（不叫出手機鍵盤） */
-        #qe-panel { box-sizing: border-box; width: calc(100% - 20px); max-width: 440px; margin: 10px auto; border-radius: 24px; box-shadow: 0 12px 30px rgba(0,0,0,0.25); background: #FFF; padding: 12px; display: flex; flex-direction: column; gap: 8px; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
-        #qe-panel button { font-family: inherit; border: 0; cursor: pointer; touch-action: manipulation; }
+        .qpanel { box-sizing: border-box; width: calc(100% - 20px); max-width: 440px; margin: 10px auto; border-radius: 24px; box-shadow: 0 12px 30px rgba(0,0,0,0.25); background: #FFF; padding: 12px; display: flex; flex-direction: column; gap: 8px; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+        .qpanel button { font-family: inherit; border: 0; cursor: pointer; touch-action: manipulation; }
         .qp-head { display: flex; align-items: center; gap: 10px; }
         .qp-head img { width: 46px; height: 46px; border-radius: 12px; object-fit: cover; }
         .qp-name { flex: 1; min-width: 0; font-size: 24px; color: #171A4D; line-height: 1.25; font-family: Huninn, "PingFang TC", sans-serif; }
@@ -195,22 +195,38 @@
         .qp-f input::placeholder { color: #8A90BC; }
         .qp-f.warn { border-color: #D97706; }
         .qp-row { display: flex; gap: 8px; }
-        #qe-panel .qp-new { height: 46px; padding: 0 16px; border-radius: 14px; background: #FCE1E9; color: #B81F4E; font-size: 18px; font-weight: 700; }
         .qp-row .qp-f { flex: 1; min-width: 0; }
-        #qe-panel .qp-step { flex: 0 0 56px; border-radius: 16px; background: #DFE5FB; color: #20249A; font-size: 28px; font-weight: 900; }
+        .qpanel .qp-step { flex: 0 0 56px; border-radius: 16px; background: #DFE5FB; color: #20249A; font-size: 28px; font-weight: 900; }
         .qp-seg { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: #EDF1FC; }
-        #qe-panel .qp-seg button { flex: 1; height: 36px; border-radius: 11px; background: transparent; color: #2F3470; font-size: 16px; font-weight: 700; }
-        #qe-panel .qp-seg button.on { background: #20249A; color: #FFF; }
-        #qe-hint { text-align: center; font-size: 15px; font-weight: 700; color: #2F3470; min-height: 20px; margin: -2px 0; }
-        #qe-msg { text-align: center; font-size: 16px; font-weight: 800; border-radius: 12px; padding: 8px 10px; }
-        #qe-pad { display: none; position: absolute; left: 50%; bottom: max(10px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 2; width: min(330px, calc(100% - 28px)); box-sizing: border-box; padding: 10px; border-radius: 22px; background: #FFF; border: 3px solid #20249A; box-shadow: 0 10px 34px rgba(23,26,77,0.45); grid-template-columns: repeat(4, 1fr); grid-auto-rows: 48px; gap: 7px; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
-        #qe-pad.show { display: grid; animation: padUp 0.16s ease-out; }
+        .qpanel .qp-seg button { flex: 1; height: 36px; border-radius: 11px; background: transparent; color: #2F3470; font-size: 16px; font-weight: 700; }
+        .qpanel .qp-seg button.on { background: #20249A; color: #FFF; }
+        .qp-hint { text-align: center; font-size: 15px; font-weight: 700; color: #2F3470; min-height: 20px; margin: -2px 0; }
+        .qp-msg { text-align: center; font-size: 16px; font-weight: 800; border-radius: 12px; padding: 8px 10px; }
+        .numpad { display: none; position: absolute; left: 50%; bottom: max(10px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 2; width: min(330px, calc(100% - 28px)); box-sizing: border-box; padding: 10px; border-radius: 22px; background: #FFF; border: 3px solid #20249A; box-shadow: 0 10px 34px rgba(23,26,77,0.45); grid-template-columns: repeat(4, 1fr); grid-auto-rows: 48px; gap: 7px; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+        .numpad.show { display: grid; animation: padUp 0.16s ease-out; }
         @keyframes padUp { from { opacity: 0; transform: translate(-50%, 24px); } }
-        #qe-pad button { border: 0; cursor: pointer; touch-action: manipulation; border-radius: 13px; background: #EDF1FC; color: #171A4D; font: 800 25px RoundNum, sans-serif; padding: 0; }
-        #qe-pad button.fn { background: #DFE5FB; color: #20249A; font: 700 16px Huninn, "PingFang TC", sans-serif; }
-        #qe-pad button.ok { grid-column: span 2; background: #1C7358; color: #FFF; font: 700 19px Huninn, "PingFang TC", sans-serif; }
-        #qe-pad button:active { filter: brightness(0.88); }
-        #qe-panel #qe-submit { flex: 0 0 56px; border-radius: 16px; color: #FFF; font-size: 21px; font-weight: 800; margin-bottom: 5px; }
+        .numpad button { border: 0; cursor: pointer; touch-action: manipulation; border-radius: 13px; background: #EDF1FC; color: #171A4D; font: 800 25px RoundNum, sans-serif; padding: 0; }
+        .numpad button.fn { background: #DFE5FB; color: #20249A; font: 700 16px Huninn, "PingFang TC", sans-serif; }
+        .numpad button.ok { grid-column: span 2; background: #1C7358; color: #FFF; font: 700 19px Huninn, "PingFang TC", sans-serif; }
+        .numpad button:active { filter: brightness(0.88); }
+        .qpanel .qp-go { flex: 0 0 56px; border-radius: 16px; color: #FFF; font-size: 21px; font-weight: 800; margin-bottom: 5px; }
+        .qp-name-in { flex: 1; min-width: 0; height: 58px; box-sizing: border-box; border: 3px solid #DFE5FB; border-radius: 16px; background: #F5F7FE; padding: 0 12px; font: 700 19px Huninn, "PingFang TC", sans-serif; color: #171A4D; outline: 0; }
+        .qp-name-in:focus { border-color: #20249A; background: #FFF; }
+        .qp-row .qp-f.price { flex: 0 0 132px; padding: 0 10px; gap: 4px; }
+        .qp-f.price input { font-size: 26px; }
+        .qpanel .qp-del { flex: 0 0 40px; border-radius: 14px; background: #FCE1E9; color: #B81F4E; font-size: 18px; }
+        .qpanel .qp-add { height: 46px; border: 2px dashed #AEB9EC; border-radius: 14px; background: #FFF; color: #20249A; font-size: 17px; font-weight: 700; }
+        #st-items { display: flex; flex-direction: column; gap: 8px; max-height: 34vh; overflow-y: auto; }
+        #st-pop { display: none; position: fixed; left: 0; right: 0; top: var(--vt, 0px); height: var(--vh, 100%); z-index: 41000; background: rgba(41,37,36,0.55); justify-content: center; align-items: flex-start; overflow-y: auto; }
+        #st-flash { position: fixed; left: 14px; right: 14px; bottom: 96px; z-index: 30; pointer-events: none; }
+        .st-head { display: flex; align-items: center; justify-content: space-between; padding: 6px 14px 8px; font: 400 23px Huninn, "PingFang TC", sans-serif; color: #171A4D; }
+        .st-head input { height: 42px; border: 2px solid #CBD4F3; border-radius: 14px; background: #FFF; padding: 0 10px; font: 700 16px sans-serif; color: #171A4D; }
+        #scr-machine-grid.ma-grid { display: grid !important; grid-auto-rows: clamp(92px, calc((100dvh - 330px) / 4), 118px); }
+        .st-log { margin: 0 12px 10px; background: #FFF; border-radius: 18px; padding: 4px 14px; }
+        .st-log > div { display: flex; align-items: center; gap: 8px; padding: 10px 0; font-size: 16px; font-weight: 700; color: #4A4F85; }
+        .st-log > div + div { border-top: 1px solid #DFE5FB; }
+        .st-log b { font-size: 18px; }
+        .st-log button { border: 0; border-radius: 12px; min-height: 40px; padding: 0 12px; background: #EDF1FC; color: #20249A; font-size: 15px; font-weight: 700; }
         #page-inventory, #page-rent { zoom: 1.12; }
         .mc { background: #F5F7FE; border: 2px solid #CBD4F3; border-radius: 22px; padding: 16px 14px; margin-top: 12px; cursor: pointer; }
         .mc-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
@@ -648,14 +664,12 @@
 
         <!-- 結算 -->
         <div id="page-scratch" class="page">
-            <div class="section-header">🏁 結算換檔</div>
-            <!-- ★ K2：6 台結算卡，點一台從下面彈出那台的結算 -->
-            <div style="padding:0 14px 8px; font-size:16px; font-weight:800; color:#4A4F85;">點一台開始結算</div>
-            <div id="scr-machine-grid" style="display:grid; grid-template-columns:minmax(0,1fr); gap:14px; padding:0 14px 20px;"></div>
+            <div class="st-head"><span>點一台結算</span><input type="date" id="st-date" aria-label="結算日期"></div>
+            <div id="scr-machine-grid" class="ma-grid"></div>
+            <div id="st-log"></div>
+            <div id="st-flash"></div>
             <div style="display:flex; gap:12px; padding:0 14px 20px;">
-                <button class="more-btn" onclick="switchPage('inventory', document.getElementById('nav-scratch'))">🎁 新貨入庫</button>
-                <button class="more-btn" onclick="switchPage('rent', document.getElementById('nav-scratch'))">💸 記支出</button>
-                <button class="more-btn" onclick="openWarehouse()">📦 倉庫</button>
+                <button class="more-btn" onclick="switchPage('rent', document.getElementById('nav-scratch'))">記房租、支出</button>
             </div>
             <div id="scr-sheet-overlay" class="modal-overlay" style="display:none; z-index:20000; align-items:flex-end;" onclick="if(event.target===this)closeScratchSheet()">
                 <div class="bottom-sheet" style="height:90vh; padding:0;">
@@ -1292,21 +1306,108 @@ window.pickMachineFromSwitcher = (id) => {
     renderMachineSwitchBtn();
 };
 
-// ★ K2：結算頁 6 台卡片 + 點一台彈出結算
+// ★ 結算頁：和巡台一樣的卡片。點一台 → 輸入這板的東西和價格 → 收幣和洞數重新累計
+const stMoney = v => (v < 0 ? '−$' : '$') + Math.abs(v).toLocaleString();
+window._st = { id: null, items: [], row: null, fresh: true, saving: false };
 window.renderScratchGrid = () => {
     const el = document.getElementById('scr-machine-grid'); if (!el) return;
-    const board = window._machineBoard || {};
+    const day = document.getElementById('st-date'); if (!day.value) day.value = today();
     el.innerHTML = getActiveMachines().map(m => {
-        const b = board[m.id] || { names: [], img: '', count: 0, cost: 0 };
-        const g = (window.globalMachineStats || {})[m.id] || { income: 0 };
-        const photo = b.img
-            ? `<img src="${timg(b.img, 640)}" alt="" style="width:100%; height:100%; object-fit:cover;">`
-            : `<span>${b.count ? '🎁' : '🈳'}</span>`;
-        return `<div class="sc" role="button" onclick="openScratchFor('${m.id}')">
-            <div class="sc-pic">${photo}</div>
-            <div class="sc-t"><b>${m.name}</b><span style="color:${b.count ? '#20249A' : '#B81F4E'};">${b.count ? b.names.join('、') : '空台'}</span><span>${b.count ? '成本 $' + b.cost.toLocaleString() : '點我開台'}</span></div>
+        const b = qeBase(m), has = b.inc > 0 || b.holes > 0;
+        return `<div class="ma" role="button" onclick="stOpen('${m.id}')">
+            <div class="ma-top"><span class="ma-name">${m.name}</span><span class="ma-chip ${has ? 'done' : ''}">${has ? '可結算' : '還沒收'}</span></div>
+            <div class="ma-net">${qeFmt(b.inc)}</div>
+            <div class="ma-foot"><span>${b.holes} 洞</span><span>均出 $${b.avg}</span></div>
         </div>`;
     }).join('');
+    const seen = new Set(), logs = (window._allRecords || []).filter(x => x.type === 'scratch_reset').sort((a, b) => b.timestamp - a.timestamp).slice(0, 8);
+    document.getElementById('st-log').innerHTML = logs.length ? `<div class="st-head"><span>最近結算</span></div><div class="st-log">` + logs.map(x => {
+        const m = machineList.find(k => k.id === x.machineId), p = x.profit || 0, last = !seen.has(x.machineId); seen.add(x.machineId);
+        return `<div><span style="flex:1; min-width:0;">${x.date.slice(5).replace('-', '/')} ${m ? m.name : ''}<br>收 ${stMoney(x.income || 0)} − 成本 ${stMoney(x.cost || 0)}</span><b style="color:${p >= 0 ? '#1C7358' : '#B81F4E'};">${p >= 0 ? '賺' : '賠'} ${qeFmt(Math.abs(p))}</b>${last && x.patrolId ? `<button type="button" onclick="stUndo('${x.patrolId}')">復原</button>` : ''}</div>`;
+    }).join('') + '</div>' : '';
+};
+window.stOpen = id => {
+    // 以前在倉庫登記過大獎的機台，照原本的方式結算，成本才會對
+    if (((window._machineBoard || {})[id] || {}).count) return openScratchFor(id);
+    window._st = { id, items: [{ n: '', a: '' }], row: null, fresh: true, saving: false };
+    if (!document.getElementById('st-pop')) document.body.insertAdjacentHTML('beforeend', '<div id="st-pop" onclick="stOutside(event)"><div class="qpanel" id="st-panel"></div><div class="numpad" id="st-pad"></div></div>');
+    document.getElementById('st-pop').style.display = 'flex';
+    stRender();
+};
+window.stClose = () => { window._st.id = null; const p = document.getElementById('st-pop'); if (p) p.style.display = 'none'; };
+window.stRender = () => {
+    const st = window._st, m = machineList.find(x => x.id === st.id), b = qeBase(m);
+    document.getElementById('st-panel').innerHTML = `
+        <div class="qp-head">
+            <div class="qp-name">${m.icon || ''}${m.name} 結算<small>這板收 ${qeFmt(b.inc)} · ${b.holes} 洞 · 均出 $${b.avg}</small></div>
+            <button type="button" class="set-x" onclick="stClose()" aria-label="關閉"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div id="st-items">${st.items.map((x, i) => `<div class="qp-row">
+            <input class="qp-name-in" type="text" maxlength="40" enterkeyhint="done" aria-label="東西名稱" placeholder="${m.name.replace(/"/g, '&quot;')}" onfocus="stRow(null)" oninput="_st.items[${i}].n = this.value" onkeydown="if (event.key === 'Enter' && !event.isComposing) this.blur()">
+            <div class="qp-f price" onclick="stRow(${i})"><label>$</label><input readonly tabindex="-1" aria-label="價格" placeholder="價格"></div>
+            ${st.items.length > 1 ? `<button type="button" class="qp-del" onclick="stDel(${i})" aria-label="刪除這樣"><i class="fa-solid fa-xmark"></i></button>` : ''}
+        </div>`).join('')}</div>
+        <button type="button" class="qp-add" onclick="stAdd()">＋ 再加一樣</button>
+        <div class="qp-msg" id="st-msg"></div>
+        <button type="button" class="qp-go" id="st-go" onclick="stSubmit()"></button>`;
+    document.querySelectorAll('#st-items .qp-name-in').forEach((el, i) => { el.value = st.items[i].n; });
+    const key = k => `<button type="button" onclick="stKey('${k}')">${k}</button>`;
+    document.getElementById('st-pad').innerHTML = `
+        ${key(1)}${key(2)}${key(3)}<button type="button" class="fn" onclick="stKey('del')" aria-label="刪除一個數字"><i class="fa-solid fa-delete-left"></i></button>
+        ${key(4)}${key(5)}${key(6)}<button type="button" class="fn" onclick="stKey('clear')">清除</button>
+        ${key(7)}${key(8)}${key(9)}<button type="button" class="fn" onclick="stAdd()">加一樣</button>
+        ${key(0)}${key('00')}<button type="button" class="ok" onclick="stRow(null)">完成</button>`;
+    stShow();
+};
+window.stShow = () => {
+    const st = window._st, b = qeBase(machineList.find(x => x.id === st.id));
+    document.querySelectorAll('#st-items .qp-f').forEach((el, i) => { el.classList.toggle('on', st.row === i); el.querySelector('input').value = st.items[i].a; });
+    document.getElementById('st-pad').classList.toggle('show', st.row !== null);
+    const cost = st.items.reduce((t, x) => t + (Number(x.a) || 0), 0), p = b.inc - cost, msg = document.getElementById('st-msg');
+    msg.textContent = `收 ${qeFmt(b.inc)} − 成本 ${qeFmt(cost)} ＝ ${p >= 0 ? '賺' : '賠'} ${qeFmt(Math.abs(p))}`;
+    msg.style.color = p >= 0 ? '#1C7358' : '#B81F4E'; msg.style.background = p >= 0 ? '#ECFDF5' : '#FCE1E9';
+    const go = document.getElementById('st-go');
+    go.textContent = st.saving ? '儲存中…' : '結算'; go.style.background = st.saving ? '#6B7099' : '#20249A'; go.style.boxShadow = st.saving ? 'none' : '0 5px 0 #14176B';
+};
+window.stRow = i => { window._st.row = i; window._st.fresh = true; if (i !== null) document.activeElement?.blur?.(); stShow(); };
+window.stAdd = () => { const st = window._st; if (st.saving || st.items.length >= 20) return; st.items.push({ n: '', a: '' }); st.row = null; stRender(); const el = document.getElementById('st-items'); el.scrollTop = el.scrollHeight; };
+window.stDel = i => { if (window._st.saving) return; window._st.items.splice(i, 1); window._st.row = null; stRender(); };
+window.stKey = k => {
+    const st = window._st, x = st.items[st.row]; if (!x || st.saving) return;
+    if (k === 'clear') x.a = '';
+    else if (k === 'del') x.a = x.a.slice(0, -1);
+    else { const v = (st.fresh ? '' : x.a) + k; if (v.length > 7) return; x.a = String(Number(v)); }
+    st.fresh = false; stShow();
+};
+window.stOutside = e => { if (e.target.closest('.qp-f, .numpad, button, .qp-name-in')) return; if (window._st.row !== null) stRow(null); else if (e.target.id === 'st-pop') stClose(); };
+window.stSubmit = async () => {
+    const st = window._st, m = machineList.find(x => x.id === st.id), b = qeBase(m), date = document.getElementById('st-date').value;
+    if (st.saving) return;
+    if (!date) return appAlert('請選擇日期');
+    if (st.items.some(x => x.n.trim() && !Number(x.a))) return appAlert('有東西還沒填價格');
+    const items = st.items.filter(x => Number(x.a) > 0).map(x => ({ n: x.n.trim() || m.name, a: Number(x.a) }));
+    if (!items.length && !b.inc && !b.holes) return appAlert('這台還沒有收幣，也沒有輸入東西，不用結算喔！');
+    if (!items.length && !(await appConfirm('還沒輸入東西的價格，成本會算 $0，確定要結算嗎？'))) return;
+    const cost = items.reduce((t, x) => t + x.a, 0), profit = b.inc - cost, now = Date.now(), patrolId = 's' + now;
+    st.saving = true; st.row = null; stShow();
+    try {
+        const w = writeBatch(), base = { machineId: m.id, date, patrolId };
+        items.forEach((x, i) => w.add({ ...base, type: 'cost', isPrize: true, isUsed: true, usedDate: date, usedTimestamp: now, amount: x.a, desc: x.n, img: '', timestamp: now + i }));
+        w.add({ ...base, type: 'scratch_start', amount: 0, desc: '🏁 新的一板', prizeIds: [], prizeNames: [], oldPrizeIds: items.map((_, i) => '@' + i), oldPrizeNames: items.map(x => x.n), timestamp: now + 50 });
+        w.add({ ...base, type: 'scratch_reset', amount: 0, desc: '🏆 結清紀錄', income: b.inc, cost, profit, timestamp: now + 100 });
+        await w.commit();
+    } catch (err) { st.saving = false; stShow(); return appAlert('結算沒有存成功，請檢查網路再試一次'); }
+    stClose();
+    await loadDashboard(); renderScratchGrid();
+    const f = document.getElementById('st-flash');
+    f.innerHTML = `<div class="qp-msg" style="background:#1C7358; color:#FFF; box-shadow:0 6px 20px rgba(23,26,77,0.3);">✓ ${m.name} 已結算，${profit >= 0 ? '賺' : '賠'} ${qeFmt(Math.abs(profit))}</div>`;
+    clearTimeout(window._stT); window._stT = setTimeout(() => { f.innerHTML = ''; }, 3500);
+};
+window.stUndo = async pid => {
+    const rs = (window._allRecords || []).filter(x => x.patrolId === pid); if (!rs.length) return;
+    if (!(await appConfirm('要復原這次結算嗎？<br>收幣和洞數會接回上一板，東西和價格要重新輸入。'))) return;
+    const w = writeBatch(); rs.forEach(x => w.delete(x.id)); await w.commit();
+    await loadDashboard(); renderScratchGrid();
 };
 window.openScratchFor = async (id) => {
     const ov = document.getElementById('scr-sheet-overlay');
@@ -2761,7 +2862,7 @@ window.switchPage = (id, el) => {
         selectedEndIds = [...boardStats.curPrizeIds]; 
         document.getElementById('scr-date').value = today(); 
         renderPrizePickers(); 
-        if (window.renderScratchGrid) window.renderScratchGrid();
+        window.renderScratchGrid(); stClose();
     }
     if (id === 'daily') updateHolesHint();
 };
@@ -5763,8 +5864,8 @@ window.openQuickEntry = () => {
             </div>
         </div>
         <div id="qe-pop" onclick="qeOutside(event)" style="display:none; position:fixed; inset:0; z-index:40001; background:rgba(41,37,36,0.55); justify-content:center; align-items:flex-start; box-sizing:border-box;">
-            <div id="qe-panel"></div>
-            <div id="qe-pad"></div>
+            <div id="qe-panel" class="qpanel"></div>
+            <div id="qe-pad" class="numpad"></div>
         </div>
     </div>`);
     qeRenderCards(); qeRenderPanel();
@@ -5816,8 +5917,7 @@ window.qeRenderPanel = () => {
     document.getElementById('qe-panel').innerHTML = `
         <div class="qp-head">
             ${av ? `<img src="${timg(av)}" alt="">` : ''}
-            <div class="qp-name">${m.icon || ''}${m.name}<small>${n ? `今天第 ${n + 1} 次 · ` : ''}這板累計 ${qeFmt(b.inc)} · ${b.holes} 洞</small></div>
-            ${b.inc || b.holes ? `<button type="button" class="qp-new" onclick="qeNewBoard()">換板</button>` : ''}
+            <div class="qp-name">${m.icon || ''}${m.name}<small>${n ? `今天第 ${n + 1} 次` : '今天還沒巡'}</small></div>
             <button type="button" class="set-x" onclick="qeClose()" aria-label="關閉"><i class="fa-solid fa-xmark"></i></button>
         </div>
         <div class="qp-f ${f === 'inc' ? 'on' : ''}" id="qp-inc" onclick="qeField('inc')"><label for="qe-inc">這次收幣</label><input id="qe-inc" readonly tabindex="-1" placeholder="0"></div>
@@ -5830,9 +5930,9 @@ window.qeRenderPanel = () => {
             <div class="qp-f ${f === 'holes' ? 'on' : ''}" id="qp-holes" onclick="qeField('holes')"><label for="qe-holes">${hm === 'left' ? '剩下' : '洞數'}</label><input id="qe-holes" readonly tabindex="-1" value="${hm === 'left' ? '' : b.holes}" placeholder="${hm === 'left' ? hb.left : b.holes}"></div>
             <button type="button" class="qp-step" onclick="qeStep(1)" aria-label="多一洞">+</button>
         </div>
-        <div id="qe-hint"></div>
-        <div id="qe-msg"></div>
-        <button type="button" id="qe-submit" onclick="qeSubmit()"></button>`;
+        <div id="qe-hint" class="qp-hint"></div>
+        <div id="qe-msg" class="qp-msg"></div>
+        <button type="button" id="qe-submit" class="qp-go" onclick="qeSubmit()"></button>`;
     document.getElementById('qe-pad').innerHTML = `
         ${key(1)}${key(2)}${key(3)}<button type="button" class="fn" onclick="qeKey('del')" aria-label="刪除一個數字"><i class="fa-solid fa-delete-left"></i></button>
         ${key(4)}${key(5)}${key(6)}<button type="button" class="fn" onclick="qeKey('clear')">清除</button>
@@ -5867,6 +5967,11 @@ window.qeKey = k => {
 };
 // 用電腦時，實體鍵盤也能打
 document.addEventListener('keydown', e => {
+    if (window._st.id && window._st.row !== null && !e.ctrlKey && !e.metaKey) {
+        const k = /^\d$/.test(e.key) ? e.key : { Backspace: 'del', Delete: 'clear' }[e.key];
+        if (k) { e.preventDefault(); stKey(k); } else if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); stRow(null); }
+        return;
+    }
     if (!window._qe.open || !document.getElementById('qe-inc') || document.getElementById('custom-modal-overlay').style.display === 'flex' || e.ctrlKey || e.metaKey) return;
     const k = /^\d$/.test(e.key) ? e.key : { Backspace: 'del', Delete: 'clear', Tab: 'next' }[e.key];
     if (k) { e.preventDefault(); qeKey(k); }
@@ -5915,7 +6020,7 @@ function qeEval() {
         hint.textContent = `這板累計 ${qeFmt(b.inc + dInc)} · 已打 ${seg} 洞` + (hv.hb.total > 0 ? `，剩 ${Math.max(0, hv.hb.total - seg)} 洞` : '');
     }
     let msg = '輸入這次收幣和洞數，會自動累加', level = 'info', per = 0;
-    if (dH < 0) { msg = `洞數比上次 ${b.holes} 洞少，打錯了？換板請按右上「換板」`; level = 'error'; }
+    if (dH < 0) { msg = `洞數比上次 ${b.holes} 洞少，打錯了？換板請到「結算」`; level = 'error'; }
     else if (hasInc && dInc > 3000) { msg = `這次收 ${qeFmt(dInc)}，確認一下`; level = 'warn'; }
     else if (dH > 100) { msg = `一次多 ${dH} 洞，確認一下`; level = 'warn'; }
     else if (dInc > 0 && dH === 0) { msg = '有收幣但洞數沒變？'; level = 'warn'; }
@@ -5939,35 +6044,6 @@ window.qeCheck = () => {
     const label = e.level === 'error' ? '請先修正數字' : (e.level === 'warn' ? '確認無誤，送出這台' : `送出 ${e.m.name}`);
     const bg = e.level === 'error' ? '#6B7099' : (e.level === 'warn' ? '#D97706' : '#20249A');
     btn.textContent = label; btn.style.background = bg; btn.style.boxShadow = e.level === 'error' ? 'none' : `0 5px 0 ${e.level === 'warn' ? '#92400E' : '#14176B'}`;
-};
-
-// ★ 換板：結束這一板，收幣和洞數從 0 重新累計（舊紀錄都留著）
-window.qeNewBoard = async () => {
-    const m = machineList.find(x => x.id === window._qe.sel), b = qeBase(m), date = window._qe.date;
-    if (window._qe.saving || !m) return;
-    qeField(null);
-    if (document.getElementById('qe-inc').value !== '' || qeHolesValue(m).holes !== b.holes) return appAlert('這次的數字還沒送出，請先送出再換板');
-    // 台上有登記大獎：走結算，成本才算得對
-    if (((window._machineBoard || {})[m.id] || {}).count) {
-        if (!(await appConfirm(`${m.name} 台上有登記大獎，要到「結算」選哪些被夾走，再換板嗎？`))) return;
-        qeClose(); document.getElementById('quick-entry-overlay')?.remove();
-        switchPage('scratch', document.getElementById('nav-scratch'));
-        return openScratchFor(m.id);
-    }
-    if (!(await appConfirm(`${m.name} 要換板嗎？<br>這板共收 ${qeFmt(b.inc)}、打了 ${b.holes} 洞${b.avg ? `，均出 $${b.avg}` : ''}。<br>換板後從 0 開始累計，舊紀錄會保留。`))) return;
-    window._qe.saving = true; qeCheck();
-    try {
-        const now = Date.now(), batch = writeBatch();
-        batch.add({ machineId: m.id, type: 'scratch_start', date, amount: 0, desc: '🔄 換新板', prizeIds: [], prizeNames: [], oldPrizeIds: [], oldPrizeNames: [], timestamp: now });
-        batch.add({ machineId: m.id, type: 'scratch_reset', date, amount: 0, desc: '🏆 結清紀錄', income: b.inc, cost: 0, profit: b.inc, timestamp: now + 100 });
-        await batch.commit();
-        await loadDashboard();
-        window._qe.saving = false;
-        qeRenderCards(); qeRenderPanel();
-    } catch (err) {
-        window._qe.saving = false; qeCheck();
-        appAlert('換板沒有存成功，請檢查網路再試一次');
-    }
 };
 
 window.qeSubmit = async () => {
@@ -6528,12 +6604,16 @@ if (window.visualViewport) {
     const fit = () => {
         if (vv.width !== full.w || vv.height > full.h) { full.w = vv.width; full.h = vv.height; }
         const root = document.documentElement;
-        const kb = vv.height < full.h * 0.75;
-        root.style.setProperty('--vh', vv.height - (kb ? 28 : 0) + 'px');   // iPhone 鍵盤上方那條（︿﹀✓）會蓋住一點，先讓開
-        root.style.setProperty('--vt', vv.offsetTop + 'px');
+        // 有在打字才讓開鍵盤；LINE 裡收起鍵盤後高度有時沒更新，會把視窗切掉一半
+        const a = document.activeElement, typing = a && !a.readOnly && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && !['date', 'file', 'checkbox', 'radio', 'button'].includes(a.type)));
+        const kb = !!typing && vv.height < full.h * 0.75;
+        root.style.setProperty('--vh', kb ? vv.height - 28 + 'px' : '100%');   // iPhone 鍵盤上方那條（︿﹀✓）會蓋住一點，先讓開
+        root.style.setProperty('--vt', kb ? vv.offsetTop + 'px' : '0px');
         root.classList.toggle('kb', kb);
     };
     vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); fit();
+    addEventListener('focusin', () => setTimeout(fit, 350));
+    addEventListener('focusout', () => setTimeout(() => { fit(); if (!document.documentElement.classList.contains('kb')) scrollTo(0, 0); }, 120));
 }
 
 window.clawLogout = async () => { if (await appConfirm('確定要登出嗎？')) await logout(); };

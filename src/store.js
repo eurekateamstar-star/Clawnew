@@ -69,7 +69,7 @@ export function createStore(db) {
               packs.set(++meta.pack, {}); size.set(meta.pack, 2);
             }
             const id = `${meta.pack}-${randomBytes(8).toString('hex')}`;
-            packs.get(meta.pack)[id] = o.data;
+            packs.get(meta.pack)[id] = o.data.oldPrizeIds ? { ...o.data, oldPrizeIds: o.data.oldPrizeIds.map(x => x[0] === '@' ? ids[x.slice(1)] : x) } : o.data;
             size.set(meta.pack, size.get(meta.pack) + Buffer.byteLength(JSON.stringify(o.data)) + 40);
             changed.add(meta.pack); ids.push(id);
             meta.count++;

@@ -56,6 +56,11 @@ test('紀錄：依時間排序、修改只動指定欄位、刪除', async () =>
 test('一次多筆：其中一筆失敗就全部不寫', async () => {
   const u = await t.login('U-tx', 'tx');
   assert.equal((await batch(u, add(rec()), add(rec({ amount: 'x' })))).status, 400);
+  // 結算：同一批裡用「@0」指到剛新增的獎品，存下來是真正的編號；指到不存在的就拒絕
+  const st = (await batch(u, add(rec({ type: 'cost', isPrize: true })), add(rec({ type: 'scratch_start', oldPrizeIds: ['@0'] })))).data.ids;
+  assert.deepEqual((await all(u)).find(r => r.id === st[1]).data.oldPrizeIds, [st[0]]);
+  assert.equal((await batch(u, add(rec({ type: 'scratch_start', oldPrizeIds: ['@0'] })))).status, 400);
+  await batch(u, { op: 'delete', id: st[0] }, { op: 'delete', id: st[1] });
   assert.equal((await batch(u, add(rec()), { op: 'update', id: '1-0000000000000000', data: { amount: 1 } })).status, 404);
   assert.deepEqual(await all(u), []);
 });

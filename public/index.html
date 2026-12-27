@@ -224,6 +224,32 @@
         .nav-item.active { background: #DFE5FB; color: #20249A; }
         .patrol-btn { background: #1C7358; color: #FFF; }
         .content-area { padding-bottom: 92px !important; }
+        /* 鍵盤打開時，視窗只佔看得到的範圍（--vh 由程式更新） */
+        .modal-overlay { top: var(--vt, 0px); height: var(--vh, 100%); }
+        .bottom-sheet { max-height: 100%; }
+        #qe-pop { top: var(--vt, 0px) !important; bottom: auto !important; height: var(--vh, 100%); overflow-y: auto; }
+        .kb #qe-pop { padding-top: 8px !important; }
+        #machine-settings-overlay .set-sheet { position: relative; width: 100%; height: 96%; border-radius: 24px 24px 0 0; }
+        .kb #machine-settings-overlay .set-sheet { height: 100%; border-radius: 0; }
+        .set-head { flex: none; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 2px solid #CBD4F3; }
+        .set-head b { flex: 1; font-size: 21px; color: #171A4D; }
+        .set-save { height: 46px; padding: 0 24px; border: 0; border-radius: 14px; background: #20249A; color: #FFF; font-size: 19px; font-weight: 900; cursor: pointer; }
+        .set-x { width: 46px; height: 46px; border: 0; border-radius: 14px; background: #DFE5FB; color: #20249A; font-size: 20px; cursor: pointer; }
+        .set-body { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 12px 14px 30px; }
+        .set-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .set-row { display: grid; grid-template-columns: 48px minmax(0, 1fr) 72px 54px; gap: 7px; margin-top: 8px; }
+        .set-cap { margin-top: 16px; font-size: 14px; font-weight: 800; color: #4A4F85; }
+        .set-row input { min-width: 0; height: 48px; padding: 0 8px; border: 2px solid #CBD4F3; border-radius: 12px; background: #FFF; color: #171A4D; font-size: 18px; font-weight: 800; }
+        .set-row input:first-child, .set-row input:nth-child(3) { text-align: center; padding: 0 2px; }
+        .set-row button, .set-old button { height: 48px; border: 0; border-radius: 12px; background: #FCE1E9; color: #A81E48; font-size: 15px; font-weight: 800; cursor: pointer; }
+        .set-old { display: flex; align-items: center; gap: 7px; margin-top: 8px; font-size: 17px; font-weight: 800; color: #4A4F85; }
+        .set-old span { flex: 1; min-width: 0; } .set-old small { display: block; font-size: 14px; }
+        .set-old button { padding: 0 14px; background: #DDF1E9; color: #155C46; } .set-old button.red { background: #FCE1E9; color: #A81E48; }
+        .set-add { width: 100%; height: 54px; margin-top: 12px; border: 0; border-radius: 16px; background: #1C7358; color: #FFF; font-size: 19px; font-weight: 900; cursor: pointer; }
+        .set-acct { display: flex; align-items: center; gap: 10px; margin-top: 26px; padding-top: 14px; border-top: 2px solid #CBD4F3; }
+        .set-acct img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }
+        .set-acct > div { flex: 1; min-width: 0; font-size: 17px; font-weight: 900; color: #171A4D; } .set-acct small { font-size: 14px; color: #1C7358; }
+        .set-acct button { height: 46px; padding: 0 16px; border: 2px solid #F0A3B8; border-radius: 12px; background: #FFF; color: #A81E48; font-size: 16px; font-weight: 800; cursor: pointer; }
         .set-l { font-size: 15px; font-weight: 900; color: #4A4F85; }
         .set-l input { display: block; width: 100%; height: 46px; margin-top: 4px; padding: 0 12px; border: 2px solid #CBD4F3; border-radius: 12px; font-size: 17px; font-weight: 800; color: #171A4D; }
         #scr-machine-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; padding: 0 12px 12px !important; }
@@ -804,27 +830,34 @@ function renderMachineSelector() {
 }
 
 // ── 機台管理設定 (UI) ──
+window.closeMachineSettings = () => {   // 不儲存就還原
+    machineList = JSON.parse(window._setBackup);
+    document.getElementById('machine-settings-overlay').remove();
+};
 window.openMachineSettings = () => {
+    window._setBackup = JSON.stringify(machineList);
     let modalHtml = `
     <div id="machine-settings-overlay" class="modal-overlay" style="display:flex; z-index:40000; align-items:flex-end;">
-        <div class="bottom-sheet" style="height:92vh; padding:16px; display:flex; flex-direction:column;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; border-bottom:3px dashed #CBD4F3; padding-bottom:10px;">
-                <div style="font-size:20px; font-weight:900; color:#171A4D;">⚙️ 機台管理與命名</div>
-                <div onclick="document.getElementById('machine-settings-overlay').remove()" style="width:30px; height:30px; background:#3A42B8; border-radius:50%; display:flex; align-items:center; justify-content:center; color:white; cursor:pointer;"><i class="fa-solid fa-xmark"></i></div>
+        <div class="bottom-sheet set-sheet">
+            <div class="set-head">
+                <b>機台設定</b>
+                <button class="set-save" onclick="saveMachineSettings()">儲存</button>
+                <button class="set-x" aria-label="關閉，不儲存" onclick="closeMachineSettings()"><i class="fa-solid fa-xmark"></i></button>
             </div>
-            
-            <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px; padding:10px 14px; background:white; border:2px solid #DFE5FB; border-radius:15px;">
-                <img id="acct-pic" alt="" style="width:36px; height:36px; border-radius:50%; object-fit:cover;">
-                <div style="flex:1; min-width:0;"><div id="acct-name" style="font-size:15px; font-weight:900; color:#171A4D; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></div><div style="font-size:11px; font-weight:800; color:#1C7358;">已綁定 LINE 帳號</div></div>
-                <button onclick="clawLogout()" style="padding:10px 16px; background:#FDEBF0; color:#B81F4E; border:2px solid #F0A3B8; border-radius:12px; font-weight:900; font-size:13px; cursor:pointer;">登出</button>
+            <div class="set-body">
+                <div class="set-two">
+                    <label class="set-l">店名<input id="set-shop" maxlength="12" placeholder="例：再夾5分鐘"></label>
+                    <label class="set-l">分店<input id="set-branch" maxlength="12" placeholder="例：板橋亞東店"></label>
+                </div>
+                <div class="set-row set-cap"><span>圖示</span><span>機台名稱</span><span>總洞數</span><span></span></div>
+                <div id="machine-settings-list"></div>
+                <button class="set-add" onclick="addMachine()">+ 新增機台</button>
+                <div class="set-acct">
+                    <img id="acct-pic" alt="">
+                    <div><div id="acct-name"></div><small>已綁定 LINE 帳號</small></div>
+                    <button onclick="clawLogout()">登出</button>
+                </div>
             </div>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px;">
-                <label class="set-l">店名<input id="set-shop" maxlength="12" placeholder="例：再夾5分鐘"></label>
-                <label class="set-l">分店<input id="set-branch" maxlength="12" placeholder="例：板橋亞東店"></label>
-            </div>
-            <div id="machine-settings-list" style="flex:1; overflow-y:auto; padding-bottom:20px;"></div>
-            <div style="display:flex; gap:10px;"><button onclick="addMachine()" style="flex:1; height:56px; background:#1C7358; color:white; font-size:18px; font-weight:900; border:none; border-radius:16px; cursor:pointer;">+ 新增機台</button>
-            <button onclick="saveMachineSettings()" style="flex:1; height:56px; background:#20249A; color:white; font-size:18px; font-weight:900; border:none; border-radius:16px; cursor:pointer;">儲存設定</button></div>
         </div>
     </div>`;
     
@@ -840,51 +873,39 @@ window.openMachineSettings = () => {
     renderSettingsList();
 };
 
+const escAttr = v => String(v ?? '').replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+// 把畫面上打好的字收進 machineList；新增、退租重畫清單前先做，打到一半的字才不會不見
+function syncSettings() {
+    machineList.forEach((m, i) => {
+        const nameEl = document.getElementById(`set-name-${i}`);
+        if (m.status === 'retired' || !nameEl) return;
+        m.icon = document.getElementById(`set-icon-${i}`).value.trim() || '🎰';
+        m.name = nameEl.value.trim() || '未命名機台';
+        m.totalHoles = Number(document.getElementById(`set-holes-${i}`).value) || 0;
+    });
+}
 function renderSettingsList() {
-    const listDiv = document.getElementById('machine-settings-list');
-    listDiv.innerHTML = machineList.map((m, i) => {
-        const isRetired = m.status === 'retired';
-        const statusBadge = isRetired
-            ? `<span style="font-size:11px; font-weight:900; color:#C9285A; background:#FDEBF0; padding:3px 8px; border-radius:8px;">⚫ 已退租${m.retiredDate ? ' ('+m.retiredDate+')' : ''}</span>`
-            : `<span style="font-size:11px; font-weight:900; color:#1C7358; background:#F0FDF4; padding:3px 8px; border-radius:8px;">🟢 營業中</span>`;
-
-        const actionBtns = isRetired
-            ? `<div style="display:flex; gap:8px; margin-top:8px;">
-                 <button onclick="reactivateMachine(${i})" style="flex:1; padding:8px; background:#1C7358; color:white; border:none; border-radius:10px; font-weight:900; font-size:12px; cursor:pointer;">🔓 恢復營業</button>
-                 <button onclick="hardDeleteMachine(${i})" style="flex:1; padding:8px; background:#F3F4F6; color:#C9285A; border:none; border-radius:10px; font-weight:900; font-size:12px; cursor:pointer;">🗑️ 永久刪除</button>
-               </div>`
-            : `<div style="margin-top:8px;">
-                 <button onclick="retireMachine(${i})" style="width:100%; padding:8px; background:#FDEBF0; color:#C9285A; border:2px solid #F0A3B8; border-radius:10px; font-weight:900; font-size:12px; cursor:pointer;">🚪 退租這台機台</button>
-               </div>`;
-
-        return `
-        <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:12px; background:white; padding:15px; border-radius:15px; border:2px solid ${isRetired ? '#F3F4F6' : '#DFE5FB'}; opacity:${isRetired ? '0.75' : '1'};">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-                ${statusBadge}
-                <span style="font-size:10px; color:#6B7099; font-weight:800;">${m.createdDate ? '新增於 '+m.createdDate : ''}</span>
-            </div>
-            <div style="display:flex; gap:10px; align-items:center;">
-                <input type="text" id="set-icon-${i}" value="${m.icon}" placeholder="圖示" ${isRetired?'disabled':''} style="width:50px; font-size:20px; text-align:center; border:none; background:#F3F4F6; border-radius:10px; padding:10px;">
-                <input type="text" id="set-name-${i}" value="${m.name}" placeholder="輸入機台名稱" ${isRetired?'disabled':''} style="flex:1; font-size:16px; font-weight:900; border:none; background:#F3F4F6; border-radius:10px; padding:10px; color:#171A4D; outline:none;">
-            </div>
-            <div style="display:flex; align-items:center; justify-content:space-between; padding-top:5px;">
-                <span style="font-size:13px; font-weight:900; color:#3A42B8;">🎯 牆面總洞數設定：</span>
-                <input type="number" id="set-holes-${i}" value="${m.totalHoles || ''}" placeholder="例:80" ${isRetired?'disabled':''} style="width:80px; font-size:16px; font-weight:900; text-align:center; border:2px solid #CBD4F3; background:#FFF; border-radius:10px; padding:5px; color:#20249A; outline:none;">
-            </div>
-            ${actionBtns}
-        </div>
-    `;
-    }).join('');
+    document.getElementById('machine-settings-list').innerHTML = machineList.map((m, i) => m.status === 'retired'
+        ? `<div class="set-old"><span>${escAttr(m.name)}<small>已退租${m.retiredDate ? ' ' + m.retiredDate : ''}</small></span><button onclick="reactivateMachine(${i})">恢復</button><button class="red" onclick="hardDeleteMachine(${i})">刪除</button></div>`
+        : `<div class="set-row">
+            <input id="set-icon-${i}" value="${escAttr(m.icon)}" aria-label="圖示" maxlength="8">
+            <input id="set-name-${i}" value="${escAttr(m.name)}" aria-label="機台名稱" maxlength="20">
+            <input id="set-holes-${i}" type="number" inputmode="numeric" min="0" value="${m.totalHoles || ''}" aria-label="總洞數" placeholder="80">
+            <button onclick="retireMachine(${i})">退租</button>
+        </div>`).join('');
 }
 
 window.addMachine = () => {
-    const newId = 'M' + Date.now();
-    machineList.push({ id: newId, name: `新機台`, icon: '🎰', status: 'active', createdDate: today(), retiredDate: null, totalHoles: 0 });
+    syncSettings();
+    const on = machineList.filter(m => m.status !== 'retired'), last = on[on.length - 1];
+    machineList.push({ id: 'M' + Date.now(), name: `${on.length + 1}號台`, icon: '🎰', status: 'active', createdDate: today(), retiredDate: null, totalHoles: last ? last.totalHoles || 0 : 0 });
     renderSettingsList();
+    document.querySelector('.set-add').scrollIntoView({ block: 'nearest' });
 };
 
 // ★ 退租：不會刪除任何歷史紀錄，只是標記這台機台從「這個月」開始不再出現在營業中清單
 window.retireMachine = async (index) => {
+    syncSettings();
     const m = machineList[index];
     if (!(await appConfirm(`確定要將「${m.name}」設為退租嗎？<br><br>退租後：<br>・過去每個月的統計都會保留<br>・這個月開始不會再出現在總覽的機台欄位<br>・隨時可以「恢復營業」`))) return;
     m.status = 'retired';
@@ -893,6 +914,7 @@ window.retireMachine = async (index) => {
 };
 
 window.reactivateMachine = async (index) => {
+    syncSettings();
     const m = machineList[index];
     if (!(await appConfirm(`確定要讓「${m.name}」恢復營業嗎？`))) return;
     m.status = 'active';
@@ -902,6 +924,7 @@ window.reactivateMachine = async (index) => {
 
 // ★ 永久刪除：只有已退租的機台才能選，歷史紀錄本身不會被刪除，但畫面上會完全找不到這個機台欄位
 window.hardDeleteMachine = async (index) => {
+    syncSettings();
     const m = machineList[index];
     if (!(await appConfirm(`⚠️ 永久刪除「${m.name}」？<br><br>這台機台的欄位設定會被完全移除（歷史紀錄本身不會被刪除，但之後無法在畫面上依機台檢視）。<br>這個動作無法復原，確定要繼續嗎？`))) return;
     machineList.splice(index, 1);
@@ -909,17 +932,7 @@ window.hardDeleteMachine = async (index) => {
 };
 
 window.saveMachineSettings = async () => {
-    machineList.forEach((m, i) => {
-        if (m.status === 'retired') return; // 已退租的欄位是唯讀的，不覆寫
-        const iconEl = document.getElementById(`set-icon-${i}`);
-        const nameEl = document.getElementById(`set-name-${i}`);
-        const holesEl = document.getElementById(`set-holes-${i}`);
-        if (!iconEl) return;
-        m.icon = iconEl.value.trim() || '🎰';
-        m.name = nameEl.value.trim() || '未命名機台';
-        m.totalHoles = Number(holesEl.value) || 0; 
-    });
-    
+    syncSettings();
     shop = { name: document.getElementById('set-shop').value.trim(), branch: document.getElementById('set-branch').value.trim() };
     renderTop();
     document.getElementById('machine-settings-overlay').remove();
@@ -931,7 +944,7 @@ window.saveMachineSettings = async () => {
         loadDashboard();
         document.getElementById('custom-modal-overlay').style.display = 'none';
     } catch(e) {
-        alert('儲存失敗！');
+        await appAlert(`設定沒有存成功：${e.message}<br>請再打開設定按一次儲存`);
     }
 };
 
@@ -6423,6 +6436,19 @@ window.openInventoryRadar = () => {
         `;
     }, 300);
 };
+
+// 手機鍵盤打開時，把彈出視窗縮到鍵盤上方
+if (window.visualViewport) {
+    const vv = window.visualViewport, full = { h: vv.height, w: vv.width };
+    const fit = () => {
+        if (vv.width !== full.w || vv.height > full.h) { full.w = vv.width; full.h = vv.height; }
+        const root = document.documentElement;
+        root.style.setProperty('--vh', vv.height + 'px');
+        root.style.setProperty('--vt', vv.offsetTop + 'px');
+        root.classList.toggle('kb', vv.height < full.h * 0.75);
+    };
+    vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); fit();
+}
 
 window.clawLogout = async () => { if (await appConfirm('確定要登出嗎？')) await logout(); };
 

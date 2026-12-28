@@ -240,7 +240,7 @@
         .st-up { display: flex; flex-direction: column; gap: 8px; max-height: 27vh; overflow-y: auto; }
         .qpanel .st-tog { flex: 0 0 76px; border-radius: 14px; background: #20249A; color: #FFF; font-size: 17px; font-weight: 700; }
         .qpanel .st-tog.keep { background: #DDF1E9; color: #155C46; }
-        #hi-pop, #ex-pop, #sr-pop, #tb-pop, #mb-pop { display: none; position: fixed; left: 0; right: 0; top: var(--vt, 0px); height: var(--vh, 100%); z-index: 41000; background: rgba(41,37,36,0.55); justify-content: center; align-items: flex-start; }
+        #hi-pop, #ex-pop, #sr-pop, #tb-pop, #mb-pop, #rd-pop { display: none; position: fixed; left: 0; right: 0; top: var(--vt, 0px); height: var(--vh, 100%); z-index: 41000; background: rgba(41,37,36,0.55); justify-content: center; align-items: flex-start; }
         #ex-panel .hi-l { min-height: 0; }
         .top-shop { cursor: pointer; } #shop-sub { display: flex; align-items: center; gap: 8px; white-space: nowrap; } #shop-sub b { display: inline-flex; align-items: center; gap: 6px; padding: 1px 10px; border-radius: 13px; background: #FFF; color: #20249A; font-weight: 400; line-height: 24px; box-shadow: 0 1px 4px rgba(32,36,154,0.18); } #shop-sub i { font: 900 13px 'Font Awesome 6 Free'; }
         .set-head b small { display: block; font-size: 14px; line-height: 17px; color: #2B3070; }
@@ -260,6 +260,13 @@
         .tb-d { margin-top: 8px; padding: 9px 13px; border: 3px solid #20249A; border-radius: 16px; } .tb-d p { display: grid; grid-template-columns: repeat(4, 1fr); margin: 4px 0 0; text-align: center; } .tb-d p span { font: 700 14px/20px sans-serif; color: #4A4F85; } .tb-d p b { display: block; font: 800 17px/22px RoundNum, sans-serif; color: #171A4D; } .tb-d small { font: 700 14px/22px sans-serif; color: #4A4F85; }
         .tb-k { display: flex; align-items: center; justify-content: center; font: 700 14px sans-serif; color: #4A4F85; } .tb-k i { width: 15px; height: 15px; border-radius: 5px; margin: 0 5px 0 13px; }
         .r-staff .set-row { grid-template-columns: 48px minmax(0, 1fr) !important; } .set-two[hidden] { display: none !important; } .set-tip { font-size: 16px; line-height: 23px; font-weight: 700; color: #33386F; margin-bottom: 12px; }
+        .rd-sum { margin: -2px 0 10px; padding: 8px 14px; border-radius: 14px; background: #20249A; color: #FFF; font: 400 17px/24px Huninn, "PingFang TC", sans-serif; } .rd-sum b { font: 800 18px RoundNum, sans-serif; }
+        .rd { position: relative; display: flex; flex-direction: column; gap: 9px; } .rd::before { content: ""; position: absolute; left: 60px; top: 24px; bottom: 34px; width: 3px; background: #8FA7E4; }
+        .rd-r { display: flex; align-items: center; gap: 8px; cursor: pointer; } .rd-r time { flex: none; width: 45px; font: 800 15px RoundNum, Huninn, sans-serif; color: #2B3070; } .rd-r u { flex: none; position: relative; width: 17px; height: 17px; border-radius: 50%; border: 3px solid #FFF; background: #1C7358; box-shadow: 0 0 0 2px #1C7358; } .rd-r u.s { background: #20249A; box-shadow: 0 0 0 2px #20249A; } .rd-r u.e { background: #C42552; box-shadow: 0 0 0 2px #C42552; }
+        .rd-r > div { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 8px 12px 8px 8px; border-radius: 17px; background: #FFF; box-shadow: 0 3px 9px rgba(32,36,154,0.13); } .rd-r img, .rd-x { flex: none; width: 48px; height: 48px; border-radius: 13px; object-fit: cover; display: grid; place-items: center; font-size: 24px; font-style: normal; background: #E9EDFB; } .rd-x.e { background: #FCE1E9; color: #B81F4E; font-size: 20px; }
+        .rd-r span { flex: 1; min-width: 0; } .rd-r span b { display: block; font: 400 18px/23px Huninn, "PingFang TC", sans-serif; color: #171A4D; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .rd-r small { display: block; font-size: 14px; line-height: 18px; font-weight: 700; color: #4A4F85; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .rd-r .who { color: #20249A; } .rd-r .who i { margin-right: 5px; font-size: 11px; }
+        .rd-r em { font: 800 18px RoundNum, Huninn, sans-serif; white-space: nowrap; } .rd-r .up { color: #1C7358; } .rd-r .dn { color: #B81F4E; } .rd-r .bl { color: #20249A; }
+        .rd-i { background: #F5F7FE; border-radius: 16px; padding: 4px 14px; } .rd-i p { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 0; margin: 0; font-size: 16px; font-weight: 700; color: #33386F; } .rd-i p + p { border-top: 1px solid #DFE5FB; } .rd-i b { font: 800 19px RoundNum, Huninn, sans-serif; color: #171A4D; text-align: right; }
         .rec-by { display: inline-flex; align-items: center; gap: 5px; margin-top: 5px; padding: 1px 10px; border-radius: 11px; background: #E9EDFB; color: #20249A; font-size: 14px; line-height: 21px; font-weight: 800; } .rec-by i { font-size: 11px; }
         .r-ro #fab, .r-ro #nav-scratch, .r-ro .ex-w, .r-ro [data-w] { display: none !important; }
         #mb-bar { display: flex; align-items: center; width: calc(100% - 154px); margin: 4px 16px 12px; min-height: 46px; padding: 0 16px; border: 0; border-radius: 16px; background: #FFE9A8; color: #5B3B00; font: 400 18px Huninn, "PingFang TC", sans-serif; text-align: left; } #mb-bar[hidden] { display: none; } #mb-bar span { flex: 1; }
@@ -273,7 +280,7 @@
         .qpanel .mb-t { flex: none; min-height: 48px; border-radius: 14px; background: #E9EDFB; color: #20249A; font: 400 18px Huninn, "PingFang TC", sans-serif; } .mb-l > .mb-x { flex: none; }
         .qpanel .mb-n, .qpanel .mb-w { flex: none; display: flex; align-items: center; gap: 10px; min-height: 50px; padding: 5px 14px; border-radius: 15px; background: #FFF3D0; color: #5B3B00; font: 400 17px Huninn, "PingFang TC", sans-serif; text-align: left; } .mb-n img { width: 38px; height: 38px; border-radius: 19px; object-fit: cover; } .mb-n span, .mb-w span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .mb-f { flex: none !important; width: 100%; }
         .qpanel .mb-x { height: 46px; border-radius: 14px; background: #FCE1E9; color: #A81E48; font-size: 16px; font-weight: 800; }
-        #mb-panel, #tb-panel, #ex-panel, #sr-panel, #hi-panel { max-height: calc(100% - 20px - env(safe-area-inset-bottom)); user-select: text; -webkit-user-select: text; }
+        #rd-panel, #mb-panel, #tb-panel, #ex-panel, #sr-panel, #hi-panel { max-height: calc(100% - 20px - env(safe-area-inset-bottom)); user-select: text; -webkit-user-select: text; }
         .hi-t { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
         .hi-t div { background: #F5F7FE; border-radius: 14px; padding: 7px 10px; } .hi-t small { display: block; font-size: 14px; font-weight: 700; color: #4A4F85; } .hi-t b { font: 800 21px/26px RoundNum, sans-serif; color: #171A4D; }
         .hi-bar { flex: none; height: 10px; border-radius: 5px; background: #DFE5FB; overflow: hidden; } .hi-bar i { display: block; height: 100%; border-radius: 5px; background: #1C7358; }
@@ -884,7 +891,6 @@ async function saveShop() {
 const isDev = currentUser.role === 'dev', isStaff = currentUser.role === 'staff', readOnly = !currentUser.edit;
 document.body.classList.toggle('r-staff', isStaff); document.body.classList.toggle('r-ro', readOnly);
 // 誰登記的；店長只能刪自己登記的
-const byTag = r => r.by ? `<div class="rec-by"><i class="fa-solid fa-user"></i>${escAttr(r.by)} 登記</div>` : '';
 const canDel = r => !readOnly && (!isStaff || r.byId === currentUser.code);
 let shop = { name: '', branch: '' };   // 店名和分店，每個台主自己設定
 function renderTop(net) {
@@ -1417,6 +1423,127 @@ window.srDelete = async () => {
 };
 
 // 支出：整間店記一筆，不分機台（machineId 寫 SHOP 或 SHOP_分店代號）
+// ★ 每日紀錄：時間軸。同一次巡台的收幣和洞數合成一筆，點進去可以改
+const RD_PATROL = ['income', 'scratch_normal'];
+function rdGroups(recs) {
+    const map = new Map();
+    recs.forEach(r => {
+        const kind = RD_PATROL.includes(r.type) ? 'p' : ['scratch_start', 'scratch_reset'].includes(r.type) ? 's' : r.isPrize ? null : 'e';
+        if (!kind) return;                       // 獎品本身不單獨列，算在上獎和結算裡
+        const key = kind === 'e' ? r.id : `${kind}|${r.machineId || ''}|${r.patrolId || 't' + Math.floor((r.timestamp || 0) / 3000)}`;
+        const g = map.get(key) || { key, kind, machineId: r.machineId || machineList[0]?.id, date: r.date, ts: 0, recs: [] };
+        g.recs.push(r); g.ts = Math.max(g.ts, r.timestamp || 0); map.set(key, g);
+    });
+    return [...map.values()].map(g => {
+        const sum = (t, f) => g.recs.filter(r => r.type === t).reduce((a, r) => a + (r[f] || 0), 0);
+        const by = g.recs.find(r => r.by)?.by || '', ed = g.recs.find(r => r.editBy)?.editBy || '';
+        return { ...g, inc: sum('income', 'amount'), holes: sum('scratch_normal', 'holes'), reset: g.recs.find(r => r.type === 'scratch_reset'), start: g.recs.find(r => r.type === 'scratch_start'), by, ed };
+    }).sort((a, b) => b.ts - a.ts);
+}
+const rdPic = id => { const u = maImg(id); return u ? `<img src="${timg(u)}" alt="">` : `<i class="rd-x">${escAttr(machineList.find(x => x.id === id)?.icon || '🎰')}</i>`; };
+function rdText(g) {
+    const m = machineList.find(x => x.id === g.machineId), name = m ? m.name : shop.branch || '整間店', r = g.recs[0];
+    if (g.kind === 'p') return { t: name, s: g.holes ? `${g.holes} 洞${g.inc ? `・均出 $${Math.round(g.inc / g.holes)}` : ''}` : '沒記洞數', v: `<em class="up">+${qeFmt(g.inc)}</em>` };
+    if (g.kind === 's') { const p = g.reset?.profit || 0; return { t: name, s: g.reset ? '結算換板' : `上獎 ${(g.start.prizeIds || []).length} 個`, v: g.reset ? `<em class="bl">${p >= 0 ? '賺' : '虧'} ${qeFmt(Math.abs(p))}</em>` : '<em class="bl">上獎</em>' }; }
+    const plus = r.type === 'sell_income' && (r.amount || 0) >= 0;
+    return { t: r.desc || '支出', s: m ? m.name : r.type === 'rent' ? '房租' : r.type === 'sell_income' ? '賣出' : '店裡支出', v: `<em class="${plus ? 'up' : 'dn'}">${plus ? '+' : '−'}${qeFmt(Math.abs(r.amount || 0))}</em>` };
+}
+window._rd = { key: null };
+function rdList(el, recs) {
+    const L = window._rd.list = rdGroups(recs);
+    if (!L.length) { el.innerHTML = `<p style="text-align:center; padding:44px 0; color:#33386F; font-size:17px; font-weight:700;">${Number(viewDate.slice(5, 7))}/${Number(viewDate.slice(8))} 沒有紀錄</p>`; return; }
+    const inc = L.reduce((t, g) => t + (g.kind === 'p' ? g.inc : 0), 0), holes = L.reduce((t, g) => t + (g.kind === 'p' ? g.holes : 0), 0), out = L.reduce((t, g) => t + (g.kind === 'e' && g.recs[0].type !== 'sell_income' ? g.recs[0].amount || 0 : 0), 0);
+    el.innerHTML = `<div class="rd-sum">收 <b>${qeFmt(inc)}</b>・<b>${holes}</b> 洞${out ? `・支出 <b>${qeFmt(out)}</b>` : ''}</div><div class="rd">${L.map((g, i) => { const x = rdText(g), late = localDate(new Date(g.ts)) !== g.date; return `
+        <div class="rd-r" role="button" aria-label="${escAttr(x.t)}，點一下看或改" onclick="rdOpen(${i})"><time>${late ? '補記' : qeTime(g.ts)}</time><u class="${g.kind}"></u>
+            <div>${g.kind === 'e' ? '<i class="rd-x e fa-solid fa-receipt"></i>' : rdPic(g.machineId)}<span><b>${escAttr(x.t)}</b><small>${escAttr(x.s)}</small>${g.by || g.ed ? `<small class="who"><i class="fa-solid fa-user"></i>${escAttr(g.by)}${g.ed ? `${g.by ? '・' : ''}${g.ed === g.by ? '改過' : `${escAttr(g.ed)} 改過`}` : ''}</small>` : ''}</span>${x.v}</div></div>`; }).join('')}</div>`;
+}
+window.rdOpen = i => {
+    const g = window._rd.list[i], r = g.recs[0];
+    window._rd = { ...window._rd, g, f: null, fresh: true, saving: false, a: String(g.kind === 'p' ? g.inc : Math.abs(r.amount || 0)), h: String(g.holes), n: g.kind === 'e' ? r.desc || '' : '' };
+    if (!document.getElementById('rd-pop')) document.body.insertAdjacentHTML('beforeend', '<div id="rd-pop" onclick="rdOutside(event)"><div class="qpanel" id="rd-panel"></div><div class="numpad" id="rd-pad"></div></div>');
+    document.getElementById('rd-pop').style.display = 'flex'; rdRender();
+};
+window.rdClose = () => { const p = document.getElementById('rd-pop'); if (p) p.style.display = 'none'; };
+window.rdOutside = e => { if (e.target.closest('.qp-f, .numpad, button, input')) return; if (window._rd.f) rdField(null); else if (e.target.id === 'rd-pop') rdClose(); };
+window.rdField = f => { const x = window._rd; x.f = f; x.fresh = true; if (f) document.activeElement?.blur?.(); rdShow(); };
+window.rdKey = k => {
+    const x = window._rd; if (!x.f || x.saving) return;
+    if (k === 'clear') x[x.f] = ''; else if (k === 'del') x[x.f] = x[x.f].slice(0, -1);
+    else { const v = (x.fresh ? '' : x[x.f]) + k; if (v.length > (x.f === 'h' ? 4 : 7)) return; x[x.f] = String(Number(v)); }
+    x.fresh = false; rdShow();
+};
+window.rdShow = () => {
+    const x = window._rd, pad = document.getElementById('rd-pad');
+    for (const f of ['a', 'h']) { const el = document.getElementById('rd-' + f); if (el) { el.classList.toggle('on', x.f === f); el.querySelector('input').value = x[f]; } }
+    pad.classList.toggle('show', !!x.f);
+    const hint = document.getElementById('rd-hint'); if (hint) { const a = Number(x.a), h = Number(x.h); hint.textContent = a && h ? `均出 $${Math.round(a / h)}` : ''; }
+    const go = document.getElementById('rd-go'); if (go) go.textContent = x.saving ? '儲存中…' : '儲存修改';
+};
+window.rdRender = () => {
+    const x = window._rd, g = x.g, t = rdText(g), mine = g.recs.every(canDel), who = [g.by && `${escAttr(g.by)} 登記`, g.ed && `${escAttr(g.ed)} 改過`].filter(Boolean).join('・');
+    const when = `${Number(g.date.slice(5, 7))}/${Number(g.date.slice(8))} ${localDate(new Date(g.ts)) === g.date ? qeTime(g.ts) : '補記'}`;
+    const field = (f, l) => `<div class="qp-f" id="rd-${f}" onclick="rdField('${f}')"><label>${l}</label><input readonly tabindex="-1" aria-label="${l}" placeholder="0"></div>`;
+    let body;
+    if (g.kind === 's') {
+        const names = ids => (ids || []).map(id => (window._everyRecords || []).find(r => r.id === id)?.desc).filter(Boolean).map(escAttr).join('、') || '沒有';
+        body = `<div class="rd-i">${g.reset ? `<p><span>收幣</span><b>${qeFmt(g.reset.income || 0)}</b></p><p><span>− 獎（${names(g.start?.oldPrizeIds)}）</span><b>${qeFmt(g.reset.cost || 0)}</b></p><p><span>${(g.reset.profit || 0) >= 0 ? '賺' : '虧'}</span><b>${qeFmt(Math.abs(g.reset.profit || 0))}</b></p>` : ''}<p><span>台上的獎</span><b style="font-size:16px;">${names(g.start?.prizeIds)}</b></p></div>
+            ${readOnly ? '' : `<div class="qp-hint">結算和上獎要到結算頁改</div><button type="button" class="qp-go" style="background:#20249A; box-shadow:0 5px 0 #14176B;" onclick="rdClose(); switchPage('scratch', document.getElementById('nav-scratch'))">去結算頁</button>`}`;
+    } else if (!mine) body = `<div class="rd-i"><p><span>${g.kind === 'p' ? '收幣' : '金額'}</span><b>${qeFmt(Number(x.a))}</b></p>${g.kind === 'p' ? `<p><span>洞數</span><b>${g.holes}</b></p>` : ''}</div><div class="qp-hint">${readOnly ? '你的權限只能看' : '只能改自己登記的紀錄，要改請找管理員'}</div>`;
+    else body = `${g.kind === 'e' ? '<div class="qp-row"><input class="qp-name-in" id="rd-n" type="text" maxlength="60" enterkeyhint="done" aria-label="名稱" placeholder="買什麼？" onfocus="rdField(null)" oninput="_rd.n = this.value" onkeydown="if (event.key === \'Enter\' && !event.isComposing) this.blur()"></div>' : ''}
+            ${field('a', g.kind === 'p' ? '收幣 $' : '金額 $')}${g.kind === 'p' ? field('h', '這次打幾洞') + '<div class="qp-hint" id="rd-hint"></div>' : ''}
+            <button type="button" class="qp-go" id="rd-go" style="background:#1C7358; box-shadow:0 5px 0 #12503D;" onclick="rdSave()"></button>
+            <button type="button" class="mb-x" onclick="rdDel()">刪除這筆</button>`;
+    document.getElementById('rd-panel').innerHTML = `<div class="qp-head"><div class="qp-name">${escAttr(t.t)}<small>${when}${who ? '・' + who : ''}</small></div><button type="button" class="set-x" onclick="rdClose()" aria-label="關閉"><i class="fa-solid fa-xmark"></i></button></div>${body}`;
+    const n = document.getElementById('rd-n'); if (n) n.value = x.n;
+    const key = k => `<button type="button" onclick="rdKey('${k}')">${k}</button>`;
+    document.getElementById('rd-pad').innerHTML = `${key(1)}${key(2)}${key(3)}<button type="button" class="fn" onclick="rdKey('del')" aria-label="刪除一個數字"><i class="fa-solid fa-delete-left"></i></button>${key(4)}${key(5)}${key(6)}<button type="button" class="fn" onclick="rdKey('clear')">清除</button>${key(7)}${key(8)}${key(9)}${key('00')}<button type="button" style="grid-column: span 2;" onclick="rdKey('0')">0</button><button type="button" class="ok" onclick="rdField(null)">完成</button>`;
+    rdShow();
+};
+// 這筆收幣所屬的板如果已經結算，結算當時記下的收幣、賺賠和計數器比對也要跟著改
+function rdFixReset(w, g, diff) {
+    if (!diff) return;
+    const mine = (window._allRecords || []).filter(r => (r.machineId || machineList[0]?.id) === g.machineId), at = r => r.counterAt ?? r.timestamp;
+    const after = mine.filter(r => r.type === 'scratch_reset' && r.timestamp > g.ts).sort((a, b) => a.timestamp - b.timestamp);
+    after.forEach((r, i) => {
+        const up = {};
+        if (i === 0) { up.income = (r.income || 0) + diff; up.profit = (r.profit || 0) + diff; }
+        if (r.counterInc !== undefined) {
+            const prev = Math.max(0, ...mine.filter(q => q.counter !== undefined && ['scratch_start', 'scratch_reset'].includes(q.type) && at(q) < r.timestamp).map(at));
+            if (g.ts > prev) up.counterInc = r.counterInc + diff;
+        }
+        if (Object.keys(up).length) w.update(r.id, up);
+    });
+}
+window.rdSave = async () => {
+    const x = window._rd, g = x.g, a = Number(x.a) || 0, h = Number(x.h) || 0; if (x.saving) return;
+    const w = writeBatch(); let n = 0;
+    const put = (type, f, v) => {                  // 改第一筆，其餘同類的清掉；原本沒有就補一筆
+        const rs = g.recs.filter(r => r.type === type), old = rs.reduce((t, r) => t + (r[f] || 0), 0); if (v === old) return;
+        n++;
+        if (rs.length) { w.update(rs[0].id, { [f]: v, ...(type === 'scratch_normal' && { desc: `巡台 ${v} 洞` }) }); rs.slice(1).forEach(r => w.delete(r.id)); }
+        else w.add({ machineId: g.machineId, type, date: g.date, amount: 0, ...(type === 'scratch_normal' && { holes: 0 }), [f]: v, desc: type === 'income' ? '快速巡台收幣' : `巡台 ${v} 洞`, timestamp: g.ts + (type === 'income' ? -1 : 1), ...(g.recs[0].patrolId && { patrolId: g.recs[0].patrolId }) });
+    };
+    if (g.kind === 'p') {
+        if (!a && !h) return appAlert('收幣和洞數都是 0 的話，請按「刪除這筆」');
+        put('income', 'amount', a); put('scratch_normal', 'holes', h); rdFixReset(w, g, a - g.inc);
+    } else {
+        const r = g.recs[0], name = x.n.trim() || r.desc || '支出';
+        if (!a) return appAlert('請輸入金額');
+        if (a !== Math.abs(r.amount || 0) || name !== r.desc) { n++; w.update(r.id, { amount: (r.amount || 0) < 0 ? -a : a, desc: name }); }
+    }
+    if (!n) return rdClose();
+    x.saving = true; x.f = null; rdShow();
+    try { await w.commit(); } catch (e) { x.saving = false; rdShow(); return appAlert(`沒有存成功：${escAttr(e.message)}`); }
+    x.saving = false; rdClose(); await loadDashboard(); toast('✓ 已修改');
+};
+window.rdDel = async () => {
+    const x = window._rd, g = x.g; if (x.saving) return;
+    if (!(await appConfirm(`要刪除「${escAttr(rdText(g).t)}」這筆嗎？<br>刪掉就找不回來。`))) return;
+    const w = writeBatch(); g.recs.forEach(r => w.delete(r.id)); if (g.kind === 'p') rdFixReset(w, g, -g.inc);
+    x.saving = true; x.f = null; rdShow();
+    try { await w.commit(); } catch (e) { x.saving = false; rdShow(); return appAlert(`沒有刪除成功：${escAttr(e.message)}`); }
+    x.saving = false; rdClose(); await loadDashboard(); toast('✓ 已刪除');
+};
 window._ex = { open: false, n: '', a: '', d: '', pad: false, fresh: true, saving: false };
 window.exOpen = () => {
     window._ex = { open: true, n: '', a: '', d: today(), pad: false, fresh: true, saving: false };
@@ -5669,42 +5796,7 @@ const net = tInc + tSellInc - tOper - tRent - tUsedP;
         const list = document.getElementById('recent-list');
         const dailyRecs = records.filter(r => r.date === viewDate).sort((a,b) => (b.timestamp||0) - (a.timestamp||0));
 
-        const typeMap = {
-            income:         { color:'text-green',  icon:'💰', val: d => `+$${(d.amount||0).toLocaleString()}` },
-            sell_income:    { color: d => d.amount >= 0 ? 'text-yellow' : 'text-red', icon:'🤝', val: d => `${d.amount>=0?'+':''}$${(d.amount||0).toLocaleString()}` },
-            rent:           { color:'text-red',    icon:'🏠', val: d => `-$${(d.amount||0).toLocaleString()}` },
-            expense:        { color:'text-red',    icon:'💸', val: d => `-$${(d.amount||0).toLocaleString()}` },
-            cost:           { color:'text-red',    icon:'📦', val: d => `-$${(d.amount||0).toLocaleString()}` },
-            scratch_normal: { color:'text-blue',   icon:'🎯', val: (d, allDaily) => {
-                let text = `+${d.holes||0}洞`;
-                let relatedInc = allDaily.find(r => r.type === 'income' && r.machineId === d.machineId && Math.abs((r.timestamp||0) - (d.timestamp||0)) < 5000);
-                if (relatedInc && (relatedInc.amount||0) > 0 && (d.holes||0) > 0) {
-                    let avg = Math.round(relatedInc.amount / d.holes);
-                    text += `<div style="font-size:12px; color:#6B7099; font-weight:800; margin-top:2px;">(均 $${avg})</div>`;
-                }
-                return text;
-            }},
-            scratch_start:  { color:'text-orange', icon:'🏁', val: d => '上獎' },
-            scratch_reset:  { color:'text-purple', icon:'🏆', val: d => '結算' },
-        };
-
-        list.innerHTML = dailyRecs.map(data => {
-            if (data.isPrize && !data.isUsed) return '';
-            const t = typeMap[data.type]; if (!t) return '';
-            const mObj = machineList.find(x => x.id === data.machineId);
-            const mBadge = currentMachineId === 'ALL' ? `[${mObj ? mObj.name : escAttr(shop.branch || '整間店')}] ` : '';
-            let colorCls = typeof t.color === 'function' ? t.color(data) : t.color;
-            return `<div class="record-item">
-                <div style="font-size:22px;margin-right:12px;">${t.icon}</div>
-                <div class="record-info">
-                    <div class="record-name">${mBadge}${data.desc||''}</div>
-                    <div class="record-date">${data.date||''}</div>
-                    ${byTag(data)}
-                </div>
-                <div class="record-val ${colorCls}" style="text-align:right;">${t.val(data, dailyRecs)}</div>
-                ${['income', 'scratch_normal', 'expense', 'rent', 'sell_income'].includes(data.type) && canDel(data) ? `<i class="fa-solid fa-trash-alt" role="button" aria-label="刪除" style="color:#F0A3B8;margin-left:15px;cursor:pointer;flex-shrink:0;" onclick="deleteRec('${data.id}')"></i>` : '<i style="width:36px; flex-shrink:0;"></i>'}
-            </div>`;
-        }).join('') || `<p style="text-align:center;padding:50px;color:#6B7099;">${viewDate} 沒有紀錄</p>`;
+        rdList(list, dailyRecs);
 
         const on = getActiveMachines();
         document.getElementById('fab-n').textContent = `${on.filter(m => qePatrols(m, qeLocalDate()).length).length}/${on.length}`;

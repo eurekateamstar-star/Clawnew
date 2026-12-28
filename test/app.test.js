@@ -48,8 +48,8 @@ test('紀錄：依時間排序、修改只動指定欄位、刪除', async () =>
   const { ids } = (await batch(u, add(rec({ timestamp: 20 })), add(rec({ timestamp: 3, type: 'scratch_normal', holes: 5 })))).data;
   assert.deepEqual((await all(u)).map(r => r.id), [ids[1], ids[0]]);
   await batch(u, { op: 'update', id: ids[0], data: { amount: 250 } });
-  const { by, byId, ...saved } = (await all(u))[1].data;
-  assert.equal(by, 'r');
+  const { by, byId, editBy, ...saved } = (await all(u))[1].data;
+  assert.deepEqual([by, editBy], ['r', 'r']);
   assert.deepEqual(saved, rec({ timestamp: 20, amount: 250 }));
   await batch(u, { op: 'delete', id: ids[0] });
   assert.equal((await all(u)).length, 1);
@@ -207,6 +207,8 @@ test('審核：沒通過看不到，店長只看得到指定的分店，管理�
   assert.deepEqual([got2.by, got2.desc], ['小華', '＜img src=x＞']);
   assert.equal((await batch(s, add(rec({ machineId: 'B', by: '老闆' })))).status, 400);
   assert.equal((await batch(s, { op: 'delete', id: ids[1] })).status, 403);
+  assert.equal((await batch(s, { op: 'update', id: ids[1], data: { amount: 1 } })).status, 403);
+  assert.equal((await batch(s, { op: 'update', id: own, data: { amount: 1 } })).status, 200);
   assert.equal((await batch(s, { op: 'delete', id: own })).status, 200);
   // 店長可以改名稱和照片，其他欄位和別間都不會動
   const look = (u, ...x) => u.call('PUT', '/machines/look', x).then(r => r.status), pic = (await (await upload(s, jpg(200), jpg(300))).json()).url;

@@ -3,6 +3,7 @@ import { HttpError } from './firestore.js';
 
 const missing = () => new HttpError(404, '找不到這筆資料');
 const LIMIT = { records: 20_000, images: 1000, packRecords: 300, packBytes: 400_000, packMax: 900_000 };
+const BOOKED = ['income', 'scratch_normal', 'expense', 'rent', 'sell_income'];    // 人登記的帳；獎品和結算由程式更新
 const NEW_META = { pack: 1, count: 0, images: {} };
 
 /*
@@ -69,8 +70,8 @@ export function createStore(db) {
 
     async records(uid) { return (await db.list(`${user(uid)}/ledger`)).map(d => JSON.parse(d.data.json)); },
 
-    /** 多筆一起寫入：全部成功或全部不寫。allow 決定這個人能不能碰某一筆（店長只能動自己的分店），mayDelete 決定能不能刪 */
-    batch(uid, ops, allow = () => true, mayDelete = () => true) {
+    /** 多筆一起寫入：全部成功或全部不寫。allow 決定這個人能不能碰某一筆（店長只能動自己的分店），mine 決定能不能刪或改這筆帳 */
+    batch(uid, ops, allow = () => true, mine = () => true) {
       const metaPath = `${user(uid)}/settings/meta`, packPath = n => `${user(uid)}/ledger/${n}`;
       return db.transaction(async read => {
         const meta = parse((await read([metaPath]))[0], NEW_META);
@@ -112,11 +113,12 @@ export function createStore(db) {
             ids.push(o.id);
             if (o.op === 'update') {
               if (!rec) throw missing();
+              if (BOOKED.includes(rec.type) && !mine(rec)) throw new HttpError(403, '只能改自己登記的紀錄');
               Object.assign(rec, real(o.data));
               if (!allow(rec)) throw new HttpError(403, '你沒有這間分店的權限');
               changed.add(n);
             } else if (rec) {
-              if (!mayDelete(rec)) throw new HttpError(403, '只能刪除自己登記的紀錄');
+              if (!mine(rec)) throw new HttpError(403, '只能刪除自己登記的紀錄');
               delete pack[o.id];
               changed.add(n);
               meta.count--;

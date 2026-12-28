@@ -141,6 +141,8 @@ export function createApi() {
   api.post('/records/batch', canEdit, async c => {
     const { ledger, role, name, code } = c.var.user, ops = checkOps((await readJson(c))?.ops);
     for (const o of ops) if (o.op === 'add') Object.assign(o.data, { by: clean(name), byId: code });      // 誰登記的由伺服器寫，不能冒名
+    // 改過金額、洞數或名稱的，記下是誰改的
+    for (const o of ops) if (o.op === 'update' && ['amount', 'holes', 'desc'].some(k => k in o.data)) o.data.editBy = clean(name);
     const lim = role === 'staff' ? [(await scope(c)).allow, r => r.byId === code] : [];
     return c.json({ ids: await c.var.store.batch(ledger, ops, ...lim) });
   });

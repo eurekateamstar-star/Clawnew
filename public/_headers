@@ -2,3 +2,6 @@
   Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://static.line-scdn.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://*.line-scdn.net; connect-src 'self' https://api.line.me https://liffsdk.line-scdn.net https://static.line-scdn.net; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'
   X-Content-Type-Options: nosniff
   Referrer-Policy: same-origin
+
+/icon.png
+  Access-Control-Allow-Origin: *

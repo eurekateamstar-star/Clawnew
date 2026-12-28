@@ -255,6 +255,11 @@ test('場地圖：搬位置、租客、繳錢分開存，店長看不到', async
     ['paid', { ids: ['F1'], month: '2026-13', paid: true }], ['paid', { ids: [], month: now, paid: true }], ['constructor', {}]]) assert.equal((await put(w, x)).status, 400, w);
   assert.equal((await put('rent', { ids: ['F9'], name: 'x', rent: 1 })).status, 404);
   assert.equal((await put('layout', { items: [] }, o, 'S9')).status, 404);
+  // 場地大小和牆；沒帶就維持原本的
+  const wall = { x: 100, y: 4, len: 88, v: 0 }; d = (await put('layout', { items: [at('F1')], walls: [{ ...wall, z: 1 }], w: 440, h: 220 })).data;
+  assert.deepEqual([d.walls, d.w, d.h], [[wall], 440, 220]);
+  d = (await put('layout', { items: [at('F1')] })).data; assert.deepEqual([d.walls.length, d.w], [1, 440]);
+  for (const x of [{ walls: [{ ...wall, v: 2 }] }, { walls: [{ ...wall, len: 0 }] }, { walls: {} }, { w: 10, h: 220 }, { w: 440 }]) assert.equal((await put('layout', { items: [at('F1')], ...x })).status, 400);
   const all = await Promise.all(Array.from({ length: 5 }, (_, i) => put('rent', { ids: ['F1'], name: `客${i}`, rent: i })));
   assert.ok(all.every(r => r.status === 200));
 });

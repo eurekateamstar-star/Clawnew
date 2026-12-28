@@ -10,15 +10,12 @@
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-    "test": "node --test test/*.test.js",
-    "floor": "esbuild floor3d/main.js --bundle --minify --format=esm --outfile=public/floor/floor3d.js"
+    "test": "node --test test/*.test.js"
   },
   "devDependencies": {
     "@google-cloud/firestore": "^9.4.1",
     "@hono/node-server": "^2.2.0",
-    "esbuild": "^0.28.2",
     "hidane": "^0.7.0",
-    "three": "^0.188.0",
     "wrangler": "^4.177.0"
   },
   "dependencies": {

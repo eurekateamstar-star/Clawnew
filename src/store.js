@@ -10,9 +10,10 @@ const NEW_META = { pack: 1, count: 0, images: {} };
     clawSessions/{雜湊}              登入狀態
     clawUsers/{LINE 使用者 ID}       名稱、大頭貼
       ledger/{包號}                  紀錄，每包最多 300 筆
-      settings/machines              機台設定
+      settings/machines              機台設定、分店
       settings/meta                  目前包號、總筆數、每張照片被幾筆紀錄使用
       images/{id}、photos/{id}       縮圖、大圖
+    clawMembers/{LINE 使用者 ID}     審核狀態：身分、可以看哪幾間、能不能記帳、帳本是誰的
 
   為什麼要打包：Firestore 依讀取的文件數計費，而介面每次更新都會讀全部紀錄。
   打包後 3000 筆只要讀 10 次左右，不打包就要 3000 次。
@@ -40,12 +41,36 @@ export function createStore(db) {
     },
     logout: tokenHash => db.commit([db.delete(`clawSessions/${tokenHash}`)]),
 
+    /* ── 人員 ── */
+    member: async uid => parse(await db.get(`clawMembers/${uid}`), null),
+    /** 第一次進來就建立一筆等審核；之後只更新名稱和大頭貼，不動權限 */
+    askJoin({ id, name, picture }) {
+      const path = `clawMembers/${id}`;
+      return db.transaction(async read => {
+        const m = { ...parse((await read([path]))[0], { role: 'pending', stores: [], edit: false, owner: null, askedAt: Date.now() }), name, picture };
+        return { writes: [db.set(path, { json: JSON.stringify(m) })], result: m };
+      });
+    },
+    async members(owner) {
+      return (await db.list('clawMembers')).map(d => ({ id: d.id, ...JSON.parse(d.data.json) })).filter(m => !m.owner || m.owner === owner);
+    },
+    setMember(owner, id, { role, stores, edit }) {
+      const path = `clawMembers/${id}`;
+      return db.transaction(async read => {
+        const m = parse((await read([path]))[0], null);
+        if (!m || (m.owner && m.owner !== owner)) throw new HttpError(404, '找不到這個人');
+        return { writes: [db.set(path, { json: JSON.stringify({ ...m, role, stores, edit, owner }) })] };
+      });
+    },
+
     /* ── 紀錄 ── */
     /** 直接回傳每一包的原始 JSON，由瀏覽器攤平排序，節省伺服器運算時間 */
     async recordsJson(uid) { return `[${(await db.list(`${user(uid)}/ledger`)).map(d => d.data.json).join(',')}]`; },
 
-    /** 多筆一起寫入：全部成功或全部不寫 */
-    batch(uid, ops) {
+    async records(uid) { return (await db.list(`${user(uid)}/ledger`)).map(d => JSON.parse(d.data.json)); },
+
+    /** 多筆一起寫入：全部成功或全部不寫。allow 決定這個人能不能碰某一筆（店員只能動自己的分店） */
+    batch(uid, ops, allow = () => true) {
       const metaPath = `${user(uid)}/settings/meta`, packPath = n => `${user(uid)}/ledger/${n}`;
       return db.transaction(async read => {
         const meta = parse((await read([metaPath]))[0], NEW_META);
@@ -66,6 +91,7 @@ export function createStore(db) {
         };
         for (const o of ops) {
           if (o.op === 'add') {
+            if (!allow(o.data)) throw new HttpError(403, '你沒有這間分店的權限');
             if (o.data.img) {
               const key = o.data.img.slice(12);
               if (!Object.hasOwn(meta.images, key)) throw new HttpError(400, '找不到這張照片，請重新上傳');
@@ -82,10 +108,12 @@ export function createStore(db) {
           } else {
             const n = packOf(o.id), pack = packs.get(n);
             const rec = Object.hasOwn(pack, o.id) ? pack[o.id] : null;
+            if (rec && !allow(rec)) throw missing();
             ids.push(o.id);
             if (o.op === 'update') {
               if (!rec) throw missing();
               Object.assign(rec, real(o.data));
+              if (!allow(rec)) throw new HttpError(403, '你沒有這間分店的權限');
               changed.add(n);
             } else if (rec) {
               delete pack[o.id];

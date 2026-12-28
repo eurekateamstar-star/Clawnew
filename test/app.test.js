@@ -164,3 +164,52 @@ test('機台照片：換掉就刪除，獎品還在用的留著', async () => {
   assert.equal(await get(two), 200);
   assert.equal((await save('/api/images/00000000-0000-4000-8000-000000000000')).status, 400);
 });
+
+test('審核：沒通過看不到，店員只看得到指定的分店，管理員看全部，移除馬上生效', async () => {
+  const s = await t.login('U-new', '小華'), ad = await t.login('U-adm', '阿管');
+  const M = (id, store) => ({ id, name: id, icon: 'x', status: 'active', store }), stores = [{ id: 'S0', name: '四維' }, { id: 'S1', name: '亞東' }, { id: 'S2', name: '華興' }];
+  const dev = await t.login('U-out', '老闆');
+  await dev.call('PUT', '/settings/machines', { list: [M('A', 'S0'), M('B', 'S1'), M('C', 'S2')], shop: { name: '在夾', branch: '四維' }, stores });
+  const ids = (await batch(dev, ...['A', 'B', 'C', 'SHOP', 'SHOP_S1', 'OLD'].map(machineId => add(rec({ machineId }))))).data.ids;
+  const seen = async u => (await all(u)).map(r => r.data.machineId).sort();
+  // 還沒審核：只能知道自己在等
+  const { code, ...mine } = (await s.call('GET', '/me')).data;
+  assert.deepEqual(mine, { name: '小華', picture: null, role: 'pending', edit: false });
+  for (const [m, p, b] of [['GET', '/records'], ['GET', '/settings/machines'], ['GET', '/members'], ['PUT', '/members/U-new', { role: 'admin', stores: [], edit: true }], ['POST', '/records/batch', { ops: [add(rec())] }], ['PUT', '/settings/machines', {}], ['POST', '/images', {}], ['GET', '/images/00000000-0000-4000-8000-000000000000']])
+    assert.equal((await s.call(m, p, b)).status, 403, `${m} ${p}`);
+  await ad.call('GET', '/me');
+  assert.deepEqual((await dev.call('GET', '/members')).data.filter(x => ['U-new', 'U-adm'].includes(x.id)).map(x => x.role), ['pending', 'pending']);
+  const set = (id, role, stores = [], edit = false, by = dev) => by.call('PUT', `/members/${id}`, { role, stores, edit }).then(r => r.status);
+  assert.equal(await set('U-new', 'staff', []), 400);
+  assert.equal(await set('U-new', 'staff', ['S9']), 400);
+  assert.equal(await set('U-new', 'dev'), 400);
+  assert.equal(await set('U-nobody', 'admin'), 404);
+  // 只看亞東
+  assert.equal(await set('U-new', 'staff', ['S1']), 204);
+  assert.deepEqual(await seen(s), ['B', 'SHOP_S1']);
+  const got = (await s.call('GET', '/settings/machines')).data;
+  assert.deepEqual([got.stores, got.list.map(m => m.id), got.first, got.shop.branch], [[stores[1]], ['B'], 'S0', '亞東']);
+  assert.equal((await batch(s, add(rec({ machineId: 'B' })))).status, 403);            // 只能看
+  // 看兩間、可以記帳；別間和設定不能動
+  assert.equal(await set('U-new', 'staff', ['S0', 'S1'], true), 204);
+  assert.deepEqual(await seen(s), ['A', 'B', 'OLD', 'SHOP', 'SHOP_S1']);
+  assert.equal((await batch(s, add(rec({ machineId: 'B' })))).status, 200);
+  assert.equal((await batch(s, add(rec({ machineId: 'C' })))).status, 403);
+  assert.equal((await batch(s, { op: 'update', id: ids[2], data: { amount: 1 } })).status, 404);
+  assert.equal((await batch(s, { op: 'delete', id: ids[2] })).status, 404);
+  assert.equal((await batch(s, { op: 'update', id: ids[1], data: { machineId: 'C' } })).status, 403);
+  assert.equal((await s.call('PUT', '/settings/machines', { list: [M('A')] })).status, 403);
+  assert.equal(await set('U-new', 'admin', [], true, s), 403);
+  // 管理員看全部、可以改設定，但不能審核別人；別的開發者也動不到
+  assert.equal(await set('U-adm', 'admin'), 204);
+  assert.equal((await seen(ad)).length, 7);
+  assert.equal((await batch(ad, add(rec({ machineId: 'C' })))).status, 200);
+  assert.equal((await ad.call('GET', '/members')).status, 403);
+  assert.equal(await set('U-new', 'admin', [], true, ad), 403);
+  assert.equal(await set('U-new', 'admin', [], true, a), 404);
+  // 重新登入不會重設權限；移除後同一個登入馬上失效
+  await t.login('U-new', '小華改名');
+  assert.equal((await dev.call('GET', '/members')).data.find(x => x.id === 'U-new').role, 'staff');
+  assert.equal(await set('U-new', 'blocked'), 204);
+  assert.equal((await s.call('GET', '/records')).status, 403);
+});

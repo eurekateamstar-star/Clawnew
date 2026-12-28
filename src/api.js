@@ -1,4 +1,5 @@
 import { Hono } from 'hono';
+import { requireMember } from './auth.js';
 import { HttpError } from './firestore.js';
 
 const bad = msg => new HttpError(400, msg);
@@ -89,31 +90,69 @@ async function readJson(c) {
   try { return JSON.parse(new TextDecoder().decode(b)); } catch { throw bad('資料格式不正確'); }
 }
 
+/** 店員看得到的範圍：設定只留他的分店，紀錄用同一套規則判斷屬於哪一間 */
+async function scope(c) {
+  const { role, stores: mine, ledger } = c.var.user, all = await c.var.store.machines(ledger);
+  if (role !== 'staff') return { settings: all, allow: undefined };
+  const stores = all?.stores?.length ? all.stores : [{ id: 'S0', name: all?.shop?.branch ?? '' }], first = stores[0].id;
+  const list = (all?.list ?? []).map(m => ({ ...m, store: m.store || first })), ok = stores.filter(x => mine.includes(x.id));
+  if (!ok.length) throw new HttpError(403, '你還沒有可以看的分店，請找管理員設定');
+  const keys = xs => new Set([...list.filter(m => xs.some(x => x.id === m.store)).map(m => m.id), ...xs.map(x => x.id === first ? 'SHOP' : `SHOP_${x.id}`)]);
+  const can = keys(ok), known = keys(stores), hasFirst = ok.some(x => x.id === first);
+  return {
+    settings: { list: list.filter(m => mine.includes(m.store)), shop: { name: all?.shop?.name ?? '', branch: ok[0].name }, stores: ok, first },
+    allow: r => can.has(r.machineId) || (hasFirst && !known.has(r.machineId)),
+  };
+}
+const canEdit = async (c, next) => { if (!c.var.user.edit) throw new HttpError(403, '你的權限只能看，不能記帳'); await next(); };
+const boss = async (c, next) => { if (c.var.user.role === 'staff') throw new HttpError(403, '只有管理員可以改設定'); await next(); };
+const dev = async (c, next) => { if (c.var.user.role !== 'dev') throw new HttpError(403, '只有開發者可以審核'); await next(); };
+function memberData(d, stores) {
+  if (!d || !['admin', 'staff', 'blocked'].includes(d.role) || !Array.isArray(d.stores) || typeof d.edit !== 'boolean') throw bad('權限設定不正確');
+  if (d.role !== 'staff') return { role: d.role, stores: [], edit: d.role === 'admin' };
+  if (!d.stores.length || new Set(d.stores).size !== d.stores.length || !d.stores.every(x => stores.includes(x))) throw bad('請至少選一間分店');
+  return { role: 'staff', stores: d.stores, edit: d.edit };
+}
+
 export function createApi() {
   const api = new Hono();
 
-  api.get('/me', c => c.json({ name: c.var.user.name, picture: c.var.user.picture }));
+  api.get('/me', c => c.json((({ name, picture, role, edit, code }) => ({ name, picture, role, edit, code }))(c.var.user)));
+  api.use('*', requireMember);
 
-  api.get('/records', async c => c.body(await c.var.store.recordsJson(c.var.user.id), 200, { 'Content-Type': 'application/json; charset=utf-8' }));
-  api.post('/records/batch', async c => c.json({ ids: await c.var.store.batch(c.var.user.id, checkOps((await readJson(c))?.ops)) }));
+  /* ── 人員審核：只有開發者 ── */
+  api.get('/members', dev, async c => c.json((await c.var.store.members(c.var.user.id)).map(({ owner, ...m }) => m)));
+  api.put('/members/:id', dev, async c => {
+    const id = c.req.param('id'), s = await c.var.store.machines(c.var.user.id);
+    if (!/^[\w-]{1,64}$/.test(id)) throw new HttpError(404, '找不到這個人');
+    await c.var.store.setMember(c.var.user.id, id, memberData(await readJson(c), s?.stores?.length ? s.stores.map(x => x.id) : ['S0']));
+    return c.body(null, 204);
+  });
 
-  api.get('/settings/machines', async c => c.json(await c.var.store.machines(c.var.user.id)));
-  api.put('/settings/machines', async c => {
-    await c.var.store.saveMachines(c.var.user.id, machines(await readJson(c)));
+  api.get('/records', async c => {
+    const allow = c.var.user.role === 'staff' && (await scope(c)).allow, id = c.var.user.ledger;
+    if (allow) return c.json((await c.var.store.records(id)).map(p => Object.fromEntries(Object.entries(p).filter(([, r]) => allow(r)))));
+    return c.body(await c.var.store.recordsJson(id), 200, { 'Content-Type': 'application/json; charset=utf-8' });
+  });
+  api.post('/records/batch', canEdit, async c => c.json({ ids: await c.var.store.batch(c.var.user.ledger, checkOps((await readJson(c))?.ops), c.var.user.role === 'staff' ? (await scope(c)).allow : undefined) }));
+
+  api.get('/settings/machines', async c => c.json((await scope(c)).settings));
+  api.put('/settings/machines', boss, async c => {
+    await c.var.store.saveMachines(c.var.user.ledger, machines(await readJson(c)));
     return c.body(null, 204);
   });
 
   /** 內容＝縮圖接著大圖，X-Thumb-Size 是縮圖的長度。Firestore 單筆上限 1 MB */
-  api.post('/images', async c => {
+  api.post('/images', canEdit, async c => {
     const cut = Number(c.req.header('X-Thumb-Size')), b = await readBody(c, 900_000);
     if (!Number.isInteger(cut) || cut <= 0 || cut >= b.length) throw bad('照片格式不正確');
     const thumb = b.subarray(0, cut), full = b.subarray(cut), mime = mimeOf(full);
     if (!mime || mimeOf(thumb) !== mime) throw bad('照片格式不支援，請改用 JPG 或 PNG');
-    return c.json({ url: `/api/images/${await c.var.store.addImage(c.var.user.id, mime, thumb, full)}` }, 201);
+    return c.json({ url: `/api/images/${await c.var.store.addImage(c.var.user.ledger, mime, thumb, full)}` }, 201);
   });
   api.get('/images/:id', async c => {
     if (!UUID.test(c.req.param('id'))) throw new HttpError(404, '找不到照片');
-    const { mime, data } = await c.var.store.image(c.var.user.id, c.req.param('id'), !!c.req.query('s'));
+    const { mime, data } = await c.var.store.image(c.var.user.ledger, c.req.param('id'), !!c.req.query('s'));
     return c.body(data, 200, { 'Content-Type': mime, 'Cache-Control': 'private, max-age=31536000, immutable' });
   });
 

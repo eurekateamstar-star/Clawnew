@@ -233,7 +233,7 @@
         .st-up { display: flex; flex-direction: column; gap: 8px; max-height: 27vh; overflow-y: auto; }
         .qpanel .st-tog { flex: 0 0 76px; border-radius: 14px; background: #20249A; color: #FFF; font-size: 17px; font-weight: 700; }
         .qpanel .st-tog.keep { background: #DDF1E9; color: #155C46; }
-        #hi-pop, #ex-pop, #sr-pop, #tb-pop { display: none; position: fixed; left: 0; right: 0; top: var(--vt, 0px); height: var(--vh, 100%); z-index: 41000; background: rgba(41,37,36,0.55); justify-content: center; align-items: flex-start; }
+        #hi-pop, #ex-pop, #sr-pop, #tb-pop, #mb-pop { display: none; position: fixed; left: 0; right: 0; top: var(--vt, 0px); height: var(--vh, 100%); z-index: 41000; background: rgba(41,37,36,0.55); justify-content: center; align-items: flex-start; }
         #ex-panel .hi-l { min-height: 0; }
         .top-shop { cursor: pointer; } #shop-sub { display: flex; align-items: center; gap: 8px; white-space: nowrap; } #shop-sub b { display: inline-flex; align-items: center; gap: 6px; padding: 1px 10px; border-radius: 13px; background: #FFF; color: #20249A; font-weight: 400; line-height: 24px; box-shadow: 0 1px 4px rgba(32,36,154,0.18); } #shop-sub i { font: 900 13px 'Font Awesome 6 Free'; }
         .set-head b small { display: block; font-size: 14px; line-height: 17px; color: #2B3070; }
@@ -252,7 +252,15 @@
         #tb-panel .h3 { background: #1C7358; color: #FFF; } #tb-panel .h2 { background: #8FD3BA; color: #0E3B2D; } #tb-panel .h1 { background: #D3EFE3; color: #14533F; } #tb-panel .h0 { background: #E9ECF7; color: #4A4F85; } #tb-panel .hn { background: #F7C6D4; color: #8F1239; }
         .tb-d { margin-top: 8px; padding: 9px 13px; border: 3px solid #20249A; border-radius: 16px; } .tb-d p { display: grid; grid-template-columns: repeat(4, 1fr); margin: 4px 0 0; text-align: center; } .tb-d p span { font: 700 14px/20px sans-serif; color: #4A4F85; } .tb-d p b { display: block; font: 800 17px/22px RoundNum, sans-serif; color: #171A4D; } .tb-d small { font: 700 14px/22px sans-serif; color: #4A4F85; }
         .tb-k { display: flex; align-items: center; justify-content: center; font: 700 14px sans-serif; color: #4A4F85; } .tb-k i { width: 15px; height: 15px; border-radius: 5px; margin: 0 5px 0 13px; }
-        #tb-panel, #ex-panel, #sr-panel, #hi-panel { max-height: calc(100% - 20px - env(safe-area-inset-bottom)); user-select: text; -webkit-user-select: text; }
+        .r-ro #fab, .r-ro #nav-scratch, .r-ro .ex-w, .r-ro [data-w] { display: none !important; }
+        #mb-bar { display: flex; align-items: center; width: calc(100% - 154px); margin: 4px 16px 12px; min-height: 46px; padding: 0 16px; border: 0; border-radius: 16px; background: #FFE9A8; color: #5B3B00; font: 400 18px Huninn, "PingFang TC", sans-serif; text-align: left; } #mb-bar[hidden] { display: none; } #mb-bar span { flex: 1; }
+        .mb-b i { margin-right: 8px; } .mb-b em { margin-left: 8px; padding: 1px 9px; border-radius: 12px; background: #C42552; color: #FFF; font: 800 15px/22px RoundNum, sans-serif; }
+        .mb-l { min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 8px; } .mb-i { flex: none; border-radius: 18px; background: #F5F7FE; } .mb-i.pending { background: #FFF3D0; } .mb-i.blocked .mb-h { opacity: 0.6; } .mb-i.on { box-shadow: inset 0 0 0 3px #20249A; }
+        .mb-h { display: flex; align-items: center; gap: 11px; padding: 10px 14px; cursor: pointer; } .mb-h img { flex: none; width: 46px; height: 46px; border-radius: 23px; object-fit: cover; } .mb-h span { flex: 1; min-width: 0; } .mb-h b { display: block; font: 400 19px/25px Huninn, "PingFang TC", sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .mb-h small { display: block; font-size: 14px; line-height: 19px; font-weight: 700; color: #4A4F85; } .mb-h i { color: #20249A; font-size: 14px; }
+        .mb-e { padding: 0 14px 14px; display: flex; flex-direction: column; gap: 8px; } .mb-e label { font-size: 15px; font-weight: 800; color: #33386F; margin-top: 3px; } .mb-s, .mb-c { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .qpanel .mb-s button, .qpanel .mb-c button { min-height: 50px; padding: 6px 8px; border-radius: 14px; background: #FFF; box-shadow: inset 0 0 0 2px #CBD4F3; color: #171A4D; font: 400 18px/23px Huninn, "PingFang TC", sans-serif; } .qpanel .mb-s small { display: block; font: 700 13px/17px sans-serif; } .qpanel .mb-c button { font-size: 16px; } .mb-c i { margin-right: 6px; } .qpanel .mb-s .on, .qpanel .mb-c .on { background: #20249A; color: #FFF; box-shadow: none; }
+        .qpanel .mb-x { height: 46px; border-radius: 14px; background: #FCE1E9; color: #A81E48; font-size: 16px; font-weight: 800; }
+        #mb-panel, #tb-panel, #ex-panel, #sr-panel, #hi-panel { max-height: calc(100% - 20px - env(safe-area-inset-bottom)); user-select: text; -webkit-user-select: text; }
         .hi-t { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
         .hi-t div { background: #F5F7FE; border-radius: 14px; padding: 7px 10px; } .hi-t small { display: block; font-size: 14px; font-weight: 700; color: #4A4F85; } .hi-t b { font: 800 21px/26px RoundNum, sans-serif; color: #171A4D; }
         .hi-bar { flex: none; height: 10px; border-radius: 5px; background: #DFE5FB; overflow: hidden; } .hi-bar i { display: block; height: 100%; border-radius: 5px; background: #1C7358; }
@@ -593,6 +601,7 @@
 <!-- 首頁 -->
         <div id="page-home" class="page active">
             <!-- ★ 新增：首頁緊急待辦警報區 -->
+            <button type="button" id="mb-bar" hidden onclick="mbOpen()"><span></span><i class="fa-solid fa-chevron-right"></i></button>
             <div id="home-grid"></div>
             <div class="home-more">↓ 總計、每日紀錄</div>
             <div id="dashboard-alerts" style="padding: 0 14px;"></div>
@@ -825,7 +834,7 @@ window.compressImage = (file, max = 800, q = 0.78) => new Promise((resolve, reje
     } catch (e) { reject(e); }
 });
 
-import { collection, addDoc, getDocs, query, orderBy, deleteDoc, doc, updateDoc, getDoc, setDoc, writeBatch, uploadImage, currentUser, logout } from "/db.js";
+import { collection, addDoc, getDocs, query, orderBy, deleteDoc, doc, updateDoc, getDoc, setDoc, writeBatch, uploadImage, currentUser, logout, getMembers, setMember, LINK } from "/db.js";
 const db = null;   // 資料庫在伺服器端，這裡只是保留原本的函式寫法
 
 // 用手機當地日期（原本用 UTC，台灣早上 8 點前會記成前一天）
@@ -839,8 +848,10 @@ let machineList = [
 // 分店：同一個店名底下有好幾間，各有自己的機台、帳目和支出。
 // machineList 永遠是「現在這間」的機台，其他程式不用管有幾間；allMachines 才是全部
 let stores = [{ id: 'S0', name: '' }], storeId = 'S0', allMachines = [];
-const storeOf = m => m.store || stores[0].id;
-const shopKey = id => id === stores[0].id ? 'SHOP' : 'SHOP_' + id;   // 店裡支出記在這個代號
+let firstStore = null;                 // 店員可能看不到第一間，由伺服器告訴我們是哪間
+const first = () => firstStore || stores[0].id;
+const storeOf = m => m.store || first();
+const shopKey = id => id === first() ? 'SHOP' : 'SHOP_' + id;   // 店裡支出記在這個代號
 function useStore(id) {
     storeId = id; machineList = allMachines.filter(m => storeOf(m) === id); shop.branch = stores.find(x => x.id === id).name;
     try { localStorage.setItem('claw_store', id); } catch {}
@@ -849,7 +860,7 @@ function useStore(id) {
 function storeRecords(all, id) {
     const mine = new Set(allMachines.filter(m => storeOf(m) === id).map(m => m.id).concat(shopKey(id)));
     const known = new Set(allMachines.map(m => m.id).concat(stores.map(x => shopKey(x.id))));
-    return all.filter(x => mine.has(x.machineId) || (id === stores[0].id && !known.has(x.machineId)));
+    return all.filter(x => mine.has(x.machineId) || (id === first() && !known.has(x.machineId)));
 }
 // 把現在這間的修改併回全部機台再存
 async function saveShop() {
@@ -857,6 +868,8 @@ async function saveShop() {
     await setDoc(doc(db, 'settings', 'machines'), { list, shop: { name: shop.name, branch: stores[0].name }, stores });
     allMachines = list; machineList = list.filter(m => m.store === storeId);
 }
+const isDev = currentUser.role === 'dev', isStaff = currentUser.role === 'staff', readOnly = !currentUser.edit;
+document.body.classList.toggle('r-staff', isStaff); document.body.classList.toggle('r-ro', readOnly);
 let shop = { name: '', branch: '' };   // 店名和分店，每個台主自己設定
 function renderTop(net) {
     document.getElementById('shop-name').textContent = shop.name || '小抓抓台主助手';
@@ -945,6 +958,7 @@ async function initApp() {
             allMachines = d.list.map(normalizeMachine);
             shop = { name: '', branch: '', ...d.shop };
             stores = d.stores?.length ? d.stores : [{ id: 'S0', name: shop.branch }];
+            firstStore = d.first || null;
         } else {
             allMachines = machineList.map(normalizeMachine);
         }
@@ -955,6 +969,7 @@ async function initApp() {
     renderMachineSelector();
     updateMonthDisplay();
     renderTop();
+    if (isDev) mbLoad().catch(() => {});
     await loadDashboard();
     // ★ 桌面小工具「快速巡台」：網址帶 ?patrol=1 或 ?patrol=機台id 時，開好就直接打開快速巡台
     try {
@@ -990,6 +1005,7 @@ window.closeMachineSettings = () => { setPhotos = {};   // 不儲存就還原
     document.getElementById('machine-settings-overlay').remove();
 };
 window.openMachineSettings = () => {
+    if (isStaff) return mbOpen();   // 店員不能改設定，只看得到自己的帳號
     window._setBackup = JSON.stringify(machineList);
     let modalHtml = `
     <div id="machine-settings-overlay" class="modal-overlay" style="display:flex; z-index:40000; align-items:flex-end;">
@@ -1008,9 +1024,10 @@ window.openMachineSettings = () => {
                 <div id="machine-settings-list"></div>
                 <button class="set-add" onclick="addMachine()">+ 新增機台</button>
                 ${stores.length > 1 ? '<button class="set-del" onclick="srDelete()">刪除這間分店</button>' : ''}
+                ${isDev ? '<button class="set-add" onclick="mbOpen()">人員審核和權限</button>' : ''}
                 <div class="set-acct">
                     <img id="acct-pic" alt="">
-                    <div><div id="acct-name"></div><small>已綁定 LINE 帳號</small></div>
+                    <div><div id="acct-name"></div><small>${isDev ? '開發者' : '管理員'}・已綁定 LINE 帳號</small></div>
                     <button onclick="clawLogout()">登出</button>
                 </div>
             </div>
@@ -1228,6 +1245,65 @@ window.tbRender = () => {
         <div class="tb-k"><i class="h3"></i>賺多<i class="h1"></i>賺少<i class="hn"></i>虧錢<i class="h0"></i>還沒記</div>`;
     document.querySelector('#tb-panel .tb-l').scrollTop = top;
 };
+// ★ 人員：開發者審核、指定身分和分店；其他人打開只看得到自己的帳號
+window._mb = { list: [], id: null, d: null, saving: false };
+const mbWait = () => window._mb.list.filter(m => m.role === 'pending').length;
+const mbRole = m => m.role === 'pending' ? '等你審核' : m.role === 'blocked' ? '不給進' : m.role === 'admin' ? '管理員・看全部' : `店員・${m.stores.map(id => stores.find(s => s.id === id)?.name).filter(Boolean).join('、') || '分店已刪除'}・${m.edit ? '可以記帳' : '只能看'}`;
+async function mbLoad() {
+    const rank = m => ['pending', 'admin', 'staff', 'blocked'].indexOf(m.role);
+    window._mb.list = (await getMembers()).sort((a, b) => rank(a) - rank(b) || (b.askedAt || 0) - (a.askedAt || 0));
+    mbBadge();
+}
+function mbBadge() {
+    const n = mbWait(), el = document.getElementById('mb-bar');
+    if (el) { el.hidden = !n; el.querySelector('span').textContent = `有 ${n} 個人等你審核`; }
+}
+window.mbOpen = async () => {
+    if (!document.getElementById('mb-pop')) document.body.insertAdjacentHTML('beforeend', '<div id="mb-pop" onclick="if (event.target === this) mbClose()"><div class="qpanel" id="mb-panel"></div></div>');
+    window._mb.id = null; document.getElementById('mb-pop').style.display = 'flex'; mbRender();
+    if (isDev) try { await mbLoad(); mbRender(); } catch (e) { appAlert(escAttr(e.message)); }
+};
+window.mbClose = () => { document.getElementById('mb-pop').style.display = 'none'; };
+window.mbPick = id => {
+    const x = window._mb, m = x.list.find(k => k.id === id);
+    if (x.id === id) x.id = null;
+    else { x.id = id; x.d = { role: m.role === 'admin' ? 'admin' : 'staff', stores: m.stores.filter(s => stores.some(q => q.id === s)), edit: !!m.edit }; }
+    mbRender();
+};
+window.mbSet = (k, v) => { window._mb.d[k] = v; mbRender(); };
+window.mbStore = id => { const d = window._mb.d; d.stores = d.stores.includes(id) ? d.stores.filter(x => x !== id) : [...d.stores, id]; mbRender(); };
+window.mbSave = async (block = false) => {
+    const x = window._mb, m = x.list.find(k => k.id === x.id), d = block ? { role: 'blocked', stores: [], edit: false } : x.d;
+    if (x.saving) return;
+    if (!block && d.role === 'staff' && !d.stores.length) return appAlert('請選他可以看哪一間分店');
+    if (block && !(await appConfirm(m.role === 'pending' ? `不讓「${escAttr(m.name)}」進來嗎？` : `要移除「${escAttr(m.name)}」嗎？<br>他會馬上看不到帳本，已經記的帳會留著。`))) return;
+    x.saving = true; mbRender();
+    try { await setMember(m.id, d); await mbLoad(); x.id = null; toast(block ? '✓ 已設成不給進' : `✓ ${m.name} 設定好了`); }
+    catch (e) { appAlert(`沒有存成功：${escAttr(e.message)}`); }
+    x.saving = false; mbRender();
+};
+window.mbShare = async () => {
+    try { if (navigator.share) return await navigator.share({ title: '小抓抓台主助手', text: '點這個用 LINE 加入帳本：', url: LINK }); } catch (e) { if (e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(LINK); toast('✓ 已複製連結，貼到 LINE 給他'); } catch { appAlert(`把這個連結傳給他：<br><b style="user-select:all; word-break:break-all;">${LINK}</b>`); }
+};
+const mbPic = m => `<img src="${escAttr(m.picture || 'icon.jpg')}" alt="" onerror="this.onerror = null; this.src = 'icon.jpg'">`;
+window.mbRender = () => {
+    const x = window._mb, el = document.getElementById('mb-panel'), u = currentUser, old = el.querySelector('.mb-l'), top = old ? old.scrollTop : 0;
+    const head = (t, s) => `<div class="qp-head"><div class="qp-name">${t}<small>${s}</small></div><button type="button" class="set-x" onclick="mbClose()" aria-label="關閉"><i class="fa-solid fa-xmark"></i></button></div>`;
+    if (!isDev) { el.innerHTML = head('我的帳號', '已綁定 LINE') + `<div class="mb-i"><div class="mb-h" style="cursor:default;">${mbPic(u)}<span><b>${escAttr(u.name)}</b><small>${mbRole({ role: u.role, stores: stores.map(s => s.id), edit: u.edit })}</small></span></div></div><button type="button" class="qp-add" onclick="clawLogout()">登出</button>`; return; }
+    const seg = (k, v, t, s) => `<button type="button" class="${x.d[k] === v ? 'on' : ''}" aria-pressed="${x.d[k] === v}" onclick="mbSet('${k}', ${typeof v === 'string' ? `'${v}'` : v})">${t}<small>${s}</small></button>`;
+    el.innerHTML = head('人員審核', x.list.length ? `${x.list.length} 個人${mbWait() ? `・<b style="color:#A81E48;">${mbWait()} 個等你審核</b>` : ''}` : '還沒有人申請') + `
+        <div class="mb-l">${x.list.map(m => `<div class="mb-i ${m.role} ${x.id === m.id ? 'on' : ''}">
+            <div class="mb-h" role="button" aria-expanded="${x.id === m.id}" onclick="mbPick('${m.id}')">${mbPic(m)}<span><b>${escAttr(m.name)}</b><small>${escAttr(mbRole(m))}</small></span><i class="fa-solid fa-chevron-${x.id === m.id ? 'up' : 'down'}"></i></div>
+            ${x.id === m.id ? `<div class="mb-e">
+                <label>身分</label><div class="mb-s">${seg('role', 'staff', '店員', '只看指定分店')}${seg('role', 'admin', '管理員', '全部分店、可改設定')}</div>
+                ${x.d.role === 'staff' ? `<label>可以看哪幾間（可多選）</label><div class="mb-c">${stores.map(s => { const on = x.d.stores.includes(s.id); return `<button type="button" class="${on ? 'on' : ''}" aria-pressed="${on}" onclick="mbStore('${s.id}')"><i class="fa-${on ? 'solid fa-square-check' : 'regular fa-square'}"></i>${escAttr(s.name || '未命名分店')}</button>`; }).join('')}</div>
+                <label>可以做什麼</label><div class="mb-s">${seg('edit', false, '只能看', '不能動帳目')}${seg('edit', true, '可以記帳', '巡台、結算、支出')}</div>` : ''}
+                <button type="button" class="qp-go" style="background:#1C7358; box-shadow:0 5px 0 #12503D; margin:4px 0 6px;" onclick="mbSave()">${x.saving ? '儲存中…' : m.role === 'pending' ? '通過' : '儲存'}</button>
+                ${m.role === 'blocked' ? '' : `<button type="button" class="mb-x" onclick="mbSave(true)">${m.role === 'pending' ? '不給進' : '移除這個人'}</button>`}</div>` : ''}</div>`).join('')}</div>
+        <button type="button" class="qp-add" onclick="mbShare()"><i class="fa-solid fa-share-nodes" style="margin-right:8px;"></i>傳加入連結給新的人</button>`;
+    const l = el.querySelector('.mb-l'); if (l) l.scrollTop = top;
+};
 window._sr = { add: false, n: '', k: 8, saving: false };
 window.srOpen = () => {
     window._sr = { add: false, n: '', k: 8, saving: false };
@@ -1245,7 +1321,8 @@ window.srRender = () => {
         ${x.add ? `<div class="hi-b" style="padding-bottom:12px; display:flex; flex-direction:column; gap:8px;">
             <input class="qp-name-in" id="sr-n" style="flex:none; background:#FFF;" type="text" maxlength="12" enterkeyhint="done" aria-label="分店名稱" placeholder="分店名稱，例：板橋亞東店" oninput="_sr.n = this.value" onkeydown="if (event.key === 'Enter' && !event.isComposing) this.blur()">
             <div class="qp-row"><button type="button" class="qp-step" onclick="srK(-1)" aria-label="少一台">−</button><div class="qp-f" style="cursor:default; background:#FFF;"><label>幾台</label><input readonly tabindex="-1" aria-label="機台數" value="${x.k}"></div><button type="button" class="qp-step" onclick="srK(1)" aria-label="多一台">+</button></div>
-            <button type="button" class="qp-go" id="sr-go" style="background:#1C7358; box-shadow:0 5px 0 #12503D;" onclick="srSave()">${x.saving ? '儲存中…' : '新增這間分店'}</button></div>` : '<button type="button" class="qp-add" onclick="_sr.add = true; srRender()">＋ 新增分店</button>'}`;
+            <button type="button" class="qp-go" id="sr-go" style="background:#1C7358; box-shadow:0 5px 0 #12503D;" onclick="srSave()">${x.saving ? '儲存中…' : '新增這間分店'}</button></div>` : isStaff ? '' : '<button type="button" class="qp-add" onclick="_sr.add = true; srRender()">＋ 新增分店</button>'}
+        ${isDev ? `<button type="button" class="qp-add mb-b" onclick="srClose(); mbOpen()"><i class="fa-solid fa-user-shield"></i>人員審核和權限${mbWait() ? `<em>${mbWait()}</em>` : ''}</button>` : ''}`;
     const n = document.getElementById('sr-n'); if (n) n.value = x.n;
 };
 window.srK = d => { const x = window._sr; x.k = Math.min(60, Math.max(1, x.k + d)); srRender(); };
@@ -1309,11 +1386,11 @@ window.exRender = () => {
     document.getElementById('ex-panel').innerHTML = `
         <div class="qp-head"><div class="qp-name">${escAttr(shop.branch || shop.name || '店裡')} 支出<small>${Number(mon.slice(5))} 月共 ${qeFmt(list.reduce((t, k) => t + (k.amount || 0), 0))}</small></div>
             <button type="button" class="set-x" onclick="exClose()" aria-label="關閉"><i class="fa-solid fa-xmark"></i></button></div>
-        <div class="qp-row"><input class="qp-name-in" id="ex-n" type="text" maxlength="60" enterkeyhint="done" aria-label="買什麼" placeholder="買什麼？例：抹布、電費" onfocus="exPad(false)" oninput="_ex.n = this.value" onkeydown="if (event.key === 'Enter' && !event.isComposing) this.blur()"></div>
-        <div class="qp-f" id="ex-amt" onclick="exPad(true)"><label>金額 $</label><input readonly tabindex="-1" aria-label="金額" placeholder="0"></div>
+        <div class="ex-w qp-row"><input class="qp-name-in" id="ex-n" type="text" maxlength="60" enterkeyhint="done" aria-label="買什麼" placeholder="買什麼？例：抹布、電費" onfocus="exPad(false)" oninput="_ex.n = this.value" onkeydown="if (event.key === 'Enter' && !event.isComposing) this.blur()"></div>
+        <div class="ex-w qp-f" id="ex-amt" onclick="exPad(true)"><label>金額 $</label><input readonly tabindex="-1" aria-label="金額" placeholder="0"></div>
         <div class="st-head" style="padding:0 2px; font-size:18px;"><span>日期</span><input type="date" id="ex-d" aria-label="支出日期" onchange="_ex.d = this.value || today(); exRender()"></div>
-        <button type="button" class="qp-go" id="ex-go" onclick="exSave()"></button>
-        ${list.length ? `<div class="hi-l" style="gap:0;"><div class="hi-b" style="padding:2px 12px;">${list.map(k => { const m = machineList.find(q => q.id === k.machineId); return `<div class="hi-v" style="grid-template-columns:44px minmax(0,1fr) auto 56px;"><span>${k.date.slice(5).replace('-', '/')}</span><span style="text-align:left; overflow:hidden; text-overflow:ellipsis;">${escAttr(k.desc || '支出')}${m ? `（${m.name}）` : ''}</span><b>${qeFmt(k.amount || 0)}</b><button type="button" onclick="exDel('${k.id}')">刪除</button></div>`; }).join('')}</div></div>` : ''}`;
+        <button type="button" class="ex-w qp-go" id="ex-go" onclick="exSave()"></button>
+        ${list.length ? `<div class="hi-l" style="gap:0;"><div class="hi-b" style="padding:2px 12px;">${list.map(k => { const m = machineList.find(q => q.id === k.machineId); return `<div class="hi-v" style="grid-template-columns:44px minmax(0,1fr) auto 56px;"><span>${k.date.slice(5).replace('-', '/')}</span><span style="text-align:left; overflow:hidden; text-overflow:ellipsis;">${escAttr(k.desc || '支出')}${m ? `（${m.name}）` : ''}</span><b>${qeFmt(k.amount || 0)}</b><button type="button" data-w="1" onclick="exDel('${k.id}')">刪除</button></div>`; }).join('')}</div></div>` : ''}`;
     document.getElementById('ex-n').value = x.n; document.getElementById('ex-d').value = x.d;
     const key = k => `<button type="button" onclick="exKey('${k}')">${k}</button>`;
     document.getElementById('ex-pad').innerHTML = `${key(1)}${key(2)}${key(3)}<button type="button" class="fn" onclick="exKey('del')" aria-label="刪除一個數字"><i class="fa-solid fa-delete-left"></i></button>${key(4)}${key(5)}${key(6)}<button type="button" class="fn" onclick="exKey('clear')">清除</button>${key(7)}${key(8)}${key(9)}${key('00')}<button type="button" style="grid-column: span 2;" onclick="exKey('0')">0</button><button type="button" class="ok" onclick="exPad(false)">完成</button>`;
@@ -6136,6 +6213,7 @@ const qeTime = ts => { const d = new Date(ts); return String(d.getHours()).padSt
 
 // 從首頁卡片的「還沒巡」直接登記那一台
 window.openQuickEntry = () => {
+    if (readOnly) return appAlert('你的權限只能看，不能記帳');
     const ms = getActiveMachines();
     if (!ms.length) return appAlert('還沒有機台喔！');
     window._qe.date = window._qe.date || qeLocalDate();

@@ -47,7 +47,7 @@
 
 1. 到 [LINE Developers Console](https://developers.line.biz/console/) 建立 **LINE Login** channel，App types 選 Web app
 2. 在 LINE Login 分頁的 Callback URL 填 `https://你的網址/auth/line/callback`（本機測試再加一行 `http://localhost:8787/auth/line/callback`）
-3. 開放給其他台主前，把 channel 從 Developing 改成 **Published**，否則只有管理員和測試者能登入
+3. 讓別人登入前，把 channel 從 Developing 改成 **Published**，否則只有管理員和測試者能登入
 
 LINE 的使用者 ID 依 Provider 而不同。上線後如果換 Provider，原本綁定的帳號會對不起來。
 
@@ -85,3 +85,17 @@ npm test
 - Firestore 依讀取的文件數計算額度，所以紀錄是每 300 筆打包成一份文件，在控制台看到的 `json` 欄位就是帳目內容
 - 獎品照片會先在手機壓縮，直接存在 Firestore，每張約 100 KB。每個帳號上限 1000 張照片、20,000 筆紀錄
 - 內含 Chart.js（MIT）和 Font Awesome Free，授權檔在 `public/vendor/`
+
+## 人員和權限
+
+所有人共用開發者那一本帳，新的人登入後要先審核。
+
+| 身分 | 看得到 | 可以做 |
+| --- | --- | --- |
+| 開發者 | 全部分店 | 全部，也只有他能審核和改權限 |
+| 管理員 | 全部分店 | 記帳、改機台設定、新增分店 |
+| 店員 | 指定的一間或幾間 | 「只能看」或「可以記帳」 |
+
+- 開發者由 `wrangler.jsonc` 的 `OWNER_HASH` 決定，內容是 LINE 使用者 ID 的 SHA-256。LINE 使用者 ID 在 LINE Developers → channel → Basic settings → Your user ID。
+- 換開發者等於換一本帳：帳本存在開發者的 `clawUsers/{LINE 使用者 ID}` 底下。
+- 審核狀態存在 `clawMembers`，每次請求都會重讀，改權限或移除馬上生效。

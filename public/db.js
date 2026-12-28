@@ -37,7 +37,7 @@ function showLogin(msg = '', retry = false) {
       <p style="font-size:15px; font-weight:800; color:#20249A;">巡台記帳，收幣、洞數、均出一次算好</p>
       <p role="alert" style="margin-top:18px; padding:12px; border-radius:15px; background:#FEF2F2; color:#B91C1C; font-weight:900; font-size:14px;"></p>
       <a style="display:block; margin-top:22px; padding:17px; border-radius:20px; background:#06C755; box-shadow:0 5px 0 #048F3D; color:#04210F; font-size:18px; font-weight:900; text-decoration:none;"></a>
-      <p style="margin-top:22px; font-size:12px; line-height:1.7; color:#4A4F85; font-weight:700;">第一次登入會自動建立你的帳本。我們只取得 LINE 名稱、大頭貼和使用者識別碼，其他台主看不到你的資料。</p>
+      <p style="margin-top:22px; font-size:12px; line-height:1.7; color:#4A4F85; font-weight:700;">第一次登入要等開發者審核，通過後才看得到帳本。我們只取得 LINE 名稱、大頭貼和使用者識別碼。</p>
     </div>`;
   const alertEl = el.querySelector('[role=alert]'), a = el.querySelector('a');
   alertEl.textContent = msg;
@@ -47,6 +47,33 @@ function showLogin(msg = '', retry = false) {
   document.body.append(el);
   // 從 LINE 選單點「快速巡台」但還沒登入：記住，登入後直接打開
   try { if (new URLSearchParams(location.search).has('patrol')) sessionStorage.setItem('claw_patrol', '1'); } catch {}
+}
+
+/* ── 等審核 ── */
+function showWait() {
+  const no = me.role === 'blocked', el = document.createElement('div');
+  el.id = 'wait-overlay';
+  el.style.cssText = 'position:fixed; inset:0; z-index:50000; background:#EDF1FC; display:flex; align-items:center; justify-content:center; padding:24px;';
+  el.innerHTML = `
+    <div style="width:100%; max-width:360px; text-align:center; color:#171A4D;">
+      <img alt="" style="width:104px; height:104px; object-fit:cover; border-radius:52px; border:4px solid white; box-shadow:0 5px 16px rgba(32,36,154,.2);">
+      <h1 style="font-size:26px; font-weight:900; margin:18px 0 8px;"></h1>
+      <p style="font-size:17px; line-height:1.6; font-weight:700; color:#33386F;"></p>
+      <button style="width:100%; margin-top:22px; height:56px; border:0; border-radius:20px; background:#20249A; color:#FFF; font-size:18px; font-weight:900;">看看通過了沒</button>
+      <button style="margin-top:10px; height:44px; padding:0 20px; border:0; background:none; color:#20249A; font-size:16px; font-weight:800;">登出</button>
+      <p style="margin-top:14px; font-size:14px; font-weight:700; color:#4A4F85;"></p>
+    </div>`;
+  const [go, out] = el.querySelectorAll('button'), [msg, code] = el.querySelectorAll('p');
+  el.querySelector('img').src = me.picture || 'icon.jpg';
+  el.querySelector('h1').textContent = no ? '沒有開放使用' : '等審核中';
+  msg.textContent = no ? `${me.name}，你的帳號目前不能進來。有問題請直接找開發者。` : `${me.name}，已經幫你送出申請。開發者通過後，這裡會自動打開。`;
+  code.textContent = `你的代號 ${me.code}`;
+  const check = async () => { if ((await call('GET', '/me')).role !== me.role) location.reload(); };
+  go.hidden = no;
+  go.onclick = async () => { go.textContent = '查詢中…'; try { await check(); go.textContent = '還沒通過，再等一下'; } catch (e) { go.textContent = e.message; } setTimeout(() => { go.textContent = '看看通過了沒'; }, 2500); };
+  out.onclick = () => logout();
+  document.body.append(el);
+  if (!no) setInterval(() => { if (!document.hidden) check().catch(() => {}); }, 20_000);
 }
 
 /* ── LIFF：從 LINE 聊天室打開時沒有網頁工具列，而且自動登入 ── */
@@ -81,10 +108,14 @@ catch (e) {
   if (e.status === 401 && !(inLiff && window.liff?.isInClient?.())) showLogin(LOGIN_MSG[loginStatus]); else showLogin(e.message, true);
   await new Promise(() => {});                 // 停在登入畫面
 }
+if (me.role === 'pending' || me.role === 'blocked') { showWait(); await new Promise(() => {}); }
 try {
   if (sessionStorage.getItem('claw_patrol')) { sessionStorage.removeItem('claw_patrol'); history.replaceState(null, '', '/?patrol=1'); }
 } catch {}
 export const currentUser = me;
+export const LINK = `https://liff.line.me/${LIFF_ID}`;
+export const getMembers = () => call('GET', '/members');
+export const setMember = (id, data) => call('PUT', `/members/${id}`, data);
 export async function logout() {
   await call('POST', '/logout');
   if (inLiff) window.liff.closeWindow(); else location.href = '/';
@@ -101,7 +132,9 @@ export const doc = (_db, name, id) => ({ name, id });
 export const orderBy = () => null;             // getDocs 固定依 timestamp 排序
 export const query = c => c;
 
-const batch = async ops => (await call('POST', '/records/batch', { ops })).ids;
+// 只能看的人：畫面已經藏起按鈕，這裡再擋一次（伺服器也會擋）
+const mayEdit = () => { if (!me.edit) throw new ApiError('你的權限只能看，不能記帳'); };
+const batch = async ops => (mayEdit(), await call('POST', '/records/batch', { ops })).ids;
 export async function getDocs() {
   // 伺服器回傳一包一包的紀錄，在這裡攤平並依時間排序
   const rows = (await call('GET', '/records')).flatMap(pack => Object.entries(pack).map(([id, data]) => ({ id, data })))

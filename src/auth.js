@@ -91,7 +91,23 @@ export async function requireUser(c, next) {
   const sid = getCookie(c, site(c).sid);
   const user = sid && await c.var.store.session(hash(sid));
   if (!user) throw new HttpError(401, '請先登入');
-  c.set('user', user);
+  c.set('user', await withRole(c, user));
+  await next();
+}
+
+/**
+ * 身分：dev 開發者、admin 管理員（全部分店）、staff 店員（指定分店）、pending 等審核、blocked 不給進。
+ * 每次請求都重新讀，改權限或移除會馬上生效。ledger 是帳本主人，大家共用開發者那一本。
+ */
+async function withRole(c, user) {
+  const code = hash(user.id);
+  if (c.var.owners.includes(code)) return { ...user, role: 'dev', edit: true, ledger: user.id };
+  let m = await c.var.store.member(user.id);
+  if (!m || m.name !== user.name || m.picture !== user.picture) m = await c.var.store.askJoin(user);
+  return { ...user, role: m.role, edit: m.role === 'admin' || (m.role === 'staff' && m.edit), stores: m.stores, ledger: m.owner, code: code.slice(0, 6) };
+}
+export async function requireMember(c, next) {
+  if (!['dev', 'admin', 'staff'].includes(c.var.user.role)) throw new HttpError(403, '還沒通過審核');
   await next();
 }
 

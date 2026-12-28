@@ -5,6 +5,9 @@ import { fileURLToPath } from 'node:url';
 import net from 'node:net';
 import { Firestore } from '@google-cloud/firestore';
 
+// 測試裡的「開發者」，各自有一本帳；其他人登入都要審核
+const OWNERS = ['a', 'b', 'r', 'tx', 'img', 'many', 'race', 'exp', 'mp', 'out', 'ui'].map(x => `U-${x}`);
+
 /** 假的 LINE 伺服器：檢查 client_secret、PKCE，並回傳指定的使用者 */
 export function fakeLine() {
   const codes = new Map(), tokens = new Map();
@@ -61,7 +64,8 @@ export async function start() {
   // 用 Cloudflare 的執行環境（workerd）跑，和正式環境相同
   const port = 40000 + process.pid % 20000;
   const root = fileURLToPath(new URL('..', import.meta.url));
-  const vars = { TEST_LINE: L, TEST_FIRESTORE: process.env.FIRESTORE_EMULATOR_HOST, LINE_CHANNEL_ID: 'chan', LINE_CHANNEL_SECRET: 'secret' };
+  const vars = { TEST_LINE: L, TEST_FIRESTORE: process.env.FIRESTORE_EMULATOR_HOST, LINE_CHANNEL_ID: 'chan', LINE_CHANNEL_SECRET: 'secret',
+    OWNER_HASH: OWNERS.map(u => createHash('sha256').update(u).digest('hex')).join(',') };
   const worker = spawn(process.execPath, [`${root}node_modules/wrangler/bin/wrangler.js`, 'dev', 'test/worker.js', '--config', 'wrangler.jsonc',
     '--port', String(port), '--ip', '127.0.0.1', '--inspector-port', '0', '--env-file', '/dev/null', ...Object.entries(vars).flatMap(([k, v]) => ['--var', `${k}:${v}`])],
   { cwd: root, stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, WRANGLER_SEND_METRICS: 'false', CI: '1' } });

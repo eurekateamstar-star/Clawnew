@@ -24,6 +24,7 @@ export function createApp(overrides = () => ({})) {
     c.set('line', o.line ?? LINE);
     c.set('channelId', env.LINE_CHANNEL_ID.trim());
     c.set('channelSecret', env.LINE_CHANNEL_SECRET.trim());
+    c.set('owners', (env.OWNER_HASH ?? '').split(',').filter(Boolean));
     c.header('Cache-Control', 'no-store');
     c.header('X-Content-Type-Options', 'nosniff');
     await next();

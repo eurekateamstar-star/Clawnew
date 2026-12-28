@@ -284,7 +284,7 @@
         .fl-no { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 0 30px; text-align: center; font: 700 17px/25px sans-serif; color: #4A4F85; } .fl-no.card { inset: auto 14px; top: 50%; transform: translateY(-50%); padding: 26px 20px; border-radius: 26px; background: #FFF; } .fl-no b { font: 400 22px Huninn, "PingFang TC", sans-serif; color: #171A4D; } .fl-no button { width: 100%; min-height: 56px; border-radius: 18px; background: #DFE5FB; font-size: 19px; }
         #fl-bar .fl-n { gap: 5px; } #fl-bar .fl-n button { flex: 1 1 auto; padding: 0 2px; font-size: 15px; white-space: nowrap; } .fl-n i { margin-right: 2px; font-size: 10px; } #fl-bar .fl-a button { font-size: 16px; } .fl-z .sz button { flex: 1; } #fl-bar .fl-z .sz.on button { background: #20249A; color: #FFF; } .fl-z .sz i { margin-right: 7px; font-size: 14px; }
         #fl-bar [data-mv] { touch-action: none; -webkit-touch-callout: none; } .fl-a button { padding: 0; white-space: nowrap; } .fl-a i { margin: 0; font-size: 19px; }
-        .fl-fab { position: absolute; right: 12px; bottom: max(14px, calc(env(safe-area-inset-bottom) - 4px)); display: flex; flex-direction: column; gap: 9px; } #fl-bar .fl-fab button { width: 62px; height: 62px; padding: 0; border-radius: 31px; box-shadow: 0 5px 14px rgba(20,24,90,.35); font-size: 14px; line-height: 16px; color: #171A4D; } .fl-fab i { display: block; margin-bottom: 3px; font-size: 19px; color: #20249A; } #fl-bar .fl-fab .y { background: #FFC24A; } .fl-fab .y i { color: #171A4D; }
+        .fl-fab { position: absolute; right: 7px; bottom: max(14px, calc(env(safe-area-inset-bottom) - 4px)); display: flex; flex-direction: column; gap: 9px; } #fl-bar .fl-fab button { width: 54px; height: 54px; padding: 0; border-radius: 27px; box-shadow: 0 5px 14px rgba(20,24,90,.35); font-size: 13px; line-height: 15px; color: #171A4D; } .fl-fab i { display: block; margin-bottom: 2px; font-size: 17px; color: #20249A; } #fl-bar .fl-fab .y { background: #FFC24A; } .fl-fab .y i { color: #171A4D; }
         #fl-dim { display: none; position: absolute; inset: 0; background: rgba(15,20,70,0.5); } #fl-sheet { display: none; position: absolute; left: 0; right: 0; bottom: calc(12px + env(safe-area-inset-bottom)); box-sizing: border-box; width: calc(100% - 20px); max-width: 440px; max-height: calc(100% - 24px - env(safe-area-inset-bottom)); overflow-y: auto; margin: 0 auto; padding: 15px; border-radius: 26px; background: #FFF; } .fl-p { display: flex; gap: 13px; align-items: center; } .fl-p > div { flex: 1; min-width: 0; } .fl-p .set-x, .fl-fh .set-x { flex: none; align-self: flex-start; }
         .fl-m.big { flex: none; width: 74px; height: 116px; } .fl-p h3 { margin: 0; font: 400 28px/36px Huninn, "PingFang TC", sans-serif; color: #171A4D; overflow-wrap: anywhere; } .fl-p p { margin: 0; font: 700 16px/24px sans-serif; color: #4A4F85; } .fl-p small { display: block; font-size: 14px; } .fl-p.b .s { color: #A81E48; font-size: 18px; } .fl-p.ok .s { color: #155C46; font-size: 18px; }
         #fl-pop .fl-nb { margin: 2px 8px 2px -2px; padding: 5px 11px; border-radius: 12px; background: #DFE5FB; font-size: 17px; line-height: 22px; } .fl-nb i { margin-left: 7px; font-size: 12px; }
@@ -1416,12 +1416,12 @@ const flPos = o => {
     return o.len ? `left:${o.x - a}px;top:${FL_T + (o.y - b) * FL_C - FL_WH}px;width:${a * 2}px;height:${b * 2 * FL_C + FL_WH}px;z-index:${Math.round(o.y + b)};--d:${b * 2 * FL_C}px`
         : `left:${o.x - a}px;top:${FL_T + (o.y - b) * FL_C - FL_KIND[flKind(o)].up}px;z-index:${Math.round(o.y + b)}`;
 };
-/** 地圖放哪裡：平常放正中間；會被右下角的圓鈕蓋到機台，就往左、往上讓，還不行再縮小一點點 */
+/** 地圖放哪裡：左右一定置中；會被右下角的圓鈕蓋到機台，就往上讓，還不行再縮小一點點 */
 function flRoom(items, sz, kx, H, sc) {
-    const at = (k, l, t) => ({ k, x: l ? 12 * k : Math.max(12 * k, (sc.clientWidth - sz.w * k) / 2), y: t ? 0 : Math.max(0, (sc.clientHeight - H * k) / 2) }), fab = document.querySelector('#fl-bar .fl-fab'); if (!fab) return at(kx);
-    const L = fab.offsetLeft - 5, T = fab.offsetTop - document.getElementById('fl-map').offsetTop - 5;
+    const at = (k, up = 0) => ({ k, x: Math.max(12 * k, (sc.clientWidth - sz.w * k) / 2), y: Math.max(0, (sc.clientHeight - H * k) / 2) * (1 - up) }), fab = document.querySelector('#fl-bar .fl-fab'); if (!fab) return at(kx);
+    const L = fab.offsetLeft - 3, T = fab.offsetTop - document.getElementById('fl-map').offsetTop - 5;
     const free = p => items.every(o => { const [a, b] = flBox(o); return p.x + (o.x + a) * p.k <= L || p.y + (FL_T + (o.y + b) * FL_C) * p.k <= T; });
-    for (let k = kx; k >= Math.max(.6, kx * .84); k -= .02) for (const [l, t] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const p = at(k, l, t); if (free(p)) return p; }
+    for (let k = kx; k >= Math.max(.55, kx * .74); k -= .01) for (const up of [0, .33, .66, 1]) { const p = at(k, up); if (free(p)) return p; }
     return at(kx);
 }
 function flDraw(items, walls, sz, doors) {

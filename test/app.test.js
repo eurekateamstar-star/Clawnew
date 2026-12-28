@@ -261,6 +261,14 @@ test('場地圖：搬位置、租客、繳錢分開存，店長看不到', async
   assert.deepEqual([d.walls, d.w, d.h], [[wall], 440, 220]);
   d = (await put('layout', { items: [at('F1')] })).data; assert.deepEqual([d.walls.length, d.w], [1, 440]);
   for (const x of [{ walls: [{ ...wall, v: 2 }] }, { walls: [{ ...wall, len: 0 }] }, { walls: [{ ...wall, t: 4 }] }, { walls: {} }, { w: 10, h: 220 }, { w: 440 }]) assert.equal((await put('layout', { items: [at('F1')], ...x })).status, 400);
+  // 改號碼：編號不變，號碼重複就要對調
+  await put('layout', { items: [at('F1'), at('F8', 60), { ...at('F9', 110), no: 88 }] }); const nos = r => r.data.items.map(x => x.no);
+  assert.deepEqual(nos(await put('no', { id: 'F1', no: 12 })), [12, undefined, 88]);
+  assert.equal((await put('no', { id: 'F1', no: 8 })).status, 409);
+  assert.deepEqual(nos(await put('no', { id: 'F1', no: 8, swap: 'F8' })), [8, 12, 88]);
+  assert.deepEqual(nos(await put('no', { id: 'F1', no: 1 })), [undefined, 12, 88]);
+  assert.deepEqual(nos(await put('layout', { items: [at('F1'), at('F8', 60)] })), [undefined, 12]);      // 存地圖不會動到號碼
+  for (const no of [0, 1.5, '3', 10000]) assert.equal((await put('no', { id: 'F1', no })).status, 400);
   // 門口：沒帶就維持，空的就是拿掉
   d = (await put('layout', { items: [at('F1')], doors: [{ s: 0, p: 100, len: 88, z: 1 }] })).data; assert.deepEqual(d.doors, [{ s: 0, p: 100, len: 88 }]);
   assert.equal((await put('layout', { items: [at('F1')] })).data.doors.length, 1); assert.equal((await put('layout', { items: [at('F1')], doors: [{ s: 4, p: 1, len: 88 }] })).status, 400);

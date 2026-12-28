@@ -122,22 +122,32 @@ function memberData(d, stores) {
 const FLOOR_ID = v => typeof v === 'string' && /^F[1-9]\d{0,4}$/.test(v), int = (a, b) => v => Number.isInteger(v) && v >= a && v <= b;
 const MONTH = v => typeof v === 'string' && /^20\d{2}-(0[1-9]|1[0-2])$/.test(v), monthNow = () => new Date(Date.now() + 8 * 3_600_000).toISOString().slice(0, 7);
 const COIN_ID = v => typeof v === 'string' && /^C[1-9]\d{0,2}$/.test(v);      // 兌幣機：只佔位置，不能租、不算台數
+// 牌子上的號碼：沒改過就是編號的數字，改過存在 no；編號不變，租客和繳錢紀錄才不會跑掉
+const NUM = int(1, 9999), numOf = x => x.no ?? Number(x.id.slice(1)), setNum = (x, n) => { if (n === Number(x.id.slice(1))) delete x.no; else x.no = n; };
 const floorEdit = {
   layout(d, { items, walls, doors, w, h }) {
     const X = int(0, 880), Y = int(0, 990), LEN = int(8, 990);
-    if (!list(x => x && (FLOOR_ID(x.id) || COIN_ID(x.id)) && (x.big === undefined || typeof x.big === 'boolean') && X(x.x) && Y(x.y) && int(0, 3)(x.r), 150)(items) || new Set(items.map(x => x.id)).size !== items.length) throw bad('機台位置不正確');
+    if (!list(x => x && (FLOOR_ID(x.id) || COIN_ID(x.id)) && (x.big === undefined || typeof x.big === 'boolean') && (x.no === undefined || NUM(x.no)) && X(x.x) && Y(x.y) && int(0, 3)(x.r), 150)(items) || new Set(items.map(x => x.id)).size !== items.length) throw bad('機台位置不正確');
     if (walls !== undefined && !list(x => x && X(x.x) && Y(x.y) && LEN(x.len) && int(0, 1)(x.v) && (x.t === undefined || int(8, 88)(x.t)), 80)(walls)) throw bad('牆的位置不正確');
     if (doors !== undefined && !list(x => x && int(0, 3)(x.s) && Y(x.p) && int(44, 990)(x.len), 4)(doors)) throw bad('門口的位置不正確');
     if (w !== undefined && !(int(176, 880)(w) && int(176, 990)(h))) throw bad('場地大小不正確');
     const old = new Map(d.items.map(x => [x.id, x]));
     // 新的機台編號一定要比用過的大，拿掉的號碼不重複用，才不會接到以前租客的紀錄
     if (items.some(x => FLOOR_ID(x.id) && !old.has(x.id) && Number(x.id.slice(1)) < d.next)) throw new HttpError(409, '有別人剛改過場地圖，請重新打開再改一次');
-    d.items = items.map(({ id, x, y, r, big }) => { const o = { ...old.get(id), id, x, y, r }; if (big && FLOOR_ID(id)) o.big = true; else if (big === false) delete o.big; return o; });
+    d.items = items.map(({ id, x, y, r, big, no }) => { const o = { ...old.get(id), id, x, y, r }; if (no && !old.has(id) && FLOOR_ID(id)) setNum(o, no); if (big && FLOOR_ID(id)) o.big = true; else if (big === false) delete o.big; return o; });
     if (walls) d.walls = walls.map(({ x, y, len, v, t = 8 }) => ({ x, y, len, v, t }));
     if (doors) d.doors = doors.map(({ s, p, len }) => ({ s, p, len }));
     if (w) Object.assign(d, { w, h });
     d.v = 5;      // 畫面換過台子大小，舊的位置由畫面換算
     d.next = Math.max(d.next, ...items.filter(x => FLOOR_ID(x.id)).map(x => Number(x.id.slice(1)) + 1));
+  },
+  /** 改號碼；已經有別台用這個號碼就兩台對調，swap 是畫面上問過的那一台 */
+  no(d, { id, no, swap }) {
+    if (!NUM(no)) throw bad('號碼要 1 到 9999');
+    const [x] = pick(d, [id]), y = d.items.find(q => q !== x && FLOOR_ID(q.id) && numOf(q) === no);
+    if (y?.id !== swap) throw new HttpError(409, y ? `${no} 號已經有別台在用，請再按一次` : '有別人剛改過號碼，請重新打開');
+    if (y) setNum(y, numOf(x));
+    setNum(x, no);
   },
   rent(d, { ids, name, rent }) {
     if (!str(20)(name) || !int(0, 1_000_000)(rent)) throw bad('租客或租金不正確');
@@ -190,7 +200,7 @@ const tenantEdit = {
     for (const { x } of places(floors, d.off)) { if (x.name !== name) throw changed(); delete x.name; delete x.rent; delete x.since; }
     for (const { x } of places(floors, d.on)) {
       if (x.name === name) continue;
-      if (x.name && !OWN.includes(x.name)) throw new HttpError(409, `${x.id.slice(1)} 號台現在是 ${x.name} 在租，先把那台變空台`);
+      if (x.name && !OWN.includes(x.name)) throw new HttpError(409, `${numOf(x)} 號台現在是 ${x.name} 在租，先把那台變空台`);
       Object.assign(x, { name, rent: d.rent, since: monthNow() });
     }
     listed(men, name, d.rent);

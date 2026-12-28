@@ -285,6 +285,7 @@
         #fl-bar [data-mv] { touch-action: none; -webkit-touch-callout: none; } .fl-a button { padding: 0; white-space: nowrap; } .fl-a i { margin: 0; font-size: 19px; }
         #fl-dim { display: none; position: absolute; inset: 0; background: rgba(15,20,70,0.5); } #fl-sheet { display: none; position: absolute; left: 0; right: 0; bottom: calc(12px + env(safe-area-inset-bottom)); box-sizing: border-box; width: calc(100% - 20px); max-width: 440px; max-height: calc(100% - 24px - env(safe-area-inset-bottom)); overflow-y: auto; margin: 0 auto; padding: 15px; border-radius: 26px; background: #FFF; } .fl-p { display: flex; gap: 13px; align-items: center; } .fl-p > div { flex: 1; min-width: 0; } .fl-p .set-x, .fl-fh .set-x { flex: none; align-self: flex-start; }
         .fl-m.big { flex: none; width: 74px; height: 116px; } .fl-p h3 { margin: 0; font: 400 28px/36px Huninn, "PingFang TC", sans-serif; color: #171A4D; overflow-wrap: anywhere; } .fl-p p { margin: 0; font: 700 16px/24px sans-serif; color: #4A4F85; } .fl-p small { display: block; font-size: 14px; } .fl-p.b .s { color: #A81E48; font-size: 18px; } .fl-p.ok .s { color: #155C46; font-size: 18px; }
+        #fl-pop .fl-nb { margin: 2px 8px 2px -2px; padding: 5px 11px; border-radius: 12px; background: #DFE5FB; font-size: 17px; line-height: 22px; } .fl-nb i { margin-left: 7px; font-size: 12px; }
         .fl-hs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 12px 0 0; } .fl-hs span { min-width: 0; padding: 5px 2px; border-radius: 13px; background: #EDF1FC; text-align: center; font: 700 14px/19px sans-serif; color: #4A4F85; } .fl-hs b { display: block; font: 400 16px/21px Huninn, "PingFang TC", sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .fl-hs .ok { background: #DDF1E9; color: #155C46; } .fl-hs .b { background: #FBD5DF; color: #A81E48; }
         #fl-pop .fl-go { display: block; width: 100%; height: 58px; margin: 13px 0 12px; border-radius: 18px; background: #1C7358; box-shadow: 0 5px 0 #12503D; color: #FFF; font-size: 23px; } #fl-pop .fl-go.y { box-shadow: 0 5px 0 #C98A12; } .fl-hs + .fl-t, .fl-p + .fl-t { margin-top: 13px; }
         .fl-fh { display: flex; align-items: center; gap: 8px; } .fl-fh b { flex: 1; font: 400 23px Huninn, "PingFang TC", sans-serif; color: #171A4D; } .fl-ch { display: flex; gap: 7px; margin: 10px -15px 0; padding: 0 15px 2px; overflow-x: auto; } .fl-ch button { flex: none; height: 42px; padding: 0 15px; border-radius: 21px; background: #DFE5FB; font-size: 17px; } .fl-f + .fl-t { margin-top: 12px; } .fl-f + .fl-t button { min-height: 54px; } #fl-pop .fl-f + .fl-t .y { font-size: 21px; } #fl-pop .fl-ch .no { background: #FFF; box-shadow: inset 0 0 0 2px #AEB9EC; } #fl-pop .fl-ch .me { background: #2F5FC4; color: #FFF; }
@@ -1338,7 +1339,7 @@ const flShrink = list => {
 const FL_FIRST = flShrink(FL_OLD);
 // 三種機台：一般、巨無霸（big）、兌幣機（編號 C 開頭，沒有租客也不算台數）。s 是佔地寬＝深，up 是畫面上往上多高
 const FL_KIND = { n: { s: FL_W, up: 61 }, big: { s: 66, up: 72 }, coin: { s: 34, up: 56 } }, flCoin = x => x.id?.[0] === 'C', flKind = x => flCoin(x) ? 'coin' : x.big ? 'big' : 'n', flName = x => flCoin(x) ? '兌幣機' : `${flNo(x)} 號台`;
-const flNo = x => x.id.slice(1), flItem = id => _fl.d.items.find(x => x.id === id), flNow = () => today().slice(0, 7);
+const flNo = x => String(x.no ?? x.id.slice(1)), flItem = id => _fl.d.items.find(x => x.id === id), flNow = () => today().slice(0, 7);
 const flMon = (m, d) => { const [y, n] = m.split('-').map(Number), x = new Date(y, n - 1 + d, 1); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}`; };
 /** 某台某個月：ok 繳了、b 沒繳、own 不用繳、e 空台 */
 function flSt(x, m = _fl.mon, d = _fl.d) {
@@ -1431,10 +1432,10 @@ window.flPick = id => { if (_fl.busy) return; _fl.id = id; _fl.form = null; flSh
 function flSheet() {
     const f = _fl, x = f.d && f.id && flItem(f.id), el = document.getElementById('fl-sheet'), on = !!x && !f.ed;
     document.getElementById('fl-dim').style.display = el.style.display = on ? 'block' : 'none'; if (!on) return;
-    if (f.form) return flForm(x);
+    if (f.form) return f.form.no !== undefined ? flNumForm(x) : flForm(x);
     const s = flSt(x), mine = f.d.items.filter(y => x.name && y.name === x.name), owe = mine.filter(y => flSt(y).k === 'b'), mm = +f.mon.slice(5) + ' 月', busy = f.busy ? 'disabled' : '';
     const hist = [-3, -2, -1, 0].map(d => { const m = flMon(f.mon, d), h = flSt(x, m); return `<span class="${h.k}">${+m.slice(5)} 月<b>${{ ok: h.n === x.name ? '繳了' : escAttr(h.n), b: '沒繳', own: '免繳', e: '–' }[h.k]}</b></span>`; }).join('');
-    el.innerHTML = `<div class="fl-p ${s.k}">${flPic(x)}<div><h3>${escAttr(x.name || '空台')}</h3><p>${flNo(x)} 號台${mine.length > 1 ? `・一共${x.rent ? '租' : ''} ${mine.length} 台` : ''}</p>
+    el.innerHTML = `<div class="fl-p ${s.k}">${flPic(x)}<div><h3>${escAttr(x.name || '空台')}</h3><p><button type="button" class="fl-nb" aria-label="改號碼" ${busy} onclick="flNum()">${flNo(x)} 號台<i class="fa-solid fa-pen"></i></button>${mine.length > 1 ? `一共${x.rent ? '租' : ''} ${mine.length} 台` : ''}</p>
             <p class="s">${s.k === 'ok' ? `${mm} ${qeFmt(s.p.a)} 繳了<small>${new Date(s.p.at).toLocaleDateString('zh-TW', { month: 'numeric', day: 'numeric' })} ${escAttr(s.p.by)} 登記</small>` : s.k === 'b' ? `${mm} ${qeFmt(x.rent)} 還沒繳` : s.k === 'own' ? '不用繳租金' : x.name ? `${+x.since.slice(5)} 月開始租` : '還沒租出去'}</p></div><button type="button" class="set-x" aria-label="關閉" onclick="flPick(null)"><i class="fa-solid fa-xmark"></i></button></div>
         ${x.name && x.rent ? `<div class="fl-hs">${hist}</div>` : ''}
         ${s.k === 'b' ? `<button type="button" class="fl-go" ${busy} onclick="flPay(true)">${f.busy ? '儲存中…' : '他繳錢了'}</button>` : ''}
@@ -1451,6 +1452,18 @@ async function flPut(what, data, done) {
 window.flPay = async (paid, all) => {
     const x = flItem(_fl.id), ids = all ? _fl.d.items.filter(y => y.name === x.name && flSt(y).k === 'b').map(y => y.id) : [x.id];
     if (await flPut('paid', { ids, month: _fl.mon, paid }, () => { if (paid) _fl.id = null; })) toast(paid ? `✓ ${x.name} ${+_fl.mon.slice(5)} 月繳了${ids.length > 1 ? ` ${ids.length} 台` : ''}` : '✓ 改回沒繳');
+};
+window.flNum = () => { _fl.form = { no: '' }; flSheet(); document.getElementById('fl-n').focus(); };
+function flNumForm(x) {
+    document.getElementById('fl-sheet').innerHTML = `<div class="fl-fh"><b>${flNo(x)} 號台要改幾號？</b><button type="button" class="set-x" aria-label="關閉" onclick="flPick(null)"><i class="fa-solid fa-xmark"></i></button></div>
+        <div class="fl-f" style="display:block"><input id="fl-n" style="text-align:center;font-size:26px" inputmode="numeric" maxlength="4" autocomplete="off" enterkeyhint="done" aria-label="新的號碼" placeholder="${flNo(x)}" value="${escAttr(_fl.form.no)}" oninput="this.value = this.value.replace(/\\D/g, ''); _fl.form.no = this.value" onkeydown="if (event.key === 'Enter') flNumSave()"></div>
+        <div class="fl-t"><button type="button" class="y" ${_fl.busy ? 'disabled' : ''} onclick="flNumSave()">${_fl.busy ? '儲存中…' : '存好'}</button></div>`;
+}
+window.flNumSave = async () => {
+    const f = _fl, x = flItem(f.id), no = Number(f.form.no); if (f.busy) return; if (!no) return appAlert('請寫新的號碼'); if (no === +flNo(x)) return flPick(x.id);
+    const y = f.d.items.find(q => q !== x && !flCoin(q) && +flNo(q) === no), was = flNo(x);
+    if (y && !await appConfirm(`已經有 ${no} 號台了${y.name ? `（${escAttr(y.name)}）` : ''}，兩台號碼對調嗎？<br>原本的 ${no} 號會變成 ${was} 號。`)) return;
+    if (await flPut('no', { id: x.id, no, swap: y?.id }, () => { f.id = null; f.form = null; })) toast(y ? `✓ ${was} 號和 ${no} 號對調了` : `✓ ${was} 號改成 ${no} 號`);
 };
 window.flEditMan = () => { const x = flItem(_fl.id); _fl.form = { n: x.name || '', a: x.rent ? String(x.rent) : '' }; if (x.name === FL_MINE) _fl.form.n = ''; flSheet(); };
 const flMen = () => { const m = new Map(); _fl.d.items.forEach(x => { if (x.name && x.rent) m.set(x.name, x.rent); }); return [...m]; };
@@ -1574,7 +1587,7 @@ window.tnPickEnd = async ok => {
 window.tnPickSave = async () => { const f = _fl, p = f.pick, { on, off } = tnDiff(); if (!Object.keys(on).length && !Object.keys(off).length) return tnPickEnd(true); if (await tnPut('assign', { name: p.name, rent: p.rent, on, off })) { tnPickEnd(true); toast(`✓ ${p.name} 的台存好了`); } };
 /* ── 調整地圖：搬位置、加、轉向、拿掉，按「存好地圖」才會存 ── */
 const flBegin = (ed, walls, sz, nx, d = {}) => Object.assign(_fl, { dr: flDoors(d, sz), ed: structuredClone(ed), ew: walls.map((o, i) => ({ ...o, id: `W${i + 1}` })), sz, nx, nw: walls.length + 1, sel: null, id: null, only: '' });
-const flLay = () => ({ items: _fl.ed.map(({ id, x, y, r, big }) => ({ id, x, y, r, big: !!big })), walls: _fl.ew.map(o => ({ x: o.x, y: o.y, len: o.len, v: o.v, t: flThick(o) })), doors: _fl.dr.map(({ s, p, len }) => ({ s, p, len })), ..._fl.sz });
+const flLay = () => ({ items: _fl.ed.map(({ id, x, y, r, big, no }) => ({ id, x, y, r, big: !!big, no })), walls: _fl.ew.map(o => ({ x: o.x, y: o.y, len: o.len, v: o.v, t: flThick(o) })), doors: _fl.dr.map(({ s, p, len }) => ({ s, p, len })), ..._fl.sz });
 window.flStart = first => {
     const n = _fl.d.next; flBegin(first ? FL_FIRST.map((x, i) => ({ ...x, id: `F${n + i}` })) : [], [], first ? flSize({ items: FL_FIRST }) : { w: 374, h: 396 }, n + (first ? FL_FIRST.length : 0));
     _fl.was = ''; if (first) flRender(); else flAdd();
@@ -1596,7 +1609,7 @@ window.flAdd = kind => {
     // 接在選到的那台旁邊並排，同一個方向；旁邊滿了就找空位
     const r = s?.r || 0, w = s ? flHalf(s) + flHalf(it) : 0, h = w, near = !s ? [[f.sz.w / 2, 60]] : (r % 2 ? [[0, h], [0, -h]] : [[w, 0], [-w, 0]]).map(([a, b]) => [s.x + a, s.y + b]);
     const [x, y] = flFree(it, near); Object.assign(it, { x: Math.round(x), y: Math.round(y), r });
-    if (!flCoin(it)) f.nx++; f.ed.push(it); f.sel = it.id; flRender();
+    if (!flCoin(it)) { f.nx++; const nos = f.ed.filter(q => !flCoin(q)).map(q => +flNo(q)); let n = +flNo(it); while (nos.includes(n)) n++; if (n !== +flNo(it)) it.no = n; } f.ed.push(it); f.sel = it.id; flRender();
 };
 /** 找一個不會疊到東西的位置；都滿了就放正中間 */
 function flFree(o, near) {

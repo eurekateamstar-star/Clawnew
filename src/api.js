@@ -118,7 +118,7 @@ function memberData(d, stores) {
   return { role: 'staff', stores: d.stores, edit: d.edit };
 }
 
-/* ── 場地圖：位置用 360 × 600 的格子，r 是面向（0 前、1 右、2 後、3 左） ── */
+/* ── 場地圖：俯視圖，360 × 600 的格子，r 是正面朝哪（0 下、1 右、2 上、3 左） ── */
 const FLOOR_ID = v => typeof v === 'string' && /^F[1-9]\d{0,4}$/.test(v), int = (a, b) => v => Number.isInteger(v) && v >= a && v <= b;
 const MONTH = v => typeof v === 'string' && /^20\d{2}-(0[1-9]|1[0-2])$/.test(v), monthNow = () => new Date(Date.now() + 8 * 3_600_000).toISOString().slice(0, 7);
 const floorEdit = {
@@ -128,6 +128,7 @@ const floorEdit = {
     // 新的機台編號一定要比用過的大，拿掉的號碼不重複用，才不會接到以前租客的紀錄
     if (items.some(x => !old.has(x.id) && Number(x.id.slice(1)) < d.next)) throw new HttpError(409, '有別人剛改過場地圖，請重新打開再改一次');
     d.items = items.map(({ id, x, y, r }) => ({ ...old.get(id), id, x, y, r }));
+    d.v = 2;      // 2＝x、y 是台子正中間
     d.next = Math.max(d.next, ...items.map(x => Number(x.id.slice(1)) + 1));
   },
   rent(d, { ids, name, rent }) {

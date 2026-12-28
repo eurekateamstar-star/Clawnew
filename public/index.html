@@ -296,7 +296,11 @@
         #st-flash { position: fixed; left: 14px; right: 14px; bottom: 96px; z-index: 41500; max-width: 452px; margin: 0 auto; pointer-events: none; }
         .st-head { display: flex; align-items: center; justify-content: space-between; padding: 6px 14px 8px; font: 400 23px Huninn, "PingFang TC", sans-serif; color: #171A4D; }
         .st-head input { height: 42px; border: 2px solid #CBD4F3; border-radius: 14px; background: #FFF; padding: 0 10px; font: 700 16px sans-serif; color: #171A4D; }
-        #scr-machine-grid.ma-grid { display: grid !important; grid-auto-rows: clamp(112px, calc((100dvh - 290px) / 4), 122px); }
+        .sb-k { display: flex; align-items: center; padding: 0 4px 2px; font: 700 14px/20px sans-serif; color: #33386F; } .sb-k i { width: 15px; height: 15px; border-radius: 5px; margin: 0 6px 0 14px; } .sb-k i:first-child { margin-left: 0; }
+        .sb-k .c, .sb p .c { background: #20249A; } .sb-k .w, .sb p .w { background: #FFC24A; } .sb-k .l, .sb p .l { background: repeating-linear-gradient(135deg, #F2A9BC 0 5px, #FBDDE5 5px 10px); }
+        .sb { display: flex; align-items: center; gap: 10px; min-height: 57px; padding: 3px 7px 3px 4px; border-radius: 18px; background: #FFF; box-shadow: 0 2px 7px rgba(32,60,130,0.12); cursor: pointer; } .sb .ma-pic { flex: none; width: 50px; height: 50px; border-radius: 15px; font-size: 27px; }
+        .sb-m { flex: 1; min-width: 0; } .sb-m > div { display: flex; justify-content: space-between; align-items: center; gap: 6px; white-space: nowrap; } .sb-m span { font: 400 19px/25px Huninn, "PingFang TC", sans-serif; color: #171A4D; overflow: hidden; text-overflow: ellipsis; } .sb-m b { font: 800 18px/25px RoundNum, Huninn, sans-serif; color: #0F5C44; } .sb-m b.dn { color: #A81E48; } .sb-m small { font: 700 13px/25px sans-serif; color: #4A4F85; letter-spacing: -0.2px; }
+        .sb p { display: flex; height: 16px; margin: 3px 0 0; border-radius: 8px; background: #E6EAF8; overflow: hidden; } .sb p i { flex: none; } .sb em { flex: none; width: 60px; text-align: center; border-radius: 15px; background: #FFC24A; color: #171A4D; font: 400 18px/45px Huninn, "PingFang TC", sans-serif; } .sb em.s1 { background: #DFE5FB; color: #3A3F78; font-size: 16px; } .sb em.s2 { background: #FBD5DF; color: #A81E48; }
         .st-bad { display: inline-block; margin-top: 3px; padding: 1px 9px; border-radius: 9px; background: #FCE1E9; color: #B81F4E; }
         .st-flt { min-height: 40px; padding: 0 14px; border: 0; border-radius: 14px; background: #FCE1E9; color: #B81F4E; font: 700 16px Huninn, "PingFang TC", sans-serif; } .st-flt.on { background: #DFE5FB; color: #20249A; }
         .st-more { display: block; width: calc(100% - 24px); margin: 0 12px 12px; }
@@ -384,7 +388,7 @@
         .nav-item span { font-family: inherit; }
         .nav-item i i { font-size: 19px; }
         .nav-item { background: rgba(255,255,255,0.14); color: #FFF; }
-        .nav-item.active { background: #FFF; color: #20249A; }
+        .nav-item.active { background: #FFF; color: #20249A; } #nav-scratch.active { background: #FFC24A; color: #171A4D; }
         /* 鍵盤打開時，視窗只佔看得到的範圍（--vh 由程式更新） */
         .modal-overlay { top: var(--vt, 0px); height: var(--vh, 100%); }
         .bottom-sheet { max-height: 100%; }
@@ -421,7 +425,7 @@
         .set-acct button { height: 46px; padding: 0 16px; border: 2px solid #F0A3B8; border-radius: 12px; background: #FFF; color: #A81E48; font-size: 16px; font-weight: 800; cursor: pointer; }
         .set-l { font-size: 15px; font-weight: 900; color: #4A4F85; }
         .set-l input { display: block; width: 100%; height: 46px; margin-top: 4px; padding: 0 12px; border: 2px solid #CBD4F3; border-radius: 12px; font-size: 17px; font-weight: 800; color: #171A4D; }
-        #scr-machine-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; padding: 0 12px 12px !important; }
+        #scr-machine-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; padding: 0 12px 14px; }
         .sc { display: grid; grid-template-columns: 54px minmax(0, 1fr); gap: 9px; align-items: center; height: 82px; padding: 7px 9px; background: #FFF; border-radius: 18px; box-shadow: 0 2px 0 #CBD4F3; cursor: pointer; }
         .sc-pic { width: 54px; height: 64px; border-radius: 12px; background: #DFE5FB; overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 28px; }
         .sc-t { min-width: 0; font-weight: 800; font-size: 15px; line-height: 20px; color: #4A4F85; }
@@ -785,8 +789,8 @@
 
         <!-- 結算 -->
         <div id="page-scratch" class="page">
-            <div class="st-head"><span>點一台結算</span><input type="date" id="st-date" aria-label="結算日期"></div>
-            <div id="scr-machine-grid" class="ma-grid"></div>
+            <div class="st-head"><span>回本了沒</span><input type="date" id="st-date" aria-label="結算日期"></div>
+            <div id="scr-machine-grid"></div>
             <div id="st-log"></div>
             <div style="display:flex; gap:12px; padding:0 14px 20px;">
                 <button class="more-btn" onclick="exOpen()">記支出</button>
@@ -1815,13 +1819,13 @@ window._stLog = { bad: false, max: 8 };
 window.renderScratchGrid = () => {
     const el = document.getElementById('scr-machine-grid'); if (!el) return;
     const day = document.getElementById('st-date'); if (!day.value) day.value = today();
-    el.innerHTML = getActiveMachines().map(m => {
-        const b = qeBase(m), up = stBoard(m.id);
-        return `<div class="ma" role="button" onclick="stOpen('${m.id}')">
-            ${maId(m, `${b.holes} 洞`)}
-            <div class="ma-mid">${maAmt(qeFmt(b.inc))}<span class="ma-chip ${up.length ? 'done' : ''}">${up.length ? '已上獎' : '上獎'}</span></div>
-            <div class="ma-foot"><span>獎 ${qeFmt(up.reduce((t, x) => t + (x.amount || 0), 0))}</span></div>
-        </div>`;
+    // 回本條：深藍＝獎的本錢，黃色＝賺的，斜線＝還差多少；可以結算的排前面
+    const list0 = getActiveMachines().map(m => { const inc = qeBase(m).inc, up = stBoard(m.id), cost = up.reduce((t, x) => t + (x.amount || 0), 0); return { m, inc, cost, s: !up.length ? 2 : inc > 0 ? 0 : 1 }; }).sort((x, y) => x.s - y.s);
+    const top = Math.max(1, ...list0.map(x => Math.max(x.inc, x.cost))), pc = v => (v / top * 100).toFixed(1);
+    el.innerHTML = `<div class="sb-k"><i class="c"></i>獎的本錢<i class="w"></i>賺的<i class="l"></i>還差多少</div>` + list0.map(({ m, inc, cost, s }) => {
+        const net = inc - cost, base = Math.min(inc, cost), word = ['結算', '等收幣', '上獎'][s];
+        const say = s === 0 ? `<b class="${net < 0 ? 'dn' : ''}">${net === 0 ? '打平' : (net > 0 ? '賺 ' : '虧 ') + qeFmt(Math.abs(net))}</b>` : `<small>${s === 1 ? `獎 ${qeFmt(cost)}，還沒收幣` : inc > 0 ? `收 ${qeFmt(inc)}，還沒上獎` : '還沒上獎'}</small>`;
+        return `<div class="sb" role="button" aria-label="${m.name}，${word}" onclick="stOpen('${m.id}')">${maPic(m.id)}<div class="sb-m"><div><span>${m.name}</span>${say}</div><p>${s < 2 ? `<i class="c" style="width:${pc(base)}%"></i><i class="${net < 0 ? 'l' : 'w'}" style="width:${pc(Math.abs(net))}%"></i>` : ''}</p></div><em class="s${s}">${word}</em></div>`;
     }).join('');
     const seen = new Set(), logs = (window._allRecords || []).filter(x => x.type === 'scratch_reset').sort((a, b) => b.timestamp - a.timestamp);
     const lastOf = new Set(logs.filter(x => !seen.has(x.machineId) && seen.add(x.machineId)).map(x => x.id)), bad = logs.filter(x => stDiff(x)), L = window._stLog;
@@ -1942,8 +1946,8 @@ window.stShow = () => {
     const next = st.items.reduce((t, x) => t + (Number(x.a) || 0) * x.q, 0);
     msg.textContent = up.length ? `收 ${qeFmt(b.inc)} − 獎 ${qeFmt(cost)} ＝ ${p >= 0 ? '賺' : '賠'} ${qeFmt(Math.abs(p))}` : `上獎 ${qeFmt(next)}，等這板結算才算賺賠`;
     msg.style.color = ok ? '#1C7358' : '#B81F4E'; msg.style.background = ok ? '#ECFDF5' : '#FCE1E9';
-    const go = document.getElementById('st-go'), color = up.length ? ['#20249A', '#14176B'] : ['#1C7358', '#12503D'];
-    go.textContent = st.saving ? '儲存中…' : up.length ? '結算這板' : '上獎，開始這板'; go.style.background = st.saving ? '#6B7099' : color[0]; go.style.boxShadow = st.saving ? 'none' : `0 5px 0 ${color[1]}`;
+    const go = document.getElementById('st-go'), color = up.length ? ['#FFC24A', '#C98A12'] : ['#1C7358', '#12503D'];
+    go.textContent = st.saving ? '儲存中…' : up.length ? '結算這板' : '上獎，開始這板'; go.style.background = st.saving ? '#6B7099' : color[0]; go.style.boxShadow = st.saving ? 'none' : `0 5px 0 ${color[1]}`; go.style.color = up.length && !st.saving ? '#171A4D' : '#FFF';
 };
 window.stRow = i => { window._st.row = i; window._st.fresh = true; if (i !== null) document.activeElement?.blur?.(); stShow(); };
 window.stAdd = () => { const st = window._st; if (st.saving || st.items.length >= 20) return; st.items.push({ n: '', a: '', img: '', q: 1 }); st.row = null; stRender(); const el = document.getElementById('st-items'); el.scrollTop = el.scrollHeight; };

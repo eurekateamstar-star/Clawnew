@@ -230,3 +230,31 @@ test('審核：沒通過看不到，店長只看得到指定的分店，管理�
   assert.equal(await set('U-new', 'blocked'), 204);
   assert.equal((await s.call('GET', '/records')).status, 403);
 });
+
+test('場地圖：搬位置、租客、繳錢分開存，店長看不到', async () => {
+  const o = await t.login('U-floor', '場主'), put = (what, d, u = o, s = 'S0') => u.call('PUT', `/floor/${s}/${what}`, d);
+  const at = (id, x = 10, y = 20, r = 0) => ({ id, x, y, r }), ids = ['F1', 'F2'];
+  assert.equal((await o.call('GET', '/floor/S0')).data, null);
+  assert.equal((await put('layout', { items: [at('F1'), at('F2', 60), at('F3', 110)] })).status, 200);
+  const now = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 7);
+  assert.equal((await put('rent', { ids, name: ' <阿明> ', rent: 3000 })).status, 200);
+  let d = (await put('paid', { ids: ['F1', 'F3'], month: now, paid: true })).data;
+  assert.deepEqual(d.items[0], { ...at('F1'), since: now, name: '＜阿明＞', rent: 3000 });
+  assert.deepEqual(Object.keys(d.paid[now]), ['F1']);                      // 空台不會記成繳了
+  assert.deepEqual([d.paid[now].F1.n, d.paid[now].F1.a, d.paid[now].F1.by], ['＜阿明＞', 3000, '場主']);
+  // 搬位置和轉向不會動到租客；拿掉的號碼不能再用
+  d = (await put('layout', { items: [at('F1', 300, 500, 3), at('F2')] })).data;
+  assert.deepEqual([d.items[0].x, d.items[0].r, d.items[0].name, d.next], [300, 3, '＜阿明＞', 4]);
+  assert.equal((await put('layout', { items: [at('F1'), at('F3')] })).status, 409);
+  assert.equal((await put('layout', { items: [at('F1'), at('F4')] })).data.items.length, 2);
+  d = (await put('paid', { ids: ['F1'], month: now, paid: false })).data;
+  assert.deepEqual(d.paid, {});
+  d = (await put('rent', { ids: ['F1'], name: '', rent: 0 })).data;
+  assert.deepEqual(d.items[0], at('F1'));
+  for (const [w, x] of [['layout', { items: [at('F1', 999)] }], ['layout', { items: [at('F1'), at('F1')] }], ['layout', { items: [at('F0')] }], ['layout', { items: [at('F1', 1, 1, 4)] }], ['rent', { ids: ['F1'], name: 'x', rent: -1 }],
+    ['paid', { ids: ['F1'], month: '2026-13', paid: true }], ['paid', { ids: [], month: now, paid: true }], ['constructor', {}]]) assert.equal((await put(w, x)).status, 400, w);
+  assert.equal((await put('rent', { ids: ['F9'], name: 'x', rent: 1 })).status, 404);
+  assert.equal((await put('layout', { items: [] }, o, 'S9')).status, 404);
+  const all = await Promise.all(Array.from({ length: 5 }, (_, i) => put('rent', { ids: ['F1'], name: `客${i}`, rent: i })));
+  assert.ok(all.every(r => r.status === 200));
+});

@@ -13,6 +13,7 @@ const NEW_META = { pack: 1, count: 0, images: {} };
       ledger/{包號}                  紀錄，每包最多 300 筆
       settings/machines              機台設定、分店
       settings/meta                  目前包號、總筆數、每張照片被幾筆紀錄使用
+      floors/{分店}                  場地圖：每台的位置、方向、租客、每個月繳了沒
       images/{id}、photos/{id}       縮圖、大圖
     clawMembers/{LINE 使用者 ID}     審核狀態：身分、可以看哪幾間、能不能記帳、帳本是誰的
 
@@ -160,6 +161,20 @@ export function createStore(db) {
           writes.push(db.set(metaPath, { json: JSON.stringify(meta) }), ...dropped.flatMap(k => [db.delete(`${user(uid)}/images/${k}`), db.delete(`${user(uid)}/photos/${k}`)]));
         }
         return { writes };
+      });
+    },
+
+    /* ── 場地圖 ── */
+    floor: async (uid, store) => parse(await db.get(`${user(uid)}/floors/${store}`), null),
+    /** make 直接改目前的資料；搬位置、改租客、記繳錢各改各的，兩個人同時用不會互相蓋掉 */
+    editFloor(uid, store, make) {
+      const path = `${user(uid)}/floors/${store}`;
+      return db.transaction(async read => {
+        const d = parse((await read([path]))[0], { items: [], paid: {}, next: 1 });
+        make(d);
+        const json = JSON.stringify(d);
+        if (Buffer.byteLength(json) > LIMIT.packMax) throw new HttpError(409, '資料太大，存不進去');
+        return { writes: [db.set(path, { json })], result: d };
       });
     },
 

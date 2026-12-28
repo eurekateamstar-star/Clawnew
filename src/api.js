@@ -118,6 +118,44 @@ function memberData(d, stores) {
   return { role: 'staff', stores: d.stores, edit: d.edit };
 }
 
+/* ── 場地圖：位置用 360 × 600 的格子，r 是面向（0 前、1 右、2 後、3 左） ── */
+const FLOOR_ID = v => typeof v === 'string' && /^F[1-9]\d{0,4}$/.test(v), int = (a, b) => v => Number.isInteger(v) && v >= a && v <= b;
+const MONTH = v => typeof v === 'string' && /^20\d{2}-(0[1-9]|1[0-2])$/.test(v), monthNow = () => new Date(Date.now() + 8 * 3_600_000).toISOString().slice(0, 7);
+const floorEdit = {
+  layout(d, { items }) {
+    if (!list(x => x && FLOOR_ID(x.id) && int(0, 360)(x.x) && int(0, 600)(x.y) && int(0, 3)(x.r), 150)(items) || new Set(items.map(x => x.id)).size !== items.length) throw bad('機台位置不正確');
+    const old = new Map(d.items.map(x => [x.id, x]));
+    // 新的機台編號一定要比用過的大，拿掉的號碼不重複用，才不會接到以前租客的紀錄
+    if (items.some(x => !old.has(x.id) && Number(x.id.slice(1)) < d.next)) throw new HttpError(409, '有別人剛改過場地圖，請重新打開再改一次');
+    d.items = items.map(({ id, x, y, r }) => ({ ...old.get(id), id, x, y, r }));
+    d.next = Math.max(d.next, ...items.map(x => Number(x.id.slice(1)) + 1));
+  },
+  rent(d, { ids, name, rent }) {
+    if (!str(20)(name) || !int(0, 1_000_000)(rent)) throw bad('租客或租金不正確');
+    const n = clean(name.trim());
+    for (const x of pick(d, ids)) {
+      if (n && x.name !== n) x.since = monthNow();       // 換人就從這個月開始算，不會欠到上一個人的
+      if (n) Object.assign(x, { name: n, rent }); else { delete x.name; delete x.rent; delete x.since; }
+    }
+  },
+  paid(d, { ids, month, paid }, by) {
+    if (!MONTH(month) || typeof paid !== 'boolean') throw bad('月份不正確');
+    const m = d.paid[month] ??= {};
+    for (const x of pick(d, ids)) {
+      if (!paid) delete m[x.id];
+      else if (x.name && x.rent) m[x.id] = { n: x.name, a: x.rent, by, at: Date.now() };
+    }
+    if (!Object.keys(m).length) delete d.paid[month];
+    for (const k of Object.keys(d.paid).sort().slice(0, -36)) delete d.paid[k];      // 留三年
+  },
+};
+function pick(d, ids) {
+  if (!list(FLOOR_ID, 150)(ids) || !ids.length) throw bad('沒有選到機台');
+  const got = d.items.filter(x => ids.includes(x.id));
+  if (got.length !== new Set(ids).size) throw new HttpError(404, '找不到這台，場地圖可能剛被改過，請重新打開');
+  return got;
+}
+
 export function createApi() {
   const api = new Hono();
 
@@ -163,6 +201,19 @@ export function createApi() {
       return x ? { ...m, name: x.name.trim(), ...(x.img != null && { img: x.img }) } : m;
     }) }));
     return c.body(null, 204);
+  });
+
+  /* ── 場地圖：誰租哪一台、繳錢了沒，只有開發者和管理員看得到 ── */
+  const floorStore = async c => {
+    const id = c.req.param('store'), s = await c.var.store.machines(c.var.user.ledger);
+    if (!(s?.stores?.length ? s.stores.map(x => x.id) : ['S0']).includes(id)) throw new HttpError(404, '找不到這間分店');
+    return id;
+  };
+  api.get('/floor/:store', boss, async c => c.json(await c.var.store.floor(c.var.user.ledger, await floorStore(c))));
+  api.put('/floor/:store/:what', boss, async c => {
+    const what = c.req.param('what'), d = await readJson(c), id = await floorStore(c);
+    if (!Object.hasOwn(floorEdit, what) || !d || typeof d !== 'object') throw bad('資料格式不正確');
+    return c.json(await c.var.store.editFloor(c.var.user.ledger, id, f => floorEdit[what](f, d, clean(c.var.user.name))));
   });
 
   /** 內容＝縮圖接著大圖，X-Thumb-Size 是縮圖的長度。Firestore 單筆上限 1 MB */

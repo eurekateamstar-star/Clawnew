@@ -254,16 +254,10 @@
         #fl-top, #fl-bar { flex: none; width: 100%; max-width: 480px; } .fl-h { display: flex; align-items: center; gap: 8px; padding: 10px 14px 8px; } .fl-h > b, .fl-h select { flex: 1; min-width: 0; font: 400 25px/44px Huninn, "PingFang TC", sans-serif; color: #171A4D; } .fl-h select { height: 44px; padding: 0 8px; border: 0; border-radius: 15px; background: #FFF; font-size: 19px; line-height: 1.2; } .fl-h > span { font: 700 14px sans-serif; color: #33386F; } .fl-h .set-x { background: #FFF; flex: none; }
         .fl-mo { display: flex; align-items: center; border-radius: 15px; background: #FFF; font: 400 19px Huninn, "PingFang TC", sans-serif; color: #171A4D; } .fl-mo button { width: 40px; height: 44px; background: none; font-size: 15px; }
         .fl-c { display: grid; grid-template-columns: 1.2fr 1.2fr 1fr; gap: 8px; padding: 0 14px 8px; } .fl-c button { height: 44px; border-radius: 16px; background: #FFF; font-size: 17px; } .fl-c b { margin-left: 7px; font: 800 22px RoundNum, sans-serif; vertical-align: -2px; } #fl-pop .fl-c .b { background: #C42552; color: #FFF; } #fl-pop .fl-c .ok { background: #1C7358; color: #FFF; } .fl-c .off { opacity: 0.45; }
-        #fl-map { position: relative; flex: none; box-sizing: border-box; border: 5px solid #20249A; border-radius: 22px; overflow: hidden; background: #FFF; box-shadow: 0 5px 14px rgba(20,30,100,0.25); } #fl-map.ed { background: repeating-linear-gradient(#E3EAFA 0 1px, transparent 1px 27px), repeating-linear-gradient(90deg, #E3EAFA 0 1px, transparent 1px 27px), #FFF; border-color: #F0A81C; } #fl-in { position: absolute; left: 0; top: 0; width: 360px; height: 600px; transform-origin: 0 0; }
+        #fl-map { position: relative; flex: 1; min-height: 0; width: 100%; max-width: 480px; } #fl-in { position: absolute; inset: 0; } .fl-sr { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
         .fl-m { display: block; flex: none; width: 74px; height: 116px; background: url(/machine.webp) 33.333% 0 / 400% 100% no-repeat; }
-        .fl-i { --c: #8E9ACB; --g: #EDF2FC; position: absolute; box-sizing: border-box; width: 54px; height: 84px; border: 2px solid var(--c); border-radius: 7px; background: var(--g); overflow: hidden; text-align: center; cursor: pointer; } .fl-i.ok { --c: #1C7358; --g: #D5EFE4; } .fl-i.b { --c: #C42552; --g: #FBD0DB; } .fl-i.own { --c: #2F5FC4; --g: #D9E5FB; } .fl-i.e { --c: #A9B4D8; } .fl-i.off { opacity: 0.16; }
-        .fl-i em { position: absolute; left: -2px; top: -2px; width: 54px; height: 68px; background: url(/machine-mini.webp) 0 0 / 400% 100% no-repeat; } .fl-i.r1 em { background-position-x: 33.333%; } .fl-i.r2 em { background-position-x: 66.667%; } .fl-i.r3 em { background-position-x: 100%; } .fl-i.e em { filter: grayscale(1); opacity: 0.5; }
-        .fl-i b { position: absolute; left: 0; right: 0; bottom: 0; height: 17px; overflow: hidden; background: var(--c); color: #FFF; font: 400 15px/17px Huninn, "PingFang TC", sans-serif; white-space: nowrap; } .fl-i b.n4 { font-size: 12px; letter-spacing: -0.3px; } .fl-i.e b { background: #DDE3F3; color: #4A4F85; } .fl-i.mv b { background: #20249A; font-size: 13px; }
-        .fl-i q { position: absolute; left: 0; top: 0; z-index: 1; min-width: 16px; box-sizing: border-box; padding: 0 3px; border-radius: 0 0 6px 0; background: rgba(255,255,255,0.88); color: #171A4D; font: 800 11px/14px RoundNum, sans-serif; quotes: none; } .fl-i.mv q { font-size: 15px; line-height: 18px; }
-        .fl-i u { position: absolute; z-index: 2; right: 0; top: 0; width: 18px; height: 18px; box-sizing: border-box; border-radius: 0 0 0 8px; background: var(--c); color: #FFF; font-size: 11px; line-height: 17px; text-decoration: none; } .fl-i u:not(.fa-check) { font: 800 15px/17px RoundNum, sans-serif; }
-        #fl-map.ed .fl-i { touch-action: none; cursor: grab; } .fl-i.on { z-index: 3; --c: #F0A81C; --g: #FFEFC9; box-shadow: 0 0 0 3px #F0A81C; } #fl-pop .fl-i.on b { background: #F0A81C; color: #171A4D; } .fl-i.lift { z-index: 9; filter: drop-shadow(0 8px 9px rgba(20,30,100,0.45)); }
         #fl-bar { padding: 8px 14px 0; box-sizing: border-box; } .fl-t { display: flex; gap: 8px; } .fl-t + .fl-t { margin-top: 8px; } .fl-t button { flex: 1; min-height: 46px; padding: 0 8px; border-radius: 15px; background: #DFE5FB; font-size: 17px; } #fl-bar button { background: #FFF; } .fl-t i { margin-right: 7px; font-size: 15px; } #fl-pop .fl-t .r { background: #FCE1E9; color: #A81E48; } #fl-pop .fl-t .y, #fl-pop .fl-go.y, #fl-pop .fl-no .y { background: #FFC24A; color: #171A4D; }
-        .fl-no { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 0 30px; text-align: center; font: 700 17px/25px sans-serif; color: #4A4F85; } .fl-no b { font: 400 22px Huninn, "PingFang TC", sans-serif; color: #171A4D; } .fl-no button { width: 100%; min-height: 56px; border-radius: 18px; background: #DFE5FB; font-size: 19px; }
+        .fl-no { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 0 30px; text-align: center; font: 700 17px/25px sans-serif; color: #4A4F85; } .fl-no.card { inset: auto 14px; top: 50%; transform: translateY(-50%); padding: 26px 20px; border-radius: 26px; background: #FFF; } .fl-no b { font: 400 22px Huninn, "PingFang TC", sans-serif; color: #171A4D; } .fl-no button { width: 100%; min-height: 56px; border-radius: 18px; background: #DFE5FB; font-size: 19px; }
         #fl-dim { display: none; position: absolute; inset: 0; background: rgba(15,20,70,0.5); } #fl-sheet { display: none; position: absolute; left: 0; right: 0; bottom: calc(12px + env(safe-area-inset-bottom)); box-sizing: border-box; width: calc(100% - 20px); max-width: 440px; max-height: calc(100% - 20px); overflow-y: auto; margin: 0 auto; padding: 15px; border-radius: 26px; background: #FFF; } .fl-p { display: flex; gap: 13px; align-items: center; } .fl-p > div { flex: 1; min-width: 0; } .fl-p .set-x, .fl-fh .set-x { flex: none; align-self: flex-start; }
         .fl-m.big { flex: none; width: 74px; height: 116px; } .fl-p h3 { margin: 0; font: 400 28px/36px Huninn, "PingFang TC", sans-serif; color: #171A4D; overflow-wrap: anywhere; } .fl-p p { margin: 0; font: 700 16px/24px sans-serif; color: #4A4F85; } .fl-p small { display: block; font-size: 14px; } .fl-p.b .s { color: #A81E48; font-size: 18px; } .fl-p.ok .s { color: #155C46; font-size: 18px; }
         .fl-hs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 12px 0 0; } .fl-hs span { min-width: 0; padding: 5px 2px; border-radius: 13px; background: #EDF1FC; text-align: center; font: 700 14px/19px sans-serif; color: #4A4F85; } .fl-hs b { display: block; font: 400 16px/21px Huninn, "PingFang TC", sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .fl-hs .ok { background: #DDF1E9; color: #155C46; } .fl-hs .b { background: #FBD5DF; color: #A81E48; }
@@ -1299,12 +1293,12 @@ window.tbRender = () => {
         <div class="tb-k"><i class="h3"></i>賺多<i class="h1"></i>賺少<i class="hn"></i>虧錢<i class="h0"></i>還沒記</div>`;
     document.querySelector('#tb-panel .tb-l').scrollTop = top;
 };
-// ★ 場地圖：每台放哪裡、誰租的、這個月繳了沒。360 × 600 的格子，x、y 是台子正中間，r 是正面朝哪（0 下、1 右、2 上、3 左）
+// ★ 場地圖：每台放哪裡、誰租的、這個月繳了沒。3D 畫面在 floor3d/main.js。360 × 600 的格子，x、y 是台子正中間，r 是正面朝哪（0 下、1 右、2 上、3 左）
 window._fl = { store: '', d: null, mon: '', id: null, form: null, ed: null, sel: null, only: '', busy: false };
-const FL_W = 54, FL_H = 84, FL_MINE = '我的台';
+const FL_W = 54, FL_MINE = '我的台';
 // 台主手繪的第一張圖，27 台；同一排緊緊並排
-const FL_FIRST = [...[0, 1, 2, 3, 4].map(i => [32, 194 + 84 * i, 1]), ...[48, 132, 246, 330, 414].flatMap(y => [[116, y, 3], [170, y, 1]]),
-    ...[48, 132, 216, 330].map(y => [250, y, 3]), ...[160, 244, 328, 412].map(y => [326, y, 3]), ...[0, 1, 2, 3].map(i => [116 + 54 * i, 530, 0])].map(([x, y, r], i) => ({ id: `F${i + 1}`, x, y, r }));
+const FL_FIRST = [...[0, 1, 2, 3, 4].map(i => [32, 176 + 54 * i, 1]), ...[36, 90, 212, 266, 320].flatMap(y => [[118, y, 3], [172, y, 1]]),
+    ...[36, 90, 144, 266].map(y => [250, y, 3]), ...[130, 184, 238, 292].map(y => [328, y, 3]), ...[0, 1, 2, 3].map(i => [124 + 54 * i, 452, 0])].map(([x, y, r], i) => ({ id: `F${i + 1}`, x, y, r }));
 const flNo = x => x.id.slice(1), flItem = id => _fl.d.items.find(x => x.id === id), flNow = () => today().slice(0, 7);
 const flMon = (m, d) => { const [y, n] = m.split('-').map(Number), x = new Date(y, n - 1 + d, 1); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}`; };
 /** 某台某個月：ok 繳了、b 沒繳、own 不用繳、e 空台 */
@@ -1317,43 +1311,58 @@ function flSt(x, m = _fl.mon) {
 const FL_PIC = '<i class="fl-m"></i>';
 window.flOpen = async () => {
     srClose(); Object.assign(_fl, { store: storeId, d: null, mon: flNow(), id: null, form: null, ed: null, only: '' });
-    if (!document.getElementById('fl-pop')) document.body.insertAdjacentHTML('beforeend', '<div id="fl-pop"><div id="fl-top"></div><div id="fl-map"><div id="fl-in"></div></div><div id="fl-bar"></div><div id="fl-dim" onclick="flPick(null)"></div><div id="fl-sheet"></div></div>');
-    document.getElementById('fl-pop').style.display = 'flex'; document.getElementById('st-flash').classList.add('up'); flRender(); await flLoad();
+    if (!document.getElementById('fl-pop')) document.body.insertAdjacentHTML('beforeend', '<div id="fl-pop"><div id="fl-top"></div><div id="fl-map"><div id="fl-in"></div><div id="fl-msg"></div></div><div id="fl-bar"></div><div id="fl-dim" onclick="flPick(null)"></div><div id="fl-sheet"></div></div>');
+    document.getElementById('fl-pop').style.display = 'flex'; document.getElementById('st-flash').classList.add('up'); flRender(); flScene(); await flLoad();
 };
 window.flClose = async () => {
     if (_fl.ed && !await appConfirm('地圖還沒存，要離開嗎？')) return;
-    _fl.ed = null; document.getElementById('fl-pop').style.display = 'none'; document.getElementById('st-flash').classList.remove('up');
+    _fl.ed = null; _fl.gl?.dispose(); _fl.gl = null; document.getElementById('fl-in').innerHTML = ''; document.getElementById('fl-pop').style.display = 'none'; document.getElementById('st-flash').classList.remove('up');
 };
 async function flLoad() {
     const s = _fl.store;
     try { const d = await getFloor(s); if (s === _fl.store) { _fl.d = d || { items: [], paid: {}, next: 1 };
-        // 前兩版的台子大小不一樣，換成現在並排的位置；租客和繳錢紀錄不變
-        if (d && d.v !== 3) d.items.forEach(x => Object.assign(x, FL_FIRST.find(y => y.id === x.id) || { x: flFit(x.x, 27, 333), y: flFit(x.y, 42, 558) }));
+        // 前幾版的台子大小不一樣，換成現在並排的位置；租客和繳錢紀錄不變
+        if (d && d.v !== 4) d.items.forEach(x => Object.assign(x, FL_FIRST.find(y => y.id === x.id) || { x: flFit(x.x, 27, 333), y: flFit(x.y, 27, 573) }));
         flRender(); } }
-    catch (e) { document.getElementById('fl-in').innerHTML = `<div class="fl-no">${escAttr(e.message)}<button type="button" onclick="flReload()">再試一次</button></div>`; }
+    catch (e) { document.getElementById('fl-msg').innerHTML = `<div class="fl-no">${escAttr(e.message)}<button type="button" onclick="flReload()">再試一次</button></div>`; }
 }
-window.flReload = () => flLoad();
+window.flReload = () => { flScene(); return flLoad(); };
 window.flShop = id => { Object.assign(_fl, { store: id, d: null, id: null, form: null, only: '' }); flRender(); flLoad(); };
 window.flStep = d => { const m = flMon(_fl.mon, d); if (m > flMon(flNow(), 1)) return; _fl.mon = m; flRender(); };
 window.flOnly = k => { _fl.only = _fl.only === k ? '' : k; flRender(); };
-const flPos = x => `left:${x.x - FL_W / 2}px; top:${x.y - FL_H / 2}px;`;
+const flH = list => flFit(Math.max(0, ...list.map(x => x.y)) + 27 + (_fl.ed ? 66 : 0), 400, 600);
+/** 3D 畫面第一次用到才載入；關掉場地圖就收起來，不佔記憶體 */
+let flLib = null;
+async function flScene() {
+    const f = _fl; if (f.gl || f.wait) return; f.wait = true;
+    try {
+        flLib ||= import('/floor/floor3d.js'); const [m] = await Promise.all([flLib, document.fonts.load('400 40px Huninn', '沒繳空台'), document.fonts.load('800 40px RoundNum', '0123')]);
+        if (document.getElementById('fl-pop').style.display === 'flex') f.gl = m.createFloor(document.getElementById('fl-in'), { pick: id => flPick(id), grab: id => { f.was = f.sel === id; f.sel = id; }, move: flMove, drop: (id, moved) => { const x = f.ed?.find(o => o.id === id); if (x && !moved && f.was) flSpin(x); flRender(); } });
+    } catch (e) { console.error(e); flLib = null; document.getElementById('fl-in').innerHTML = '<div class="fl-no">3D 圖沒有打開，請檢查網路<button type="button" onclick="flReload()">再試一次</button></div>'; }
+    f.wait = false; if (f.gl) flRender();
+}
+/** 搬的時候靠近別台會自動貼齊並排，或跟它對成一直線 */
+function flMove(id, px, py) {
+    const it = _fl.ed.find(o => o.id === id), others = _fl.ed.filter(o => o !== it), h = _fl.h, snap = (v, k) => { const n = others.flatMap(o => [o[k], o[k] + FL_W, o[k] - FL_W]).sort((a, b) => Math.abs(a - v) - Math.abs(b - v))[0]; return n !== undefined && Math.abs(n - v) <= 8 ? n : v; };
+    it.x = flFit(snap(px, 'x'), 27, 333); it.y = flFit(snap(py, 'y'), 27, h - 27); return { x: it.x, y: it.y };
+}
 window.flRender = () => {
     const f = _fl, ed = f.ed, items = ed || f.d?.items || [], cnt = { b: 0, ok: 0, e: 0, own: 0 };
     if (f.d && !ed) items.forEach(x => cnt[flSt(x).k]++);
-    const top = document.getElementById('fl-top'), bar = document.getElementById('fl-bar'), box = document.getElementById('fl-in'), sel = ed?.find(x => x.id === f.sel);
-    top.innerHTML = ed ? `<div class="fl-h"><b>調整地圖</b><span>按住就能搬，會自動靠齊</span></div>`
+    const top = document.getElementById('fl-top'), bar = document.getElementById('fl-bar'), box = document.getElementById('fl-msg'), sel = ed?.find(x => x.id === f.sel);
+    top.innerHTML = ed ? `<div class="fl-h"><b>調整地圖</b><span>按住台子搬，會自動並排</span></div>`
         : `<div class="fl-h">${stores.length > 1 ? `<select aria-label="分店" onchange="flShop(this.value)">${stores.map(s => `<option value="${s.id}" ${s.id === f.store ? 'selected' : ''}>${escAttr(s.name || '未命名分店')}</option>`).join('')}</select>` : '<b>場地圖</b>'}
             <div class="fl-mo"><button type="button" aria-label="上個月" onclick="flStep(-1)"><i class="fa-solid fa-chevron-left"></i></button>${f.mon.startsWith(flNow().slice(0, 4)) ? '' : f.mon.slice(2, 4) + '/'}${+f.mon.slice(5)} 月<button type="button" aria-label="下個月" ${f.mon > flNow() ? 'disabled' : ''} onclick="flStep(1)"><i class="fa-solid fa-chevron-right"></i></button></div><button type="button" class="set-x" aria-label="關閉" onclick="flClose()"><i class="fa-solid fa-xmark"></i></button></div>
         ${items.length ? `<div class="fl-c">${[['b', '沒繳'], ['ok', '繳了'], ['e', '空台']].map(([k, n]) => `<button type="button" class="${k} ${f.only && f.only !== k ? 'off' : ''}" aria-pressed="${f.only === k}" onclick="flOnly('${k}')">${n}<b>${cnt[k]}</b></button>`).join('')}</div>` : ''}`;
     bar.innerHTML = ed ? `<div class="fl-t"><button type="button" onclick="flAdd()"><i class="fa-solid fa-plus"></i>加一台</button><button type="button" ${sel ? '' : 'disabled'} onclick="flTurn()"><i class="fa-solid fa-rotate-right"></i>轉向</button><button type="button" class="r" ${sel ? '' : 'disabled'} onclick="flDrop()"><i class="fa-solid fa-trash-can"></i>拿掉</button></div>
             <div class="fl-t"><button type="button" class="w" onclick="flEdit(false)">取消</button><button type="button" class="y" ${f.busy ? 'disabled' : ''} onclick="flSave()">${f.busy ? '儲存中…' : '存好地圖'}</button></div>`
         : items.length ? '<div class="fl-t"><button type="button" class="w" onclick="flEdit(true)"><i class="fa-solid fa-up-down-left-right"></i>調整地圖、加機台</button></div>' : '';
-    const pop = document.getElementById('fl-pop'), map = document.getElementById('fl-map'), k = Math.min((Math.min(pop.clientWidth, 480) - 30) / 360, Math.max(300, pop.clientHeight - top.offsetHeight - bar.offsetHeight - 22) / 600);
-    f.k = k; map.style.width = 360 * k + 10 + 'px'; map.style.height = 600 * k + 10 + 'px'; box.style.transform = `scale(${k})`; map.classList.toggle('ed', !!ed);
-    box.innerHTML = !f.d ? '<div class="fl-no">打開中…</div>' : !items.length && !ed ? `<div class="fl-no"><b>這間店還沒有場地圖</b><button type="button" class="y" onclick="flStart(true)">用我畫的那張（27 台）</button><button type="button" onclick="flStart(false)">從空的開始排</button></div>`
-        : items.map(x => { const s = ed ? { k: 'mv', n: '' } : flSt(x); return `<div class="fl-i r${x.r} ${s.k} ${f.sel === x.id && ed ? 'on' : ''} ${f.only && !ed && s.k !== f.only ? 'off' : ''}" data-id="${x.id}" role="button" tabindex="0" aria-label="${flNo(x)} 號台，${s.n || '空台'}${{ b: '，沒繳', ok: '，繳了', own: '，不用繳' }[s.k] || ''}" style="${flPos(x)}"><em></em><q>${flNo(x)}</q><b class="n${Math.min(4, (ed ? x.name || '' : s.n).length)}">${ed ? escAttr(x.name || '空台') : escAttr(s.n || '空台')}</b>${{ ok: '<u class="fa-solid fa-check"></u>', b: '<u>!</u>' }[s.k] || ''}</div>`; }).join('');
+    box.innerHTML = !f.d || (!f.gl && (items.length || ed)) ? '<div class="fl-no">打開中…</div>' : !items.length && !ed ? `<div class="fl-no card"><b>這間店還沒有場地圖</b><button type="button" class="y" onclick="flStart(true)">用我畫的那張（27 台）</button><button type="button" onclick="flStart(false)">從空的開始排</button></div>`
+        : `<div class="fl-sr">${items.map(x => { const s = ed ? { n: x.name } : flSt(x); return `<button type="button" data-id="${x.id}" aria-label="${flNo(x)} 號台，${escAttr(s.n || '空台')}${{ b: '，沒繳', ok: '，繳了', own: '，不用繳' }[s.k] || ''}" onclick="flTap('${x.id}')"></button>`; }).join('')}</div>`;
+    if (f.gl) { const show = items.length || ed; f.gl.canvas.style.visibility = show ? 'visible' : 'hidden'; f.h = flH(items); if (show) f.gl.set(items.map(x => { const s = ed ? { k: 'mv', n: x.name || '' } : flSt(x); return { id: x.id, x: x.x, y: x.y, r: x.r, no: flNo(x), k: s.k, n: s.n, on: !!ed && f.sel === x.id, off: !!f.only && !ed && s.k !== f.only }; }), { H: f.h, edit: !!ed }); f.gl.fit(); }
     flSheet();
 };
+window.flTap = id => { if (_fl.ed) { _fl.sel = id; flRender(); } else flPick(id); };
 /* ── 點一台：看租客、記繳錢、改租客 ── */
 window.flPick = id => { if (_fl.busy) return; _fl.id = id; _fl.form = null; flSheet(); };
 function flSheet() {
@@ -1413,7 +1422,7 @@ const flFit = (v, a, b) => Math.round(Math.min(b, Math.max(a, v)));
 window.flAdd = () => {
     const f = _fl, s = f.ed.find(x => x.id === f.sel) || f.ed.at(-1); if (f.ed.length >= 150) return appAlert('一張圖最多放 150 台');
     // 接在選到的那台旁邊並排，同一個方向；旁邊滿了就找空位
-    const r = s?.r || 0, w = FL_W, h = FL_H, free = (x, y) => x >= w / 2 && x <= 360 - w / 2 && y >= h / 2 && y <= 600 - h / 2 && !f.ed.some(o => Math.abs(o.x - x) < w - 1 && Math.abs(o.y - y) < h - 1);
+    const r = s?.r || 0, w = FL_W, h = FL_W, free = (x, y) => x >= w / 2 && x <= 360 - w / 2 && y >= h / 2 && y <= 600 - h / 2 && !f.ed.some(o => Math.abs(o.x - x) < w - 1 && Math.abs(o.y - y) < h - 1);
     const near = !s ? [[180, 60]] : (r % 2 ? [[0, h], [0, -h]] : [[w, 0], [-w, 0]]).map(([a, b]) => [s.x + a, s.y + b]), grid = []; for (let y = h / 2 + 6; y <= 600 - h / 2; y += 12) for (let x = w / 2 + 5; x <= 360 - w / 2; x += 12) grid.push([x, y]);
     const [x, y] = [...near, ...grid].find(p => free(...p)) || [180, 300], it = { id: `F${f.nx++}`, x: Math.round(x), y: Math.round(y), r };
     f.ed.push(it); f.sel = it.id; flRender();
@@ -1425,29 +1434,7 @@ window.flDrop = async () => {
     _fl.ed = _fl.ed.filter(o => o !== x); _fl.sel = null; flRender();
 };
 window.flSave = async () => { if (await flPut('layout', { items: _fl.ed.map(({ id, x, y, r }) => ({ id, x, y, r })) }, () => { _fl.ed = null; _fl.sel = null; })) toast('✓ 地圖存好了'); };
-{   // 按住搬：靠近別台會自動貼齊並排，或跟它對成一直線
-    let g = null;
-    const at = e => e.target.closest?.('#fl-in .fl-i');
-    document.addEventListener('pointerdown', e => {
-        const el = _fl.ed && !_fl.busy && at(e); if (!el) return;
-        const it = _fl.ed.find(x => x.id === el.dataset.id); g = { el, it, x: e.clientX, y: e.clientY, ox: it.x, oy: it.y, mv: false, p: e.pointerId };
-        document.querySelector('#fl-in .fl-i.on')?.classList.remove('on'); el.classList.add('on'); el.setPointerCapture(e.pointerId);
-    });
-    document.addEventListener('pointermove', e => {
-        if (!g || e.pointerId !== g.p) return; const dx = (e.clientX - g.x) / _fl.k, dy = (e.clientY - g.y) / _fl.k;
-        if (!g.mv && Math.hypot(dx, dy) < 6) return; g.mv = true;
-        const { it } = g, others = _fl.ed.filter(o => o !== it), snap = (v, k, size) => { const n = others.flatMap(o => [o[k], o[k] + size, o[k] - size]).sort((a, b) => Math.abs(a - v) - Math.abs(b - v))[0]; return n !== undefined && Math.abs(n - v) <= 8 ? n : v; };
-        it.x = flFit(snap(g.ox + dx, 'x', FL_W), 27, 333); it.y = flFit(snap(g.oy + dy, 'y', FL_H), 42, 558); g.el.style.cssText = flPos(it); g.el.classList.add('lift');
-    });
-    const end = e => {
-        if (!g || e.pointerId !== g.p) return; const { it, mv } = g, same = _fl.sel === it.id; g = null;
-        _fl.sel = it.id; if (!mv && same && e.type === 'pointerup') flSpin(it); flRender();
-    };
-    document.addEventListener('click', e => { const el = !_fl.ed && _fl.d && at(e); if (el) flPick(el.dataset.id); });
-    document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
-    document.addEventListener('keydown', e => { const el = (e.key === 'Enter' || e.key === ' ') && at(e); if (!el) return; e.preventDefault(); if (_fl.ed) { _fl.sel = el.dataset.id; flRender(); } else flPick(el.dataset.id); });
-    addEventListener('resize', () => { const p = document.getElementById('fl-pop'); if (p?.style.display === 'flex' && !p.contains(document.activeElement?.closest?.('input'))) flRender(); });
-}
+addEventListener('resize', () => { const p = document.getElementById('fl-pop'); if (p?.style.display === 'flex' && !_fl.form) flRender(); });
 // ★ 人員：開發者審核、指定身分和分店；其他人打開只看得到自己的帳號
 window._mb = { list: [], id: null, d: null, saving: false, view: 'one', at: 0, own: false, q: '' };
 const mbWait = () => window._mb.list.filter(m => m.role === 'pending').length;

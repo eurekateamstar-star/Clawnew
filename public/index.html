@@ -268,6 +268,10 @@
         .mb-h { display: flex; align-items: center; gap: 11px; padding: 10px 14px; cursor: pointer; } .mb-h img { flex: none; width: 46px; height: 46px; border-radius: 23px; object-fit: cover; } .mb-h span { flex: 1; min-width: 0; } .mb-h b { display: block; font: 400 19px/25px Huninn, "PingFang TC", sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .mb-h small { display: block; font-size: 14px; line-height: 19px; font-weight: 700; color: #4A4F85; } .mb-h i { color: #20249A; font-size: 14px; }
         .mb-e { padding: 0 14px 14px; display: flex; flex-direction: column; gap: 8px; } .mb-e label { font-size: 15px; font-weight: 800; color: #33386F; margin-top: 3px; } .mb-s, .mb-c { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
         .qpanel .mb-s button, .qpanel .mb-c button { min-height: 50px; padding: 6px 8px; border-radius: 14px; background: #FFF; box-shadow: inset 0 0 0 2px #CBD4F3; color: #171A4D; font: 400 18px/23px Huninn, "PingFang TC", sans-serif; } .qpanel .mb-s small { display: block; font: 700 13px/17px sans-serif; } .qpanel .mb-c button { font-size: 16px; } .mb-c i { margin-right: 6px; } .qpanel .mb-s .on, .qpanel .mb-c .on { background: #20249A; color: #FFF; box-shadow: none; }
+        .mb-1 { text-align: center; } .mb-1 img { width: 84px; height: 84px; border-radius: 42px; object-fit: cover; } .mb-1 b { display: block; font: 400 25px/33px Huninn, "PingFang TC", sans-serif; } .mb-1 small { font-size: 15px; font-weight: 700; color: #4A4F85; }
+        .mb-q { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 9px; } .qpanel .mb-q button { min-height: 66px; padding: 8px 6px; border-radius: 17px; background: #1C7358; color: #FFF; font: 400 20px/26px Huninn, "PingFang TC", sans-serif; } .qpanel .mb-q .b { background: #20249A; } .mb-q small { display: block; font: 700 14px/18px sans-serif; }
+        .qpanel .mb-t { flex: none; min-height: 48px; border-radius: 14px; background: #E9EDFB; color: #20249A; font: 400 18px Huninn, "PingFang TC", sans-serif; } .mb-l > .mb-x { flex: none; }
+        .qpanel .mb-n, .qpanel .mb-w { flex: none; display: flex; align-items: center; gap: 10px; min-height: 50px; padding: 5px 14px; border-radius: 15px; background: #FFF3D0; color: #5B3B00; font: 400 17px Huninn, "PingFang TC", sans-serif; text-align: left; } .mb-n img { width: 38px; height: 38px; border-radius: 19px; object-fit: cover; } .mb-n span, .mb-w span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .mb-f { flex: none !important; width: 100%; }
         .qpanel .mb-x { height: 46px; border-radius: 14px; background: #FCE1E9; color: #A81E48; font-size: 16px; font-weight: 800; }
         #mb-panel, #tb-panel, #ex-panel, #sr-panel, #hi-panel { max-height: calc(100% - 20px - env(safe-area-inset-bottom)); user-select: text; -webkit-user-select: text; }
         .hi-t { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
@@ -857,7 +861,7 @@ let machineList = [
 // 分店：同一個店名底下有好幾間，各有自己的機台、帳目和支出。
 // machineList 永遠是「現在這間」的機台，其他程式不用管有幾間；allMachines 才是全部
 let stores = [{ id: 'S0', name: '' }], storeId = 'S0', allMachines = [];
-let firstStore = null;                 // 店員可能看不到第一間，由伺服器告訴我們是哪間
+let firstStore = null;                 // 店長可能看不到第一間，由伺服器告訴我們是哪間
 const first = () => firstStore || stores[0].id;
 const storeOf = m => m.store || first();
 const shopKey = id => id === first() ? 'SHOP' : 'SHOP_' + id;   // 店裡支出記在這個代號
@@ -879,7 +883,7 @@ async function saveShop() {
 }
 const isDev = currentUser.role === 'dev', isStaff = currentUser.role === 'staff', readOnly = !currentUser.edit;
 document.body.classList.toggle('r-staff', isStaff); document.body.classList.toggle('r-ro', readOnly);
-// 誰登記的；店員只能刪自己登記的
+// 誰登記的；店長只能刪自己登記的
 const byTag = r => r.by ? `<div class="rec-by"><i class="fa-solid fa-user"></i>${escAttr(r.by)} 登記</div>` : '';
 const canDel = r => !readOnly && (!isStaff || r.byId === currentUser.code);
 let shop = { name: '', branch: '' };   // 店名和分店，每個台主自己設定
@@ -1040,7 +1044,7 @@ window.openMachineSettings = () => {
                 ${isDev ? '<button class="set-add" onclick="mbOpen()">人員審核和權限</button>' : ''}
                 <div class="set-acct">
                     <img id="acct-pic" alt="">
-                    <div><div id="acct-name"></div><small>${isDev ? '開發者' : isStaff ? '店員' : '管理員'}・已綁定 LINE 帳號</small></div>
+                    <div><div id="acct-name"></div><small>${isDev ? '開發者' : isStaff ? '店長' : '管理員'}・已綁定 LINE 帳號</small></div>
                     <button onclick="clawLogout()">登出</button>
                 </div>
             </div>
@@ -1066,7 +1070,7 @@ function syncSettings() {
         const nameEl = document.getElementById(`set-name-${i}`);
         if (m.status === 'retired' || !nameEl) return;
         m.name = nameEl.value.trim() || '未命名機台';
-        const holesEl = document.getElementById(`set-holes-${i}`);      // 店員沒有這一欄
+        const holesEl = document.getElementById(`set-holes-${i}`);      // 店長沒有這一欄
         if (holesEl) m.totalHoles = Number(holesEl.value) || 0;
     });
 }
@@ -1263,9 +1267,9 @@ window.tbRender = () => {
     document.querySelector('#tb-panel .tb-l').scrollTop = top;
 };
 // ★ 人員：開發者審核、指定身分和分店；其他人打開只看得到自己的帳號
-window._mb = { list: [], id: null, d: null, saving: false };
+window._mb = { list: [], id: null, d: null, saving: false, view: 'one', at: 0, own: false, q: '' };
 const mbWait = () => window._mb.list.filter(m => m.role === 'pending').length;
-const mbRole = m => m.role === 'pending' ? '等你審核' : m.role === 'blocked' ? '不給進' : m.role === 'admin' ? '管理員・看全部' : `店員・${m.stores.map(id => stores.find(s => s.id === id)?.name).filter(Boolean).join('、') || '分店已刪除'}・${m.edit ? '可以記帳' : '只能看'}`;
+const mbRole = m => m.role === 'pending' ? '等你審核' : m.role === 'blocked' ? '不給進' : m.role === 'admin' ? '管理員・看全部' : `店長・${stores.length > 1 && stores.every(s => m.stores.includes(s.id)) ? '全部分店' : m.stores.map(id => stores.find(s => s.id === id)?.name).filter(Boolean).join('、') || '分店已刪除'}・${m.edit ? '可以記帳' : '只能看'}`;
 async function mbLoad() {
     const rank = m => ['pending', 'admin', 'staff', 'blocked'].indexOf(m.role);
     window._mb.list = (await getMembers()).sort((a, b) => rank(a) - rank(b) || (b.askedAt || 0) - (a.askedAt || 0));
@@ -1277,7 +1281,7 @@ function mbBadge() {
 }
 window.mbOpen = async () => {
     if (!document.getElementById('mb-pop')) document.body.insertAdjacentHTML('beforeend', '<div id="mb-pop" onclick="if (event.target === this) mbClose()"><div class="qpanel" id="mb-panel"></div></div>');
-    window._mb.id = null; document.getElementById('mb-pop').style.display = 'flex'; mbRender();
+    Object.assign(window._mb, { id: null, view: 'one', at: 0, own: false, q: '' }); document.getElementById('mb-pop').style.display = 'flex'; mbRender();
     if (isDev) try { await mbLoad(); mbRender(); } catch (e) { appAlert(escAttr(e.message)); }
 };
 window.mbClose = () => { document.getElementById('mb-pop').style.display = 'none'; };
@@ -1287,6 +1291,17 @@ window.mbPick = id => {
     else { x.id = id; x.d = { role: m.role === 'admin' ? 'admin' : 'staff', stores: m.stores.filter(s => stores.some(q => q.id === s)), edit: !!m.edit }; }
     mbRender();
 };
+window.mbView = v => { Object.assign(window._mb, { view: v, id: null, own: false, q: '' }); mbRender(); };
+window.mbNext = () => { const x = window._mb; x.at = (x.at + 1) % Math.max(1, mbWait()); x.id = null; x.own = false; mbRender(); };
+window.mbOwn = id => { const x = window._mb; x.own = !!id; x.id = null; if (id) mbPick(id); else mbRender(); };
+window.mbQuick = async (id, k) => {                 // 一鍵通過
+    const x = window._mb, m = x.list.find(p => p.id === id); if (x.saving) return;
+    x.id = id;
+    if (k === 'NO') return mbSave(true);
+    if (k === 'ADMIN' && !(await appConfirm(`讓「${escAttr(m.name)}」當管理員嗎？<br>他會看到全部分店，也能改設定、退租和刪除。`))) return;
+    x.d = k === 'ADMIN' ? { role: 'admin', stores: [], edit: true } : k === 'ALL' ? { role: 'staff', stores: stores.map(s => s.id), edit: false } : { role: 'staff', stores: [k], edit: true };
+    return mbSave();
+};
 window.mbSet = (k, v) => { window._mb.d[k] = v; mbRender(); };
 window.mbStore = id => { const d = window._mb.d; d.stores = d.stores.includes(id) ? d.stores.filter(x => x !== id) : [...d.stores, id]; mbRender(); };
 window.mbSave = async (block = false) => {
@@ -1295,7 +1310,7 @@ window.mbSave = async (block = false) => {
     if (!block && d.role === 'staff' && !d.stores.length) return appAlert('請選他可以看哪一間分店');
     if (block && !(await appConfirm(m.role === 'pending' ? `不讓「${escAttr(m.name)}」進來嗎？` : `要移除「${escAttr(m.name)}」嗎？<br>他會馬上看不到帳本，已經記的帳會留著。`))) return;
     x.saving = true; mbRender();
-    try { await setMember(m.id, d); await mbLoad(); x.id = null; toast(block ? '✓ 已設成不給進' : `✓ ${m.name} 設定好了`); }
+    try { await setMember(m.id, d); await mbLoad(); x.id = null; x.own = false; if (x.at >= mbWait()) x.at = 0; toast(block ? '✓ 已設成不給進' : `✓ ${m.name}：${mbRole({ ...m, ...d })}`); }
     catch (e) { appAlert(`沒有存成功：${escAttr(e.message)}`); }
     x.saving = false; mbRender();
 };
@@ -1309,20 +1324,40 @@ window.mbShare = async () => {
 };
 const mbPic = m => `<img src="${escAttr(m.picture || 'icon.png')}" alt="" onerror="this.onerror = null; this.src = 'icon.png'">`;
 window.mbRender = () => {
-    const x = window._mb, el = document.getElementById('mb-panel'), u = currentUser, old = el.querySelector('.mb-l'), top = old ? old.scrollTop : 0;
+    const x = window._mb, el = document.getElementById('mb-panel'), u = currentUser, old = el.querySelector('.mb-l'), top = old ? old.scrollTop : 0, typing = document.activeElement?.id === 'mb-q';
     const head = (t, s) => `<div class="qp-head"><div class="qp-name">${t}<small>${s}</small></div><button type="button" class="set-x" onclick="mbClose()" aria-label="關閉"><i class="fa-solid fa-xmark"></i></button></div>`;
     if (!isDev) { el.innerHTML = head('我的帳號', '已綁定 LINE') + `<div class="mb-i"><div class="mb-h" style="cursor:default;">${mbPic(u)}<span><b>${escAttr(u.name)}</b><small>${mbRole({ role: u.role, stores: stores.map(s => s.id), edit: u.edit })}</small></span></div></div><button type="button" class="qp-add" onclick="clawLogout()">登出</button>`; return; }
     const seg = (k, v, t, s) => `<button type="button" class="${x.d[k] === v ? 'on' : ''}" aria-pressed="${x.d[k] === v}" onclick="mbSet('${k}', ${typeof v === 'string' ? `'${v}'` : v})">${t}<small>${s}</small></button>`;
-    el.innerHTML = head('人員審核', x.list.length ? `${x.list.length} 個人${mbWait() ? `・<b style="color:#A81E48;">${mbWait()} 個等你審核</b>` : ''}` : '還沒有人申請') + `
-        <div class="mb-l">${x.list.map(m => `<div class="mb-i ${m.role} ${x.id === m.id ? 'on' : ''}">
-            <div class="mb-h" role="button" aria-expanded="${x.id === m.id}" onclick="mbPick('${m.id}')">${mbPic(m)}<span><b>${escAttr(m.name)}</b><small>${escAttr(mbRole(m))}</small></span><i class="fa-solid fa-chevron-${x.id === m.id ? 'up' : 'down'}"></i></div>
-            ${x.id === m.id ? `<div class="mb-e">
-                <label>身分</label><div class="mb-s">${seg('role', 'staff', '店員', '只看指定分店')}${seg('role', 'admin', '管理員', '全部分店、可改設定')}</div>
+    // 自己選身分、分店和權限
+    const form = m => `<div class="mb-e">
+                <label>身分</label><div class="mb-s">${seg('role', 'staff', '店長', '只看指定分店')}${seg('role', 'admin', '管理員', '全部分店、可改設定')}</div>
                 ${x.d.role === 'staff' ? `<label>可以看哪幾間（可多選）</label><div class="mb-c">${stores.map(s => { const on = x.d.stores.includes(s.id); return `<button type="button" class="${on ? 'on' : ''}" aria-pressed="${on}" onclick="mbStore('${s.id}')"><i class="fa-${on ? 'solid fa-square-check' : 'regular fa-square'}"></i>${escAttr(s.name || '未命名分店')}</button>`; }).join('')}</div>
                 <label>可以做什麼</label><div class="mb-s">${seg('edit', false, '只能看', '不能動帳目')}${seg('edit', true, '可以記帳', '巡台、結算、支出')}</div>` : ''}
                 <button type="button" class="qp-go" style="background:#1C7358; box-shadow:0 5px 0 #12503D; margin:4px 0 6px;" onclick="mbSave()">${x.saving ? '儲存中…' : m.role === 'pending' ? '通過' : '儲存'}</button>
-                ${m.role === 'blocked' ? '' : `<button type="button" class="mb-x" onclick="mbSave(true)">${m.role === 'pending' ? '不給進' : '移除這個人'}</button>`}</div>` : ''}</div>`).join('')}</div>
-        <button type="button" class="qp-add" onclick="mbShare()"><i class="fa-solid fa-share-nodes" style="margin-right:8px;"></i>傳加入連結給新的人</button>`;
+                ${m.role === 'blocked' ? '' : `<button type="button" class="mb-x" onclick="mbSave(true)">${m.role === 'pending' ? '不給進' : '移除這個人'}</button>`}</div>`;
+    const share = '<button type="button" class="qp-add" onclick="mbShare()"><i class="fa-solid fa-share-nodes" style="margin-right:8px;"></i>傳加入連結給新的人</button>';
+    const wait = x.list.filter(m => m.role === 'pending'), rest = x.list.length - wait.length;
+    if (x.view === 'one' && wait.length) {          // 一個一個審
+        const m = wait[x.at % wait.length], next = wait[(x.at + 1) % wait.length], t = new Date(m.askedAt), hm = `${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`, own = x.id === m.id && x.own;
+        el.innerHTML = head('人員審核', wait.length > 1 ? `${wait.length} 個人在等，這是第 ${x.at % wait.length + 1} 個` : '1 個人在等') + `
+            <div class="mb-l"><div class="mb-1">${mbPic(m)}<b>${escAttr(m.name)}</b><small>${localDate(t) === today() ? '今天' : `${t.getMonth() + 1}/${t.getDate()}`} ${hm} 用 LINE 申請</small></div>
+            ${own ? form(m) + `<button type="button" class="mb-t" onclick="mbOwn()">‹ 回到一鍵通過</button>` : `
+            <div class="mb-q">${stores.map(s => `<button type="button" onclick="mbQuick('${m.id}', '${s.id}')">${escAttr(s.name || '未命名分店')}<small>店長・可以記帳</small></button>`).join('')}
+                ${stores.length > 1 ? `<button type="button" class="b" onclick="mbQuick('${m.id}', 'ALL')">全部分店<small>只能看</small></button>` : ''}<button type="button" class="b" onclick="mbQuick('${m.id}', 'ADMIN')">管理員<small>看全部、可改設定</small></button></div>
+            <button type="button" class="mb-t" onclick="mbOwn('${m.id}')">自己選分店和權限 ›</button>
+            <button type="button" class="mb-x" onclick="mbQuick('${m.id}', 'NO')">不給進</button>`}</div>
+            ${wait.length > 1 ? `<button type="button" class="mb-n" onclick="mbNext()">${mbPic(next)}<span>先跳過，看下一個：${escAttr(next.name)}</span><i class="fa-solid fa-chevron-right"></i></button>` : ''}
+            <button type="button" class="qp-add" onclick="mbView('list')">${rest ? `看已經通過的人（${rest}）` : '看全部的人、傳加入連結'}</button>`;
+        return;
+    }
+    const show = x.list.filter(m => m.role !== 'pending' && m.name.toLowerCase().includes(x.q.trim().toLowerCase()));
+    el.innerHTML = head('人員', rest ? `${rest} 個人` : '還沒有通過的人') + `
+        ${wait.length ? `<button type="button" class="mb-w" onclick="mbView('one')"><span>有 ${wait.length} 個人等你審核</span><i class="fa-solid fa-chevron-right"></i></button>` : ''}
+        ${rest > 6 ? '<input class="qp-name-in mb-f" id="mb-q" type="search" enterkeyhint="done" placeholder="找名字" aria-label="找名字" oninput="_mb.q = this.value; if (!event.isComposing) mbRender()" oncompositionend="_mb.q = this.value; mbRender()">' : ''}
+        <div class="mb-l">${show.map(m => `<div class="mb-i ${m.role} ${x.id === m.id ? 'on' : ''}">
+            <div class="mb-h" role="button" aria-expanded="${x.id === m.id}" onclick="mbPick('${m.id}')">${mbPic(m)}<span><b>${escAttr(m.name)}</b><small>${escAttr(mbRole(m))}</small></span><i class="fa-solid fa-chevron-${x.id === m.id ? 'up' : 'down'}"></i></div>
+            ${x.id === m.id ? form(m) : ''}</div>`).join('') || (rest ? '<p class="set-tip" style="text-align:center; padding:12px;">找不到這個名字</p>' : '')}</div>${share}`;
+    const f = document.getElementById('mb-q'); if (f) { f.value = x.q; if (typing) { f.focus(); f.setSelectionRange(f.value.length, f.value.length); } }
     const l = el.querySelector('.mb-l'); if (l) l.scrollTop = top;
 };
 window._sr = { add: false, n: '', k: 8, saving: false };

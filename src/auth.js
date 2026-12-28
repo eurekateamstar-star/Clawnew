@@ -96,7 +96,7 @@ export async function requireUser(c, next) {
 }
 
 /**
- * 身分：dev 開發者、admin 管理員（全部分店）、staff 店員（指定分店）、pending 等審核、blocked 不給進。
+ * 身分：dev 開發者、admin 管理員（全部分店）、staff 店長（指定分店）、pending 等審核、blocked 不給進。
  * 每次請求都重新讀，改權限或移除會馬上生效。ledger 是帳本主人，大家共用開發者那一本。
  */
 async function withRole(c, user) {

@@ -167,7 +167,7 @@ test('機台照片：換掉就刪除，獎品還在用的留著', async () => {
   assert.equal((await save('/api/images/00000000-0000-4000-8000-000000000000')).status, 400);
 });
 
-test('審核：沒通過看不到，店員只看得到指定的分店，管理員看全部，移除馬上生效', async () => {
+test('審核：沒通過看不到，店長只看得到指定的分店，管理員看全部，移除馬上生效', async () => {
   const s = await t.login('U-new', '小華'), ad = await t.login('U-adm', '阿管');
   const M = (id, store) => ({ id, name: id, icon: 'x', status: 'active', store }), stores = [{ id: 'S0', name: '四維' }, { id: 'S1', name: '亞東' }, { id: 'S2', name: '華興' }];
   const dev = await t.login('U-out', '老闆');
@@ -202,13 +202,13 @@ test('審核：沒通過看不到，店員只看得到指定的分店，管理�
   assert.equal((await batch(s, { op: 'update', id: ids[1], data: { machineId: 'C' } })).status, 403);
   assert.equal((await s.call('PUT', '/settings/machines', { list: [M('A')] })).status, 403);
   assert.equal(await set('U-new', 'admin', [], true, s), 403);
-  // 記錄誰登記的，不能冒名；店員只能刪自己登記的
+  // 記錄誰登記的，不能冒名；店長只能刪自己登記的
   const own = (await batch(s, add(rec({ machineId: 'B', desc: '<img src=x>' })))).data.ids[0], got2 = (await all(s)).find(r => r.id === own).data;
   assert.deepEqual([got2.by, got2.desc], ['小華', '＜img src=x＞']);
   assert.equal((await batch(s, add(rec({ machineId: 'B', by: '老闆' })))).status, 400);
   assert.equal((await batch(s, { op: 'delete', id: ids[1] })).status, 403);
   assert.equal((await batch(s, { op: 'delete', id: own })).status, 200);
-  // 店員可以改名稱和照片，其他欄位和別間都不會動
+  // 店長可以改名稱和照片，其他欄位和別間都不會動
   const look = (u, ...x) => u.call('PUT', '/machines/look', x).then(r => r.status), pic = (await (await upload(s, jpg(200), jpg(300))).json()).url;
   assert.equal(await look(s, { id: 'B', name: '公仔', img: pic, status: 'retired', totalHoles: 5 }), 204);
   assert.deepEqual((await dev.call('GET', '/settings/machines')).data.list, [M('A', 'S0'), { ...M('B', 'S1'), name: '公仔', img: pic }, M('C', 'S2')]);

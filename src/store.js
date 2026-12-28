@@ -69,7 +69,7 @@ export function createStore(db) {
 
     async records(uid) { return (await db.list(`${user(uid)}/ledger`)).map(d => JSON.parse(d.data.json)); },
 
-    /** 多筆一起寫入：全部成功或全部不寫。allow 決定這個人能不能碰某一筆（店員只能動自己的分店），mayDelete 決定能不能刪 */
+    /** 多筆一起寫入：全部成功或全部不寫。allow 決定這個人能不能碰某一筆（店長只能動自己的分店），mayDelete 決定能不能刪 */
     batch(uid, ops, allow = () => true, mayDelete = () => true) {
       const metaPath = `${user(uid)}/settings/meta`, packPath = n => `${user(uid)}/ledger/${n}`;
       return db.transaction(async read => {

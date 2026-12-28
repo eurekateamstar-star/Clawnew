@@ -27,7 +27,7 @@ const FIELDS = {
   isPrize: bool, isUsed: bool, isSold: bool,
   prizeIds: list(recId), oldPrizeIds: list(recId), prizeNames: list(str(200)), oldPrizeNames: list(str(200)),
 };
-/** 店員也能打名稱和說明，把能組成網頁標籤的符號換成全形，別人打開時才不會被當成程式執行 */
+/** 店長也能打名稱和說明，把能組成網頁標籤的符號換成全形，別人打開時才不會被當成程式執行 */
 const WIDE = { '<': '＜', '>': '＞', '"': '＂', "'": '’', '`': '｀' };
 const clean = v => typeof v === 'string' ? v.replace(/[<>"'`]/g, x => WIDE[x])
   : Array.isArray(v) ? v.map(clean) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, clean(x)])) : v;
@@ -94,7 +94,7 @@ async function readJson(c) {
   try { return JSON.parse(new TextDecoder().decode(b)); } catch { throw bad('資料格式不正確'); }
 }
 
-/** 店員看得到的範圍：設定只留他的分店，紀錄用同一套規則判斷屬於哪一間 */
+/** 店長看得到的範圍：設定只留他的分店，紀錄用同一套規則判斷屬於哪一間 */
 async function scope(c) {
   const { role, stores: mine, ledger } = c.var.user, all = await c.var.store.machines(ledger);
   if (role !== 'staff') return { settings: all, allow: undefined };
@@ -151,7 +151,7 @@ export function createApi() {
     await c.var.store.saveMachines(c.var.user.ledger, () => d);
     return c.body(null, 204);
   });
-  /** 店員只能改自己分店的機台名稱和照片；退租、新增、刪除、洞數都不會動到 */
+  /** 店長只能改自己分店的機台名稱和照片；退租、新增、刪除、洞數都不會動到 */
   api.put('/machines/look', canEdit, async c => {
     const d = await readJson(c), { settings } = await scope(c), mine = new Set((settings?.list ?? []).map(m => m.id));
     if (!list(x => x && typeof x === 'object' && mine.has(x.id) && str(50)(x.name) && x.name.trim() && (x.img == null || FIELDS.img(x.img)), 300)(d)) throw bad('機台名稱或照片不正確');

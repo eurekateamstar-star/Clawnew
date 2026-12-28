@@ -1293,7 +1293,7 @@ window.mbShare = async () => {
     try {
         const r = await shareCard();                  // LINE 裡：選朋友，直接送出小圖卡
         if (r !== null) { if (r) toast('✓ 已傳出去'); return; }
-    } catch (e) { console.warn('shareCard', e); }
+    } catch (e) { return appAlert(`小圖卡沒有傳成功，請再試一次。<br><small>${escAttr(e.code || '')} ${escAttr(e.message || e)}</small>`); }
     try { if (navigator.share) return await navigator.share({ title: '在夾5分鐘記帳系統', url: LINK }); } catch (e) { if (e.name === 'AbortError') return; }
     try { await navigator.clipboard.writeText(LINK); toast('✓ 已複製連結，貼到 LINE 給他'); } catch { appAlert(`把這個連結傳給他：<br><b style="user-select:all; word-break:break-all;">${LINK}</b>`); }
 };

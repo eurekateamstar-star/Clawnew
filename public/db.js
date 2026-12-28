@@ -129,6 +129,8 @@ export async function shareCard() {
 }
 export const saveLook = items => (mayEdit(), call('PUT', '/machines/look', items));
 export const getFloor = store => call('GET', `/floor/${store}`);
+export const getTenants = () => call('GET', '/tenants');
+export const setTenants = (what, data) => call('PUT', `/tenants/${what}`, data);
 export const setFloor = (store, what, data) => call('PUT', `/floor/${store}/${what}`, data);
 export const getMembers = () => call('GET', '/members');
 export const setMember = (id, data) => call('PUT', `/members/${id}`, data);

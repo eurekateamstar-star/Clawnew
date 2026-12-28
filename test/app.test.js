@@ -210,6 +210,7 @@ test('審核：沒通過看不到，店長只看得到指定的分店，管理�
   assert.equal((await batch(s, { op: 'update', id: ids[1], data: { amount: 1 } })).status, 403);
   assert.equal((await batch(s, { op: 'update', id: own, data: { amount: 1 } })).status, 200);
   assert.equal((await batch(s, { op: 'delete', id: own })).status, 200);
+  for (const [m, u] of [['GET', '/tenants'], ['PUT', '/tenants/drop']]) assert.equal((await s.call(m, u, m === 'PUT' ? { name: 'x' } : undefined)).status, 403);
   // 店長可以改名稱和照片，其他欄位和別間都不會動
   const look = (u, ...x) => u.call('PUT', '/machines/look', x).then(r => r.status), pic = (await (await upload(s, jpg(200), jpg(300))).json()).url;
   assert.equal(await look(s, { id: 'B', name: '公仔', img: pic, status: 'retired', totalHoles: 5 }), 204);
@@ -273,4 +274,34 @@ test('場地圖：搬位置、租客、繳錢分開存，店長看不到', async
   assert.equal((await put('layout', { items: [{ ...at('F1'), big: 2 }] })).status, 400);
   const all = await Promise.all(Array.from({ length: 5 }, (_, i) => put('rent', { ids: ['F1'], name: `客${i}`, rent: i })));
   assert.ok(all.every(r => r.status === 200));
+});
+
+test('台主名單：每一間店一起繳、選台、改名，全部成功或全部不寫', async () => {
+  const o = await t.login('U-ten', '場主'), put = (w, d, u = o) => u.call('PUT', `/tenants/${w}`, d), at = id => ({ id, x: 10, y: 20, r: 0 });
+  assert.equal((await o.call('PUT', '/settings/machines', { list: [{ id: 'M1', name: '1', icon: '🎰', status: 'active', store: 'S0', totalHoles: 80 }], shop: { name: 'x', branch: 'A' }, stores: [{ id: 'S0', name: 'A' }, { id: 'S1', name: 'B' }, { id: 'S2', name: 'C' }] })).status, 204);
+  for (const s of ['S0', 'S1']) assert.equal((await o.call('PUT', `/floor/${s}/layout`, { items: [at('F1'), at('F2'), at('F3')] })).status, 200);
+  const now = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 7);
+  assert.deepEqual((await put('add', { name: ' 阿明 ', rent: 3000 })).data.men, [{ name: '阿明', rent: 3000 }]);
+  assert.equal((await put('add', { name: '阿明', rent: 1 })).status, 409);
+  for (const n of ['', '公司台', 'x'.repeat(21), null]) assert.equal((await put('add', { name: n, rent: 1 })).status, 400);
+  let d = (await put('assign', { name: '阿明', rent: 3000, on: { S0: ['F1', 'F2'], S1: ['F3'], S2: [] }, off: {} })).data;
+  assert.deepEqual([d.floors.S0.items.map(x => x.name), d.floors.S1.items[2].rent, d.floors.S2], [['阿明', '阿明', undefined], 3000, null]);
+  // 別人在租的不能蓋掉，而且整筆都不會寫
+  assert.equal((await put('assign', { name: '小婷', rent: 100, on: { S0: ['F3'], S1: ['F3'] }, off: {} })).status, 409);
+  assert.equal((await o.call('GET', '/tenants')).data.floors.S0.items[2].name, undefined);
+  const mine = { S0: ['F1', 'F2'], S1: ['F3'] };
+  d = (await put('paid', { name: '阿明', month: now, paid: true, at: mine })).data;
+  assert.deepEqual([Object.keys(d.floors.S0.paid[now]), d.floors.S1.paid[now].F3.a, d.floors.S1.paid[now].F3.by], [['F1', 'F2'], 3000, '場主']);
+  // 其中一台不是他的，整筆都不記
+  assert.equal((await put('paid', { name: '阿明', month: now, paid: false, at: { S0: ['F1', 'F3'] } })).status, 409);
+  assert.ok((await o.call('GET', '/floor/S0')).data.paid[now].F1);
+  d = (await put('edit', { name: '阿明', to: '大明' })).data;
+  assert.deepEqual([d.men, d.floors.S1.items[2].name, d.floors.S1.paid[now].F3.n, d.floors.S0.items[0].rent], [[{ name: '大明', rent: 3000 }], '大明', '大明', 3000]);
+  assert.equal((await put('edit', { name: '大明', to: '大明', rent: 3500 })).data.floors.S0.items[1].rent, 3500);
+  d = (await put('paid', { name: '大明', month: now, paid: false, at: mine })).data; assert.deepEqual([d.floors.S0.paid, d.floors.S1.paid], [{}, {}]);
+  d = (await put('assign', { name: '大明', rent: 3500, on: {}, off: { S0: ['F1'] } })).data; assert.equal(d.floors.S0.items[0].name, undefined);
+  d = (await put('drop', { name: '大明' })).data; assert.deepEqual([d.men, d.floors.S1.items[2]], [[], at('F3')]);
+  for (const [w, x] of [['paid', { name: 'a', month: now, paid: true, at: {} }], ['paid', { name: 'a', month: now, paid: true, at: { S0: 'F1' } }], ['paid', { name: 'a', month: now, paid: true, at: null }], ['toString', {}]]) assert.equal((await put(w, x)).status, 400, w);
+  assert.equal((await put('assign', { name: 'a', rent: 1, on: { S9: ['F1'] }, off: {} })).status, 404);
+  assert.equal((await put('edit', { name: '沒有', to: '沒有2' })).status, 404);
 });

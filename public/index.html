@@ -266,6 +266,14 @@
         #fl-pop .fl-x { height: 42px; padding: 0 16px; border-radius: 15px; background: #FFF; font-size: 17px; } .fl-x i { margin-right: 7px; font-size: 14px; }
         .fl-d { position: absolute; display: flex; align-items: center; justify-content: center; box-sizing: border-box; background: #FFF; color: #20249A; font: 400 15px/1 Huninn, "PingFang TC", sans-serif; letter-spacing: 2px; text-indent: 2px; white-space: nowrap; box-shadow: 0 0 0 1.5px #20249A; pointer-events: none; } .fl-d.s1, .fl-d.s3 { writing-mode: vertical-rl; font-size: 11px; } #fl-in.ed .fl-d { pointer-events: auto; touch-action: none; cursor: grab; box-shadow: 0 0 0 1.5px #C98A12; } #fl-in.ed .fl-d::after { content: ""; position: absolute; inset: -12px; } #fl-in .fl-d.on { background: #FFC24A; color: #171A4D; box-shadow: 0 0 0 3px #C42552; }
         .fl-d b { position: relative; top: .8px; font: inherit; } .fl-d.s1 b, .fl-d.s3 b { top: 0; right: 1.5px; } .fl-d.s0::before, .fl-d.s2::before { content: "▲"; margin-right: 3px; font-size: 11px; letter-spacing: 0; text-indent: 0; } .fl-d.s2::before { content: "▼"; }
+        #tn-pop { display: none; position: absolute; inset: 0; flex-direction: column; align-items: center; background: #C6E0F8 url(/bg.svg) top / cover; } #tn-pop > div { width: 100%; max-width: 480px; box-sizing: border-box; flex: none; } #tn-pop > .tn-b { position: relative; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 2px 14px 16px; } #tn-pop .fl-h > b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .tn-t { display: flex; gap: 8px; padding: 0 14px 9px; } .tn-t div { flex: 1; padding: 7px 14px 8px; border-radius: 17px; color: #FFF; font: 400 16px/21px Huninn, "PingFang TC", sans-serif; } .tn-t b { display: block; font: 800 25px/29px RoundNum, sans-serif; } .tn-t .b { background: #C42552; } .tn-t .ok { background: #1C7358; }
+        #tn-pop .tn-r { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 68px; margin-bottom: 8px; padding: 8px 13px 8px 16px; border-radius: 19px; background: #FFF; text-align: left; } .tn-r span { flex: 1; min-width: 0; } .tn-r span b { display: block; font: 400 22px/29px Huninn, "PingFang TC", sans-serif; color: #171A4D; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .tn-r small { display: block; font: 700 14px/19px sans-serif; color: #4A4F85; } .tn-r > i { font-size: 13px; color: #8E9ACB; }
+        #tn-pop u { flex: none; padding: 5px 10px; border-radius: 12px; background: #EDF1FC; color: #4A4F85; font: 700 15px/20px sans-serif; text-decoration: none; } #tn-pop u.b { background: #FBD5DF; color: #A81E48; } #tn-pop u.ok { background: #DDF1E9; color: #155C46; }
+        .tn-f { padding: 4px 14px calc(8px + env(safe-area-inset-bottom)); } #tn-pop .tn-f .fl-go { margin: 0 0 6px; } #tn-pop .tn-b > .fl-go { margin: 4px 0 16px; height: 66px; font-size: 24px; } #tn-pop .tn-b > .fl-t button { min-height: 50px; background: #FFF; } #tn-pop .tn-b > .fl-t .y { background: #FFC24A; } #tn-pop .tn-b > .fl-t .r { background: #FCE1E9; }
+        .tn-c { margin-bottom: 10px; padding: 13px 14px; border-radius: 20px; background: #FFF; } .tn-c .fl-f { margin-top: 0; } .tn-c p { margin: 0; font: 700 14px/21px sans-serif; color: #4A4F85; } .tn-c .fl-t:empty { display: none; } .tn-c .fl-t { margin-top: 11px; } .tn-c .fl-t button { min-height: 42px; font-size: 16px; } .tn-s { display: flex; align-items: center; gap: 8px; } .tn-s b { min-width: 0; font: 400 20px/27px Huninn, "PingFang TC", sans-serif; color: #171A4D; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .tn-s small { flex: 1; font: 700 14px sans-serif; color: #4A4F85; white-space: nowrap; }
+        .tn-n { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; } .tn-n span { min-width: 38px; padding: 5px 7px; box-sizing: border-box; border-radius: 11px; background: #EDF1FC; color: #4A4F85; text-align: center; font: 800 18px/24px RoundNum, sans-serif; } .tn-n .b { background: #C42552; color: #FFF; } .tn-n .ok { background: #1C7358; color: #FFF; } .tn-ok { margin: 4px 0 12px; padding: 19px 14px; border-radius: 20px; background: #FFF; text-align: center; font: 400 21px/27px Huninn, "PingFang TC", sans-serif; color: #4A4F85; } .tn-ok.ok { background: #DDF1E9; color: #155C46; } .tn-ok i { margin-right: 8px; }
+        .fl-ch.tn-ch { margin: 0; padding: 0 14px 8px; } .fl-ch.tn-ch button { flex: 1 0 auto; height: 44px; background: #FFF; } .tn-ch b { margin-left: 6px; font: 800 19px RoundNum, sans-serif; } .fl-i.pk { --c: #FFC24A; --t: #171A4D; } .fl-i.pk::before { box-shadow: 0 0 0 3px #F0A81C; } .fl-i.no { --c: #E3E7F3; --t: #6A709C; } .fl-i.no em { filter: grayscale(1); opacity: .3; }
         .fl-w { position: absolute; background: linear-gradient(#5F6892 0 var(--d), #3F476F var(--d)); box-shadow: 0 0 0 .5px #2C3358; } #fl-in.ed .fl-i, #fl-in.ed .fl-w { touch-action: none; cursor: grab; } #fl-in.ed .fl-w::after { content: ""; position: absolute; inset: -9px -12px; } #fl-in.ed .fl-w { min-width: 0; }
         #fl-in .fl-i.on { --c: #FFC24A; --t: #171A4D; } .fl-i.on::before { box-shadow: 0 0 0 3px #F0A81C; } .fl-w.on { z-index: 3000 !important; background: linear-gradient(#FFC24A 0 var(--d), #C98A12 var(--d)); } .lift { filter: drop-shadow(0 7px 5px rgba(20,30,100,.35)); }
         .fl-w i { position: absolute; z-index: 2; width: 24px; height: 24px; box-sizing: border-box; border: 3px solid #FFF; border-radius: 50%; background: #C42552; box-shadow: 0 2px 5px rgba(20,30,100,.45); top: calc(var(--d) / 2 - 12px); } .fl-w i::after { content: ""; position: absolute; inset: -10px; } .fl-w i:first-child { left: -9px; } .fl-w i:last-child { right: -9px; } .fl-w.v i { left: calc(50% - 12px); right: auto; } .fl-w.v i:first-child { top: -9px; } .fl-w.v i:last-child { top: calc(var(--d) - 15px); }
@@ -892,7 +900,7 @@ window.compressImage = (file, max = 800, q = 0.78) => new Promise((resolve, reje
     } catch (e) { reject(e); }
 });
 
-import { collection, addDoc, getDocs, query, orderBy, deleteDoc, doc, updateDoc, getDoc, setDoc, writeBatch, uploadImage, currentUser, logout, getMembers, setMember, saveLook, getFloor, setFloor, LINK, shareCard } from "/db.js";
+import { collection, addDoc, getDocs, query, orderBy, deleteDoc, doc, updateDoc, getDoc, setDoc, writeBatch, uploadImage, currentUser, logout, getMembers, setMember, saveLook, getFloor, setFloor, getTenants, setTenants, LINK, shareCard } from "/db.js";
 const db = null;   // 資料庫在伺服器端，這裡只是保留原本的函式寫法
 
 // 用手機當地日期（原本用 UTC，台灣早上 8 點前會記成前一天）
@@ -1333,20 +1341,21 @@ const FL_KIND = { n: { s: FL_W, up: 61 }, big: { s: 66, up: 72 }, coin: { s: 34,
 const flNo = x => x.id.slice(1), flItem = id => _fl.d.items.find(x => x.id === id), flNow = () => today().slice(0, 7);
 const flMon = (m, d) => { const [y, n] = m.split('-').map(Number), x = new Date(y, n - 1 + d, 1); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}`; };
 /** 某台某個月：ok 繳了、b 沒繳、own 不用繳、e 空台 */
-function flSt(x, m = _fl.mon) {
+function flSt(x, m = _fl.mon, d = _fl.d) {
     if (flCoin(x)) return { k: 'coin', n: '' };
-    const p = _fl.d.paid[m]?.[x.id];
+    const p = d.paid[m]?.[x.id];
     if (p && (p.n === x.name || m < flNow())) return { k: 'ok', n: p.n, p };
     if (!x.name || (x.since && m < x.since)) return { k: 'e', n: '' };
     return { k: x.rent ? 'b' : 'own', n: x.name };
 }
 const flPic = x => `<i class="fl-m ${x.big ? 'huge' : ''}"></i>`;
 window.flOpen = async () => {
-    srClose(); Object.assign(_fl, { store: storeId, d: null, mon: flNow(), id: null, form: null, ed: null, only: '' });
-    if (!document.getElementById('fl-pop')) document.body.insertAdjacentHTML('beforeend', '<div id="fl-pop"><div id="fl-top"></div><div id="fl-map"><div id="fl-sc"><div id="fl-in"></div></div><div id="fl-msg"></div></div><div id="fl-bar"></div><div id="fl-dim" onclick="flPick(null)"></div><div id="fl-sheet"></div></div>');
+    srClose(); Object.assign(_fl, { store: storeId, d: null, mon: flNow(), id: null, form: null, ed: null, only: '', tn: null, pick: null });
+    if (!document.getElementById('fl-pop')) document.body.insertAdjacentHTML('beforeend', '<div id="fl-pop"><div id="fl-top"></div><div id="fl-map"><div id="fl-sc"><div id="fl-in"></div></div><div id="fl-msg"></div></div><div id="fl-bar"></div><div id="fl-dim" onclick="flPick(null)"></div><div id="fl-sheet"></div><div id="tn-pop"></div></div>');
     document.getElementById('fl-pop').style.display = 'flex'; document.getElementById('st-flash').classList.add('up'); flRender(); await flLoad();
 };
 window.flClose = async () => {
+    if (_fl.pick) return tnPickEnd();
     if (_fl.ed && !await appConfirm('地圖還沒存，要離開嗎？')) return;
     _fl.ed = null; document.getElementById('fl-in').innerHTML = ''; document.getElementById('fl-pop').style.display = 'none'; document.getElementById('st-flash').classList.remove('up');
 };
@@ -1361,7 +1370,7 @@ async function flLoad() {
     catch (e) { document.getElementById('fl-msg').innerHTML = `<div class="fl-no">${escAttr(e.message)}<button type="button" onclick="flReload()">再試一次</button></div>`; }
 }
 window.flReload = () => flLoad();
-window.flShop = id => { Object.assign(_fl, { store: id, d: null, id: null, form: null, only: '' }); flRender(); flLoad(); };
+window.flShop = id => { if (_fl.pick) return tnShop(id); Object.assign(_fl, { store: id, d: null, id: null, form: null, only: '' }); flRender(); flLoad(); };
 window.flStep = d => { const m = flMon(_fl.mon, d); if (m > flMon(flNow(), 1)) return; _fl.mon = m; flRender(); };
 window.flOnly = k => { _fl.only = _fl.only === k ? '' : k; flRender(); };
 /** 場地大小：沒設過就照台子放到哪裡算 */
@@ -1395,7 +1404,7 @@ function flDraw(items, walls, sz, doors) {
     const k = f.k = Math.max(.7, Math.min(1.5, sc.clientWidth / W, sc.clientHeight / H));
     box.className = ed ? 'ed' : ''; box.style.cssText = `width:${sz.w}px;height:${H}px;transform:scale(${k});left:${Math.max(12 * k, (sc.clientWidth - sz.w * k) / 2)}px;top:${Math.max(0, (sc.clientHeight - H * k) / 2)}px`;
     box.innerHTML = `<div class="fl-g" style="top:${FL_T}px;height:${sz.h * FL_C}px;background-size:44px ${44 * FL_C}px"></div><div class="fl-e" style="width:${sz.w + 12}px;height:${H}px"></div>` + doors.map(o => `<div class="fl-d s${o.s} ${f.sel === o.id ? 'on' : ''}" data-id="${o.id}" ${ed ? 'role="button" tabindex="0"' : 'role="img"'} aria-label="門口" style="${flPos(o)}"><b>門口</b></div>`).join('') + walls.map(o => `<div class="fl-w ${o.v ? 'v' : ''} ${f.sel === o.id ? 'on' : ''}" data-id="${o.id}" ${ed ? 'role="button" tabindex="0" aria-label="牆"' : ''} style="${flPos(o)}">${f.sel === o.id ? '<i data-end="-1"></i><i data-end="1"></i>' : ''}</div>`).join('') + items.map(x => {
-        const coin = flCoin(x), s = ed ? { k: 'mv', n: x.name || '' } : flSt(x), n = coin ? '兌幣' : s.n || '空台', L = [...n].length;
+        const coin = flCoin(x), s = ed ? { k: 'mv', n: x.name || '' } : f.pick ? tnSt(x) : flSt(x), n = coin ? '兌幣' : s.n || '空台', L = [...n].length;
         return `<div class="fl-i r${x.r} ${s.k} ${flKind(x)} ${ed && f.sel === x.id ? 'on' : ''} ${f.only && !ed && s.k !== f.only ? 'off' : ''}" data-id="${x.id}" ${coin && !ed ? 'role="img"' : 'role="button" tabindex="0"'} aria-label="${flName(x)}${coin ? '' : `，${escAttr(n)}`}${{ b: '，沒繳', ok: '，繳了', own: '，不用繳' }[s.k] || ''}" style="${flPos(x)}"><em></em><span>${coin ? '' : `<q>${flNo(x)}</q>`}<b class="n${Math.min(5, L)}">${escAttr(n)}</b>${{ ok: '<u class="fa-solid fa-check"></u>', b: '<s>沒繳</s>' }[s.k] || ''}</span></div>`;
     }).join('');
 }
@@ -1407,12 +1416,13 @@ window.flRender = () => {
         : `<div class="fl-h">${stores.length > 1 ? `<select aria-label="分店" onchange="flShop(this.value)">${stores.map(s => `<option value="${s.id}" ${s.id === f.store ? 'selected' : ''}>${escAttr(s.name || '未命名分店')}</option>`).join('')}</select>` : '<b>場地圖</b>'}
             <div class="fl-mo"><button type="button" aria-label="上個月" onclick="flStep(-1)"><i class="fa-solid fa-chevron-left"></i></button>${f.mon.startsWith(flNow().slice(0, 4)) ? '' : f.mon.slice(2, 4) + '/'}${+f.mon.slice(5)} 月<button type="button" aria-label="下個月" ${f.mon > flNow() ? 'disabled' : ''} onclick="flStep(1)"><i class="fa-solid fa-chevron-right"></i></button></div><button type="button" class="set-x" aria-label="關閉" onclick="flClose()"><i class="fa-solid fa-xmark"></i></button></div>
         ${items.length ? `<div class="fl-c ${cnt.own ? 'c4' : ''}">${[['b', '沒繳'], ['ok', '繳了'], ['e', '空台'], ...cnt.own ? [['own', '公司']] : []].map(([k, n]) => `<button type="button" class="${k} ${f.only && f.only !== k ? 'off' : ''}" aria-pressed="${f.only === k}" onclick="flOnly('${k}')">${n}<b>${cnt[k]}</b></button>`).join('')}</div>` : ''}`;
-    bar.innerHTML = ed ? `<div class="fl-t fl-n">${[['flAdd()', '台子'], ["flAdd('big')", '巨無霸'], ["flAdd('coin')", '兌幣機'], ['flWall()', '牆'], ['flDoor()', '門']].map(([k, n]) => `<button type="button" onclick="${k}"><i class="fa-solid fa-plus"></i>${n}</button>`).join('')}</div>
+    if (f.pick) { top.innerHTML = tnPickTop(); bar.innerHTML = tnPickBar(); }
+    else bar.innerHTML = ed ? `<div class="fl-t fl-n">${[['flAdd()', '台子'], ["flAdd('big')", '巨無霸'], ["flAdd('coin')", '兌幣機'], ['flWall()', '牆'], ['flDoor()', '門']].map(([k, n]) => `<button type="button" onclick="${k}"><i class="fa-solid fa-plus"></i>${n}</button>`).join('')}</div>
             <div class="fl-t fl-a">${[['L', '往左', 'arrow-left'], ['U', '往上', 'arrow-up'], ['D', '往下', 'arrow-down'], ['R', '往右', 'arrow-right']].map(([k, n, i]) => `<button type="button" data-mv="${k}" aria-label="${n}" ${sel ? '' : 'disabled'}><i class="fa-solid fa-${i}"></i></button>`).join('')}<button type="button" ${sel ? '' : 'disabled'} onclick="flTurn()">轉向</button><button type="button" class="r" ${sel ? '' : 'disabled'} onclick="flDrop()">拿掉</button></div>
             <div class="fl-z">${sel?.door ? `<div><button type="button" data-mv="N" aria-label="門寬減少"><i class="fa-solid fa-minus"></i></button><b data-wt="d">${flDoorTxt(sel)}</b><button type="button" data-mv="K" aria-label="門寬增加"><i class="fa-solid fa-plus"></i></button></div>` : sel?.len ? [['l', '長', 'S', 'G'], ['t', '厚', 'N', 'K']].map(([k, n, a, b]) => `<div><button type="button" data-mv="${a}" aria-label="牆${n}減少"><i class="fa-solid fa-minus"></i></button><b data-wt="${k}">${flWallTxt(sel)[k]}</b><button type="button" data-mv="${b}" aria-label="牆${n}增加"><i class="fa-solid fa-plus"></i></button></div>`).join('') : sel && !flCoin(sel) ? [[false, '一般大小'], [true, '巨無霸']].map(([k, n]) => `<div class="sz ${!!sel.big === k ? 'on' : ''}"><button type="button" aria-pressed="${!!sel.big === k}" onclick="flBig(${k})">${!!sel.big === k ? '<i class="fa-solid fa-check"></i>' : ''}${n}</button></div>`).join('') : [['w', '寬'], ['h', '長']].map(([k, n]) => `<div><button type="button" aria-label="${n}減少" onclick="flGrow('${k}', -22)"><i class="fa-solid fa-minus"></i></button><b>場地${n} ${sz[k] / 44} 台</b><button type="button" aria-label="${n}增加" onclick="flGrow('${k}', 22)"><i class="fa-solid fa-plus"></i></button></div>`).join('')}</div>
             <div class="fl-t"><button type="button" class="w" onclick="flEdit(false)">取消</button><button type="button" class="y" ${f.busy ? 'disabled' : ''} onclick="flSave()">${f.busy ? '儲存中…' : '存好地圖'}</button></div>`
-        : items.length ? '<div class="fl-t"><button type="button" class="w" onclick="flEdit(true)"><i class="fa-solid fa-up-down-left-right"></i>調整地圖、機台、牆、門口</button></div>' : '';
-    box.innerHTML = !f.d ? '<div class="fl-no">打開中…</div>' : !items.length && !ed ? `<div class="fl-no card"><b>這間店還沒有場地圖</b><button type="button" class="y" onclick="flStart(true)">用我畫的那張（27 台）</button><button type="button" onclick="flStart(false)">從空的開始排</button></div>` : '';
+        : items.length ? '<div class="fl-t"><button type="button" class="y" onclick="tnOpen()"><i class="fa-solid fa-address-book"></i>台主名單</button><button type="button" class="w" onclick="flEdit(true)"><i class="fa-solid fa-up-down-left-right"></i>調整地圖</button></div>' : '<div class="fl-t"><button type="button" class="y" onclick="tnOpen()"><i class="fa-solid fa-address-book"></i>台主名單</button></div>';
+    box.innerHTML = !f.d ? '<div class="fl-no">打開中…</div>' : !items.length && f.pick ? '<div class="fl-no card"><b>這間店還沒有場地圖</b></div>' : !items.length && !ed ? `<div class="fl-no card"><b>這間店還沒有場地圖</b><button type="button" class="y" onclick="flStart(true)">用我畫的那張（27 台）</button><button type="button" onclick="flStart(false)">從空的開始排</button></div>` : '';
     if (items.length || ed) flDraw(items, ed ? f.ew : (f.d.walls || []).map((o, i) => ({ ...o, id: `W${i + 1}` })), sz, ed ? f.dr : flDoors(f.d, sz)); else document.getElementById('fl-in').innerHTML = '';
     flSheet();
 };
@@ -1429,7 +1439,7 @@ function flSheet() {
         ${x.name && x.rent ? `<div class="fl-hs">${hist}</div>` : ''}
         ${s.k === 'b' ? `<button type="button" class="fl-go" ${busy} onclick="flPay(true)">${f.busy ? '儲存中…' : '他繳錢了'}</button>` : ''}
         <div class="fl-t">${s.k === 'b' && owe.length > 1 ? `<button type="button" ${busy} onclick="flPay(true, true)">${owe.length} 台一起繳 ${qeFmt(owe.reduce((t, y) => t + y.rent, 0))}</button>` : ''}${s.k === 'ok' && s.p.n === x.name ? `<button type="button" ${busy} onclick="flPay(false)">按錯了，改回沒繳</button>` : ''}<button type="button" class="${x.name ? '' : 'y'}" ${busy} onclick="flEditMan()">${x.rent ? '改租客、租金' : '有人租'}</button></div>
-        <div class="fl-t">${x.name === FL_MINE ? '' : `<button type="button" ${busy} onclick="flAs(true)">公司台，不用繳</button>`}${x.name ? `<button type="button" ${busy} onclick="flAs(false)">變空台</button>` : ''}</div>`;
+        <div class="fl-t">${x.name === FL_MINE ? '' : `<button type="button" ${busy} onclick="flAs(true)">公司台，不用繳</button>`}${x.name ? `<button type="button" ${busy} onclick="flAs(false)">變空台</button>` : ''}</div>${x.rent && stores.length > 1 ? `<div class="fl-t"><button type="button" ${busy} onclick="tnOpen(true)"><i class="fa-solid fa-address-book"></i>他每一場的台、一起繳</button></div>` : ''}`;
 }
 async function flPut(what, data, done) {
     if (_fl.busy) return false;
@@ -1466,6 +1476,102 @@ window.flAs = async own => {
     if (x.rent && !await appConfirm(`${flNo(x)} 號台變成${to}？<br>${escAttr(x.name)} 以前繳錢的紀錄會留著。`)) return;
     if (await flPut('rent', { ids: [x.id], name: own ? FL_MINE : '', rent: 0 }, () => { _fl.id = null; _fl.form = null; })) toast(`✓ ${flNo(x)} 號台：${to}`);
 };
+/* ── 台主名單：把每一間店的場地圖合起來看，同一個名字就是同一個人 ── */
+const tnMine = n => n && n !== FL_MINE && n !== '我的台', tnShops = () => stores.filter(s => _fl.tn.floors[s.id]?.items?.length);
+/** 某個人某個月：每一間店有哪些台、欠多少、收了多少 */
+function tnOf(name, m = _fl.mon) {
+    const shops = tnShops().map(s => {
+        const d = _fl.tn.floors[s.id], xs = d.items.filter(x => x.name === name).sort((a, b) => flNo(a) - flNo(b)).map(x => { const q = flSt(x, m, d); return { x, k: q.k === 'ok' && q.p.n !== name ? 'e' : q.k, a: q.p?.a || 0 }; });
+        const owe = xs.filter(q => q.k === 'b'), ok = xs.filter(q => q.k === 'ok'); return { s, xs, owe, ok, due: owe.reduce((t, q) => t + q.x.rent, 0), got: ok.reduce((t, q) => t + q.a, 0) };
+    }).filter(q => q.xs.length), sum = k => shops.reduce((t, q) => t + q[k], 0), cnt = k => shops.reduce((t, q) => t + q[k].length, 0);
+    return { name, shops, n: cnt('xs'), owe: cnt('owe'), ok: cnt('ok'), due: sum('due'), got: sum('got') };
+}
+function tnAll() {
+    const m = new Map(_fl.tn.men.map(x => [x.name, x.rent])); tnShops().forEach(s => _fl.tn.floors[s.id].items.forEach(x => { if (tnMine(x.name) && !m.has(x.name)) m.set(x.name, x.rent); }));
+    return [...m].map(([name, rent]) => ({ rent, ...tnOf(name) })).sort((a, b) => !!b.owe - !!a.owe || !!b.n - !!a.n || a.name.localeCompare(b.name, 'zh-TW'));
+}
+const tnSet = d => { Object.values(d.floors).forEach(flConv); _fl.tn = { ..._fl.tn, men: d.men, floors: d.floors }; if (_fl.store in d.floors) _fl.d = d.floors[_fl.store] || { items: [], paid: {}, next: 1 }; };
+window.tnOpen = async one => {
+    const f = _fl; if (f.busy) return; const who = one ? flItem(f.id).name : null; f.id = null; f.form = null; f.tn = { men: null, floors: {}, who, form: null, err: '' }; flSheet(); tnRender(); await tnLoad();
+};
+window.tnLoad = async () => { const tn = _fl.tn; tn.err = ''; tnRender(); try { const d = await getTenants(); if (_fl.tn !== tn) return; tnSet(d); flRender(); } catch (e) { if (_fl.tn !== tn) return; tn.err = e.message; } tnRender(); };
+window.tnClose = () => { if (_fl.busy) return; _fl.tn = null; tnRender(); flRender(); };
+window.tnWho = n => { if (_fl.busy) return; Object.assign(_fl.tn, { who: n, form: null }); tnRender(); document.getElementById('tn-pop').scrollTop = 0; };
+window.tnRow = i => tnWho(_fl.tn.rows[i]);
+window.tnStep = d => { flStep(d); tnRender(); };
+const tnPill = q => !q.n ? '<u>還沒選台</u>' : q.owe ? `<u class="b">沒繳 ${qeFmt(q.due)}</u>` : q.ok ? '<u class="ok">繳了</u>' : '<u>不用繳</u>';
+function tnRender() {
+    const f = _fl, tn = f.tn, el = document.getElementById('tn-pop'); if (!el) return; el.style.display = tn && !f.pick ? 'flex' : 'none'; if (!tn || f.pick) return;
+    const busy = f.busy ? 'disabled' : '', head = (t, back, x = '') => `<div class="fl-h">${back ? `<button type="button" class="set-x" aria-label="回上一頁" onclick="${back}"><i class="fa-solid fa-chevron-left"></i></button>` : ''}<b>${t}</b>${x}<button type="button" class="set-x" aria-label="關閉" onclick="tnClose()"><i class="fa-solid fa-xmark"></i></button></div>`;
+    const mon = `<div class="fl-mo"><button type="button" aria-label="上個月" onclick="tnStep(-1)"><i class="fa-solid fa-chevron-left"></i></button>${f.mon.startsWith(flNow().slice(0, 4)) ? '' : f.mon.slice(2, 4) + '/'}${+f.mon.slice(5)} 月<button type="button" aria-label="下個月" ${f.mon > flNow() ? 'disabled' : ''} onclick="tnStep(1)"><i class="fa-solid fa-chevron-right"></i></button></div>`;
+    if (!tn.men) { el.innerHTML = head('台主名單') + `<div class="tn-b"><div class="fl-no card">${tn.err ? `${escAttr(tn.err)}<button type="button" onclick="tnLoad()">再試一次</button>` : '打開中…'}</div></div>`; return; }
+    if (tn.form) {
+        const o = tn.form.old; el.innerHTML = head(o ? '改名字、租金' : '新增台主', 'tnForm(null)') + `<div class="tn-b"><div class="tn-c"><div class="fl-f"><label>台主<input id="tn-n" maxlength="20" autocomplete="off" placeholder="名字" value="${escAttr(tn.form.n)}" oninput="_fl.tn.form.n = this.value"></label><label>一台一個月租金<input id="tn-a" inputmode="numeric" maxlength="7" autocomplete="off" placeholder="3000" value="${escAttr(tn.form.a)}" oninput="this.value = this.value.replace(/\\D/g, ''); _fl.tn.form.a = this.value"></label></div>
+            <button type="button" class="fl-go y" ${busy} onclick="tnSave()">${f.busy ? '儲存中…' : o ? '存好' : '下一步，選他租哪幾台'}</button>${o ? '<p>每一場的名字會一起改，繳過的紀錄也會跟著。租金有改的話，他全部的台都變成這個租金。</p>' : ''}</div></div>`; return;
+    }
+    if (tn.who) {
+        const q = tnOf(tn.who), mm = +f.mon.slice(5) + ' 月', many = q.shops.filter(p => p.owe.length).length, all = many > 1 ? `${many} 場一起繳` : `${q.owe} 台一起繳`;
+        el.innerHTML = head(escAttr(tn.who), 'tnWho(null)', mon) + `<div class="tn-b">
+            ${q.owe ? `<button type="button" class="fl-go" ${busy} onclick="tnPay(true)">${f.busy ? '儲存中…' : `${q.owe > 1 ? all : '他繳錢了'} ${qeFmt(q.due)}`}</button>` : `<div class="tn-ok ${q.ok ? 'ok' : ''}">${!q.n ? '還沒選他租哪幾台' : q.ok ? `<i class="fa-solid fa-check"></i>${mm}都繳了 ${qeFmt(q.got)}` : `${mm}不用繳`}</div>`}
+            ${q.shops.map((p, i) => `<div class="tn-c"><div class="tn-s"><b>${escAttr(p.s.name || '未命名分店')}</b><small>${p.xs.length} 台</small>${p.owe.length ? `<u class="b">沒繳 ${qeFmt(p.due)}</u>` : p.ok.length ? `<u class="ok">繳了 ${qeFmt(p.got)}</u>` : '<u>不用繳</u>'}</div><div class="tn-n">${p.xs.map(z => `<span class="${z.k}">${flNo(z.x)}</span>`).join('')}</div>
+                <div class="fl-t">${p.owe.length && (q.shops.length > 1) ? `<button type="button" ${busy} onclick="tnPay(true, ${i})">只繳這場</button>` : ''}${p.ok.length ? `<button type="button" ${busy} onclick="tnPay(false, ${i})">按錯了，改回沒繳</button>` : ''}</div></div>`).join('')}
+            <div class="fl-t"><button type="button" class="${q.n ? '' : 'y'}" ${busy} onclick="tnPick()"><i class="fa-solid fa-hand-pointer"></i>選他租哪幾台</button></div>
+            <div class="fl-t"><button type="button" ${busy} onclick="tnForm(true)">改名字、租金</button><button type="button" class="r" ${busy} onclick="tnDrop()">刪除</button></div></div>`; return;
+    }
+    const all = tnAll(), due = all.reduce((t, q) => t + q.due, 0), got = all.reduce((t, q) => t + q.got, 0); tn.rows = all.map(q => q.name);
+    el.innerHTML = head('台主名單', '', mon) + `<div class="tn-t"><div class="b">還沒收<b>${qeFmt(due)}</b></div><div class="ok">收了<b>${qeFmt(got)}</b></div></div><div class="tn-b">${all.length ? all.map((q, i) => `<button type="button" class="tn-r" onclick="tnRow(${i})"><span><b>${escAttr(q.name)}</b><small>${q.shops.map(p => `${escAttr(tnShort(p.s.name))} ${p.xs.length} 台`).join('・') || `一台 ${qeFmt(q.rent)}`}</small></span>${tnPill(q)}<i class="fa-solid fa-chevron-right"></i></button>`).join('') : '<div class="tn-ok">還沒有台主，按下面新增</div>'}</div>
+        <div class="tn-f"><button type="button" class="fl-go y" onclick="tnForm(false)"><i class="fa-solid fa-plus"></i> 新增台主</button></div>`;
+}
+/** 名單那一行放得下的店名：四間都是「板橋…店」就只留中間 */
+function tnShort(n) {
+    const a = stores.map(s => s.name || ''); if (a.length < 2 || !n) return n || '未命名分店'; let i = 0; while (a.every(x => x[i] && x[i] === a[0][i])) i++;
+    const s = n.slice(i).replace(/店$/, ''); return s || n;
+}
+async function tnPut(what, data, done) {
+    const f = _fl, tn = f.tn; if (f.busy) return false; f.busy = true; tnRender();
+    try { const d = await setTenants(what, data); f.busy = false; if (f.tn === tn) { tnSet(d); done?.(); } flRender(); tnRender(); return true; }
+    catch (e) { f.busy = false; flRender(); tnRender(); appAlert(`沒有存成功：${escAttr(e.message)}`); return false; }
+}
+/** 一次繳每一場；i 有給就只算那一場。送出去的是畫面上看到的那幾台，中間有人改過就整筆不記 */
+window.tnPay = async (paid, i) => {
+    const f = _fl, name = f.tn.who, q = tnOf(name), mm = +f.mon.slice(5) + ' 月', ps = (i === undefined ? q.shops : [q.shops[i]]).map(p => [p.s, paid ? p.owe : p.ok, paid ? p.due : p.got]).filter(p => p[1].length); if (f.busy || !ps.length) return;
+    const n = ps.reduce((t, p) => t + p[1].length, 0), sum = ps.reduce((t, p) => t + p[2], 0);
+    if (n > 1 && !await appConfirm(paid ? `${escAttr(name)} ${mm}繳 ${qeFmt(sum)}？<br>${ps.map(p => `${escAttr(p[0].name)} ${p[1].length} 台`).join('<br>')}` : `${escAttr(name)} ${escAttr(ps[0][0].name)} ${n} 台改回沒繳？`)) return;
+    if (await tnPut('paid', { name, month: f.mon, paid, at: Object.fromEntries(ps.map(p => [p[0].id, p[1].map(z => z.x.id)])) })) toast(paid ? `✓ ${name} ${mm}繳了 ${qeFmt(sum)}` : '✓ 改回沒繳');
+};
+const tnRent = n => _fl.tn.men.find(x => x.name === n)?.rent ?? tnShops().flatMap(s => _fl.tn.floors[s.id].items).find(x => x.name === n)?.rent ?? 0;
+window.tnForm = v => { if (_fl.busy) return; const tn = _fl.tn; tn.form = v === null ? null : v ? { old: tn.who, n: tn.who, a: String(tnRent(tn.who)) } : { old: null, n: '', a: '' }; tnRender(); };
+window.tnSave = async () => {
+    const tn = _fl.tn, { old, n, a } = tn.form, to = n.trim(); if (!to) return appAlert('請寫台主的名字'); if (a === '') return appAlert('請寫一台一個月的租金');
+    if (!old) { if (await tnPut('add', { name: to, rent: Number(a) }, () => { tn.form = null; _fl.tn.form = null; _fl.tn.who = _fl.tn.men.at(-1).name; })) tnPick(); return; }
+    if (to !== old && tnAll().some(q => q.name === to) && !await appConfirm(`名單裡已經有 ${escAttr(to)}，要把 ${escAttr(old)} 的台併到他那邊嗎？<br>合起來以後分不開。`)) return;
+    if (await tnPut('edit', { name: old, to, ...(Number(a) !== tnRent(old) && { rent: Number(a) }) }, () => { _fl.tn.form = null; _fl.tn.who = tnAll().find(q => q.name === to)?.name ?? null; })) toast('✓ 改好了');
+};
+window.tnDrop = async () => {
+    const name = _fl.tn.who, q = tnOf(name); if (!await appConfirm(`從名單刪除 ${escAttr(name)}？${q.n ? `<br>他租的 ${q.n} 台會變成空台。` : ''}<br>以前繳錢的紀錄會留著。`)) return;
+    if (await tnPut('drop', { name }, () => { _fl.tn.who = null; })) toast(`✓ ${name} 刪掉了`);
+};
+/* 選台：直接在地圖上點，換店不會不見，最後一起存 */
+window.tnPick = () => {
+    const f = _fl, name = f.tn.who, on = {}; stores.forEach(s => { on[s.id] = new Set((f.tn.floors[s.id]?.items || []).filter(x => x.name === name).map(x => x.id)); });
+    f.pick = { name, rent: tnRent(name), on, was: structuredClone(on), home: f.store }; f.only = ''; if (!f.d?.items.length && tnShops().length) return tnShop(tnShops()[0].id); tnRender(); flRender();
+};
+const tnShop = id => { const f = _fl; f.store = id; f.d = f.tn.floors[id] || { items: [], paid: {}, next: 1 }; tnRender(); flRender(); };
+const tnSt = x => { const f = _fl; return f.pick.on[f.store].has(x.id) ? { k: 'pk', n: f.pick.name } : !x.name || x.name === f.pick.name ? { k: 'e', n: '' } : { k: 'no', n: x.name }; };
+window.tnTap = id => {
+    const f = _fl, x = flItem(id), s = f.pick.on[f.store]; if (f.busy) return;
+    if (s.has(id)) s.delete(id); else if (tnMine(x.name) && x.name !== f.pick.name) return appAlert(`${flNo(x)} 號台現在是 ${escAttr(x.name)} 在租，要先把那台變空台`); else s.add(id);
+    flRender();
+};
+const tnCount = () => { const xs = Object.values(_fl.pick.on).filter(s => s.size); return [xs.length, xs.reduce((t, s) => t + s.size, 0)]; };
+const tnPickTop = () => { const f = _fl; return `<div class="fl-h"><b>${escAttr(f.pick.name)} 租哪幾台？</b></div>${stores.length > 1 ? `<div class="fl-ch tn-ch">${stores.map(s => `<button type="button" class="${s.id === f.store ? 'me' : ''}" onclick="flShop('${s.id}')">${escAttr(tnShort(s.name))}${f.pick.on[s.id].size ? `<b>${f.pick.on[s.id].size}</b>` : ''}</button>`).join('')}</div>` : ''}`; };
+const tnPickBar = () => { const [a, n] = tnCount(); return `<div class="fl-t"><button type="button" onclick="tnPickEnd()">取消</button><button type="button" class="y" style="flex:2" ${_fl.busy ? 'disabled' : ''} onclick="tnPickSave()">${_fl.busy ? '儲存中…' : n ? `存好（${a > 1 ? `${a} 場 ` : ''}${n} 台）` : '存好'}</button></div>`; };
+const tnDiff = () => { const p = _fl.pick, d = (a, b) => Object.fromEntries(Object.keys(a).map(s => [s, [...a[s]].filter(i => !b[s].has(i))]).filter(q => q[1].length)); return { on: d(p.on, p.was), off: d(p.was, p.on) }; };
+window.tnPickEnd = async ok => {
+    const f = _fl, { on, off } = tnDiff(); if (f.busy || (!ok && (Object.keys(on).length || Object.keys(off).length) && !await appConfirm('剛剛選的不要存嗎？'))) return;
+    const home = f.pick.home; f.pick = null; tnShop(home);
+};
+window.tnPickSave = async () => { const f = _fl, p = f.pick, { on, off } = tnDiff(); if (!Object.keys(on).length && !Object.keys(off).length) return tnPickEnd(true); if (await tnPut('assign', { name: p.name, rent: p.rent, on, off })) { tnPickEnd(true); toast(`✓ ${p.name} 的台存好了`); } };
 /* ── 調整地圖：搬位置、加、轉向、拿掉，按「存好地圖」才會存 ── */
 const flBegin = (ed, walls, sz, nx, d = {}) => Object.assign(_fl, { dr: flDoors(d, sz), ed: structuredClone(ed), ew: walls.map((o, i) => ({ ...o, id: `W${i + 1}` })), sz, nx, nw: walls.length + 1, sel: null, id: null, only: '' });
 const flLay = () => ({ items: _fl.ed.map(({ id, x, y, r, big }) => ({ id, x, y, r, big: !!big })), walls: _fl.ew.map(o => ({ x: o.x, y: o.y, len: o.len, v: o.v, t: flThick(o) })), doors: _fl.dr.map(({ s, p, len }) => ({ s, p, len })), ..._fl.sz });
@@ -1573,8 +1679,8 @@ window.flSave = async () => { if (await flPut('layout', flLay(), () => { _fl.ed 
     ['pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, stop)); addEventListener('blur', stop);
     document.addEventListener('click', e => { const b = e.detail === 0 && e.target.closest?.('[data-mv]'); if (b) { nudge(b.dataset.mv); } });
     document.addEventListener('click', e => { if (_fl.ed && _fl.sel && !at(e) && e.target.closest?.('#fl-map')) { _fl.sel = null; flRender(); } });
-    document.addEventListener('click', e => { const el = _fl.ed || !_fl.d ? null : at(e); if (el?.matches('.fl-i:not(.coin)')) flPick(el.dataset.id); });
-    document.addEventListener('keydown', e => { const el = (e.key === 'Enter' || e.key === ' ') && at(e); if (!el) return; e.preventDefault(); if (_fl.ed) { _fl.sel = el.dataset.id; flRender(); } else if (el.matches('.fl-i:not(.coin)')) flPick(el.dataset.id); });
+    document.addEventListener('click', e => { const el = _fl.ed || !_fl.d ? null : at(e); if (el?.matches('.fl-i:not(.coin)')) (_fl.pick ? tnTap : flPick)(el.dataset.id); });
+    document.addEventListener('keydown', e => { const el = (e.key === 'Enter' || e.key === ' ') && at(e); if (!el) return; e.preventDefault(); if (_fl.ed) { _fl.sel = el.dataset.id; flRender(); } else if (el.matches('.fl-i:not(.coin)')) (_fl.pick ? tnTap : flPick)(el.dataset.id); });
 }
 addEventListener('resize', () => { const p = document.getElementById('fl-pop'); if (p?.style.display === 'flex' && !_fl.form) flRender(); });
 // ★ 人員：開發者審核、指定身分和分店；其他人打開只看得到自己的帳號

@@ -14,6 +14,7 @@ const NEW_META = { pack: 1, count: 0, images: {} };
       settings/machines              機台設定、分店
       settings/meta                  目前包號、總筆數、每張照片被幾筆紀錄使用
       floors/{分店}                  場地圖：每台的位置、方向、租客、每個月繳了沒
+      settings/tenants               台主名單：名字、一台的月租
       images/{id}、photos/{id}       縮圖、大圖
     clawMembers/{LINE 使用者 ID}     審核狀態：身分、可以看哪幾間、能不能記帳、帳本是誰的
 
@@ -175,6 +176,27 @@ export function createStore(db) {
         const json = JSON.stringify(d);
         if (Buffer.byteLength(json) > LIMIT.packMax) throw new HttpError(409, '資料太大，存不進去');
         return { writes: [db.set(path, { json })], result: d };
+      });
+    },
+
+    /* ── 台主名單：同一個人在每一間店的台一起處理，全部成功或全部不寫 ── */
+    async tenants(uid, stores) {
+      const [men, ...docs] = await Promise.all([`settings/tenants`, ...stores.map(s => `floors/${s}`)].map(p => db.get(`${user(uid)}/${p}`)));
+      return { men: parse(men, []), floors: Object.fromEntries(stores.map((s, i) => [s, parse(docs[i], null)])) };
+    },
+    editTenants(uid, stores, make) {
+      const paths = [`settings/tenants`, ...stores.map(s => `floors/${s}`)].map(p => `${user(uid)}/${p}`);
+      return db.transaction(async read => {
+        const old = (await read(paths)).map(d => d?.json ?? null), [men, ...docs] = old.map((j, i) => j ? JSON.parse(j) : i ? null : []);
+        const all = { men, floors: Object.fromEntries(stores.map((s, i) => [s, docs[i]])) };
+        make(all);
+        const writes = [];
+        [all.men, ...stores.map(s => all.floors[s])].forEach((d, i) => {
+          const json = d && JSON.stringify(d); if (!json || json === old[i]) return;
+          if (Buffer.byteLength(json) > LIMIT.packMax) throw new HttpError(409, '資料太大，存不進去');
+          writes.push(db.set(paths[i], { json }));
+        });
+        return { writes, result: all };
       });
     },
 

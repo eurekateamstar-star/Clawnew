@@ -260,6 +260,10 @@ test('場地圖：搬位置、租客、繳錢分開存，店長看不到', async
   assert.deepEqual([d.walls, d.w, d.h], [[wall], 440, 220]);
   d = (await put('layout', { items: [at('F1')] })).data; assert.deepEqual([d.walls.length, d.w], [1, 440]);
   for (const x of [{ walls: [{ ...wall, v: 2 }] }, { walls: [{ ...wall, len: 0 }] }, { walls: [{ ...wall, t: 4 }] }, { walls: {} }, { w: 10, h: 220 }, { w: 440 }]) assert.equal((await put('layout', { items: [at('F1')], ...x })).status, 400);
+  // 門口：沒帶就維持，空的就是拿掉
+  d = (await put('layout', { items: [at('F1')], doors: [{ s: 0, p: 100, len: 88, z: 1 }] })).data; assert.deepEqual(d.doors, [{ s: 0, p: 100, len: 88 }]);
+  assert.equal((await put('layout', { items: [at('F1')] })).data.doors.length, 1); assert.equal((await put('layout', { items: [at('F1')], doors: [{ s: 4, p: 1, len: 88 }] })).status, 400);
+  d = (await put('layout', { items: [at('F1')], doors: [] })).data; assert.deepEqual(d.doors, []);
   // 兌幣機和巨無霸：兌幣機不能租、不佔編號；沒帶大小就維持原本的
   const n0 = d.next; d = (await put('layout', { items: [{ ...at('F1'), big: true }, at('C1', 90)] })).data;
   assert.deepEqual([d.items[0].big, d.items[1], d.next], [true, at('C1', 90), n0]);

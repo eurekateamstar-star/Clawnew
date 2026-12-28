@@ -1295,10 +1295,22 @@ window.tbRender = () => {
 };
 // ★ 場地圖：每台放哪裡、誰租的、這個月繳了沒。3D 畫面在 floor3d/main.js。360 × 600 的格子，x、y 是台子正中間，r 是正面朝哪（0 下、1 右、2 上、3 左）
 window._fl = { store: '', d: null, mon: '', id: null, form: null, ed: null, sel: null, only: '', busy: false };
-const FL_W = 54, FL_MINE = '我的台';
+const FL_W = 44, FL_R = FL_W / 2, FL_MINE = '我的台';
 // 台主手繪的第一張圖，27 台；同一排緊緊並排
-const FL_FIRST = [...[0, 1, 2, 3, 4].map(i => [32, 176 + 54 * i, 1]), ...[36, 90, 212, 266, 320].flatMap(y => [[118, y, 3], [172, y, 1]]),
+const FL_OLD = [...[0, 1, 2, 3, 4].map(i => [32, 176 + 54 * i, 1]), ...[36, 90, 212, 266, 320].flatMap(y => [[118, y, 3], [172, y, 1]]),
     ...[36, 90, 144, 266].map(y => [250, y, 3]), ...[130, 184, 238, 292].map(y => [328, y, 3]), ...[0, 1, 2, 3].map(i => [124 + 54 * i, 452, 0])].map(([x, y, r], i) => ({ id: `F${i + 1}`, x, y, r }));
+/** 台子以前是 54 格寬：黏在一起的一排當一組，從那一排的正中間往內縮，還是緊緊並排，走道變寬 */
+const flShrink = list => {
+    const near = (a, b) => { const x = Math.abs(a.x - b.x), y = Math.abs(a.y - b.y); return (x <= 57 && y <= 30) || (y <= 57 && x <= 30); }, left = new Set(list), out = new Map();
+    for (const s of list) {
+        if (!left.delete(s)) continue; const g = [s];
+        for (const a of g) for (const b of [...left]) if (near(a, b)) { left.delete(b); g.push(b); }
+        const mid = k => (Math.min(...g.map(x => x[k])) + Math.max(...g.map(x => x[k]))) / 2, cx = mid('x'), cy = mid('y');
+        g.forEach(x => out.set(x, { ...x, x: Math.round(cx + (x.x - cx) * FL_W / 54), y: Math.round(cy + (x.y - cy) * FL_W / 54) }));
+    }
+    return list.map(x => out.get(x));
+};
+const FL_FIRST = flShrink(FL_OLD);
 const flNo = x => x.id.slice(1), flItem = id => _fl.d.items.find(x => x.id === id), flNow = () => today().slice(0, 7);
 const flMon = (m, d) => { const [y, n] = m.split('-').map(Number), x = new Date(y, n - 1 + d, 1); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}`; };
 /** 某台某個月：ok 繳了、b 沒繳、own 不用繳、e 空台 */
@@ -1318,11 +1330,13 @@ window.flClose = async () => {
     if (_fl.ed && !await appConfirm('地圖還沒存，要離開嗎？')) return;
     _fl.ed = null; _fl.gl?.dispose(); _fl.gl = null; document.getElementById('fl-in').innerHTML = ''; document.getElementById('fl-pop').style.display = 'none'; document.getElementById('st-flash').classList.remove('up');
 };
+/** 台子換過大小，舊的位置換成現在的；每次從伺服器拿到資料都要換，租客和繳錢紀錄不變 */
+const flConv = d => { if (d && d.v === 4) d.items = flShrink(d.items); else if (d && d.v !== 5) d.items.forEach(x => Object.assign(x, FL_FIRST.find(y => y.id === x.id) || { x: flFit(x.x, FL_R, 360 - FL_R), y: flFit(x.y, FL_R, 600 - FL_R) })); return d; };
 async function flLoad() {
     const s = _fl.store;
     try { const d = await getFloor(s); if (s === _fl.store) { _fl.d = d || { items: [], paid: {}, next: 1 };
         // 前幾版的台子大小不一樣，換成現在並排的位置；租客和繳錢紀錄不變
-        if (d && d.v !== 4) d.items.forEach(x => Object.assign(x, FL_FIRST.find(y => y.id === x.id) || { x: flFit(x.x, 27, 333), y: flFit(x.y, 27, 573) }));
+        flConv(_fl.d);
         flRender(); } }
     catch (e) { document.getElementById('fl-msg').innerHTML = `<div class="fl-no">${escAttr(e.message)}<button type="button" onclick="flReload()">再試一次</button></div>`; }
 }
@@ -1330,7 +1344,7 @@ window.flReload = () => { flScene(); return flLoad(); };
 window.flShop = id => { Object.assign(_fl, { store: id, d: null, id: null, form: null, only: '' }); flRender(); flLoad(); };
 window.flStep = d => { const m = flMon(_fl.mon, d); if (m > flMon(flNow(), 1)) return; _fl.mon = m; flRender(); };
 window.flOnly = k => { _fl.only = _fl.only === k ? '' : k; flRender(); };
-const flH = list => flFit(Math.max(0, ...list.map(x => x.y)) + 27 + (_fl.ed ? 66 : 0), 400, 600);
+const flH = list => flFit(Math.max(0, ...list.map(x => x.y)) + 32 + (_fl.ed ? 66 : 0), 400, 600);
 /** 3D 畫面第一次用到才載入；關掉場地圖就收起來，不佔記憶體 */
 let flLib = null;
 async function flScene() {
@@ -1344,7 +1358,7 @@ async function flScene() {
 /** 搬的時候靠近別台會自動貼齊並排，或跟它對成一直線 */
 function flMove(id, px, py) {
     const it = _fl.ed.find(o => o.id === id), others = _fl.ed.filter(o => o !== it), h = _fl.h, snap = (v, k) => { const n = others.flatMap(o => [o[k], o[k] + FL_W, o[k] - FL_W]).sort((a, b) => Math.abs(a - v) - Math.abs(b - v))[0]; return n !== undefined && Math.abs(n - v) <= 8 ? n : v; };
-    it.x = flFit(snap(px, 'x'), 27, 333); it.y = flFit(snap(py, 'y'), 27, h - 27); return { x: it.x, y: it.y };
+    it.x = flFit(snap(px, 'x'), FL_R, 360 - FL_R); it.y = flFit(snap(py, 'y'), FL_R, h - FL_R); return { x: it.x, y: it.y };
 }
 window.flRender = () => {
     const f = _fl, ed = f.ed, items = ed || f.d?.items || [], cnt = { b: 0, ok: 0, e: 0, own: 0 };
@@ -1381,7 +1395,7 @@ async function flPut(what, data, done) {
     if (_fl.busy) return false;
     _fl.busy = true; flSheet(); if (_fl.ed) flRender();
     const s = _fl.store;
-    try { const d = await setFloor(s, what, data); _fl.busy = false; if (s === _fl.store) { _fl.d = d; done?.(); flRender(); } return true; }
+    try { const d = await setFloor(s, what, data); _fl.busy = false; if (s === _fl.store) { _fl.d = flConv(d); done?.(); flRender(); } return true; }
     catch (e) { _fl.busy = false; flRender(); appAlert(`沒有存成功：${escAttr(e.message)}`); return false; }
 }
 window.flPay = async (paid, all) => {

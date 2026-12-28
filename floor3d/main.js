@@ -4,7 +4,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
-const U = 80 / 54, TALL = .98, TOP = 190 * TALL, MAX = 150;          // 地圖 1 格＝U 公分；台子矮一點才不會擋到後排
+const U = 80 / 54, SIZE = 44 / 54, TOP = 191 * SIZE, MAX = 150;          // 地圖 1 格＝U 公分；SIZE 要跟 index.html 的 FL_W 一起改
 const FOV = 36, TILT = .58;
 const COLOR = { ok: '#1C7358', b: '#C42552', own: '#2F5FC4', e: '#FFFFFF', mv: '#20249A', on: '#FFC24A' };
 
@@ -13,13 +13,13 @@ export function createFloor(el, { pick, grab, move, drop }) {
     const scene = new T.Scene(), cam = new T.PerspectiveCamera(FOV, 1, 120, 6000), pm = new T.PMREMGenerator(gl); scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .6; pm.dispose();
     const sun = new T.DirectionalLight(0xffffff, 1.7); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0008; sun.shadow.normalBias = 1.4; scene.add(sun, sun.target);
     // 同材質合併成一個，全部台子一次畫完
-    const proto = machine(true); proto.scale.y = TALL; proto.updateMatrixWorld(true); const by = new Map(), parts = [];
+    const proto = machine(true); proto.scale.setScalar(SIZE); proto.updateMatrixWorld(true); const by = new Map(), parts = [];
     proto.traverse(o => { if (!o.isMesh) return; const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(); g.applyMatrix4(o.matrixWorld); by.set(o.material, [...(by.get(o.material) || []), g]); });
     for (const [m, gs] of by) { const p = new T.InstancedMesh(mergeGeometries(gs), m, MAX); p.castShadow = p.receiveShadow = !m.transparent; p.renderOrder = m.transparent ? 5 : 0; p.frustumCulled = false; p.count = 0; p.setColorAt(0, new T.Color()); parts.push(p); scene.add(p); }
     const base = new T.Mesh(new T.BoxGeometry(1, 1, 1), new T.MeshStandardMaterial({ color: 0x20249a, roughness: .7 })), floor = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshStandardMaterial({ color: 0xf7faff, roughness: .9 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(base, floor);
     const grid = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ transparent: true, opacity: .5, toneMapped: false })); { const c = document.createElement('canvas'); c.width = c.height = 64; const k = c.getContext('2d'); k.fillStyle = '#FFF'; k.fillRect(0, 0, 64, 64); k.fillStyle = '#C5D2F2'; k.fillRect(0, 0, 64, 2); k.fillRect(0, 0, 2, 64); const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; grid.material.map = t; } grid.rotation.x = -Math.PI / 2; grid.position.y = .4; scene.add(grid);
     // 頂蓋：名字、號碼、繳了沒
-    const tags = [], tagGeo = new T.PlaneGeometry(68, 62);
+    const tags = [], tagGeo = new T.PlaneGeometry(62, 58);
     const tag = i => tags[i] ||= (() => { const c = document.createElement('canvas'); c.width = c.height = 224; const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; const m = new T.Mesh(tagGeo, new T.MeshBasicMaterial({ map: t, toneMapped: false, transparent: true })); m.rotation.x = -Math.PI / 2; m.renderOrder = 6; scene.add(m); return { c, t, m, key: '' }; })();
     const paint = (g, d) => {
         const kind = d.on ? 'on' : d.k, key = [kind, d.no, d.n, d.off].join('|'); if (g.key === key) return; g.key = key;

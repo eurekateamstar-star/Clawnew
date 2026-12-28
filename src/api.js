@@ -128,7 +128,7 @@ const floorEdit = {
     // 新的機台編號一定要比用過的大，拿掉的號碼不重複用，才不會接到以前租客的紀錄
     if (items.some(x => !old.has(x.id) && Number(x.id.slice(1)) < d.next)) throw new HttpError(409, '有別人剛改過場地圖，請重新打開再改一次');
     d.items = items.map(({ id, x, y, r }) => ({ ...old.get(id), id, x, y, r }));
-    d.v = 4;      // 畫面換過台子大小，舊的位置由畫面換算
+    d.v = 5;      // 畫面換過台子大小，舊的位置由畫面換算
     d.next = Math.max(d.next, ...items.map(x => Number(x.id.slice(1)) + 1));
   },
   rent(d, { ids, name, rent }) {

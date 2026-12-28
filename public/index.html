@@ -310,10 +310,6 @@
         .mc-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
         .mc-name { font-size: 23px; font-weight: 900; color: #171A4D; min-width: 0; overflow-wrap: anywhere; }
         .mc-net { font-size: 30px; font-weight: 900; white-space: nowrap; }
-        .mc-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
-        .mc-grid > div { background: #FFF; border-radius: 14px; padding: 10px 4px; text-align: center; }
-        .mc-grid span { display: block; font-size: 15px; font-weight: 800; color: #4A4F85; }
-        .mc-grid b { font-size: 22px; font-weight: 900; color: #1C1917; overflow-wrap: anywhere; }
         .mc-foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; margin-top: 12px; font-size: 17px; font-weight: 800; color: #3A3F78; }
         .mc.total { background: #20249A; border-color: #20249A; cursor: default; }
         .mc.total .mc-name, .mc.total .mc-net { color: #FFF; }
@@ -361,6 +357,11 @@
         .hs-r { display: flex; margin-top: 8px; padding-top: 10px; border-top: 1px solid #E6EAF8; } .hs-r div { flex: 1; min-width: 0; cursor: pointer; }
         .hs-r span { display: block; font-size: 15px; line-height: 20px; font-weight: 700; color: #4A4F85; } .hs-r b { font: 800 19px/25px RoundNum, sans-serif; color: #171A4D; }
         .hs-c { display: flex; align-items: center; gap: 10px; padding: 10px 0 0 4px; font: 400 19px/24px Huninn, "PingFang TC", sans-serif; } .hs-c small { flex: 1; font-size: 14px; color: #14654C; }
+        .ct { margin: 0 -13px; } .ct-r { display: grid; grid-template-columns: 43px 1.05fr 1.05fr 1.12fr .84fr 1.05fr 1.05fr; column-gap: 2px; } .ct-r > div { min-width: 0; min-height: 48px; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; padding-right: 3px; background: #F5F7FE; border-bottom: 1px solid #FFF; }
+        .ct b { font: 800 13px/17px RoundNum, sans-serif; letter-spacing: -0.5px; color: #171A4D; white-space: nowrap; } .ct b.s { font-size: 12px; letter-spacing: -0.8px; } .ct small { font: 700 11px/14px sans-serif; letter-spacing: -0.3px; color: #4A4F85; white-space: nowrap; } .ct .up b { color: #0F5C44; } .ct .dn b { color: #A81E48; } .ct .av b { color: #6D28D9; }
+        .ct-r.ct-h > div { min-height: 44px; font: 400 15px Huninn, "PingFang TC", sans-serif; color: #20249A; white-space: nowrap; background: #DFE5FB; cursor: pointer; } .ct-r.ct-h > div:first-child { background: none; } .ct-r.ct-h > .on { background: #20249A; color: #FFF; letter-spacing: -1px; }
+        .ct-r > .ct-n { align-items: flex-start; padding: 0; background: none; cursor: pointer; } .ct-n i { font: 800 11px/16px RoundNum, sans-serif; min-width: 16px; text-align: center; border-radius: 8px; background: #DFE5FB; color: #20249A; } .ct-n i.no1 { background: #F59E0B; color: #171A4D; } .ct-n span { max-width: 43px; font: 400 14px/18px Huninn, "PingFang TC", sans-serif; color: #171A4D; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+        .ct-r.ct-t { margin-top: 5px; border-radius: 14px; background: #20249A; padding: 0 0 0 5px; grid-template-columns: 38px 1.05fr 1.05fr 1.12fr .84fr 1.05fr 1.05fr; } .ct-r.ct-t > div { background: none; border: 0; } .ct-t b, .ct-t small, .ct-t .ct-n span { color: #FFF; } .ct-k { margin: 9px 0 4px; font: 700 13px/19px sans-serif; color: #4A4F85; }
         .hs-g { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-content: space-evenly; gap: 18px 4px; padding: 14px 0; }
         .ht { min-width: 0; text-align: center; cursor: pointer; }
         .ht-p { position: relative; width: 70px; height: 70px; margin: 0 auto 8px; border-radius: 21px; box-shadow: 0 0 0 4px #FFF, 0 5px 12px rgba(32,60,130,0.25); } .ht-p.done { box-shadow: 0 0 0 5px #1F9D6B, 0 5px 12px rgba(32,60,130,0.25); }
@@ -623,7 +624,7 @@
             <!-- ★ 新增：首頁緊急待辦警報區 -->
             <button type="button" id="mb-bar" hidden onclick="mbOpen()"><span></span><i class="fa-solid fa-chevron-right"></i></button>
             <div id="home-grid"></div>
-            <div class="home-more">↓ 總計、每日紀錄</div>
+            <div class="home-more" role="button" onclick="document.getElementById('all-machine-comparison').scrollIntoView({ behavior: 'smooth' })">↓ 每台數據、每日紀錄</div>
             <div id="dashboard-alerts" style="padding: 0 14px;"></div>
             <div class="hero-card">
                 <!-- 月份切換器 -->
@@ -647,7 +648,7 @@
                 
                 <!-- 總覽模式比較面板 -->
                 <div id="all-machine-comparison" style="display:none; margin-top:15px; padding-top:15px; border-top:3px dashed #CBD4F3;">
-                    <div style="font-size:16px; font-weight:800; color:#4A4F85; margin-bottom:10px;">全部機台總計</div>
+                    <div style="font-size:16px; font-weight:800; color:#4A4F85; margin-bottom:10px;">每台數據</div>
                     <div id="comp-grid-container">
                         <!-- 由 JS 動態產生 -->
                     </div>
@@ -1641,7 +1642,7 @@ window.hiRender = () => {
 window.compSort = window.compSort || { key: 'net' };
 window.setCompSort = (key) => {
     const cs = window.compSort;
-    window.compSort = { key };
+    window.compSort = { key, asc: cs.key === key && !cs.asc };
     window.renderCompTable();
 };
 window.renderCompTable = () => {
@@ -1651,8 +1652,6 @@ window.renderCompTable = () => {
     const t = d.total;
     const fmt = v => (v < 0 ? '−$' : '$') + Math.abs(v).toLocaleString();
     const pn = v => v >= 0 ? '#1C7358' : '#B81F4E';
-    const cell = (label, val, color, click) => `<div ${click ? `onclick="event.stopPropagation(); ${click}"` : ''}><span>${label}</span><b${color ? ` style="color:${color};"` : ''}>${val}</b></div>`;
-
     const day = qeLocalDate();
     const now = dashboardMonth === 'ALL' || dashboardMonth === today().substring(0, 7);
     let prizes = 0;
@@ -1677,8 +1676,17 @@ window.renderCompTable = () => {
         </div>
         <div class="hs-c"><span>每台預估損益</span><small>✓ 今天巡過</small><button type="button" onclick="tbOpen()"><i class="fa-solid fa-table-list"></i>總表</button></div>
         <div class="hs-g">${tiles}</div>`;
-    let h = `<div class="mc-grid">${cell('收幣', fmt(t.inc), '', "showDetail('income')")}${cell('均出', '$' + t.avg, '', "showDetail('avg_history','ALL')")}${cell('大獎', fmt(t.cost), '#B81F4E', "showDetail('cost')")}</div>`;
-    h += `<div class="mc-foot"><span onclick="showDetail('income')">今日收幣 <b>${fmt(t.today)}</b></span><span onclick="exOpen()">店裡支出 <b>${fmt(t.oper + t.rent)}</b></span></div>`;
+    // 數據表：一台一列，點上面的欄位可以排序。預估和上面的照片同一套算法
+    const cs = window.compSort, num = v => (v < 0 ? '−' : '') + Math.abs(v).toLocaleString(), wait = r => !(r.curInc > 0) && r.cur < 0;
+    const list = d.rows.map(r => ({ ...r, est: now && r.curInc > 0 ? r.est : r.net, cur: wait(r) ? null : r.cur })), v = r => r[cs.key] ?? -Infinity;
+    list.sort((x, y) => cs.asc ? v(x) - v(y) : v(y) - v(x));
+    const td = (val, sub, cls, click) => `<div class="${cls || ''}" ${click ? `role="button" onclick="${click}"` : ''}><b${String(val).length > 6 ? ' class="s"' : ''}>${val}</b>${sub ? `<small>${sub}</small>` : ''}</div>`, ud = x => x >= 0 ? 'up' : 'dn';
+    const h = `<div class="ct"><div class="ct-r ct-h"><div></div>${[['net', '淨利'], ['est', '預估'], ['inc', '收幣'], ['avg', '每洞'], ['cost', '大獎'], ['cur', '本檔']].map(([k, n]) => `<div role="button" class="${k === cs.key ? 'on' : ''}" onclick="setCompSort('${k}')">${n}${k === cs.key ? (cs.asc ? '▲' : '▼') : ''}</div>`).join('')}</div>
+        ${list.map((r, i) => `<div class="ct-r"><div class="ct-n" role="button" onclick="showMachineCurrentStatus('${r.id}')"><i class="${i ? '' : 'no1'}">${i + 1}</i><span>${(machineList.find(x => x.id === r.id) || r).name}</span></div>
+            ${td(num(r.net), '', ud(r.net))}${td(num(r.est), '', ud(r.est))}${td(num(r.inc))}${td('$' + r.avg, r.avg ? (r.avg >= t.avg ? '▲平均' : '▼平均') : '', 'av', `showDetail('avg_history','${r.id}')`)}${td(num(r.cost), r.segs + ' 檔', 'dn')}${r.cur === null || r.cur === undefined ? td('–', r.curInc === 0 ? '還沒收' : '') : td(num(r.cur), '收 ' + num(r.curInc || 0), ud(r.cur))}</div>`).join('')}
+        <div class="ct-r ct-t"><div class="ct-n"><span>總計</span></div>${td(num(t.net))}${td(num(all))}${td(num(t.inc), '', '', "showDetail('income')")}${td('$' + t.avg, '', '', "showDetail('avg_history','ALL')")}${td(num(t.cost), t.segs + ' 檔', '', "showDetail('cost')")}${td(num(list.reduce((x, r) => x + (r.cur || 0), 0)))}</div></div>
+        <div class="ct-k">點欄位排序，點店名看現況，點每洞看歷史。<br>本檔是這檔目前的收幣減台上的獎。${spend ? '總計有扣店裡支出，所以會比每台加起來少。' : ''}</div>
+        <div class="mc-foot"><span onclick="showDetail('income')">今日收幣 <b>${fmt(t.today)}</b></span><span onclick="exOpen()">店裡支出 <b>${fmt(spend)}</b></span></div>`;
     box.innerHTML = h;
 };
 

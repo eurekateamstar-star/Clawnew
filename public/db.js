@@ -32,8 +32,8 @@ function showLogin(msg = '', retry = false) {
   el.style.cssText = 'position:fixed; inset:0; z-index:50000; background:#EDF1FC; display:flex; align-items:center; justify-content:center; padding:24px;';
   el.innerHTML = `
     <div style="width:100%; max-width:360px; text-align:center;">
-      <img src="icon.jpg" alt="" style="width:120px; height:120px; object-fit:cover; border-radius:35px; border:4px solid white; box-shadow:0 8px 0 #CBD4F3;">
-      <h1 style="font-size:28px; font-weight:900; color:#171A4D; margin:24px 0 6px;">小抓抓台主助手</h1>
+      <img src="icon.png" alt="" style="width:120px; height:120px; object-fit:cover; border-radius:35px; border:4px solid white; box-shadow:0 8px 0 #CBD4F3;">
+      <h1 style="font-size:28px; font-weight:900; color:#171A4D; margin:24px 0 6px;">在夾5分鐘記帳系統</h1>
       <p style="font-size:15px; font-weight:800; color:#20249A;">巡台記帳，收幣、洞數、均出一次算好</p>
       <p role="alert" style="margin-top:18px; padding:12px; border-radius:15px; background:#FEF2F2; color:#B91C1C; font-weight:900; font-size:14px;"></p>
       <a style="display:block; margin-top:22px; padding:17px; border-radius:20px; background:#06C755; box-shadow:0 5px 0 #048F3D; color:#04210F; font-size:18px; font-weight:900; text-decoration:none;"></a>
@@ -64,7 +64,7 @@ function showWait() {
       <p style="margin-top:14px; font-size:14px; font-weight:700; color:#4A4F85;"></p>
     </div>`;
   const [go, out] = el.querySelectorAll('button'), [msg, code] = el.querySelectorAll('p');
-  el.querySelector('img').src = me.picture || 'icon.jpg';
+  el.querySelector('img').src = me.picture || 'icon.png';
   el.querySelector('h1').textContent = no ? '沒有開放使用' : '等審核中';
   msg.textContent = no ? `${me.name}，你的帳號目前不能進來。有問題請直接找開發者。` : `${me.name}，已經幫你送出申請。開發者通過後，這裡會自動打開。`;
   code.textContent = `你的代號 ${me.code}`;
@@ -113,7 +113,30 @@ try {
   if (sessionStorage.getItem('claw_patrol')) { sessionStorage.removeItem('claw_patrol'); history.replaceState(null, '', '/?patrol=1'); }
 } catch {}
 export const currentUser = me;
-export const LINK = `https://liff.line.me/${LIFF_ID}`;
+export const LINK = `https://liff.line.me/${LIFF_ID}?v=2`;      // v=2：讓 LINE 重抓新的預覽圖
+/** 傳小圖卡給 LINE 朋友。回傳 null＝這裡不能用（不在 LINE 裡或後台沒開），false＝使用者取消 */
+export async function shareCard() {
+  if (!inLiff || !window.liff.isApiAvailable('shareTargetPicker')) return null;
+  const action = { type: 'uri', label: '加入帳本', uri: LINK };
+  const res = await window.liff.shareTargetPicker([{
+    type: 'flex', altText: '在夾5分鐘記帳系統：點一下加入帳本',
+    contents: {
+      type: 'bubble', size: 'kilo',
+      body: {
+        type: 'box', layout: 'horizontal', spacing: 'md', paddingAll: '12px', alignItems: 'center', action,
+        contents: [
+          { type: 'image', url: `${location.origin}/card.png`, size: '72px', aspectRatio: '1:1', aspectMode: 'cover', flex: 0 },
+          { type: 'box', layout: 'vertical', spacing: 'xs', contents: [
+            { type: 'text', text: '在夾5分鐘', weight: 'bold', size: 'lg', color: '#187A58' },
+            { type: 'text', text: '記帳系統', weight: 'bold', size: 'sm', color: '#20249A' },
+            { type: 'text', text: '點一下加入帳本 ›', size: 'xs', color: '#4A4F85' },
+          ] },
+        ],
+      },
+    },
+  }], { isMultiple: true });
+  return !!res;
+}
 export const getMembers = () => call('GET', '/members');
 export const setMember = (id, data) => call('PUT', `/members/${id}`, data);
 export async function logout() {

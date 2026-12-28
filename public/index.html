@@ -3,14 +3,21 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>小抓抓台主助手</title>
+    <title>在夾5分鐘記帳系統</title>
+    <meta name="description" content="娃娃機巡台記帳，收幣、洞數、賺多少一次看完">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="在夾5分鐘記帳系統">
+    <meta property="og:description" content="點一下，用 LINE 加入帳本">
+    <meta property="og:image" content="https://clawnew.eurekateamstar.workers.dev/share.png">
+    <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+    <link rel="icon" href="icon.png">
 <!-- 讓手機識別這是 Web App -->
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="小抓抓">
+<meta name="apple-mobile-web-app-title" content="在夾5分鐘">
 
 <!-- iPhone 的圖示 -->
-<link rel="apple-touch-icon" href="icon.jpg">
+<link rel="apple-touch-icon" href="icon.png">
 
 <!-- Android 的圖示與設定 -->
 <link rel="manifest" href="manifest.json">
@@ -834,7 +841,7 @@ window.compressImage = (file, max = 800, q = 0.78) => new Promise((resolve, reje
     } catch (e) { reject(e); }
 });
 
-import { collection, addDoc, getDocs, query, orderBy, deleteDoc, doc, updateDoc, getDoc, setDoc, writeBatch, uploadImage, currentUser, logout, getMembers, setMember, LINK } from "/db.js";
+import { collection, addDoc, getDocs, query, orderBy, deleteDoc, doc, updateDoc, getDoc, setDoc, writeBatch, uploadImage, currentUser, logout, getMembers, setMember, LINK, shareCard } from "/db.js";
 const db = null;   // 資料庫在伺服器端，這裡只是保留原本的函式寫法
 
 // 用手機當地日期（原本用 UTC，台灣早上 8 點前會記成前一天）
@@ -872,7 +879,7 @@ const isDev = currentUser.role === 'dev', isStaff = currentUser.role === 'staff'
 document.body.classList.toggle('r-staff', isStaff); document.body.classList.toggle('r-ro', readOnly);
 let shop = { name: '', branch: '' };   // 店名和分店，每個台主自己設定
 function renderTop(net) {
-    document.getElementById('shop-name').textContent = shop.name || '小抓抓台主助手';
+    document.getElementById('shop-name').textContent = shop.name || '在夾5分鐘記帳系統';
     document.getElementById('shop-sub').innerHTML = `<b>${escAttr(shop.branch || '設定分店')}<i class="fa-solid fa-caret-down"></i></b>${dashboardMonth === 'ALL' ? '歷史總計' : Number(dashboardMonth.slice(5)) + '月'}`;
     if (net === undefined) return;
     document.getElementById('top-net-label').textContent = dashboardMonth === 'ALL' ? '總淨利' : dashboardMonth === localDate().slice(0, 7) ? '本月淨利' : '當月淨利';
@@ -1042,7 +1049,7 @@ window.openMachineSettings = () => {
     document.getElementById('set-shop').value = shop.name;
     document.getElementById('set-branch').value = shop.branch;
     document.getElementById('acct-name').textContent = currentUser.name;
-    document.getElementById('acct-pic').src = currentUser.picture || 'icon.jpg';
+    document.getElementById('acct-pic').src = currentUser.picture || 'icon.png';
     renderSettingsList();
 };
 
@@ -1283,10 +1290,14 @@ window.mbSave = async (block = false) => {
     x.saving = false; mbRender();
 };
 window.mbShare = async () => {
-    try { if (navigator.share) return await navigator.share({ title: '小抓抓台主助手', text: '點這個用 LINE 加入帳本：', url: LINK }); } catch (e) { if (e.name === 'AbortError') return; }
+    try {
+        const r = await shareCard();                  // LINE 裡：選朋友，直接送出小圖卡
+        if (r !== null) { if (r) toast('✓ 已傳出去'); return; }
+    } catch (e) { console.warn('shareCard', e); }
+    try { if (navigator.share) return await navigator.share({ title: '在夾5分鐘記帳系統', url: LINK }); } catch (e) { if (e.name === 'AbortError') return; }
     try { await navigator.clipboard.writeText(LINK); toast('✓ 已複製連結，貼到 LINE 給他'); } catch { appAlert(`把這個連結傳給他：<br><b style="user-select:all; word-break:break-all;">${LINK}</b>`); }
 };
-const mbPic = m => `<img src="${escAttr(m.picture || 'icon.jpg')}" alt="" onerror="this.onerror = null; this.src = 'icon.jpg'">`;
+const mbPic = m => `<img src="${escAttr(m.picture || 'icon.png')}" alt="" onerror="this.onerror = null; this.src = 'icon.png'">`;
 window.mbRender = () => {
     const x = window._mb, el = document.getElementById('mb-panel'), u = currentUser, old = el.querySelector('.mb-l'), top = old ? old.scrollTop : 0;
     const head = (t, s) => `<div class="qp-head"><div class="qp-name">${t}<small>${s}</small></div><button type="button" class="set-x" onclick="mbClose()" aria-label="關閉"><i class="fa-solid fa-xmark"></i></button></div>`;

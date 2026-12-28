@@ -1,4 +1,4 @@
-# 小抓抓台主助手（LINE 登入 + Firebase 版）
+# 在夾5分鐘記帳系統（LINE 登入 + Firebase 版）
 
 娃娃機台主的巡台記帳系統。介面和算法沿用原本的小抓抓，改成用 LINE 登入，資料存在 Firebase Firestore。每個 LINE 帳號各有一本獨立的帳，看不到別人的資料。
 

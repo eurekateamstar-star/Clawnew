@@ -5,3 +5,6 @@
 
 /icon.png
   Access-Control-Allow-Origin: *
+
+/richmenu.png
+  Access-Control-Allow-Origin: *

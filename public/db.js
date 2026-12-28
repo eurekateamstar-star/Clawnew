@@ -127,6 +127,7 @@ export async function shareCard() {
   }], { isMultiple: true });
   return !!res;
 }
+export const saveLook = items => (mayEdit(), call('PUT', '/machines/look', items));
 export const getMembers = () => call('GET', '/members');
 export const setMember = (id, data) => call('PUT', `/members/${id}`, data);
 export async function logout() {

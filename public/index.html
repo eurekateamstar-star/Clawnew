@@ -184,7 +184,7 @@
         #qe-flash { position: absolute; left: 14px; right: 14px; bottom: 14px; z-index: 5; pointer-events: none; box-shadow: 0 6px 20px rgba(23,26,77,0.25); border-radius: 12px; }
         #quick-date { height: 46px; width: 158px; padding: 0 8px; border: 2px solid #CBD4F3; border-radius: 12px; background: #FFF; color: #171A4D; font-size: 17px; font-weight: 800; }
         #qe-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: clamp(112px, calc((100dvh - 147px) / 4), 138px); gap: 8px; margin-top: 8px; }
-        .ma.patrolled { background: #E6F5EE; box-shadow: 0 2px 0 #B7DDCC; } .ma.on { outline: 3px solid #20249A; outline-offset: -3px; }
+        .ma.patrolled { background: #E6F5EE; box-shadow: inset 0 0 0 4px #1F9D6B; } .ma.on { outline: 3px solid #20249A; outline-offset: -3px; }
         .ma span.ma-chip { line-height: 30px; }
         /* 巡台輸入：小卡片；點欄位才浮出自己的數字鍵盤（不叫出手機鍵盤） */
         .qpanel { box-sizing: border-box; width: calc(100% - 20px); max-width: 440px; margin: 10px auto; border-radius: 24px; box-shadow: 0 12px 30px rgba(0,0,0,0.25); background: #FFF; padding: 12px; display: flex; flex-direction: column; gap: 8px; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
@@ -259,6 +259,8 @@
         #tb-panel .h3 { background: #1C7358; color: #FFF; } #tb-panel .h2 { background: #8FD3BA; color: #0E3B2D; } #tb-panel .h1 { background: #D3EFE3; color: #14533F; } #tb-panel .h0 { background: #E9ECF7; color: #4A4F85; } #tb-panel .hn { background: #F7C6D4; color: #8F1239; }
         .tb-d { margin-top: 8px; padding: 9px 13px; border: 3px solid #20249A; border-radius: 16px; } .tb-d p { display: grid; grid-template-columns: repeat(4, 1fr); margin: 4px 0 0; text-align: center; } .tb-d p span { font: 700 14px/20px sans-serif; color: #4A4F85; } .tb-d p b { display: block; font: 800 17px/22px RoundNum, sans-serif; color: #171A4D; } .tb-d small { font: 700 14px/22px sans-serif; color: #4A4F85; }
         .tb-k { display: flex; align-items: center; justify-content: center; font: 700 14px sans-serif; color: #4A4F85; } .tb-k i { width: 15px; height: 15px; border-radius: 5px; margin: 0 5px 0 13px; }
+        .r-staff .set-row { grid-template-columns: 48px minmax(0, 1fr) !important; } .set-two[hidden] { display: none !important; } .set-tip { font-size: 16px; line-height: 23px; font-weight: 700; color: #33386F; margin-bottom: 12px; }
+        .rec-by { display: inline-flex; align-items: center; gap: 5px; margin-top: 5px; padding: 1px 10px; border-radius: 11px; background: #E9EDFB; color: #20249A; font-size: 14px; line-height: 21px; font-weight: 800; } .rec-by i { font-size: 11px; }
         .r-ro #fab, .r-ro #nav-scratch, .r-ro .ex-w, .r-ro [data-w] { display: none !important; }
         #mb-bar { display: flex; align-items: center; width: calc(100% - 154px); margin: 4px 16px 12px; min-height: 46px; padding: 0 16px; border: 0; border-radius: 16px; background: #FFE9A8; color: #5B3B00; font: 400 18px Huninn, "PingFang TC", sans-serif; text-align: left; } #mb-bar[hidden] { display: none; } #mb-bar span { flex: 1; }
         .mb-b i { margin-right: 8px; } .mb-b em { margin-left: 8px; padding: 1px 9px; border-radius: 12px; background: #C42552; color: #FFF; font: 800 15px/22px RoundNum, sans-serif; }
@@ -350,7 +352,7 @@
         .hs-c { display: flex; align-items: center; gap: 10px; padding: 10px 0 0 4px; font: 400 19px/24px Huninn, "PingFang TC", sans-serif; } .hs-c small { flex: 1; font-size: 14px; color: #14654C; }
         .hs-g { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-content: space-evenly; gap: 18px 4px; padding: 14px 0; }
         .ht { min-width: 0; text-align: center; cursor: pointer; }
-        .ht-p { position: relative; width: 70px; height: 70px; margin: 0 auto 8px; border-radius: 21px; box-shadow: 0 0 0 4px #FFF, 0 5px 12px rgba(32,60,130,0.25); } .ht-p.done { box-shadow: 0 0 0 4px #2E9E78, 0 5px 12px rgba(32,60,130,0.25); }
+        .ht-p { position: relative; width: 70px; height: 70px; margin: 0 auto 8px; border-radius: 21px; box-shadow: 0 0 0 4px #FFF, 0 5px 12px rgba(32,60,130,0.25); } .ht-p.done { box-shadow: 0 0 0 5px #1F9D6B, 0 5px 12px rgba(32,60,130,0.25); }
         .ht-p .ma-pic { width: 70px; height: 70px; border-radius: 21px; background: #FFF; font-size: 34px; }
         .ht-p i { position: absolute; right: -8px; top: -8px; width: 26px; height: 26px; border-radius: 13px; background: #1C7358; color: #FFF; font-size: 14px; line-height: 26px; }
         .ht-n { font: 400 17px/22px Huninn, "PingFang TC", sans-serif; color: #171A4D; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -841,7 +843,7 @@ window.compressImage = (file, max = 800, q = 0.78) => new Promise((resolve, reje
     } catch (e) { reject(e); }
 });
 
-import { collection, addDoc, getDocs, query, orderBy, deleteDoc, doc, updateDoc, getDoc, setDoc, writeBatch, uploadImage, currentUser, logout, getMembers, setMember, LINK, shareCard } from "/db.js";
+import { collection, addDoc, getDocs, query, orderBy, deleteDoc, doc, updateDoc, getDoc, setDoc, writeBatch, uploadImage, currentUser, logout, getMembers, setMember, saveLook, LINK, shareCard } from "/db.js";
 const db = null;   // 資料庫在伺服器端，這裡只是保留原本的函式寫法
 
 // 用手機當地日期（原本用 UTC，台灣早上 8 點前會記成前一天）
@@ -877,6 +879,9 @@ async function saveShop() {
 }
 const isDev = currentUser.role === 'dev', isStaff = currentUser.role === 'staff', readOnly = !currentUser.edit;
 document.body.classList.toggle('r-staff', isStaff); document.body.classList.toggle('r-ro', readOnly);
+// 誰登記的；店員只能刪自己登記的
+const byTag = r => r.by ? `<div class="rec-by"><i class="fa-solid fa-user"></i>${escAttr(r.by)} 登記</div>` : '';
+const canDel = r => !readOnly && (!isStaff || r.byId === currentUser.code);
 let shop = { name: '', branch: '' };   // 店名和分店，每個台主自己設定
 function renderTop(net) {
     document.getElementById('shop-name').textContent = shop.name || '在夾5分鐘記帳系統';
@@ -1012,7 +1017,7 @@ window.closeMachineSettings = () => { setPhotos = {};   // 不儲存就還原
     document.getElementById('machine-settings-overlay').remove();
 };
 window.openMachineSettings = () => {
-    if (isStaff) return mbOpen();   // 店員不能改設定，只看得到自己的帳號
+    if (readOnly) return mbOpen();   // 只能看的人沒有設定，只看得到自己的帳號
     window._setBackup = JSON.stringify(machineList);
     let modalHtml = `
     <div id="machine-settings-overlay" class="modal-overlay" style="display:flex; z-index:40000; align-items:flex-end;">
@@ -1023,18 +1028,19 @@ window.openMachineSettings = () => {
                 <button class="set-x" aria-label="關閉，不儲存" onclick="closeMachineSettings()"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div class="set-body">
-                <div class="set-two">
+                ${isStaff ? '<p class="set-tip">你可以改機台的名稱和照片。退租、新增和刪除請找管理員。</p>' : ''}
+                <div class="set-two" ${isStaff ? 'hidden' : ''}>
                     <label class="set-l">店名<input id="set-shop" maxlength="12" placeholder="例：再夾5分鐘"></label>
                     <label class="set-l">分店<input id="set-branch" maxlength="12" placeholder="例：板橋亞東店"></label>
                 </div>
-                <div class="set-row set-cap"><span>照片</span><span>機台名稱</span><span>總洞數</span><span></span></div>
+                <div class="set-row set-cap"><span>照片</span><span>機台名稱</span>${isStaff ? '' : '<span>總洞數</span><span></span>'}</div>
                 <div id="machine-settings-list"></div>
-                <button class="set-add" onclick="addMachine()">+ 新增機台</button>
-                ${stores.length > 1 ? '<button class="set-del" onclick="srDelete()">刪除這間分店</button>' : ''}
+                ${isStaff ? '' : '<button class="set-add" onclick="addMachine()">+ 新增機台</button>'}
+                ${!isStaff && stores.length > 1 ? '<button class="set-del" onclick="srDelete()">刪除這間分店</button>' : ''}
                 ${isDev ? '<button class="set-add" onclick="mbOpen()">人員審核和權限</button>' : ''}
                 <div class="set-acct">
                     <img id="acct-pic" alt="">
-                    <div><div id="acct-name"></div><small>${isDev ? '開發者' : '管理員'}・已綁定 LINE 帳號</small></div>
+                    <div><div id="acct-name"></div><small>${isDev ? '開發者' : isStaff ? '店員' : '管理員'}・已綁定 LINE 帳號</small></div>
                     <button onclick="clawLogout()">登出</button>
                 </div>
             </div>
@@ -1060,7 +1066,8 @@ function syncSettings() {
         const nameEl = document.getElementById(`set-name-${i}`);
         if (m.status === 'retired' || !nameEl) return;
         m.name = nameEl.value.trim() || '未命名機台';
-        m.totalHoles = Number(document.getElementById(`set-holes-${i}`).value) || 0;
+        const holesEl = document.getElementById(`set-holes-${i}`);      // 店員沒有這一欄
+        if (holesEl) m.totalHoles = Number(holesEl.value) || 0;
     });
 }
 // 選好的機台照片先放著，按儲存才上傳
@@ -1068,12 +1075,12 @@ let setPhotos = {};
 window.setPhoto = (i, el) => { const f = el.files[0]; if (!f) return; syncSettings(); setPhotos[machineList[i].id] = { file: f, url: URL.createObjectURL(f) }; renderSettingsList(); };
 function renderSettingsList() {
     document.getElementById('machine-settings-list').innerHTML = machineList.map((m, i) => m.status === 'retired'
-        ? `<div class="set-old"><span>${escAttr(m.name)}<small>已退租${m.retiredDate ? ' ' + m.retiredDate : ''}</small></span><button onclick="reactivateMachine(${i})">恢復</button><button class="red" onclick="hardDeleteMachine(${i})">刪除</button></div>`
+        ? isStaff ? '' : `<div class="set-old"><span>${escAttr(m.name)}<small>已退租${m.retiredDate ? ' ' + m.retiredDate : ''}</small></span><button onclick="reactivateMachine(${i})">恢復</button><button class="red" onclick="hardDeleteMachine(${i})">刪除</button></div>`
         : `<div class="set-row">
             <label class="set-pic">${setPhotos[m.id] || m.img ? `<img src="${setPhotos[m.id] ? setPhotos[m.id].url : timg(m.img)}" alt="">` : '<i class="fa-solid fa-camera"></i>'}<input type="file" accept="image/*" aria-label="選機台照片" onchange="setPhoto(${i}, this)"></label>
             <input id="set-name-${i}" value="${escAttr(m.name)}" aria-label="機台名稱" maxlength="20">
-            <input id="set-holes-${i}" type="number" inputmode="numeric" min="0" value="${m.totalHoles || ''}" aria-label="總洞數" placeholder="80">
-            <button onclick="retireMachine(${i})">退租</button>
+            ${isStaff ? '' : `<input id="set-holes-${i}" type="number" inputmode="numeric" min="0" value="${m.totalHoles || ''}" aria-label="總洞數" placeholder="80">
+            <button onclick="retireMachine(${i})">退租</button>`}
         </div>`).join('');
 }
 
@@ -1117,15 +1124,18 @@ window.hardDeleteMachine = async (index) => {
 
 window.saveMachineSettings = async () => {
     syncSettings();
-    shop = { name: document.getElementById('set-shop').value.trim(), branch: document.getElementById('set-branch').value.trim() };
+    if (!isStaff) shop = { name: document.getElementById('set-shop').value.trim(), branch: document.getElementById('set-branch').value.trim() };
     renderTop();
     document.getElementById('machine-settings-overlay').remove();
     appAlert('設定儲存中...請稍候');
     
     try {
         for (const m of machineList) if (setPhotos[m.id]) { m.img = await uploadImage(setPhotos[m.id].file); delete setPhotos[m.id]; }
-        stores = stores.map(x => x.id === storeId ? { ...x, name: shop.branch } : x);
-        await saveShop();
+        if (isStaff) await saveLook(machineList.filter(m => m.status !== 'retired').map(m => ({ id: m.id, name: m.name, img: m.img })));
+        else {
+            stores = stores.map(x => x.id === storeId ? { ...x, name: shop.branch } : x);
+            await saveShop();
+        }
         renderMachineSelector();
         loadDashboard();
         document.getElementById('custom-modal-overlay').style.display = 'none';
@@ -1401,7 +1411,7 @@ window.exRender = () => {
         <div class="ex-w qp-f" id="ex-amt" onclick="exPad(true)"><label>金額 $</label><input readonly tabindex="-1" aria-label="金額" placeholder="0"></div>
         <div class="st-head" style="padding:0 2px; font-size:18px;"><span>日期</span><input type="date" id="ex-d" aria-label="支出日期" onchange="_ex.d = this.value || today(); exRender()"></div>
         <button type="button" class="ex-w qp-go" id="ex-go" onclick="exSave()"></button>
-        ${list.length ? `<div class="hi-l" style="gap:0;"><div class="hi-b" style="padding:2px 12px;">${list.map(k => { const m = machineList.find(q => q.id === k.machineId); return `<div class="hi-v" style="grid-template-columns:44px minmax(0,1fr) auto 56px;"><span>${k.date.slice(5).replace('-', '/')}</span><span style="text-align:left; overflow:hidden; text-overflow:ellipsis;">${escAttr(k.desc || '支出')}${m ? `（${m.name}）` : ''}</span><b>${qeFmt(k.amount || 0)}</b><button type="button" data-w="1" onclick="exDel('${k.id}')">刪除</button></div>`; }).join('')}</div></div>` : ''}`;
+        ${list.length ? `<div class="hi-l" style="gap:0;"><div class="hi-b" style="padding:2px 12px;">${list.map(k => { const m = machineList.find(q => q.id === k.machineId); return `<div class="hi-v" style="grid-template-columns:44px minmax(0,1fr) auto 56px;"><span>${k.date.slice(5).replace('-', '/')}</span><span style="text-align:left; overflow:hidden; text-overflow:ellipsis;">${escAttr(k.desc || '支出')}${m ? `（${m.name}）` : ''}${k.by ? `<small style="display:block; color:#4A4F85;">${escAttr(k.by)}</small>` : ''}</span><b>${qeFmt(k.amount || 0)}</b>${canDel(k) ? `<button type="button" data-w="1" onclick="exDel('${k.id}')">刪除</button>` : '<span></span>'}</div>`; }).join('')}</div></div>` : ''}`;
     document.getElementById('ex-n').value = x.n; document.getElementById('ex-d').value = x.d;
     const key = k => `<button type="button" onclick="exKey('${k}')">${k}</button>`;
     document.getElementById('ex-pad').innerHTML = `${key(1)}${key(2)}${key(3)}<button type="button" class="fn" onclick="exKey('del')" aria-label="刪除一個數字"><i class="fa-solid fa-delete-left"></i></button>${key(4)}${key(5)}${key(6)}<button type="button" class="fn" onclick="exKey('clear')">清除</button>${key(7)}${key(8)}${key(9)}${key('00')}<button type="button" style="grid-column: span 2;" onclick="exKey('0')">0</button><button type="button" class="ok" onclick="exPad(false)">完成</button>`;
@@ -1649,7 +1659,7 @@ window.renderScratchGrid = () => {
     const list = L.bad ? bad : logs, show = list.slice(0, L.max);
     document.getElementById('st-log').innerHTML = logs.length ? `<div class="st-head"><span>結算紀錄</span>${bad.length ? `<button type="button" class="st-flt ${L.bad ? 'on' : ''}" onclick="_stLog.bad = !_stLog.bad; _stLog.max = 8; renderScratchGrid()">${L.bad ? '看全部' : `只看對不上 ${bad.length} 筆`}</button>` : ''}</div><div class="st-log">` + show.map(x => {
         const m = machineList.find(k => k.id === x.machineId), p = x.profit || 0, last = lastOf.has(x.id);
-        return `<div><span style="flex:1; min-width:0;">${x.date.slice(5).replace('-', '/')} ${m ? m.name : ''}<br>收 ${stMoney(x.income || 0)} − 獎 ${stMoney(x.cost || 0)}${stLogCnt(x)}</span><b style="color:${p >= 0 ? '#1C7358' : '#B81F4E'};">${p >= 0 ? '賺' : '賠'} ${qeFmt(Math.abs(p))}</b>${last && x.patrolId ? (stWrong(x.patrolId) ? `<button type="button" style="background:#1C7358; color:#FFF;" onclick="stFix('${x.patrolId}')">改成上獎</button>` : `<button type="button" onclick="stUndo('${x.patrolId}')">復原</button>`) : ''}</div>`;
+        return `<div><span style="flex:1; min-width:0;">${x.date.slice(5).replace('-', '/')} ${m ? m.name : ''}<br>收 ${stMoney(x.income || 0)} − 獎 ${stMoney(x.cost || 0)}${stLogCnt(x)}${x.by ? `<br>${escAttr(x.by)} 登記` : ''}</span><b style="color:${p >= 0 ? '#1C7358' : '#B81F4E'};">${p >= 0 ? '賺' : '賠'} ${qeFmt(Math.abs(p))}</b>${last && x.patrolId ? (stWrong(x.patrolId) ? `<button type="button" style="background:#1C7358; color:#FFF;" onclick="stFix('${x.patrolId}')">改成上獎</button>` : `<button type="button" onclick="stUndo('${x.patrolId}')">復原</button>`) : ''}</div>`;
     }).join('') + '</div>' + (list.length > show.length ? '<button type="button" class="more-btn st-more" onclick="_stLog.max += 20; renderScratchGrid()">看更早的</button>' : '') : '';
 };
 window.stOpen = id => {
@@ -5654,9 +5664,10 @@ const net = tInc + tSellInc - tOper - tRent - tUsedP;
                 <div class="record-info">
                     <div class="record-name">${mBadge}${data.desc||''}</div>
                     <div class="record-date">${data.date||''}</div>
+                    ${byTag(data)}
                 </div>
                 <div class="record-val ${colorCls}" style="text-align:right;">${t.val(data, dailyRecs)}</div>
-                ${['income', 'scratch_normal', 'expense', 'rent', 'sell_income'].includes(data.type) ? `<i class="fa-solid fa-trash-alt" role="button" aria-label="刪除" style="color:#F0A3B8;margin-left:15px;cursor:pointer;flex-shrink:0;" onclick="deleteRec('${data.id}')"></i>` : '<i style="width:36px; flex-shrink:0;"></i>'}
+                ${['income', 'scratch_normal', 'expense', 'rent', 'sell_income'].includes(data.type) && canDel(data) ? `<i class="fa-solid fa-trash-alt" role="button" aria-label="刪除" style="color:#F0A3B8;margin-left:15px;cursor:pointer;flex-shrink:0;" onclick="deleteRec('${data.id}')"></i>` : '<i style="width:36px; flex-shrink:0;"></i>'}
             </div>`;
         }).join('') || `<p style="text-align:center;padding:50px;color:#6B7099;">${viewDate} 沒有紀錄</p>`;
 

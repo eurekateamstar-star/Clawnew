@@ -94,7 +94,7 @@ npm test
 | --- | --- | --- |
 | 開發者 | 全部分店 | 全部，也只有他能審核和改權限 |
 | 管理員 | 全部分店 | 記帳、改機台設定、新增分店 |
-| 店員 | 指定的一間或幾間 | 「只能看」或「可以記帳」 |
+| 店員 | 指定的一間或幾間 | 「只能看」或「可以記帳」；可以記帳的能改機台名稱和照片，不能退租、新增、刪除，只能刪自己登記的紀錄 |
 
 - 開發者由 `wrangler.jsonc` 的 `OWNER_HASH` 決定，內容是 LINE 使用者 ID 的 SHA-256。LINE 使用者 ID 在 LINE Developers → channel → Basic settings → Your user ID。
 - 換開發者等於換一本帳：帳本存在開發者的 `clawUsers/{LINE 使用者 ID}` 底下。

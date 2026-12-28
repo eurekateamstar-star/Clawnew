@@ -101,7 +101,7 @@ export async function requireUser(c, next) {
  */
 async function withRole(c, user) {
   const code = hash(user.id);
-  if (c.var.owners.includes(code)) return { ...user, role: 'dev', edit: true, ledger: user.id };
+  if (c.var.owners.includes(code)) return { ...user, role: 'dev', edit: true, ledger: user.id, code: code.slice(0, 6) };
   let m = await c.var.store.member(user.id);
   if (!m || m.name !== user.name || m.picture !== user.picture) m = await c.var.store.askJoin(user);
   return { ...user, role: m.role, edit: m.role === 'admin' || (m.role === 'staff' && m.edit), stores: m.stores, ledger: m.owner, code: code.slice(0, 6) };

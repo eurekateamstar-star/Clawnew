@@ -27,6 +27,10 @@ const FIELDS = {
   isPrize: bool, isUsed: bool, isSold: bool,
   prizeIds: list(recId), oldPrizeIds: list(recId), prizeNames: list(str(200)), oldPrizeNames: list(str(200)),
 };
+/** 店員也能打名稱和說明，把能組成網頁標籤的符號換成全形，別人打開時才不會被當成程式執行 */
+const WIDE = { '<': '＜', '>': '＞', '"': '＂', "'": '’', '`': '｀' };
+const clean = v => typeof v === 'string' ? v.replace(/[<>"'`]/g, x => WIDE[x])
+  : Array.isArray(v) ? v.map(clean) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, clean(x)])) : v;
 function fields(d) {
   if (!d || typeof d !== 'object' || Array.isArray(d)) throw bad('資料格式不正確');
   for (const [k, v] of Object.entries(d)) if (!Object.hasOwn(FIELDS, k) || !FIELDS[k](v)) throw bad(`「${k}」的內容不正確`);
@@ -45,7 +49,7 @@ function machines(d) {
     && Object.keys(m).every(k => ['id', 'name', 'icon', 'img', 'store', 'status', 'createdDate', 'retiredDate', 'totalHoles'].includes(k)), 300)(d.list)
     && d.list.length > 0 && new Set(d.list.map(m => m.id)).size === d.list.length;
   if (!ok) throw bad('機台設定不正確，至少要保留一台');
-  return d;
+  return clean(d);
 }
 function mimeOf(b) {
   if (b.length > 100 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return 'image/jpeg';
@@ -68,13 +72,13 @@ function checkOps(ops) {
     if (o?.op === 'add') {
       const d = checked(o.data, i);
       if (!d.type || !d.date || d.timestamp === undefined || !d.machineId) throw bad('紀錄缺少必要欄位');
-      return { op: 'add', data: d };
+      return { op: 'add', data: clean(d) };
     }
     if (!['update', 'delete'].includes(o?.op)) throw bad('資料格式不正確');
     if (!recId(o.id)) throw new HttpError(404, '找不到這筆資料');
     if (o.op === 'delete') return { op: 'delete', id: o.id };
     if (Object.hasOwn(checked(o.data, i), 'img')) throw bad('照片只能在入庫時設定');
-    return { op: 'update', id: o.id, data: o.data };
+    return { op: 'update', id: o.id, data: clean(o.data) };
   });
 }
 
@@ -134,11 +138,28 @@ export function createApi() {
     if (allow) return c.json((await c.var.store.records(id)).map(p => Object.fromEntries(Object.entries(p).filter(([, r]) => allow(r)))));
     return c.body(await c.var.store.recordsJson(id), 200, { 'Content-Type': 'application/json; charset=utf-8' });
   });
-  api.post('/records/batch', canEdit, async c => c.json({ ids: await c.var.store.batch(c.var.user.ledger, checkOps((await readJson(c))?.ops), c.var.user.role === 'staff' ? (await scope(c)).allow : undefined) }));
+  api.post('/records/batch', canEdit, async c => {
+    const { ledger, role, name, code } = c.var.user, ops = checkOps((await readJson(c))?.ops);
+    for (const o of ops) if (o.op === 'add') Object.assign(o.data, { by: clean(name), byId: code });      // 誰登記的由伺服器寫，不能冒名
+    const lim = role === 'staff' ? [(await scope(c)).allow, r => r.byId === code] : [];
+    return c.json({ ids: await c.var.store.batch(ledger, ops, ...lim) });
+  });
 
   api.get('/settings/machines', async c => c.json((await scope(c)).settings));
   api.put('/settings/machines', boss, async c => {
-    await c.var.store.saveMachines(c.var.user.ledger, machines(await readJson(c)));
+    const d = machines(await readJson(c));
+    await c.var.store.saveMachines(c.var.user.ledger, () => d);
+    return c.body(null, 204);
+  });
+  /** 店員只能改自己分店的機台名稱和照片；退租、新增、刪除、洞數都不會動到 */
+  api.put('/machines/look', canEdit, async c => {
+    const d = await readJson(c), { settings } = await scope(c), mine = new Set((settings?.list ?? []).map(m => m.id));
+    if (!list(x => x && typeof x === 'object' && mine.has(x.id) && str(50)(x.name) && x.name.trim() && (x.img == null || FIELDS.img(x.img)), 300)(d)) throw bad('機台名稱或照片不正確');
+    const by = new Map(clean(d).map(x => [x.id, x]));
+    await c.var.store.saveMachines(c.var.user.ledger, all => ({ ...all, list: all.list.map(m => {
+      const x = by.get(m.id);
+      return x ? { ...m, name: x.name.trim(), ...(x.img != null && { img: x.img }) } : m;
+    }) }));
     return c.body(null, 204);
   });
 

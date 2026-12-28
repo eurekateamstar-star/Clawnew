@@ -69,8 +69,8 @@ export function createStore(db) {
 
     async records(uid) { return (await db.list(`${user(uid)}/ledger`)).map(d => JSON.parse(d.data.json)); },
 
-    /** 多筆一起寫入：全部成功或全部不寫。allow 決定這個人能不能碰某一筆（店員只能動自己的分店） */
-    batch(uid, ops, allow = () => true) {
+    /** 多筆一起寫入：全部成功或全部不寫。allow 決定這個人能不能碰某一筆（店員只能動自己的分店），mayDelete 決定能不能刪 */
+    batch(uid, ops, allow = () => true, mayDelete = () => true) {
       const metaPath = `${user(uid)}/settings/meta`, packPath = n => `${user(uid)}/ledger/${n}`;
       return db.transaction(async read => {
         const meta = parse((await read([metaPath]))[0], NEW_META);
@@ -116,6 +116,7 @@ export function createStore(db) {
               if (!allow(rec)) throw new HttpError(403, '你沒有這間分店的權限');
               changed.add(n);
             } else if (rec) {
+              if (!mayDelete(rec)) throw new HttpError(403, '只能刪除自己登記的紀錄');
               delete pack[o.id];
               changed.add(n);
               meta.count--;
@@ -139,12 +140,13 @@ export function createStore(db) {
 
     /* ── 機台設定 ── */
     machines: async uid => parse(await db.get(`${user(uid)}/settings/machines`), null),
-    /** 機台照片和獎品照片共用同一份使用次數，換掉的照片沒有別處用到就刪除 */
-    saveMachines(uid, data) {
+    /** 機台照片和獎品照片共用同一份使用次數，換掉的照片沒有別處用到就刪除。make 拿到目前的設定，回傳要存的設定 */
+    saveMachines(uid, make) {
       const path = `${user(uid)}/settings/machines`, metaPath = `${user(uid)}/settings/meta`;
       const keys = d => (d?.list ?? []).filter(m => m.img).map(m => m.img.slice(12));
       return db.transaction(async read => {
         const [old, m] = await read([path, metaPath]);
+        const data = make(parse(old, null));
         const meta = parse(m, NEW_META), was = keys(parse(old, null)), now = keys(data), dropped = [];
         const writes = [db.set(path, { json: JSON.stringify(data) })];
         if (was.length || now.length) {

@@ -125,13 +125,13 @@ const floorEdit = {
   layout(d, { items, walls, w, h }) {
     const X = int(0, 880), Y = int(0, 990), LEN = int(8, 990);
     if (!list(x => x && FLOOR_ID(x.id) && X(x.x) && Y(x.y) && int(0, 3)(x.r), 150)(items) || new Set(items.map(x => x.id)).size !== items.length) throw bad('機台位置不正確');
-    if (walls !== undefined && !list(x => x && X(x.x) && Y(x.y) && LEN(x.len) && int(0, 1)(x.v), 80)(walls)) throw bad('牆的位置不正確');
+    if (walls !== undefined && !list(x => x && X(x.x) && Y(x.y) && LEN(x.len) && int(0, 1)(x.v) && (x.t === undefined || int(8, 88)(x.t)), 80)(walls)) throw bad('牆的位置不正確');
     if (w !== undefined && !(int(176, 880)(w) && int(176, 990)(h))) throw bad('場地大小不正確');
     const old = new Map(d.items.map(x => [x.id, x]));
     // 新的機台編號一定要比用過的大，拿掉的號碼不重複用，才不會接到以前租客的紀錄
     if (items.some(x => !old.has(x.id) && Number(x.id.slice(1)) < d.next)) throw new HttpError(409, '有別人剛改過場地圖，請重新打開再改一次');
     d.items = items.map(({ id, x, y, r }) => ({ ...old.get(id), id, x, y, r }));
-    if (walls) d.walls = walls.map(({ x, y, len, v }) => ({ x, y, len, v }));
+    if (walls) d.walls = walls.map(({ x, y, len, v, t = 8 }) => ({ x, y, len, v, t }));
     if (w) Object.assign(d, { w, h });
     d.v = 5;      // 畫面換過台子大小，舊的位置由畫面換算
     d.next = Math.max(d.next, ...items.map(x => Number(x.id.slice(1)) + 1));

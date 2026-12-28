@@ -121,18 +121,8 @@ export async function shareCard() {
   const res = await window.liff.shareTargetPicker([{
     type: 'flex', altText: '在夾5分鐘記帳系統：點一下加入帳本',
     contents: {
-      type: 'bubble', size: 'kilo',
-      body: {
-        type: 'box', layout: 'horizontal', spacing: 'md', paddingAll: '12px', alignItems: 'center', action,
-        contents: [
-          { type: 'image', url: `${location.origin}/card.png`, size: '72px', aspectRatio: '1:1', aspectMode: 'cover', flex: 0 },
-          { type: 'box', layout: 'vertical', spacing: 'xs', contents: [
-            { type: 'text', text: '在夾5分鐘', weight: 'bold', size: 'lg', color: '#187A58' },
-            { type: 'text', text: '記帳系統', weight: 'bold', size: 'sm', color: '#20249A' },
-            { type: 'text', text: '點一下加入帳本 ›', size: 'xs', color: '#4A4F85' },
-          ] },
-        ],
-      },
+      type: 'bubble', size: 'mega',
+      hero: { type: 'image', url: `${location.origin}/card2.png`, size: 'full', aspectRatio: '300:216', aspectMode: 'cover', action },
     },
   }], { isMultiple: true });
   return !!res;

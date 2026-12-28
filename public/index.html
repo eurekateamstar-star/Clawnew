@@ -263,6 +263,7 @@
         .fl-i.big { width: 66px; height: 126px; } .fl-i.big em { left: -13px; width: 92px; height: 144px; top: -3px; background-image: url(/machine-big.webp); } .fl-i.big span { width: 62px; height: 48px; padding-top: 13px; border-radius: 8px; } .fl-i.big b { font-size: 24px; line-height: 30px; } .fl-i.big b.n3 { font-size: 19px; } .fl-i.big b.n4 { font-size: 14.5px; } .fl-i.big b.n5 { font-size: 12.5px; line-height: 15px; max-height: 30px; } .fl-i.big q { font-size: 12px; line-height: 14px; left: 5px; }
         .fl-i.coin { width: 34px; height: 84px; cursor: default; } .fl-i.coin em { left: -6px; width: 46px; height: 95px; top: -3px; background-image: url(/machine-coin.webp); } .fl-i.coin span { width: 30px; height: 23px; padding-top: 1px; border-radius: 5px; } .fl-i.coin b { font-size: 13px; } .fl-i.coin { --c: #FFE08A; --t: #171A4D; }
         .fl-i u { position: absolute; right: 3px; top: 2px; font-size: 9px; line-height: 9px; text-decoration: none; } .fl-i s { position: absolute; right: 3px; top: 1px; font: 700 8px/10px sans-serif; text-decoration: none; }
+        #fl-pop .fl-x { height: 42px; padding: 0 16px; border-radius: 15px; background: #FFF; font-size: 17px; } .fl-x i { margin-right: 7px; font-size: 14px; }
         .fl-d { position: absolute; display: flex; align-items: center; justify-content: center; box-sizing: border-box; background: #FFF; color: #20249A; font: 400 15px/1 Huninn, "PingFang TC", sans-serif; letter-spacing: 2px; text-indent: 2px; white-space: nowrap; box-shadow: 0 0 0 1.5px #20249A; pointer-events: none; } .fl-d.s1, .fl-d.s3 { writing-mode: vertical-rl; font-size: 11px; } #fl-in.ed .fl-d { pointer-events: auto; touch-action: none; cursor: grab; box-shadow: 0 0 0 1.5px #C98A12; } #fl-in.ed .fl-d::after { content: ""; position: absolute; inset: -12px; } #fl-in .fl-d.on { background: #FFC24A; color: #171A4D; box-shadow: 0 0 0 3px #C42552; }
         .fl-d b { position: relative; top: .8px; font: inherit; } .fl-d.s1 b, .fl-d.s3 b { top: 0; right: 1.5px; } .fl-d.s0::before, .fl-d.s2::before { content: "▲"; margin-right: 3px; font-size: 11px; letter-spacing: 0; text-indent: 0; } .fl-d.s2::before { content: "▼"; }
         .fl-w { position: absolute; background: linear-gradient(#5F6892 0 var(--d), #3F476F var(--d)); box-shadow: 0 0 0 .5px #2C3358; } #fl-in.ed .fl-i, #fl-in.ed .fl-w { touch-action: none; cursor: grab; } #fl-in.ed .fl-w::after { content: ""; position: absolute; inset: -9px -12px; } #fl-in.ed .fl-w { min-width: 0; }
@@ -1402,7 +1403,7 @@ window.flRender = () => {
     const f = _fl, ed = f.ed, items = ed || f.d?.items || [], cnt = { b: 0, ok: 0, e: 0, own: 0, coin: 0 };
     if (f.d && !ed) items.forEach(x => cnt[flSt(x).k]++);
     const top = document.getElementById('fl-top'), bar = document.getElementById('fl-bar'), box = document.getElementById('fl-msg'), sel = flSel(), sz = f.ed ? f.sz : f.d && flSize(f.d);
-    top.innerHTML = ed ? `<div class="fl-h"><b>調整地圖</b><span>${sel && !flCoin(sel) ? '點空白處，改場地大小' : '按住就能搬，會自動貼齊'}</span></div>`
+    top.innerHTML = ed ? `<div class="fl-h"><b>調整地圖</b>${sel && !flCoin(sel) ? '<span>點空白處，改場地大小</span>' : '<button type="button" class="fl-x" onclick="flMirror()"><i class="fa-solid fa-right-left"></i>左右對調</button>'}</div>`
         : `<div class="fl-h">${stores.length > 1 ? `<select aria-label="分店" onchange="flShop(this.value)">${stores.map(s => `<option value="${s.id}" ${s.id === f.store ? 'selected' : ''}>${escAttr(s.name || '未命名分店')}</option>`).join('')}</select>` : '<b>場地圖</b>'}
             <div class="fl-mo"><button type="button" aria-label="上個月" onclick="flStep(-1)"><i class="fa-solid fa-chevron-left"></i></button>${f.mon.startsWith(flNow().slice(0, 4)) ? '' : f.mon.slice(2, 4) + '/'}${+f.mon.slice(5)} 月<button type="button" aria-label="下個月" ${f.mon > flNow() ? 'disabled' : ''} onclick="flStep(1)"><i class="fa-solid fa-chevron-right"></i></button></div><button type="button" class="set-x" aria-label="關閉" onclick="flClose()"><i class="fa-solid fa-xmark"></i></button></div>
         ${items.length ? `<div class="fl-c ${cnt.own ? 'c4' : ''}">${[['b', '沒繳'], ['ok', '繳了'], ['e', '空台'], ...cnt.own ? [['own', '公司']] : []].map(([k, n]) => `<button type="button" class="${k} ${f.only && f.only !== k ? 'off' : ''}" aria-pressed="${f.only === k}" onclick="flOnly('${k}')">${n}<b>${cnt[k]}</b></button>`).join('')}</div>` : ''}`;
@@ -1498,6 +1499,12 @@ function flFree(o, near) {
     return [...near, ...grid].find(ok) || [w / 2, h / 2];
 }
 window.flBig = on => { const o = flSel(); if (!o || o.len || flCoin(o) || !!o.big === on) return; o.big = on; flPut2(o, _fl.sz); flRender(); };
+/** 整張圖左右對調：位置、朝哪邊、牆、門口一起翻；號碼和租客跟著機台走 */
+window.flMirror = () => {
+    const f = _fl, w = f.sz.w, side = q => q % 2 ? 4 - q : q; if (f.busy) return;
+    flAll().forEach(o => { o.x = w - o.x; if (!o.len) o.r = side(o.r); });
+    f.dr.forEach(o => { if (o.s % 2) o.s = side(o.s); else o.p = w - o.p; }); flRender();
+};
 window.flDoor = () => {
     const f = _fl; if (f.dr.length >= 4) return appAlert('一張圖最多 4 個門口');
     // 先放還沒有門的那一邊，下面優先

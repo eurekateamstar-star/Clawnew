@@ -8,3 +8,6 @@
 
 /richmenu.png
   Access-Control-Allow-Origin: *
+
+/avatar.png
+  Access-Control-Allow-Origin: *

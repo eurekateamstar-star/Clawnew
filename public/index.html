@@ -1563,7 +1563,7 @@ function flSheet() {
     const s = flSt(x), mine = f.d.items.filter(y => x.name && y.name === x.name), owe = mine.filter(y => flSt(y).k === 'b'), mm = +f.mon.slice(5) + ' 月', busy = f.busy ? 'disabled' : '';
     const hist = [-3, -2, -1, 0].map(d => { const m = flMon(f.mon, d), h = flSt(x, m); return `<span class="${h.k}">${+m.slice(5)} 月<b>${{ ok: h.n === x.name ? '繳了' : escAttr(h.n), b: '沒繳', own: '免繳', e: '–' }[h.k]}</b></span>`; }).join('');
     el.innerHTML = `<div class="fl-p ${s.k}">${flPic(x)}<div><h3>${escAttr(x.name || '空台')}</h3><p><button type="button" class="fl-nb" aria-label="改號碼" ${busy} onclick="flNum()">${flNo(x)} 號台<i class="fa-solid fa-pen"></i></button>${mine.length > 1 ? `一共${x.rent ? '租' : ''} ${mine.length} 台` : ''}</p>
-            <p class="s">${s.k === 'ok' ? `${mm} ${qeFmt(s.p.a)} 繳了<small>${new Date(s.p.at).toLocaleDateString('zh-TW', { month: 'numeric', day: 'numeric' })} ${escAttr(s.p.by)} 登記</small>` : s.k === 'b' ? `${mm} ${qeFmt(x.rent)} 還沒繳` : s.k === 'own' ? '不用繳租金' : x.name ? `${+x.since.slice(5)} 月開始租` : '還沒租出去'}</p></div><button type="button" class="set-x" aria-label="關閉" onclick="flPick(null)"><i class="fa-solid fa-xmark"></i></button></div>
+            <p class="s">${s.k === 'ok' ? `${mm} ${qeFmt(s.p.a)} 繳了<small>${new Date(s.p.at).toLocaleDateString('zh-TW', { month: 'numeric', day: 'numeric' })}${s.p.by ? ` ${escAttr(s.p.by)} 登記` : ''}</small>` : s.k === 'b' ? `${mm} ${qeFmt(x.rent)} 還沒繳` : s.k === 'own' ? '不用繳租金' : x.name ? `${+x.since.slice(5)} 月開始租` : '還沒租出去'}</p></div><button type="button" class="set-x" aria-label="關閉" onclick="flPick(null)"><i class="fa-solid fa-xmark"></i></button></div>
         ${x.name && x.rent ? `<div class="fl-hs">${hist}</div>` : ''}
         ${s.k === 'b' ? `<button type="button" class="fl-go" ${busy} onclick="flPay(true)">${f.busy ? '儲存中…' : '他繳錢了'}</button>` : ''}
         <div class="fl-t">${s.k === 'b' && owe.length > 1 ? `<button type="button" ${busy} onclick="flPay(true, true)">${owe.length} 台一起繳 ${qeFmt(owe.reduce((t, y) => t + y.rent, 0))}</button>` : ''}${s.k === 'ok' && s.p.n === x.name ? `<button type="button" ${busy} onclick="flPay(false)">按錯了，改回沒繳</button>` : ''}<button type="button" class="${x.name ? '' : 'y'}" ${busy} onclick="flEditMan()">${x.rent ? '改租客、租金' : '有人租'}</button></div>
@@ -2011,8 +2011,8 @@ function rdGroups(recs) {
     return [...map.values()].map(g => {
         const sum = (t, f) => g.recs.filter(r => r.type === t).reduce((a, r) => a + (r[f] || 0), 0);
         const by = g.recs.find(r => r.by)?.by || '', ed = g.recs.find(r => r.editBy)?.editBy || '';
-        return { ...g, inc: sum('income', 'amount'), holes: sum('scratch_normal', 'holes'), reset: g.recs.find(r => r.type === 'scratch_reset'), start: g.recs.find(r => r.type === 'scratch_start'), by, ed };
-    }).sort((a, b) => b.ts - a.ts);
+        return { ...g, inc: sum('income', 'amount'), holes: sum('scratch_normal', 'holes'), reset: g.recs.find(r => r.type === 'scratch_reset' && !stEmpty(r)), start: g.recs.find(r => r.type === 'scratch_start'), by, ed };
+    }).filter(g => g.kind !== 's' || g.reset || g.start?.prizeIds?.length).sort((a, b) => b.ts - a.ts);
 }
 const rdPic = id => { const u = maImg(id); return u ? `<img src="${timg(u)}" alt="">` : `<i class="rd-x">${escAttr(machineList.find(x => x.id === id)?.icon || '🎰')}</i>`; };
 function rdText(g) {
@@ -2385,6 +2385,8 @@ const stLogCnt = x => {
     return `<br>計數器 ${x.counterPrev.toLocaleString()} → ${x.counter.toLocaleString()}` + (d === 0 ? '<br><span style="color:#1C7358;">✓ 對得上</span>' : `<br><span class="st-bad">對不上，${d > 0 ? '多' : '少'} $${Math.abs(d).toLocaleString()}</span>`);
 };
 window._stLog = { bad: false, max: 8 };
+// 收 0、獎 0 的空結算：不列出來
+const stEmpty = x => !x.income && !x.cost && !x.profit && !stDiff(x);
 window.renderScratchGrid = () => {
     const el = document.getElementById('scr-machine-grid'); if (!el) return;
     const day = document.getElementById('st-date'); if (!day.value) day.value = today();
@@ -2399,7 +2401,7 @@ window.renderScratchGrid = () => {
     });
     const rows = []; for (let i = 0; i < cells.length; i += 4) rows.push(`<div class="cb-r">${cells.slice(i, i + 4).join('')}</div>`);
     el.innerHTML = rows.join('') + '<div class="cb-f"><i class="joy"></i><span><i class="fa-solid fa-check"></i>回本了，可以換板</span><i class="btn"></i></div>';
-    const seen = new Set(), logs = (window._allRecords || []).filter(x => x.type === 'scratch_reset').sort((a, b) => b.timestamp - a.timestamp);
+    const seen = new Set(), logs = (window._allRecords || []).filter(x => x.type === 'scratch_reset' && (!stEmpty(x) || stWrong(x.patrolId))).sort((a, b) => b.timestamp - a.timestamp);
     const lastOf = new Set(logs.filter(x => !seen.has(x.machineId) && seen.add(x.machineId)).map(x => x.id)), bad = logs.filter(x => stDiff(x)), L = window._stLog;
     if (!bad.length) L.bad = false;
     const list = L.bad ? bad : logs, show = list.slice(0, L.max);

@@ -30,11 +30,11 @@ export function createStore(db) {
     ping: () => db.get('clawSessions/ping'),
 
     /* ── 使用者與登入 ── */
-    async login({ id, name, picture }, tokenHash, days) {
+    async login({ id, name, picture }, tokenHash, days, quiet) {
       const old = await db.before('clawSessions', 'expiresAt', 50);
       await db.commit([
         ...old.map(db.delete),
-        db.set(user(id), { name, picture, lastLoginAt: new Date() }),
+        db.set(user(id), { name, picture, ...(!quiet && { lastLoginAt: new Date() }) }),
         db.set(`clawSessions/${tokenHash}`, { userId: id, name, picture, expiresAt: new Date(Date.now() + days * 86_400_000) }),
       ]);
     },

@@ -49,7 +49,7 @@ test('紀錄：依時間排序、修改只動指定欄位、刪除', async () =>
   assert.deepEqual((await all(u)).map(r => r.id), [ids[1], ids[0]]);
   await batch(u, { op: 'update', id: ids[0], data: { amount: 250 } });
   const { by, byId, editBy, ...saved } = (await all(u))[1].data;
-  assert.deepEqual([by, editBy], ['開發者', '開發者']);
+  assert.deepEqual([by, editBy], ['', undefined]);
   assert.deepEqual(saved, rec({ timestamp: 20, amount: 250 }));
   await batch(u, { op: 'delete', id: ids[0] });
   assert.equal((await all(u)).length, 1);
@@ -242,7 +242,7 @@ test('場地圖：搬位置、租客、繳錢分開存，店長看不到', async
   let d = (await put('paid', { ids: ['F1', 'F3'], month: now, paid: true })).data;
   assert.deepEqual(d.items[0], { ...at('F1'), since: now, name: '＜阿明＞', rent: 3000 });
   assert.deepEqual(Object.keys(d.paid[now]), ['F1']);                      // 空台不會記成繳了
-  assert.deepEqual([d.paid[now].F1.n, d.paid[now].F1.a, d.paid[now].F1.by], ['＜阿明＞', 3000, '開發者']);
+  assert.deepEqual([d.paid[now].F1.n, d.paid[now].F1.a, d.paid[now].F1.by], ['＜阿明＞', 3000, '']);
   // 搬位置和轉向不會動到租客；拿掉的號碼不能再用
   d = (await put('layout', { items: [at('F1', 300, 500, 3), at('F2')] })).data;
   assert.deepEqual([d.items[0].x, d.items[0].r, d.items[0].name, d.next], [300, 3, '＜阿明＞', 4]);
@@ -302,7 +302,7 @@ test('台主名單：每一間店一起繳、選台、改名，全部成功或�
   assert.equal((await o.call('GET', '/tenants')).data.floors.S0.items[2].name, undefined);
   const mine = { S0: ['F1', 'F2'], S1: ['F3'] };
   d = (await put('paid', { name: '阿明', month: now, paid: true, at: mine })).data;
-  assert.deepEqual([Object.keys(d.floors.S0.paid[now]), d.floors.S1.paid[now].F3.a, d.floors.S1.paid[now].F3.by], [['F1', 'F2'], 3000, '開發者']);
+  assert.deepEqual([Object.keys(d.floors.S0.paid[now]), d.floors.S1.paid[now].F3.a, d.floors.S1.paid[now].F3.by], [['F1', 'F2'], 3000, '']);
   // 其中一台不是他的，整筆都不記
   assert.equal((await put('paid', { name: '阿明', month: now, paid: false, at: { S0: ['F1', 'F3'] } })).status, 409);
   assert.ok((await o.call('GET', '/floor/S0')).data.paid[now].F1);
@@ -317,21 +317,23 @@ test('台主名單：每一間店一起繳、選台、改名，全部成功或�
   assert.equal((await put('edit', { name: '沒有', to: '沒有2' })).status, 404);
 });
 
-test('開發者的 LINE 名字和大頭貼不會送出去，以前登記的也一樣', async () => {
+test('開發者的名字和大頭貼不會出現在紀錄裡，以前登記的也一樣', async () => {
   const o = await t.login('U-hide', '劉老闆'), ad = await t.login('U-hideadm', '阿管'), now = new Date(Date.now() + 288e5).toISOString().slice(0, 7);
   const me = (await o.call('GET', '/me')).data; assert.deepEqual([me.name, me.picture, me.role], ['開發者', null, 'dev']);
   await ad.call('GET', '/me'); await o.call('PUT', '/members/U-hideadm', { role: 'admin', stores: [], edit: true });
   const [id] = (await batch(o, add(rec()))).data.ids, [id2] = (await batch(ad, add(rec()))).data.ids;
   for (const x of [id, id2]) await batch(o, { op: 'update', id: x, data: { amount: 5 } });
   await o.call('PUT', '/floor/S0/layout', { items: [{ id: 'F1', x: 0, y: 0, r: 0 }] }); await o.call('PUT', '/floor/S0/rent', { ids: ['F1'], name: '租客', rent: 100 }); await o.call('PUT', '/floor/S0/paid', { ids: ['F1'], month: now, paid: true });
+  assert.equal((await t.db.collection('clawUsers').doc('U-hide').get()).get('lastLoginAt'), undefined);
   // 假裝是改版以前存的：資料庫裡是 LINE 名字
-  const root = t.db.collection('clawUsers').doc('U-hide'); let n = 0;
-  for (const c of await root.listCollections()) for (const d of (await c.get()).docs) { const j = d.get('json'); if (j?.includes('開發者')) { n++; await d.ref.update({ json: j.replaceAll('開發者', '劉老闆') }); } }
-  assert.equal(n, 2, '紀錄和場地圖都要改到');
+  const root = t.db.collection('clawUsers').doc('U-hide'), pack = root.collection('ledger').doc('1'), old = JSON.parse((await pack.get()).get('json'));
+  for (const r of Object.values(old)) { if (!r.by) r.by = '劉老闆'; r.editBy = '劉老闆'; } await pack.update({ json: JSON.stringify(old) });
+  let n = 0; for (const c of await root.listCollections()) for (const d of (await c.get()).docs) { const j = d.get('json'); if (c.id !== 'ledger' && j?.includes('"by":""')) { n++; await d.ref.update({ json: j.replaceAll('"by":""', '"by":"劉老闆"') }); } }
+  assert.equal(n, 1, '場地圖要改到');
   for (const u of [o, ad]) {
     const r = Object.fromEntries((await all(u)).map(x => [x.id, x.data]));
-    assert.deepEqual([r[id].by, r[id].editBy, r[id2].by, r[id2].editBy], ['開發者', '開發者', '阿管', '開發者']);
-    assert.equal((await u.call('GET', '/floor/S0')).data.paid[now].F1.by, '開發者');
+    assert.deepEqual([r[id].by, r[id].editBy, r[id2].by, r[id2].editBy], ['', '', '阿管', '']);
+    assert.equal((await u.call('GET', '/floor/S0')).data.paid[now].F1.by, '');
     for (const x of ['/records', '/floor/S0', '/tenants', '/settings/machines', '/me']) assert.ok(!JSON.stringify((await u.call('GET', x)).data).includes('老闆'), x);
   }
 });

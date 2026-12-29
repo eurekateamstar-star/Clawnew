@@ -66,7 +66,7 @@ export async function lineCallback(c) {
 
 async function signIn(c, profile) {
   const { sid: SID, cookie } = site(c), sid = rand();
-  await c.var.store.login({ id: profile.sub, name: profile.name || 'LINE 使用者', picture: profile.picture || null }, hash(sid), SESSION_DAYS);
+  await c.var.store.login({ id: profile.sub, name: profile.name || 'LINE 使用者', picture: profile.picture || null }, hash(sid), SESSION_DAYS, c.var.owners.includes(hash(profile.sub)));      // 開發者不記登入時間
   setCookie(c, SID, sid, { ...cookie, maxAge: SESSION_DAYS * 86_400 });
 }
 

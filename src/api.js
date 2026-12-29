@@ -108,19 +108,22 @@ async function scope(c) {
     allow: r => can.has(r.machineId) || (hasFirst && !known.has(r.machineId)),
   };
 }
-/* 以前登記的還留著開發者的 LINE 名字，送出去之前換掉（資料庫不動） */
-const J = JSON.stringify, swap = (s, key, name) => s.replaceAll(`"${key}":${J(name)}`, () => `"${key}":${J(DEV)}`);
+/* 以前登記的還留著開發者的名字，送出去之前拿掉（資料庫不動） */
+const J = JSON.stringify, swap = (s, key, name) => s.replaceAll(`"${key}":${J(name)}`, `"${key}":""`);
+/** 開發者只是檢查，動到什麼都不留名字 */
+const signer = u => u.role === 'dev' ? '' : clean(u.name);
 /** 紀錄：用登記人編號認，順便收集他用過的名字，再換掉「誰改過」 */
 function hideInRecords(s, ledger) {
-  const names = new Set(), id = `"byId":"${hash(ledger).slice(0, 6)}"`;
-  s = s.replace(/"by":("(?:[^"\\]|\\.)*"),("byId":"[0-9a-f]{6}")/g, (all, n, who) => { if (who !== id) return all; names.add(JSON.parse(n)); return `"by":${J(DEV)},${who}`; });
+  const names = new Set([DEV]), id = `"byId":"${hash(ledger).slice(0, 6)}"`;
+  s = s.replace(/"by":("(?:[^"\\]|\\.)*"),("byId":"[0-9a-f]{6}")/g, (all, n, who) => { if (who !== id) return all; names.add(JSON.parse(n)); return `"by":"",${who}`; });
   for (const n of names) s = swap(s, 'editBy', n);
   return s;
 }
 /** 場地圖和台主名單：只記了名字 */
 async function hidden(c, data) {
   const u = c.var.user, name = u.lineName ?? await c.var.store.lineName(u.ledger);
-  return c.body(name ? swap(J(data), 'by', clean(name)) : J(data), 200, { 'Content-Type': 'application/json; charset=utf-8' });
+  const s = swap(J(data), 'by', DEV);
+  return c.body(name ? swap(s, 'by', clean(name)) : s, 200, { 'Content-Type': 'application/json; charset=utf-8' });
 }
 const canEdit = async (c, next) => { if (!c.var.user.edit) throw new HttpError(403, '你的權限只能看，不能記帳'); await next(); };
 const boss = async (c, next) => { if (c.var.user.role === 'staff') throw new HttpError(403, '只有管理員可以改設定'); await next(); };
@@ -264,10 +267,10 @@ export function createApi() {
     return c.body(hideInRecords(json, id), 200, { 'Content-Type': 'application/json; charset=utf-8' });
   });
   api.post('/records/batch', canEdit, async c => {
-    const { ledger, role, name, code } = c.var.user, ops = checkOps((await readJson(c))?.ops);
-    for (const o of ops) if (o.op === 'add') Object.assign(o.data, { by: clean(name), byId: code });      // 誰登記的由伺服器寫，不能冒名
+    const { ledger, role, code } = c.var.user, by = signer(c.var.user), ops = checkOps((await readJson(c))?.ops);
+    for (const o of ops) if (o.op === 'add') Object.assign(o.data, { by, byId: code });      // 誰登記的由伺服器寫，不能冒名
     // 改過金額、洞數或名稱的，記下是誰改的
-    for (const o of ops) if (o.op === 'update' && ['amount', 'holes', 'desc'].some(k => k in o.data)) o.data.editBy = clean(name);
+    if (by) for (const o of ops) if (o.op === 'update' && ['amount', 'holes', 'desc'].some(k => k in o.data)) o.data.editBy = by;
     const lim = role === 'staff' ? [(await scope(c)).allow, r => r.byId === code] : [];
     return c.json({ ids: await c.var.store.batch(ledger, ops, ...lim) });
   });
@@ -300,7 +303,7 @@ export function createApi() {
   api.put('/floor/:store/:what', boss, async c => {
     const what = c.req.param('what'), d = await readJson(c), id = await floorStore(c);
     if (!Object.hasOwn(floorEdit, what) || !d || typeof d !== 'object') throw bad('資料格式不正確');
-    return hidden(c, await c.var.store.editFloor(c.var.user.ledger, id, f => floorEdit[what](f, d, clean(c.var.user.name))));
+    return hidden(c, await c.var.store.editFloor(c.var.user.ledger, id, f => floorEdit[what](f, d, signer(c.var.user))));
   });
 
   const storeIds = async c => { const s = await c.var.store.machines(c.var.user.ledger); return s?.stores?.length ? s.stores.map(x => x.id) : ['S0']; };
@@ -308,7 +311,7 @@ export function createApi() {
   api.put('/tenants/:what', boss, async c => {
     const what = c.req.param('what'), d = await readJson(c);
     if (!Object.hasOwn(tenantEdit, what) || !d || typeof d !== 'object') throw bad('資料格式不正確');
-    return hidden(c, await c.var.store.editTenants(c.var.user.ledger, await storeIds(c), all => tenantEdit[what](all, d, clean(c.var.user.name))));
+    return hidden(c, await c.var.store.editTenants(c.var.user.ledger, await storeIds(c), all => tenantEdit[what](all, d, signer(c.var.user))));
   });
 
   /** 內容＝縮圖接著大圖，X-Thumb-Size 是縮圖的長度。Firestore 單筆上限 1 MB */

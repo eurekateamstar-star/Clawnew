@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>摸彩券產生器｜再夾5分鐘</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="vendor/fonts/fonts.css">
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; background: linear-gradient(#A9D3F7, #EAF3FD 420px) no-repeat #EAF3FD; color: #171A4D; font: 700 17px/1.5 "PingFang TC", "Noto Sans TC", sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 18px 16px calc(28px + env(safe-area-inset-bottom)); display: grid; gap: 16px; }
+h1 { margin: 0; font: 400 32px/1.2 Huninn, sans-serif; color: #20249A; } h1 + p { margin: 2px 0 0; color: #33386F; }
+.card { background: #FFF; border-radius: 22px; padding: 16px; box-shadow: 0 6px 18px rgba(32,36,154,.12); display: grid; gap: 14px; align-content: start; min-width: 0; }
+label { display: grid; gap: 5px; min-width: 0; } label small { color: #4A4F85; font-size: 14px; }
+input, select { width: 100%; min-width: 0; height: 50px; border: 2px solid #CBD4F3; border-radius: 14px; padding: 0 13px; background: #F5F7FE; color: #171A4D; font: 700 18px "PingFang TC", "Noto Sans TC", sans-serif; appearance: none; -webkit-appearance: none; }
+input:focus, select:focus { outline: none; border-color: #20249A; background: #FFF; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.sty { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; border: 0; padding: 0; margin: 0; } .sty legend { margin-bottom: 5px; padding: 0; }
+.sty button { height: 62px; border: 0; border-radius: 14px; color: #FFF; font: 400 17px Huninn, sans-serif; cursor: pointer; } .sty button[aria-pressed=true] { box-shadow: 0 0 0 3px #FFF, 0 0 0 6px #20249A; }
+.go { height: 60px; border: 0; border-radius: 18px; background: #1C7358; box-shadow: 0 5px 0 #12503D; color: #FFF; font: 400 23px Huninn, sans-serif; cursor: pointer; width: 100%; display: block; text-align: center; line-height: 60px; text-decoration: none; }
+.go.b { background: #20249A; box-shadow: 0 5px 0 #13165F; } .go:disabled { background: #6B7099; box-shadow: none; } [hidden] { display: none !important; }
+#sum { background: #EDF1FC; border-radius: 14px; padding: 11px 14px; text-align: center; } #msg { color: #A81E48; text-align: center; } #msg:empty { display: none; }
+#line { background: #FFE9A8; border-radius: 16px; padding: 12px 16px; color: #5B3B00; } #line a { color: #20249A; }
+canvas { width: 100%; display: block; } #one { border-radius: 6px; } #a4 { box-shadow: 0 2px 12px rgba(23,26,77,.25); }
+h2 { margin: 0; font: 400 20px Huninn, sans-serif; }
+@media (min-width: 820px) { main { grid-template-columns: 420px 1fr; } header, #line { grid-column: 1 / -1; } }
+</style>
+</head>
+<body>
+<main>
+    <header><h1>摸彩券產生器</h1><p>填一填，做成 A4 的 PDF 直接印</p></header>
+    <div id="line" hidden>在 LINE 裡面可能沒辦法存檔列印，<a href="raffle.html?openExternalBrowser=1">點這裡用瀏覽器打開</a></div>
+    <form class="card" id="f" autocomplete="off">
+        <fieldset class="sty"><legend>樣式</legend>
+            <button type="button" data-s="sky" style="background:linear-gradient(#7FBCF0 55%, #20249A 56%);">天藍</button>
+            <button type="button" data-s="red" style="background:#C4202E;">喜慶紅</button>
+            <button type="button" data-s="navy" style="background:#12153F; color:#E9C67F;">深藍金</button>
+            <button type="button" data-s="ink" style="background:#FFF; color:#171A4D; border:2px solid #171A4D;">省墨水</button>
+        </fieldset>
+        <label>店名或主辦<input name="shop" maxlength="16"></label>
+        <label>活動名稱<input name="title" maxlength="14"></label>
+        <label>抽獎日期<input name="date" maxlength="24" placeholder="沒填會留一條線，印完再寫"></label>
+        <label>獎品<input name="prize" maxlength="28" placeholder="例：頭獎 PS5・二獎 藍芽喇叭（可以不填）"></label>
+        <label>兌獎說明<input name="note" maxlength="28"></label>
+        <div class="two">
+            <label>起始號碼<input name="start" inputmode="numeric" maxlength="6"></label>
+            <label>要幾張<input name="count" inputmode="numeric" maxlength="4"></label>
+        </div>
+        <div class="two">
+            <label>一張 A4 放幾張<select name="per"><option value="10">10 張</option><option value="8">8 張</option><option value="5">5 張（長條）</option></select></label>
+            <label>號碼前面加字<input name="pre" maxlength="4" placeholder="例：A（可以不填）" autocapitalize="characters"></label>
+        </div>
+        <div id="sum" aria-live="polite"></div>
+        <div id="msg" role="alert"></div>
+        <button class="go" id="make">做成 PDF</button>
+        <button type="button" class="go b" id="share" hidden>列印或存檔</button>
+        <a class="go b" id="save" hidden>下載 PDF</a>
+    </form>
+    <section class="card"><h2>一張券長這樣</h2><canvas id="one"></canvas><h2>整張 A4</h2><canvas id="a4"></canvas></section>
+</main>
+<script>
+const $ = id => document.getElementById(id), form = $('f'), KEY = 'claw_raffle';
+const DEF = { style: 'sky', shop: '再夾5分鐘', title: '摸彩券', date: '', prize: '', note: '請保留此聯，憑號碼兌獎', start: '1', count: '100', per: '10', pre: '' };
+let v = { ...DEF }; try { v = { ...DEF, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch {}
+if (!S_OK(v.style)) v.style = 'sky';
+function S_OK(s) { return ['sky', 'red', 'navy', 'ink'].includes(s); }
+for (const k in DEF) if (form.elements[k]) form.elements[k].value = v[k];
+$('line').hidden = !/\bLine\//i.test(navigator.userAgent);
+
+/* ── 顏色 ── */
+const ST = {
+    sky:  { head: '#20249A', headT: '#FFF', left: '#FFF', ink: '#171A4D', big: '#20249A', sub: '#2F3470', num: '#C8102E', tag: '#20249A', tagT: '#FFF', foot: '#FFF' },
+    red:  { head: '#C4202E', headT: '#FFE9A8', left: '#FFF9EC', ink: '#5A1018', big: '#FFE08A', sub: '#FFF4D6', num: '#C4202E', tag: '#FFE08A', tagT: '#9E1420', foot: '#FFF4D6' },
+    navy: { head: '#12153F', headT: '#E9C67F', left: '#FFF', ink: '#12153F', big: '#E9C67F', sub: '#F7EBD0', num: '#12153F', tag: '#E9C67F', tagT: '#12153F', foot: '#F7EBD0' },
+    ink:  { head: '#FFF', headT: '#171A4D', left: '#FFF', ink: '#171A4D', big: '#171A4D', sub: '#171A4D', num: '#171A4D', tag: '#FFF', tagT: '#171A4D', foot: '#171A4D' },
+};
+const F = '"PingFang TC", "Noto Sans TC", sans-serif';
+let sign = null;
+/** 招牌上的兩隻熊 */
+async function loadSign() {
+    const t = await (await fetch('raffle-bears.svg')).text(), im = new Image();
+    im.src = 'data:image/svg+xml,' + encodeURIComponent(t); await im.decode(); sign = im;
+}
+
+/* ── 版面（公釐） ── */
+function layout(per) {
+    const cols = per === 5 ? 1 : 2, rows = per / cols, w = 190 / cols, h = 277 / rows, L = [];
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) L.push({ x: 10 + c * w, y: 10 + r * h, w, h });
+    return L;
+}
+/** 號碼框的位置，兩聯各一個（相對於那一張券的左上角） */
+function plates(w, h) {
+    const s = split(w), pw = Math.min(s - 5, 40), rw = Math.min((w - s) * .5, 46);
+    return [{ x: (s - pw) / 2, y: h - 14, w: pw, h: 9 }, { x: s + (w > 120 ? 9 : 5), y: h - 17.8, w: rw, h: 9.3 }];
+}
+const split = w => w > 120 ? 62 : 35;
+const numSize = (p, text) => Math.min(7, (p.w - 4) / (width(text) / 1000));      // 字高，公釐
+
+function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+function text(g, s, x, y, size, color, font, max, align = 'left') {
+    g.textAlign = align; g.textBaseline = 'alphabetic'; g.fillStyle = color;
+    const set = k => { g.font = font === 'H' ? `400 ${k}px Huninn, ${F}` : `700 ${k}px ${F}`; };
+    // 用大字量寬度再換算，小字的寬度瀏覽器會四捨五入
+    g.save(); g.translate(x, y); set(100); const w = g.measureText(s).width * size / 100, k = Math.min(1, max / w) * size / 100; g.scale(k, k); g.fillText(s, 0, 0); g.restore();
+}
+function dash(g, x1, y1, x2, y2, color, on = 1.4, off = 1.1, lw = .3) { g.save(); g.strokeStyle = color; g.lineWidth = lw; g.setLineDash([on, off]); g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); g.restore(); }
+function bears(g, x, y, w) { if (sign) g.drawImage(sign, x, y, w, w * 878 / 1072); }
+function star(g, x, y, r, c) { g.fillStyle = c; g.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, k = i % 2 ? r * .3 : r; g.lineTo(x + Math.sin(a) * k, y - Math.cos(a) * k); } g.fill(); }
+
+function ticket(g, b, num) {
+    const { w, h } = b, st = v.style, c = ST[st], s = split(w), long = w > 120, R = w - s, [p1, p2] = plates(w, h);
+    g.save(); g.translate(b.x, b.y); g.beginPath(); g.rect(0, 0, w, h); g.clip();
+    /* 抽獎聯 */
+    g.fillStyle = c.left; g.fillRect(0, 0, s, h); g.fillStyle = c.head; g.fillRect(0, 0, s, 11);
+    if (st === 'ink') { g.strokeStyle = c.ink; g.lineWidth = .4; g.beginPath(); g.moveTo(3, 11); g.lineTo(s - 3, 11); g.stroke(); }
+    if (st === 'navy') { g.fillStyle = '#E9C67F'; g.fillRect(0, 11, s, .7); }
+    text(g, '抽獎聯', s / 2, 7.8, 6, c.headT, 'H', s - 6, 'center');
+    const y0 = h > 60 ? 23 : 19.5, gap = h > 60 ? 11.5 : 9;
+    ['姓名', '電話'].forEach((t, i) => { const y = y0 + i * gap; text(g, t, 3.5, y, 3.5, c.ink, 'B', 9); g.strokeStyle = c.ink; g.lineWidth = .25; g.beginPath(); g.moveTo(11.5, y + .8); g.lineTo(s - 3.5, y + .8); g.stroke(); });
+    text(g, '這一聯投入摸彩箱', s / 2, h - 16.5, 2.8, c.ink, 'B', s - 5, 'center');
+    /* 兌獎聯 */
+    g.save(); g.translate(s, 0); g.beginPath(); g.rect(0, 0, R, h); g.clip();
+    if (st === 'sky') {
+        const k = g.createLinearGradient(0, 0, 0, h); k.addColorStop(0, '#A3D0F6'); k.addColorStop(1, '#E6F2FD'); g.fillStyle = k; g.fillRect(0, 0, R, h);
+        g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = .3; for (const r of [20, 27]) { g.beginPath(); g.arc(R * .78, h * .55, r, 0, 7); g.stroke(); }
+        g.fillStyle = '#20249A'; g.beginPath(); g.moveTo(0, h - 12); g.bezierCurveTo(R * .3, h - 15.5, R * .6, h - 8.5, R, h - 12.5); g.lineTo(R, h); g.lineTo(0, h); g.fill();
+    } else if (st === 'red') {
+        g.fillStyle = '#C4202E'; g.fillRect(0, 0, R, h); g.save(); g.translate(R * .8, h * .6); g.fillStyle = 'rgba(255,224,138,.13)'; for (let i = 0; i < 18; i++) { g.rotate(Math.PI / 9); g.beginPath(); g.moveTo(0, 0); g.lineTo(-7, -80); g.lineTo(7, -80); g.fill(); } g.restore();
+    } else { g.fillStyle = st === 'navy' ? '#12153F' : '#FFF'; g.fillRect(0, 0, R, h); }
+    if (st !== 'sky') { g.strokeStyle = st === 'ink' ? c.ink : '#E9C67F'; g.lineWidth = .5; rr(g, 2, 2, R - 4, h - 4, 2.5); g.stroke(); g.lineWidth = .2; rr(g, 3, 3, R - 6, h - 6, 1.8); g.stroke(); }
+    const L = long ? 9 : 5, bw = long ? 36 : 20.5;
+    bears(g, R - bw - (long ? 8 : 3.5), h - bw * .82 - (st === 'sky' ? 5.5 : 6.5), bw);
+    const tw = 17; rr(g, R - tw - 4.5, 4.5, tw, 6.6, 3.3); g.fillStyle = c.tag; g.fill(); if (st === 'ink') { g.strokeStyle = c.ink; g.lineWidth = .35; g.stroke(); }
+    text(g, '兌獎聯', R - tw / 2 - 4.5, 9.25, 4, c.tagT, 'H', tw - 3, 'center');
+    if (st !== 'ink') { star(g, R - 6, h * .36, 1.5, st === 'sky' ? '#FFF' : '#E9C67F'); }
+    const big = h > 60;
+    text(g, v.shop.trim(), L, 9.6, 4.6, c.sub, 'H', R - L - tw - 7);
+    text(g, v.title.trim() || '摸彩券', L, big ? 22.5 : 20, long ? 11 : 9.5, c.big, 'H', R - L * 2);
+    const d = v.date.trim(), pz = v.prize.trim(), y1 = big ? 31 : 26, lh = big ? 6.2 : 5.2, mw = pz || d ? R - L * 2 : R;
+    text(g, `抽獎日期 ${d}`, L, y1, 3.5, c.sub, 'B', mw);
+    if (!d) { g.strokeStyle = c.sub; g.lineWidth = .25; g.beginPath(); g.moveTo(L + 15.5, y1 + .7); g.lineTo(L + (long ? 58 : 42), y1 + .7); g.stroke(); }
+    if (pz) text(g, pz, L, y1 + lh, 3.5, c.sub, 'B', mw);
+    text(g, v.note.trim(), L, h - 4.7, 2.9, c.foot, 'B', R - L - bw - (long ? 12 : 4.5));
+    g.restore();
+    /* 號碼框、撕線 */
+    for (const p of [p1, p2]) { rr(g, p.x, p.y, p.w, p.h, 2); g.fillStyle = '#FFF'; g.fill(); g.strokeStyle = st === 'red' || st === 'navy' ? '#D9AE58' : c.ink; g.lineWidth = .4; g.stroke(); }
+    if (num) for (const p of [p1, p2]) { const k = numSize(p, num); g.save(); g.translate(p.x + p.w / 2, p.y + p.h / 2 + k * .36); g.scale(k / 100, k / 100); g.font = '700 100px Helvetica, Arial, sans-serif'; g.textAlign = 'center'; g.fillStyle = c.num; g.fillText(num, 0, 0); g.restore(); }
+    dash(g, s, 0, s, h, st === 'ink' || st === 'sky' ? '#171A4D' : '#FFF', 1.6, 1.2, .45);
+    g.restore();
+}
+/** 整張 A4；nums 沒給就只畫底圖，號碼另外用向量字印，才會清楚 */
+function sheet(cv, px, nums) {
+    const per = +v.per, g = cv.getContext('2d'); cv.width = Math.round(210 * px); cv.height = Math.round(297 * px);
+    g.fillStyle = '#FFF'; g.fillRect(0, 0, cv.width, cv.height); g.scale(cv.width / 210, cv.height / 297);
+    const L = layout(per); L.forEach((b, i) => ticket(g, b, nums?.[i]));
+    // 裁切線
+    const xs = [...new Set(L.flatMap(b => [b.x, b.x + b.w]).map(n => n.toFixed(2)))], ys = [...new Set(L.flatMap(b => [b.y, b.y + b.h]).map(n => n.toFixed(2)))];
+    g.strokeStyle = '#9AA0C0'; g.lineWidth = .15; g.beginPath();
+    for (const x of xs) { g.moveTo(+x, 3); g.lineTo(+x, 294); } for (const y of ys) { g.moveTo(3, +y); g.lineTo(207, +y); } g.stroke();
+}
+
+/* ── 號碼 ── */
+const W = { ' ': 278, '-': 333, '.': 278, A: 722, B: 722, C: 722, D: 722, E: 667, F: 611, G: 778, H: 722, I: 278, J: 556, K: 722, L: 611, M: 833, N: 722, O: 778, P: 667, Q: 778, R: 722, S: 667, T: 611, U: 722, V: 667, W: 944, X: 667, Y: 667, Z: 611 };
+const width = s => [...s].reduce((t, k) => t + (W[k] ?? 556), 0);
+function plan() {
+    const per = +v.per, start = Math.max(0, parseInt(v.start, 10) || 0), want = Math.min(5000, Math.max(1, parseInt(v.count, 10) || 1)), pages = Math.ceil(want / per), total = pages * per, len = Math.max(4, String(start + total - 1).length);
+    return { per, start, want, pages, total, num: i => v.pre + String(start + i).padStart(len, '0') };
+}
+
+/* ── PDF：底圖只放一次，每頁共用，張數再多檔案也不會變大 ── */
+async function pdf() {
+    const p = plan(), cv = document.createElement('canvas'); sheet(cv, 300 / 25.4);
+    const jpg = new Uint8Array(await (await new Promise((ok, no) => cv.toBlob(b => b ? ok(b) : no(new Error('圖片做不出來')), 'image/jpeg', .93))).arrayBuffer()), iw = cv.width, ih = cv.height; cv.width = cv.height = 0;
+    const parts = [], at = [], enc = new TextEncoder(); let n = 0;
+    const put = x => { const u = typeof x === 'string' ? enc.encode(x) : x; parts.push(u); n += u.length; };
+    const obj = (id, ...body) => { at[id] = n; put(`${id} 0 obj\n`); body.forEach(put); put('\nendobj\n'); };
+    const PT = 72 / 25.4, A4 = [210 * PT, 297 * PT].map(k => k.toFixed(2)), col = ST[v.style].num.match(/\w\w/g).map(k => (parseInt(k, 16) / 255).toFixed(3)).join(' ');
+    put('%PDF-1.4\n'); put(new Uint8Array([37, 226, 227, 207, 211, 10]));
+    obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+    obj(2, `<< /Type /Pages /Count ${p.pages} /Kids [${Array.from({ length: p.pages }, (_, i) => `${5 + i * 2} 0 R`).join(' ')}] >>`);
+    obj(3, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+    obj(4, `<< /Type /XObject /Subtype /Image /Width ${iw} /Height ${ih} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`, jpg, '\nendstream');
+    const L = layout(p.per);
+    for (let i = 0; i < p.pages; i++) {
+        let s = `q ${A4[0]} 0 0 ${A4[1]} 0 0 cm /I Do Q\nBT ${col} rg\n`;
+        L.forEach((b, k) => { const t = p.num(i * p.per + k); for (const q of plates(b.w, b.h)) { const z = numSize(q, t), x = b.x + q.x + q.w / 2 - width(t) / 1000 * z / 2, y = 297 - (b.y + q.y + q.h / 2 + z * .36); s += `/F ${(z * PT).toFixed(2)} Tf 1 0 0 1 ${(x * PT).toFixed(2)} ${(y * PT).toFixed(2)} Tm (${t}) Tj\n`; } });
+        s += 'ET';
+        obj(5 + i * 2, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${A4.join(' ')}] /Resources << /Font << /F 3 0 R >> /XObject << /I 4 0 R >> >> /Contents ${6 + i * 2} 0 R >>`);
+        obj(6 + i * 2, `<< /Length ${s.length} >>\nstream\n${s}\nendstream`);
+    }
+    const xref = n, size = 5 + p.pages * 2;
+    put(`xref\n0 ${size}\n0000000000 65535 f \n`); for (let i = 1; i < size; i++) put(`${String(at[i]).padStart(10, '0')} 00000 n \n`);
+    put(`trailer\n<< /Size ${size} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+    return new File(parts, `摸彩券 ${p.num(0)}-${p.num(p.total - 1)}.pdf`, { type: 'application/pdf' });
+}
+
+/* ── 畫面 ── */
+let timer = null, file = null, url = null;
+const stale = () => { file = null; $('share').hidden = $('save').hidden = true; };
+async function draw() {
+    const p = plan(), all = Object.values(v).join('');
+    document.querySelectorAll('.sty button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === v.style));
+    $('sum').textContent = `${p.num(0)} 到 ${p.num(p.total - 1)}，共 ${p.total} 張，印 ${p.pages} 張 A4`;
+    try { await document.fonts.load('40px Huninn', all + '抽獎聯兌獎聯摸彩券0123456789'); } catch {}
+    const px = 6, nums = Array.from({ length: p.per }, (_, i) => p.num(i)); sheet($('a4'), px, nums);
+    const b = layout(p.per)[0], o = $('one'), k = 1200 / b.w; o.width = 1200; o.height = Math.round(b.h * k); const g = o.getContext('2d'); g.scale(k, k); ticket(g, { ...b, x: 0, y: 0 }, nums[0]);
+}
+const soon = () => { stale(); $('msg').textContent = ''; try { localStorage.setItem(KEY, JSON.stringify(v)); } catch {} clearTimeout(timer); timer = setTimeout(draw, 150); };
+form.addEventListener('input', e => {
+    const el = e.target, k = el.name; if (!(k in DEF)) return;
+    if (k === 'start' || k === 'count') { const n = el.value.replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 65248)).replace(/\D/g, ''); if (n !== el.value) el.value = n; }
+    if (k === 'pre' && !e.isComposing) { const n = el.value.toUpperCase().replace(/[^A-Z0-9-]/g, ''); if (n !== el.value) el.value = n; }
+    v[k] = k === 'pre' ? el.value.toUpperCase().replace(/[^A-Z0-9-]/g, '') : el.value; soon();
+});
+document.querySelector('.sty').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b) { v.style = b.dataset.s; soon(); } });
+form.addEventListener('submit', async e => {
+    e.preventDefault(); const go = $('make'); if (go.disabled) return;
+    go.disabled = true; go.textContent = '製作中…'; stale();
+    try {
+        clearTimeout(timer); await draw(); file = await pdf(); if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(file);
+        const can = /iP(hone|ad)|Android|Macintosh.*Mobile/.test(navigator.userAgent) && navigator.canShare?.({ files: [file] });
+        $('share').hidden = !can; $('save').hidden = !!can; $('save').href = url; $('save').download = file.name;
+    } catch (err) { $('msg').textContent = `沒有做成功：${err.message}`; }
+    go.disabled = false; go.textContent = '做成 PDF';
+});
+$('share').onclick = async () => { try { await navigator.share({ files: [file] }); } catch (e) { if (e.name !== 'AbortError') { $('save').hidden = false; $('msg').textContent = '這裡不能直接分享，改按下載'; } } };
+loadSign().catch(() => {}).then(draw);
+</script>
+</body>
+</html>

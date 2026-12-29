@@ -350,6 +350,7 @@
         .qpanel .pz-t { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px; border-radius: 16px; background: #DFE5FB; } .qpanel .pz-t button { height: 40px; border-radius: 12px; background: none; color: #20249A; font: 400 18px Huninn, "PingFang TC", sans-serif; } .qpanel .pz-t .on { background: #FFF; } .pz-2 { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
         .qpanel .pz-t.c3 { grid-template-columns: repeat(3, 1fr); } .qpanel .pz-t.c3 button { font-size: 16px; } .pz-p { flex: none; border-radius: 18px; overflow: hidden; background: #EAF3FD; } .pz-p .ph { position: relative; min-height: 110px; display: flex; align-items: center; justify-content: center; background: #DFE5FB; color: #20249A; font: 400 20px Huninn, "PingFang TC", sans-serif; } .pz-p .ph.s { min-height: 84px; font-size: 17px; } .pz-p .ph i { display: block; margin-bottom: 6px; font-size: 30px; text-align: center; } .pz-p .ph img { width: 100%; height: 100%; object-fit: cover; display: block; } .pz-p .ph input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; } .pz-p em { position: absolute; right: 8px; bottom: 8px; padding: 5px 11px; border-radius: 12px; background: rgba(23,26,77,.82); color: #FFF; font: 700 14px sans-serif; }
         .pz-p .tx { padding: 14px; } .pz-p small { display: block; font: 700 14px/20px sans-serif; color: #1C7358; } .pz-p .tx input, .pz-p textarea { display: block; width: 100%; box-sizing: border-box; margin: 6px 0 0; padding: 8px 10px; border: 2px dashed #B9CDEB; border-radius: 12px; background: #FFF; color: #171A4D; resize: none; overflow: hidden; font: 400 17px/25px Huninn, "PingFang TC", sans-serif; } .pz-p .tx input { font: 400 25px Huninn, "PingFang TC", sans-serif; color: #20249A; } .pz-p .tx :focus { outline: none; border: 2px solid #20249A; }
+        .pz-i[hidden], .gd-n[hidden] { display: none; } .po { flex: none; display: grid; gap: 9px; padding: 4px 0 8px; } .qpanel .po .qp-add { position: relative; overflow: hidden; } .po .qp-add input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; } .po > div { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .po label { min-width: 0; } .po small { display: block; margin-bottom: 2px; font: 700 14px/18px sans-serif; color: #4A4F85; } .po label input { width: 100%; box-sizing: border-box; height: 46px; padding: 0 11px; border: 2px solid #CBD4F3; border-radius: 13px; background: #FFF; color: #171A4D; font: 700 17px "PingFang TC", sans-serif; }
         .pz-i { flex: none; width: 100%; display: block; border-radius: 14px; -webkit-touch-callout: default; -webkit-user-select: auto; user-select: auto; }
         .pz-f { flex: none; padding: 10px; border-radius: 16px; background: #F5F7FE; display: grid; grid-template-columns: 1fr 1fr; gap: 7px; } .pz-f label { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; font: 700 15px/20px sans-serif; color: #33386F; } .pz-f span { min-width: 0; } .pz-f small { display: block; margin-bottom: 2px; font: 700 14px/18px sans-serif; color: #4A4F85; } .pz-f input, .pz-n { width: 100%; min-width: 0; height: 46px; border: 2px solid #CBD4F3; border-radius: 13px; padding: 0 11px; background: #FFF; color: #171A4D; font: 700 17px "PingFang TC", sans-serif; box-sizing: border-box; } .qpanel .pz-f button { height: 34px; padding: 0 12px; border-radius: 11px; background: #FCE1E8; color: #A81E48; font-size: 14px; font-weight: 700; }
         #gd-pop { z-index: 41001; }
@@ -2514,8 +2515,8 @@ window.pzMake = async () => {
 };
 /** 分享圖：中了的號碼用紅圈圈起來，只有號碼沒有名字 */
 async function pzDraw(b, shopName, storeName, mini) {
-    const W = 1080, P = 48, groups = [...b.groups].sort((p, q) => (q.a === q.b) - (p.a === p.b) || q.v - p.v), C = 10, CW = (W - P * 2 - 40) / C, slim = mini === 2, CH = slim ? 62 : mini ? 82 : 88, TOP = slim ? 18 : mini ? 206 : 300, GAP = slim ? 10 : mini ? 16 : 24, ONE = slim ? 92 : mini ? 128 : 150, NS = slim ? 45 : mini ? 54 : 46, HD = slim ? 58 : 96, rows = g => Math.ceil((g.b - g.a + 1) / C);
-    const cardH = g => g.a === g.b ? ONE : HD + rows(g) * CH + (slim ? 8 : mini ? 14 : 26), H = TOP + groups.reduce((t, g) => t + cardH(g) + GAP, 0) + (slim ? 8 : mini ? 104 : 250), Z = mini && !slim ? 900 / W : 1;
+    const W = 1080, P = 48, groups = [...b.groups].sort((p, q) => (q.a === q.b) - (p.a === p.b) || q.v - p.v), C = 10, CW = (W - P * 2 - 40) / C, CH = mini ? 82 : 88, TOP = mini ? 206 : 300, GAP = mini ? 16 : 24, ONE = mini ? 128 : 150, NS = mini ? 54 : 46, rows = g => Math.ceil((g.b - g.a + 1) / C);
+    const cardH = g => g.a === g.b ? ONE : 96 + rows(g) * CH + (mini ? 14 : 26), H = TOP + groups.reduce((t, g) => t + cardH(g) + GAP, 0) + (mini ? 104 : 250), Z = mini ? 900 / W : 1;
     const all = groups.reduce((t, g) => t + g.b - g.a + 1, 0), left = all - Object.keys(b.hits).length, words = shopName + storeName + b.name + groups.map(g => g.p).join('');
     const bear = new Image(); bear.src = 'data:image/svg+xml,' + encodeURIComponent(await (await fetch('/raffle-bears.svg')).text());
     await Promise.all([bear.decode(), document.fonts.load('40px Huninn', words + '中獎號碼一覽表更新紅圈是已經被走的還有個等你都元～・'), document.fonts.load('800 40px RoundNum', '#0123456789')]);
@@ -2533,11 +2534,9 @@ async function pzDraw(b, shopName, storeName, mini) {
     };
     const sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#9CCBF5'); sky.addColorStop(1, '#E6F2FD'); g.fillStyle = sky; g.fillRect(0, 0, W, H);
     g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 3; for (const r of [260, 360]) { g.beginPath(); g.arc(W - 120, 120, r, 0, 7); g.stroke(); }
-    if (!slim) {
     const sea = mini ? H - 92 : H - 150; g.fillStyle = '#20249A'; g.beginPath(); g.moveTo(0, sea); g.bezierCurveTo(W * .3, sea - (mini ? 14 : 40), W * .62, sea + (mini ? 10 : 40), W, sea - 10); g.lineTo(W, H); g.lineTo(0, H); g.fill();
-    }
     const who = `${shopName}${storeName ? `・${storeName}` : ''}`;
-    if (slim) ; else if (mini) { T(who, P, 72, 44, '#1C7358', { max: W - 330, out: 12 }); T('中獎號碼', P, 172, 92, '#20249A', { out: 18 }); T(`${b.name}・${pzDay(Date.now())}`, P + 392, 168, 38, '#2F3470', { max: 340 }); g.drawImage(bear, W - 262, 14, 226, 226 * 878 / 1072); }
+    if (mini) { T(who, P, 72, 44, '#1C7358', { max: W - 330, out: 12 }); T('中獎號碼', P, 172, 92, '#20249A', { out: 18 }); T(`${b.name}・${pzDay(Date.now())}`, P + 392, 168, 38, '#2F3470', { max: 340 }); g.drawImage(bear, W - 262, 14, 226, 226 * 878 / 1072); }
     else T(who, W / 2, 84, 46, '#1C7358', { align: 'center', max: W - P * 2, out: 12 });
     if (!mini) T('中獎號碼一覽表', W / 2, 190, 104, '#20249A', { align: 'center', out: 20 });
     if (!mini) T(`${b.name}・${pzDay(Date.now())} 更新`, W / 2, 256, 38, '#2F3470', { align: 'center', max: W - P * 2 });
@@ -2545,36 +2544,107 @@ async function pzDraw(b, shopName, storeName, mini) {
     for (const q of groups) {
         const h = cardH(q), prize = pzP(q);
         if (q.a === q.b) {
-            box(P, y, W - P * 2, h, 34, '#FFD45E'); const w = T(`#${pzNo(q.a)}`, P + 170, y + h / 2 + (slim ? 23 : 29), slim ? 66 : 84, '#20249A', { f: 'R', align: 'center', max: 230 }); if (b.hits[q.a]) ring(P + 170, y + h / 2, Math.max(105, w / 2 + 28), slim ? 40 : mini ? 54 : 62, q.a);
-            T(prize, P + (slim ? 310 : 330), y + h / 2 + (slim ? 18 : 22), slim ? 50 : 62, '#A3122B', { max: W - P * 2 - 370 });
+            box(P, y, W - P * 2, h, 34, '#FFD45E'); const w = T(`#${pzNo(q.a)}`, P + 170, y + h / 2 + 29, 84, '#20249A', { f: 'R', align: 'center', max: 230 }); if (b.hits[q.a]) ring(P + 170, y + h / 2, Math.max(105, w / 2 + 28), mini ? 54 : 62, q.a);
+            T(prize, P + 330, y + h / 2 + 22, 62, '#A3122B', { max: W - P * 2 - 370 });
         } else {
             box(P, y, W - P * 2, h, 34, 'rgba(255,255,255,.94)'); const no = Array.from({ length: q.b - q.a + 1 }, (_, i) => q.a + i), rest = no.filter(n => !b.hits[n]).length;
-            T(`#${pzNo(q.a)}～#${pzNo(q.b)}　${prize}`, P + 32, y + (slim ? 46 : 66), slim ? 38 : 46, '#A3122B', { max: W - P * 2 - 300 }); T(rest ? `還有 ${rest} 個` : '都被中走了', W - P - 32, y + (slim ? 45 : 64), slim ? 34 : 38, '#1C7358', { align: 'right' });
-            no.forEach((n, i) => { const cx = P + 20 + CW * (i % C + .5), cy = y + HD + CH * (Math.floor(i / C) + .5), w = T(pzNo(n), cx, cy + NS * .35, NS, '#171A4D', { f: 'R', align: 'center', max: CW - 24 }); if (b.hits[n]) ring(cx, cy, Math.max(38, w / 2 + 10), slim ? 28 : mini ? 36 : 34, n); });
+            T(`#${pzNo(q.a)}～#${pzNo(q.b)}　${prize}`, P + 32, y + 66, 46, '#A3122B', { max: W - P * 2 - 300 }); T(rest ? `還有 ${rest} 個` : '都被中走了', W - P - 32, y + 64, 38, '#1C7358', { align: 'right' });
+            no.forEach((n, i) => { const cx = P + 20 + CW * (i % C + .5), cy = y + 96 + CH * (Math.floor(i / C) + .5), w = T(pzNo(n), cx, cy + NS * .35, NS, '#171A4D', { f: 'R', align: 'center', max: CW - 24 }); if (b.hits[n]) ring(cx, cy, Math.max(38, w / 2 + 10), mini ? 36 : 34, n); });
         }
         y += h + GAP;
     }
-    if (slim) g.drawImage(bear, W - 218, 4, 134, 134 * 878 / 1072); else if (mini) { T('紅圈是已經被中走的', P, H - 27, 42, '#FFF', { max: 560 }); T(left ? `還有 ${left} 個獎` : '都被中走了', W - P, H - 27, 46, '#FFD45E', { align: 'right' }); }
+    if (mini) { T('紅圈是已經被中走的', P, H - 27, 42, '#FFF', { max: 560 }); T(left ? `還有 ${left} 個獎` : '都被中走了', W - P, H - 27, 46, '#FFD45E', { align: 'right' }); }
     else g.drawImage(bear, W - 290, H - 250, 250, 250 * 878 / 1072);
     if (!mini) T(left ? `還有 ${left} 個獎等你中` : '獎都被中走了', P, H - 82, 58, '#FFF', { max: W - 380 }); if (!mini) T('紅圈是已經被中走的', P, H - 28, 36, '#FFD45E');
     for (const q of [.9, .75, .55]) { const o = await new Promise(ok => cv.toBlob(ok, 'image/jpeg', q)); if (o && o.size < 850_000) return { blob: o, url: URL.createObjectURL(o), w: cv.width, h: cv.height, text: `${who} 中獎號碼：${left ? `還有 ${left} 個獎等你中` : '獎都被中走了'}` }; }
     throw new Error('圖太大了');
 }
 window.pzImg = async () => {
-    const x = window._pz, a = [x.d.cur, shop.name || '再夾5分鐘', stores.find(s => s.id === x.store)?.name || '']; x.v = 'img'; x.tab = 'card'; x.post = pzPost(x); x.nums = true; if (x.img) x.img.forEach(k => URL.revokeObjectURL(k.url)); x.img = null; pzRender(true);
-    try { x.img = [await pzDraw(...a), await pzDraw(...a, true), await pzDraw(...a, 2)]; if (window._pz === x && x.v === 'img') pzRender(true); }
+    const x = window._pz, a = [x.d.cur, shop.name || '再夾5分鐘', stores.find(s => s.id === x.store)?.name || '']; x.v = 'img'; x.tab = 'card'; x.post = pzPost(x); x.nums = false; if (x.img) x.img.forEach(k => URL.revokeObjectURL(k.url)); x.img = null; pzRender(true);
+    try { x.img = [await pzDraw(...a), await pzDraw(...a, true)]; if (window._pz === x && x.v === 'img') pzRender(true); }
     catch (e) { x.v = 'no'; pzRender(); appAlert(`圖沒有畫成功：${escAttr(e.message)}`); }
 };
 window.pzTab = v => { if (window._pz.saving) return; window._pz.tab = v; pzRender(true); };
-/** 活動公告：這張板存過就用存的，沒有就先帶好文字 */
+/* ── 活動公告：大海報，整張一張圖，寬 1080、高 1660 剛好是一個 LINE 聊天畫面 ── */
+const PO = '★', PO_STEPS = [['夾滿 10 樣', '全場活動台'], ['拍照傳群組', '就送公版 1 刮'], ['刮中領獎', '下一位就是你']];
+/** 這張板存過就用存的，沒有就先帶好。x 存成一行一格：★副標，接著每行「步驟｜說明」 */
 const pzPost = x => {
-    const b = x.d.cur, p = x.d.post; if (p?.id === b.id) return { ...p, file: null, url: p.img };
-    return { t: `${b.name} 上架囉！`, x: `🔥 全場活動台夾滿 10 樣，就送公版 1 刮！\n\n📌 活動參加方式\n全場夾滿 10 樣，拍照上傳群組，即可獲得公版 1 刮，刮中對應號碼就能領獎！\n\n🍀 好運準備好了嗎？\n快來巡台，下一位幸運得主就是你！`, img: '', url: '', w: 0, h: 0, file: null };
+    const b = x.d.cur, p = x.d.post?.id === x.d.cur.id ? x.d.post : null, L = p?.x.startsWith(PO) ? p.x.slice(1).split('\n') : null;
+    return { t: p?.t || `${b.name} 上架！`, sub: L ? L[0] : '夾滿 10 樣送 1 刮', s: PO_STEPS.map((d, i) => L ? [0, 1].map(k => (L[i + 1] || '').split('｜')[k] || '') : [...d]), img: p?.img || '', url: p?.img || '', w: p?.w || 0, h: p?.h || 0, file: null, out: null };
+};
+const pzWho = x => { const n = stores.find(s => s.id === x.store)?.name; return `${shop.name || '再夾5分鐘'}${n ? `・${n}` : ''}`; };
+async function pzPoster(b, who, p) {
+    if (!document.getElementById('heavy-css')) await new Promise((ok, no) => { const l = document.createElement('link'); l.id = 'heavy-css'; l.rel = 'stylesheet'; l.href = '/vendor/fonts/heavy.css'; l.onload = ok; l.onerror = () => { l.remove(); no(new Error('字型載不到')); }; document.head.append(l); });
+    const W = 1080, C = 10, one = b.groups.filter(g => g.a === g.b), many = b.groups.filter(g => g.a !== g.b), list = [...b.groups].sort((m, n) => n.v - m.v), nos = (many.length ? many : one).flatMap(g => Array.from({ length: g.b - g.a + 1 }, (_, i) => g.a + i)).sort((m, n) => m - n);
+    const rows = Math.ceil(nos.length / C), CH = rows > 5 ? Math.max(46, 310 / rows) : 62, grid = 84 + rows * CH, H = Math.round(1032 + grid + 34 + 194), hit = n => b.hits[n], left = b.groups.reduce((t, g) => t + g.b - g.a + 1, 0) - Object.keys(b.hits).length;
+    const HV = '"Noto Sans TC Heavy", "PingFang TC", sans-serif', HU = 'Huninn, "PingFang TC", sans-serif', words = p.t + p.sub + p.s.flat().join('') + b.groups.map(g => g.p).join('') + who + '還有個獎元紅圈被中走了放刮卡的照片#～,0123456789';
+    const load = u => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = u; });
+    const [pic] = await Promise.all([p.url ? load(p.url).catch(() => null) : null, ...[['900 40px "Noto Sans TC Heavy"', words], ['40px Huninn', words], ['800 40px RoundNum', '#0123456789']].map(k => document.fonts.load(...k).catch(() => {}))]);
+    const cv = document.createElement('canvas'), g = cv.getContext('2d'); cv.width = W; cv.height = H;
+    const T = (t, x, y, size, color, { f = HV, w = 900, align = 'left', max = 9999, out = 0, outC = '#4A0F5C' } = {}) => {
+        const font = k => { g.font = `${w} ${k}px ${f}`; }; font(size); const m = g.measureText(t).width; if (m > max) font(size *= max / m);
+        g.textAlign = align; g.lineJoin = 'round'; if (out) { g.strokeStyle = outC; g.lineWidth = out; g.strokeText(t, x, y); } g.fillStyle = color; g.fillText(t, x, y); return Math.min(m, max);
+    }, box = (x, y, w, h, r, c) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.fillStyle = c; g.fill(); };
+    const ring = (x, y, rx, ry, n) => { const r = k => { const v = Math.sin(n * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); }, t0 = -2.2 + r(1) * .8; g.save(); g.translate(x, y); g.rotate((r(2) - .5) * .35); g.strokeStyle = '#E0203F'; g.lineCap = 'round'; g.lineWidth = 6; g.beginPath(); for (let i = 0; i <= 60; i++) { const a = t0 + i / 60 * 6.9, k = 1 + (i / 60 - .5) * (.1 + r(3) * .1); g.lineTo(Math.cos(a) * rx * k, Math.sin(a) * ry * k); } g.stroke(); g.restore(); };
+    /* 底色和放射線 */
+    const bg = g.createLinearGradient(260, 0, 820, H); bg.addColorStop(0, '#5B1FA8'); bg.addColorStop(.48, '#B81F6B'); bg.addColorStop(1, '#F0592B'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    g.save(); g.translate(W / 2, 500); g.fillStyle = 'rgba(255,255,255,.09)'; for (let i = 0; i < 26; i++) { g.rotate(Math.PI / 13); g.beginPath(); g.moveTo(0, 0); g.lineTo(-110, -1800); g.lineTo(110, -1800); g.fill(); } g.restore();
+    T(who, W / 2, 74, 40, '#FFF', { f: HU, w: 400, align: 'center', max: 980 });
+    T(p.t.trim(), W / 2, 226, 164, '#FFE24A', { align: 'center', max: 980, out: 26 }); T(p.sub.trim(), W / 2, 350, 92, '#FFF', { align: 'center', max: 960, out: 24 });
+    /* 照片 */
+    g.save(); g.translate(W / 2, 610); g.rotate(-.038); g.shadowColor = 'rgba(40,0,50,.45)'; g.shadowBlur = 40; g.shadowOffsetY = 18; g.fillStyle = '#FFF'; g.fillRect(-470, -209, 940, 418); g.shadowColor = 'transparent';
+    if (pic) { const w = 912, h = 390, k = Math.max(w / pic.naturalWidth, h / pic.naturalHeight), sw = w / k, sh = h / k; g.drawImage(pic, (pic.naturalWidth - sw) / 2, (pic.naturalHeight - sh) / 2, sw, sh, -w / 2, -h / 2, w, h); }
+    else { g.fillStyle = '#EBDDF6'; g.fillRect(-456, -195, 912, 390); T('放刮卡的照片', 0, 24, 66, '#7B4AA8', { align: 'center' }); } g.restore();
+    /* 獎項：最多排四行 */
+    const show = list.slice(0, 4), rh = Math.min(82, 172 / show.length), top = 1016 - rh * show.length - 4;
+    show.forEach((q, i) => { const y = top + rh * (i + .5), s = rh * .62, solo = q.a === q.b, no = solo ? `#${pzNo(q.a)}` : `#${pzNo(q.a)}～#${pzNo(q.b)}`, big = solo ? Math.min(78, rh * .95) : s * 1.06, w = T(no, 58, y + big * .36, big, '#FFE24A'); T(pzP(q), 58 + w + 16, y + s * .36, s, solo && hit(q.a) ? 'rgba(255,255,255,.6)' : '#FFF', { max: 660 - w }); if (solo && hit(q.a)) { g.strokeStyle = '#FFE24A'; g.lineWidth = 6; g.beginPath(); g.moveTo(54, y + 4); g.lineTo(58 + w + 4, y - 4); g.stroke(); } });
+    /* 還有幾個 */
+    g.save(); g.translate(914, 876); g.rotate(.14); g.fillStyle = '#FFE24A'; g.beginPath(); for (let k = 0; k < 32; k++) { const r = k % 2 ? 118 : 142; g.lineTo(Math.cos(k * Math.PI / 16) * r, Math.sin(k * Math.PI / 16) * r); } g.fill();
+    if (left) { T('還有', 0, -44, 38, '#7A1030', { align: 'center' }); T(String(left), 0, 32, 84, '#7A1030', { align: 'center', max: 190 }); T('個獎', 0, 80, 38, '#7A1030', { align: 'center' }); } else { T('都被', 0, -6, 58, '#7A1030', { align: 'center' }); T('中走了', 0, 58, 58, '#7A1030', { align: 'center' }); } g.restore();
+    /* 號碼 */
+    box(50, 1032, 980, grid, 30, '#FFF'); const rest = nos.filter(n => !hit(n)).length, only = many.length === 1 ? many[0] : null;
+    T('紅圈被中走了', 86, 1086, 38, '#3B1050', { f: HU, w: 400 }); T(rest ? `還有 ${rest} 個${only?.v ? ` ${only.v.toLocaleString()} 元` : ''}` : '都被中走了', 994, 1086, 38, '#D01F55', { f: HU, w: 400, align: 'right' });
+    const CW = 936 / C; nos.forEach((n, i) => { const cx = 72 + CW * (i % C + .5), cy = 1106 + CH * (Math.floor(i / C) + .5), s = Math.min(45, CH * .73), w = T(pzNo(n), cx, cy + s * .35, s, '#3B1050', { f: 'RoundNum, sans-serif', w: 800, align: 'center', max: CW - 20 }); if (hit(n)) ring(cx, cy, Math.max(36, w / 2 + 9), CH * .45, n); });
+    /* 三個步驟 */
+    g.fillStyle = '#3B0F55'; g.fillRect(0, H - 194, W, 194); const st = p.s.filter(k => k[0].trim() || k[1].trim()), sw = W / Math.max(1, st.length);
+    st.forEach(([a, d], i) => { const cx = sw * (i + .5), two = a.trim() && d.trim(); if (a.trim()) T(a.trim(), cx, H - (two ? 104 : 80), 50, '#FFE24A', { align: 'center', max: sw - 70 }); if (d.trim()) T(d.trim(), cx, H - (two ? 46 : 80), 40, '#FFF', { f: HU, w: 400, align: 'center', max: sw - 64 }); if (i) { g.fillStyle = '#FF9B6A'; g.beginPath(); g.moveTo(sw * i - 15, H - 122); g.lineTo(sw * i + 17, H - 97); g.lineTo(sw * i - 15, H - 72); g.fill(); } });
+    for (const q of [.9, .78, .6, .45]) { const o = await new Promise(ok => cv.toBlob(ok, 'image/jpeg', q)); if (o && o.size < 850_000) return { blob: o, url: URL.createObjectURL(o), w: W, h: H }; }
+    throw new Error('圖太大了');
+}
+/** 改一個字就重畫，只換上面那張圖，打字不會中斷 */
+let poNo = 0, poWait = null;
+async function pzPaint() {
+    const x = window._pz, p = x.post, no = ++poNo;
+    try { const o = await pzPoster(x.d.cur, pzWho(x), p); if (no !== poNo || x.post !== p) return URL.revokeObjectURL(o.url); if (p.out) URL.revokeObjectURL(p.out.url); p.out = o; const im = document.getElementById('po-img'); if (im) { im.src = o.url; im.hidden = false; document.getElementById('po-wait').hidden = true; document.getElementById('po-go').disabled = x.saving; } }
+    catch (e) { if (no === poNo) appAlert(`圖沒有畫成功：${escAttr(e.message)}`); }
+}
+window.pzEdit = (k, v, i, j) => { const p = window._pz.post; if (k === 's') p.s[i][j] = v; else p[k] = v; clearTimeout(poWait); poWait = setTimeout(pzPaint, 350); };
+const pzPosterUi = x => {
+    const p = x.post, f = (t, v, max, on) => `<label><small>${t}</small><input type="text" maxlength="${max}" value="${escAttr(v)}" oninput="${on}"></label>`;
+    if (!p.out) setTimeout(() => { if (window._pz.post === p) pzPaint(); });
+    return `<div class="pz-l"><img class="pz-i" id="po-img" alt="活動公告海報" ${p.out ? `src="${p.out.url}"` : 'hidden'}><div class="gd-n" id="po-wait" ${p.out ? 'hidden' : ''}>畫圖中…</div>
+        <div class="po"><button type="button" class="qp-add">${p.url ? '換刮卡照片' : '放刮卡照片'}<input type="file" accept="image/*" aria-label="放刮卡的照片" onchange="pzPhoto(this)"></button>
+        ${f('標題', p.t, 24, "pzEdit('t', this.value)")}${f('副標', p.sub, 24, "pzEdit('sub', this.value)")}
+        ${p.s.map(([a, d], i) => `<div>${f(`步驟 ${i + 1}`, a, 12, `pzEdit('s', this.value, ${i}, 0)`)}${f('說明', d, 14, `pzEdit('s', this.value, ${i}, 1)`)}</div>`).join('')}</div></div>
+        <button type="button" class="qp-go" id="po-go" style="flex:none; height:56px; margin-bottom:5px; background:#1C7358; box-shadow:0 5px 0 #12503D;" ${x.saving || !p.out ? 'disabled' : ''} onclick="pzSendPoster()">${x.saving ? '準備中…' : '傳到 LINE'}</button><div class="qp-hint">往下滑可以改照片和文字</div>`;
+};
+window.pzSendPoster = async () => {
+    const x = window._pz, p = x.post, done = () => { x.saving = false; pzRender(); }, cut = v => v.replace(/[｜\n]/g, ' ').trim(); if (x.saving) return;
+    if (!p.url) return appAlert('先放一張刮卡的照片');
+    if (!p.t.trim()) return appAlert('請填標題');
+    x.saving = true; pzRender(); clearTimeout(poWait);
+    try {
+        await pzPaint(); const o = p.out;
+        if (!p.img) p.img = await putShare(x.store, p.file);
+        x.d = await setBoard(x.store, 'post', { id: x.d.cur.id, t: p.t.trim(), x: PO + [cut(p.sub), ...p.s.map(k => k.map(cut).join('｜'))].join('\n'), img: p.img, w: p.w, h: p.h });
+        const list = window.liff?.isInClient?.() ? [{ url: await putShare(x.store, o.blob), w: o.w, h: o.h }] : [], r = await sharePics(list, `${pzWho(x)}：${p.t.trim()} ${p.sub.trim()}`); done(); if (r !== null) { if (r) toast('✓ 已傳出去'); return; }
+    } catch (e) { done(); return appAlert(`公告沒有傳成功，請再試一次。<br><small>${escAttr(e.code || '')} ${escAttr(e.message || e)}</small>`); }
+    const file = new File([p.out.blob], '活動公告.jpg', { type: 'image/jpeg' });
+    try { if (navigator.canShare?.({ files: [file] })) return await navigator.share({ files: [file] }); } catch (e) { if (e.name === 'AbortError') return; }
+    const a = document.createElement('a'); a.href = p.out.url; a.download = file.name; a.click();
 };
 /** 把標題和內容畫成圖：有號碼的行用紅色；標點不會跑到行首 */
-async function pzWords(who, title, body, fit, k = 0) {
-    // 公告要剛好一個畫面：字從大到小試，放得下就用
-    if (fit) { for (const k of [1.06, 1, .94, .88, .82, .77]) { const o = await pzWords(who, title, body, 0, k); if (o.h <= fit || k === .77) return Object.assign(o, { over: o.h > fit }); } }
+async function pzWords(who, title, body) {
     const W = 1080, P = 56, cv = document.createElement('canvas'), g = cv.getContext('2d'), F = 'Huninn, "PingFang TC", "Apple Color Emoji", "Noto Color Emoji", sans-serif';
     await document.fonts.load('40px Huninn', who + title + body);
     const cut = t => { const L = window.Intl?.Segmenter ? [...new Intl.Segmenter('zh', { granularity: 'grapheme' }).segment(t)].map(k => k.segment) : Array.from(t), o = []; for (const c of L) if (/^[!-~]$/.test(c) && /^[!-~]+$/.test(o.at(-1) || '')) o[o.length - 1] += c; else o.push(c); return o; };
@@ -2586,11 +2656,11 @@ async function pzWords(who, title, body, fit, k = 0) {
         }
         if (cur.length) out.push(cur.join('')); return out;
     };
-    const Q = v => Math.round(v * (k || 1)), tight = k > 0, ops = []; let y = tight ? 26 : 48; const put = (lines, size, lh, color) => { for (const l of lines) { ops.push([l, size, color, y + lh * .74]); y += lh; } };
-    put(wrap(who, Q(38)), Q(38), Q(tight ? 46 : 52), '#1C7358'); if (title) { y += tight ? 2 : 8; put(wrap(title, Q(tight ? 66 : 74)), Q(tight ? 66 : 74), Q(tight ? 80 : 94), '#20249A'); }
-    const rows = body.split('\n').map(k => k.trim()); let line = 0, gap = false, first = true; if (rows.some(Boolean)) { y += tight ? 8 : 18; line = y; y += tight ? 16 : 34; }
-    for (const l of rows) { if (!l) { gap = true; continue; } if (gap && !first) y += tight ? Q(18) : 34; put(wrap(l, Q(47)), Q(47), Q(tight ? 60 : 68), /[#＃]\d/.test(l) ? '#A3122B' : '#171A4D'); gap = first = false; }
-    const H = Math.min(3200, Math.round(y + (tight ? 22 : 44))); cv.width = W; cv.height = H; g.fillStyle = '#EAF3FD'; g.fillRect(0, 0, W, H);
+    const ops = []; let y = 48; const put = (lines, size, lh, color) => { for (const l of lines) { ops.push([l, size, color, y + lh * .74]); y += lh; } };
+    put(wrap(who, 38), 38, 52, '#1C7358'); if (title) { y += 8; put(wrap(title, 74), 74, 94, '#20249A'); }
+    const rows = body.split('\n').map(k => k.trim()); let line = 0, gap = false, first = true; if (rows.some(Boolean)) { y += 18; line = y; y += 34; }
+    for (const l of rows) { if (!l) { gap = true; continue; } if (gap && !first) y += 34; put(wrap(l, 47), 47, 68, /[#＃]\d/.test(l) ? '#A3122B' : '#171A4D'); gap = first = false; }
+    const H = Math.min(3200, Math.round(y + 44)); cv.width = W; cv.height = H; g.fillStyle = '#EAF3FD'; g.fillRect(0, 0, W, H);
     if (line) { g.fillStyle = '#B9CDEB'; g.fillRect(P, line, W - P * 2, 3); }
     for (const [t, size, color, at] of ops) { g.font = `400 ${size}px ${F}`; g.fillStyle = color; g.fillText(t, P, at); }
     let o; for (const q of [.92, .8, .6]) { o = await new Promise(ok => cv.toBlob(ok, 'image/jpeg', q)); if (o && o.size < 850_000) break; }
@@ -2622,8 +2692,6 @@ window.pzWin = async n => {
     try { const art = await pzWinArt(n, pzP(pzG(b, n)), who), a = [b, shop.name || '再夾5分鐘', store], img = [await pzDraw(...a), await pzDraw(...a, true)]; if (x.post !== p) return; p.art = art; x.img = img; if (window._pz === x && x.v === 'win') pzRender(); }
     catch (e) { x.v = 'no'; pzRender(); appAlert(`圖沒有畫成功：${escAttr(e.message)}`); }
 };
-// 公告小卡：寬 1080 的話，高到 1660 剛好是一個 LINE 聊天畫面（扣掉置頂公告和輸入列）
-const PZ_ONE = 1660, pzPicH = p => Math.round(Math.min(460, Math.max(280, 1080 * p.h / p.w)));
 window.pzNumsOn = () => { const x = window._pz; if (x.saving) return; x.nums = !x.nums; pzRender(); };
 window.pzPhoto = async el => {
     const p = window._pz.post, f = el.files[0]; if (!f) return;
@@ -2632,26 +2700,20 @@ window.pzPhoto = async el => {
         const k = Math.min(1, 1200 / Math.max(im.naturalWidth, im.naturalHeight)), cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(im.naturalWidth * k)); cv.height = Math.max(1, Math.round(im.naturalHeight * k));
         const g = cv.getContext('2d'); g.fillStyle = '#FFF'; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(im, 0, 0, cv.width, cv.height); URL.revokeObjectURL(u);
         let o; for (const q of [.88, .75, .6, .45]) { o = await new Promise(ok => cv.toBlob(ok, 'image/jpeg', q)); if (o && o.size < 850_000) break; }
-        if (p.file) URL.revokeObjectURL(p.url); Object.assign(p, { file: o, url: URL.createObjectURL(o), w: cv.width, h: Math.min(cv.height, cv.width * 3), img: '' }); pzRender();
+        if (p.file) URL.revokeObjectURL(p.url); Object.assign(p, { file: o, url: URL.createObjectURL(o), w: cv.width, h: Math.min(cv.height, cv.width * 3), img: '' }); if (p.win) pzRender(); else { p.out = null; pzRender(); }
     } catch { appAlert('這張照片打不開，換一張試試'); }
 };
 window.pzSendPost = async () => {
     const x = window._pz, p = x.post, done = () => { x.saving = false; pzRender(); }; if (x.saving) return;
-    if (!p.url && !p.win) return appAlert('先放一張刮卡的照片');
     if (!p.t.trim() && !p.x.trim()) return appAlert('請寫一點內容');
-    x.saving = true; pzRender(); const who = `${shop.name || '再夾5分鐘'}${stores.find(s => s.id === x.store)?.name ? `・${stores.find(s => s.id === x.store).name}` : ''}`, t = p.t.trim(), body = p.x.trim();
+    x.saving = true; pzRender(); const who = pzWho(x), t = p.t.trim(), body = p.x.trim();
     try {
         const file = p.file, inLine = window.liff?.isInClient?.(); if (!p.img && file) p.img = await putShare(x.store, file);
-        if (p.win) { const L = pzWinLine(x.d.cur, p.win); try { localStorage.setItem('claw_win', body.startsWith(L) ? body.slice(L.length + 1) : ''); } catch {} }
-        else x.d = await setBoard(x.store, 'post', { id: x.d.cur.id, t, x: body, img: p.img, w: p.w, h: p.h });
-        const nums = x.nums && x.img[p.win ? 1 : 2], pic = p.url && { url: p.img, w: p.w, h: p.h, blob: file };
-        if (!p.win) Object.assign(pic, { w: 1080, h: pzPicH(p) });
-        const words = await pzWords(who, t, body, p.win ? 0 : PZ_ONE - pic.h - (nums ? Math.round(nums.h * 1080 / nums.w) : 0));
-        if (words.over && !(await appConfirm('內容有點長，小卡會超過一個畫面，要滑才看得完。<br>還是要傳嗎？'))) return done();
-        const files = p.win ? [p.art, pic, words, nums].filter(Boolean) : [pic, nums, words].filter(Boolean), list = [];
+        { const L = pzWinLine(x.d.cur, p.win); try { localStorage.setItem('claw_win', body.startsWith(L) ? body.slice(L.length + 1) : ''); } catch {} }
+        const files = [p.art, p.url && { url: p.img, w: p.w, h: p.h, blob: file }, await pzWords(who, t, body), x.nums && x.img[1]].filter(Boolean), list = [];
         if (inLine) for (const f of files) list.push(p.img && f.url === p.img ? f : { url: await putShare(x.store, f.blob), w: f.w, h: f.h });
         p.out = files; const r = await sharePics(list, `${who}：${t || body.slice(0, 40)}`); done(); if (r !== null) { if (r) toast('✓ 已傳出去'); return; }
-    } catch (e) { done(); return appAlert(`公告沒有傳成功，請再試一次。<br><small>${escAttr(e.code || '')} ${escAttr(e.message || e)}</small>`); }
+    } catch (e) { done(); return appAlert(`小卡沒有傳成功，請再試一次。<br><small>${escAttr(e.code || '')} ${escAttr(e.message || e)}</small>`); }
     const text = `${who}\n${t}\n\n${body}`;
     try { const files = p.out.filter(o => o.blob).map((o, i) => new File([o.blob], `小卡${i + 1}.jpg`, { type: 'image/jpeg' })); if (navigator.canShare?.({ files })) return await navigator.share({ files }); } catch (e) { if (e.name === 'AbortError') return; }
     const link = p.img ? location.origin + p.img : '';
@@ -2670,9 +2732,8 @@ const pzNums = (b, tap) => b.groups.map((g, i) => {
     return `<h4>${escAttr(pzP(g))}<span>${left ? `還有 ${left} 個` : '都被中了'}</span></h4><div class="pz-g ${all.length === 1 ? 'big' : ''}">${all.map(n => { const h = b.hits[n]; return `<button type="button" class="${h ? h.ok ? 'k' : 'w' : ''}" ${tap ? `onclick="pzPick(${n})"` : 'disabled'} aria-label="${n} 號${h ? `，${escAttr(h.w || '中了')}，${h.ok ? '領了' : '還沒領'}` : '，還沒中'}">${pzNo(n)}${h ? `<small>${escAttr(h.w || '中了')}</small>` : ''}</button>`; }).join('')}</div>`;
 }).join('');
 const pzList = (b, tap) => Object.entries(b.hits).map(([n, h]) => ({ n: +n, ...h })).sort((p, q) => p.ok - q.ok || q.at - p.at || p.n - q.n).map(h => `<button type="button" class="pz-r" ${tap ? `onclick="pzPick(${h.n})"` : 'disabled'}><b>${pzNo(h.n)}</b><span>${escAttr(h.w || '沒寫名字')}<small>${pzDay(h.at)}・${escAttr(pzP(pzG(b, h.n)))}${h.by ? `・${escAttr(h.by)} 登記` : ''}</small></span><em class="${h.ok ? 'k' : ''}">${h.ok ? '領了' : '還沒領'}</em></button>`).join('') || '<div class="gd-n">還沒有人中獎</div>';
-const pzNumPic = x => `${x.nums ? x.img ? `<img class="pz-i" style="border-radius:0;" src="${x.img[x.post.win ? 1 : 2].url}" alt="中獎號碼圖">` : '<div class="gd-n">號碼圖畫圖中…</div>' : ''}`;
-const pzEditor = (x, shopName) => `<div class="pz-l"><div class="pz-p">${x.post.win ? x.post.art ? `<img class="pz-i" style="border-radius:0;" src="${x.post.art.url}" alt="恭喜中獎">` : '<div class="gd-n">畫圖中…</div>' : ''}<div class="ph ${x.post.win ? 's' : ''}" ${x.post.url ? `style="aspect-ratio:${x.post.win ? `${x.post.w} / ${x.post.h}` : `1080 / ${pzPicH(x.post)}`};"` : ''}>${x.post.url ? `<img src="${x.post.url}" alt="刮卡照片"><em>換照片</em>` : `<span><i class="fa-solid fa-camera"></i>${x.post.win ? '放刮中的照片（可以不放）' : '放刮卡的照片'}</span>`}<input type="file" accept="image/*" aria-label="放刮卡的照片" onchange="pzPhoto(this)"></div>
-            ${x.post.win ? '' : pzNumPic(x)}<div class="tx"><small>${escAttr(shop.name || '再夾5分鐘')}・${shopName}</small><input id="pz-pt" type="text" maxlength="60" aria-label="標題" placeholder="標題" oninput="_pz.post.t = this.value"><textarea id="pz-px" maxlength="1200" aria-label="活動內容" placeholder="活動內容" oninput="_pz.post.x = this.value; pzGrow(this)"></textarea></div>${x.post.win ? pzNumPic(x) : ''}</div><button type="button" class="qp-add" style="flex:none;" onclick="pzNumsOn()">${x.nums ? '拿掉中獎號碼圖' : '＋ 加上中獎號碼圖'}</button></div><button type="button" class="qp-go" style="flex:none; height:56px; margin-bottom:5px; background:#1C7358; box-shadow:0 5px 0 #12503D;" ${x.saving || !x.img || x.post.win && !x.post.art ? 'disabled' : ''} onclick="pzSendPost()">${x.saving ? '準備中…' : '傳到 LINE'}</button><div class="qp-hint">照片和文字點一下就能改</div>`;
+const pzEditor = (x, shopName) => `<div class="pz-l"><div class="pz-p">${x.post.art ? `<img class="pz-i" style="border-radius:0;" src="${x.post.art.url}" alt="恭喜中獎">` : '<div class="gd-n">畫圖中…</div>'}<div class="ph s" ${x.post.url ? `style="aspect-ratio:${x.post.w} / ${x.post.h};"` : ''}>${x.post.url ? `<img src="${x.post.url}" alt="刮中的照片"><em>換照片</em>` : `<span><i class="fa-solid fa-camera"></i>放刮中的照片（可以不放）</span>`}<input type="file" accept="image/*" aria-label="放刮中的照片" onchange="pzPhoto(this)"></div>
+            <div class="tx"><small>${escAttr(shop.name || '再夾5分鐘')}・${shopName}</small><input id="pz-pt" type="text" maxlength="60" aria-label="標題" placeholder="標題" oninput="_pz.post.t = this.value"><textarea id="pz-px" maxlength="1200" aria-label="活動內容" placeholder="活動內容" oninput="_pz.post.x = this.value; pzGrow(this)"></textarea></div>${x.nums ? x.img ? `<img class="pz-i" style="border-radius:0;" src="${x.img[1].url}" alt="中獎號碼圖">` : '<div class="gd-n">號碼圖畫圖中…</div>' : ''}</div><button type="button" class="qp-add" style="flex:none;" onclick="pzNumsOn()">${x.nums ? '拿掉中獎號碼圖' : '＋ 加上中獎號碼圖'}</button></div><button type="button" class="qp-go" style="flex:none; height:56px; margin-bottom:5px; background:#1C7358; box-shadow:0 5px 0 #12503D;" ${x.saving || !x.img || !x.post.art ? 'disabled' : ''} onclick="pzSendPost()">${x.saving ? '準備中…' : '傳到 LINE'}</button><div class="qp-hint">照片和文字點一下就能改</div>`;
 window.pzRender = reset => {
     const x = window._pz, b = x.d?.cur, el = document.getElementById('pz-panel'), top = reset ? 0 : el.querySelector('.pz-l')?.scrollTop || 0, sub = x.f || x.e || x.v === 'past' || x.v === 'img' || x.v === 'win', shopName = escAttr(stores.find(s => s.id === x.store)?.name || '');
     const head = (t, s) => `<div class="qp-head"><div class="qp-name">${t}<small>${s}</small></div><button type="button" class="set-x" onclick="${sub ? 'pzBack' : 'pzClose'}()" aria-label="${sub ? '返回' : '關閉'}"><i class="fa-solid fa-${sub ? 'chevron-left' : 'xmark'}"></i></button></div>`, go = (t, f) => `<button type="button" class="qp-go" style="flex:none; height:56px; margin-bottom:5px; background:#1C7358; box-shadow:0 5px 0 #12503D;" ${x.saving ? 'disabled' : ''} onclick="${f}">${x.saving ? '儲存中…' : t}</button>`;
@@ -2689,7 +2750,7 @@ window.pzRender = reset => {
             <button type="button" class="qp-add" style="flex:none;" onclick="pzRow(null)">＋ 加一種獎項</button>
             ${e.edit ? '' : '<div class="pz-f"><span style="grid-column:1 / -1;"><small>已經被中的號碼（可以不填）</small><input id="pz-hits" type="text" maxlength="1500" aria-label="已經被中的號碼" placeholder="例：1, 3, 4" oninput="_pz.e.hits = this.value"></span></div>'}</div>${go(e.edit ? '儲存' : '開始這張', 'pzMake()')}`;
         document.getElementById('pz-name').value = e.name; el.querySelectorAll('.pz-f').forEach((f, i) => f.querySelectorAll('[data-k]').forEach(k => { k.value = e.groups[i][k.dataset.k]; })); const h = document.getElementById('pz-hits'); if (h) h.value = e.hits;
-    } else if (x.v === 'img') el.innerHTML = head('分享圖', x.tab === 'post' ? '照片、號碼、內容，剛好一個畫面' : '只有號碼，不會出現中獎人的名字') + `<div class="pz-t c3">${[['card', '中獎小卡'], ['big', '中獎大圖'], ['post', '活動公告']].map(([k, t]) => `<button type="button" class="${x.tab === k ? 'on' : ''}" aria-pressed="${x.tab === k}" onclick="pzTab('${k}')">${t}</button>`).join('')}</div>` + (x.tab === 'post' ? pzEditor(x, shopName) : `<div class="pz-l">${x.img ? `<img class="pz-i" src="${x.img[x.tab === 'card' ? 1 : 0].url}" alt="中獎號碼一覽表，中了的號碼有紅圈">` : '<div class="gd-n">畫圖中…</div>'}</div><button type="button" class="qp-go" style="flex:none; height:56px; margin-bottom:5px; background:#1C7358; box-shadow:0 5px 0 #12503D;" ${x.saving || !x.img ? 'disabled' : ''} onclick="pzSendImg()">${x.saving ? '準備中…' : '傳到 LINE'}</button><div class="qp-hint">想存到手機，長按上面的圖</div>`);
+    } else if (x.v === 'img') el.innerHTML = head('分享圖', x.tab === 'post' ? '一張海報，剛好一個畫面' : '只有號碼，不會出現中獎人的名字') + `<div class="pz-t c3">${[['card', '中獎小卡'], ['big', '中獎大圖'], ['post', '活動公告']].map(([k, t]) => `<button type="button" class="${x.tab === k ? 'on' : ''}" aria-pressed="${x.tab === k}" onclick="pzTab('${k}')">${t}</button>`).join('')}</div>` + (x.tab === 'post' ? pzPosterUi(x) : `<div class="pz-l">${x.img ? `<img class="pz-i" src="${x.img[x.tab === 'card' ? 1 : 0].url}" alt="中獎號碼一覽表，中了的號碼有紅圈">` : '<div class="gd-n">畫圖中…</div>'}</div><button type="button" class="qp-go" style="flex:none; height:56px; margin-bottom:5px; background:#1C7358; box-shadow:0 5px 0 #12503D;" ${x.saving || !x.img ? 'disabled' : ''} onclick="pzSendImg()">${x.saving ? '準備中…' : '傳到 LINE'}</button><div class="qp-hint">想存到手機，長按上面的圖</div>`);
     else if (x.v === 'win') el.innerHTML = head(`${pzNo(x.post.win)} 號中獎小卡`, '不會出現中獎人的名字，要寫可以自己加') + pzEditor(x, shopName);
     else if (x.v === 'past') el.innerHTML = head('以前的板', shopName) + `<div class="pz-l">${x.d.past.map(p => `<h4>${escAttr(p.name)}<span>${pzDay(p.start)}～${pzDay(p.end)}</span></h4>${pzList(p, false)}`).join('')}</div>`;
     else if (!b) el.innerHTML = head('中獎登記', shopName) + `<div class="gd-n">還沒有板</div>${readOnly || isStaff ? '<div class="qp-hint">請管理員先開一張</div>' : go('開一張新的板', 'pzForm(false)')}`;

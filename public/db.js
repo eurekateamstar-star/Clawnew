@@ -156,28 +156,14 @@ export async function shareBoard(store, blob, card) {
 }
 /** 圖先放上網，回傳網址 */
 export const putShare = async (store, blob) => (await call('POST', `/boards/${store}/share`, blob)).url;
-/** 活動公告和中獎小卡：最大的小卡，上面照片、中間文字、最下面中獎號碼圖（nums，可以不放）。有號碼的那幾行用粗體 */
-export async function sharePost(p, who, nums, art) {
+/** 活動公告和中獎小卡：最大的小卡，整張都是圖，從上到下接起來。list 是 [{url, w, h}] */
+export async function sharePics(list, altText) {
   if (inLiff) await liffReady;
   if (!inLiff || !window.liff.isApiAvailable('shareTargetPicker')) return null;
-  const pic = o => ({ type: 'image', url: location.origin + o.img, size: 'full', aspectRatio: `${o.w}:${o.h}`, aspectMode: 'cover' }), pics = [art, p.img && p].filter(Boolean).map(pic), text = (t, o) => ({ type: 'text', text: t, wrap: true, ...o }), lines = [];
-  let gap = false;
-  for (const l of p.x.split('\n').map(k => k.trim())) {
-    if (!l) { gap = true; continue; }
-    lines.push(text(l, { size: 'md', margin: lines.length ? gap ? 'xl' : 'sm' : 'none', color: '#171A4D', ...(/[#＃]\d/.test(l) && { weight: 'bold', color: '#A3122B' }) })); gap = false;
-  }
+  const pics = list.map(o => ({ type: 'image', url: location.origin + o.url, size: 'full', aspectRatio: `${o.w}:${o.h}`, aspectMode: 'cover' }));
   return !!await window.liff.shareTargetPicker([{
-    type: 'flex', altText: `${who}：${p.t || '活動公告'}`.slice(0, 380),
-    contents: {
-      type: 'bubble', size: 'giga',
-      hero: pics.length > 1 ? { type: 'box', layout: 'vertical', contents: pics } : pics[0],
-      body: { type: 'box', layout: 'vertical', backgroundColor: '#EAF3FD', paddingAll: '20px', contents: [
-        text(who, { size: 'sm', weight: 'bold', color: '#1C7358' }),
-        ...(p.t ? [text(p.t, { size: 'xl', weight: 'bold', color: '#20249A', margin: 'sm' })] : []),
-        ...(lines.length ? [{ type: 'separator', margin: 'lg', color: '#B9CDEB' }, { type: 'box', layout: 'vertical', margin: 'lg', contents: lines }] : []),
-      ] },
-      ...(nums && { footer: { type: 'box', layout: 'vertical', paddingAll: '0px', contents: [{ type: 'image', url: location.origin + nums.url, size: 'full', aspectRatio: `${nums.w}:${nums.h}`, aspectMode: 'cover' }] } }),
-    },
+    type: 'flex', altText: altText.slice(0, 380),
+    contents: { type: 'bubble', size: 'giga', hero: pics.length > 1 ? { type: 'box', layout: 'vertical', contents: pics } : pics[0] },
   }], { isMultiple: true });
 }
 export const getGoods = () => call('GET', '/goods');

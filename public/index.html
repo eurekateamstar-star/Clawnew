@@ -2064,7 +2064,7 @@ window.rdRender = () => {
     if (g.kind === 's') {
         const names = ids => (ids || []).map(id => (window._everyRecords || []).find(r => r.id === id)?.desc).filter(Boolean).map(escAttr).join('、') || '沒有';
         body = `<div class="rd-i">${g.reset ? `<p><span>收幣</span><b>${qeFmt(g.reset.income || 0)}</b></p><p><span>− 獎（${names(g.start?.oldPrizeIds)}）</span><b>${qeFmt(g.reset.cost || 0)}</b></p><p><span>${(g.reset.profit || 0) >= 0 ? '賺' : '虧'}</span><b>${qeFmt(Math.abs(g.reset.profit || 0))}</b></p>` : ''}<p><span>台上的獎</span><b style="font-size:16px;">${names(g.start?.prizeIds)}</b></p></div>
-            ${readOnly ? '' : `<div class="qp-hint">結算和上獎要到結算頁改</div><button type="button" class="qp-go" style="background:#20249A; box-shadow:0 5px 0 #14176B;" onclick="rdClose(); switchPage('scratch', document.getElementById('nav-scratch'))">去結算頁</button>`}`;
+            ${readOnly ? '' : `<div class="qp-hint">${!mine ? '只能刪自己登記的，要刪請找管理員' : g.start?.id === stStart(g.machineId)?.id ? '要改獎或計數器，到結算頁' : '這台後面還有新的一板，要先刪新的那筆'}</div><button type="button" class="qp-go" style="background:#20249A; box-shadow:0 5px 0 #14176B;" onclick="rdClose(); switchPage('scratch', document.getElementById('nav-scratch'))">去結算頁</button>${mine && g.start && g.start.id === stStart(g.machineId)?.id ? '<button type="button" class="mb-x" onclick="rdUndo()">刪除這筆</button>' : ''}`}`;
     } else if (!mine) body = `<div class="rd-i"><p><span>${g.kind === 'p' ? '收幣' : '金額'}</span><b>${qeFmt(Number(x.a))}</b></p>${g.kind === 'p' ? `<p><span>洞數</span><b>${g.holes}</b></p>` : ''}</div><div class="qp-hint">${readOnly ? '你的權限只能看' : '只能改自己登記的紀錄，要改請找管理員'}</div>`;
     else body = `${g.kind === 'e' ? '<div class="qp-row"><input class="qp-name-in" id="rd-n" type="text" maxlength="60" enterkeyhint="done" aria-label="名稱" placeholder="買什麼？" onfocus="rdField(null)" oninput="_rd.n = this.value" onkeydown="if (event.key === \'Enter\' && !event.isComposing) this.blur()"></div>' : ''}
             ${field('a', g.kind === 'p' ? '收幣 $' : '金額 $')}${g.kind === 'p' ? field('h', '這次打幾洞') + '<div class="qp-hint" id="rd-hint"></div>' : ''}
@@ -2112,6 +2112,19 @@ window.rdSave = async () => {
     x.saving = true; x.f = null; rdShow();
     try { await w.commit(); } catch (e) { x.saving = false; rdShow(); return appAlert(`沒有存成功：${escAttr(e.message)}`); }
     x.saving = false; rdClose(); await loadDashboard(); toast('✓ 已修改');
+};
+// 刪結算：回到上一板；刪上獎：台子變回空的。只能從最新的一筆往回刪
+window.rdUndo = async () => {
+    const x = window._rd, g = x.g, start = g.start, all = window._allRecords || [], name = escAttr(rdText(g).t); if (x.saving) return;
+    const settled = g.recs.some(r => r.type === 'scratch_reset') || !!start.oldPrizeIds?.length;
+    if (!(await appConfirm(settled ? `要刪除「${name}」這次結算嗎？<br>收幣和台上的獎會回到上一板。` : `要刪除「${name}」這次上獎嗎？<br>台上的獎會清空，收幣紀錄不會動。`))) return;
+    const w = writeBatch(), old = start.oldPrizeIds || [], put = all.filter(r => r.type === 'cost' && !old.includes(r.id) && (start.patrolId && r.patrolId === start.patrolId || !settled && start.prizeIds?.includes(r.id)));
+    g.recs.forEach(r => w.delete(r.id));
+    old.filter(id => all.some(r => r.id === id)).forEach(id => w.update(id, { isUsed: false }));
+    stDrop(w, put);
+    x.saving = true;
+    try { await w.commit(); } catch (e) { x.saving = false; return appAlert(`沒有刪除成功：${escAttr(e.message)}`); }
+    x.saving = false; rdClose(); await loadDashboard(); renderScratchGrid(); toast('✓ 已刪除');
 };
 window.rdDel = async () => {
     const x = window._rd, g = x.g; if (x.saving) return;

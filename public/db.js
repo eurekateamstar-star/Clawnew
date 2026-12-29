@@ -142,25 +142,13 @@ export const setTenants = (what, data) => call('PUT', `/tenants/${what}`, data);
 export const setFloor = (store, what, data) => call('PUT', `/floor/${store}/${what}`, data);
 export const getBoard = store => call('GET', `/boards/${store}`);
 export const setBoard = (store, what, data) => (mayEdit(), call('PUT', `/boards/${store}/${what}`, data));
-/** 把圖傳給 LINE 朋友。回傳值跟 shareCard 一樣；圖先放上網，LINE 才抓得到。有 card 就傳小卡 */
-export async function shareBoard(store, blob, card) {
-  if (inLiff) await liffReady;
-  if (!inLiff || !window.liff.isApiAvailable('shareTargetPicker')) return null;
-  const up = async o => location.origin + (await call('POST', `/boards/${store}/share`, o)).url;
-  if (card) return !!await window.liff.shareTargetPicker([{
-    type: 'flex', altText: card.text,
-    contents: { type: 'bubble', size: 'mega', hero: { type: 'image', url: await up(card.blob), size: 'full', aspectRatio: `${card.w}:${card.h}`, aspectMode: 'cover' } },
-  }], { isMultiple: true });
-  const url = await up(blob);
-  return !!await window.liff.shareTargetPicker([{ type: 'image', originalContentUrl: url, previewImageUrl: url }], { isMultiple: true });
-}
 /** 圖先放上網，回傳網址 */
 export const putShare = async (store, blob) => (await call('POST', `/boards/${store}/share`, blob)).url;
 /** 活動公告和中獎小卡：最大的小卡，整張都是圖，從上到下接起來。list 是 [{url, w, h}] */
 export async function sharePics(list, altText) {
   if (inLiff) await liffReady;
   if (!inLiff || !window.liff.isApiAvailable('shareTargetPicker')) return null;
-  const pics = list.map(o => ({ type: 'image', url: location.origin + o.url, size: 'full', aspectRatio: `${o.w}:${o.h}`, aspectMode: 'cover' }));
+  const pics = list.map(o => o.btn ? { type: 'box', layout: 'vertical', paddingAll: '14px', backgroundColor: '#EAF3FD', contents: [{ type: 'button', style: 'primary', color: '#1C7358', action: { type: 'uri', label: o.btn, uri: o.uri } }] } : ({ type: 'image', url: location.origin + o.url, size: 'full', aspectRatio: `${o.w}:${o.h}`, aspectMode: 'cover' }));
   return !!await window.liff.shareTargetPicker([{
     type: 'flex', altText: altText.slice(0, 380),
     contents: { type: 'bubble', size: 'giga', hero: pics.length > 1 ? { type: 'box', layout: 'vertical', contents: pics } : pics[0] },

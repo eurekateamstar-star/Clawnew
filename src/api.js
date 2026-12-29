@@ -127,6 +127,8 @@ async function hidden(c, data) {
 }
 const canEdit = async (c, next) => { if (!c.var.user.edit) throw new HttpError(403, '你的權限只能看，不能記帳'); await next(); };
 const boss = async (c, next) => { if (c.var.user.role === 'staff') throw new HttpError(403, '只有管理員可以改設定'); await next(); };
+/** 場地圖和台主名單還沒開放，先只給開發者；要開放給管理員就把下面的 floorOk 換回 boss */
+const floorOk = async (c, next) => { if (c.var.user.role !== 'dev') throw new HttpError(403, '場地圖還沒開放'); await next(); };
 const dev = async (c, next) => { if (c.var.user.role !== 'dev') throw new HttpError(403, '只有開發者可以審核'); await next(); };
 function memberData(d, stores) {
   if (!d || !['admin', 'staff', 'blocked'].includes(d.role) || !Array.isArray(d.stores) || typeof d.edit !== 'boolean') throw bad('權限設定不正確');
@@ -293,22 +295,22 @@ export function createApi() {
     return c.body(null, 204);
   });
 
-  /* ── 場地圖：誰租哪一台、繳錢了沒，只有開發者和管理員看得到 ── */
+  /* ── 場地圖：誰租哪一台、繳錢了沒，還沒開放，只有開發者看得到 ── */
   const floorStore = async c => {
     const id = c.req.param('store'), s = await c.var.store.machines(c.var.user.ledger);
     if (!(s?.stores?.length ? s.stores.map(x => x.id) : ['S0']).includes(id)) throw new HttpError(404, '找不到這間分店');
     return id;
   };
-  api.get('/floor/:store', boss, async c => hidden(c, await c.var.store.floor(c.var.user.ledger, await floorStore(c))));
-  api.put('/floor/:store/:what', boss, async c => {
+  api.get('/floor/:store', floorOk, async c => hidden(c, await c.var.store.floor(c.var.user.ledger, await floorStore(c))));
+  api.put('/floor/:store/:what', floorOk, async c => {
     const what = c.req.param('what'), d = await readJson(c), id = await floorStore(c);
     if (!Object.hasOwn(floorEdit, what) || !d || typeof d !== 'object') throw bad('資料格式不正確');
     return hidden(c, await c.var.store.editFloor(c.var.user.ledger, id, f => floorEdit[what](f, d, signer(c.var.user))));
   });
 
   const storeIds = async c => { const s = await c.var.store.machines(c.var.user.ledger); return s?.stores?.length ? s.stores.map(x => x.id) : ['S0']; };
-  api.get('/tenants', boss, async c => hidden(c, await c.var.store.tenants(c.var.user.ledger, await storeIds(c))));
-  api.put('/tenants/:what', boss, async c => {
+  api.get('/tenants', floorOk, async c => hidden(c, await c.var.store.tenants(c.var.user.ledger, await storeIds(c))));
+  api.put('/tenants/:what', floorOk, async c => {
     const what = c.req.param('what'), d = await readJson(c);
     if (!Object.hasOwn(tenantEdit, what) || !d || typeof d !== 'object') throw bad('資料格式不正確');
     return hidden(c, await c.var.store.editTenants(c.var.user.ledger, await storeIds(c), all => tenantEdit[what](all, d, signer(c.var.user))));

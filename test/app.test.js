@@ -223,6 +223,8 @@ test('審核：沒通過看不到，店長只看得到指定的分店，管理�
   assert.equal((await seen(ad)).length, 7);
   assert.equal((await batch(ad, add(rec({ machineId: 'C' })))).status, 200);
   assert.equal((await ad.call('GET', '/members')).status, 403);
+  // 場地圖和台主名單還沒開放，管理員和店長都看不到、改不了
+  for (const u of [ad, s]) for (const [m, p, d] of [['GET', '/floor/S0'], ['GET', '/tenants'], ['PUT', '/floor/S0/layout', { items: [] }], ['PUT', '/tenants/add', { name: 'x', rent: 1 }]]) assert.equal((await u.call(m, p, d)).status, 403, p);
   assert.equal(await set('U-new', 'admin', [], true, ad), 403);
   assert.equal(await set('U-new', 'admin', [], true, a), 404);
   // 重新登入不會重設權限；移除後同一個登入馬上失效
@@ -333,7 +335,7 @@ test('開發者的名字和大頭貼不會出現在紀錄裡，以前登記的�
   for (const u of [o, ad]) {
     const r = Object.fromEntries((await all(u)).map(x => [x.id, x.data]));
     assert.deepEqual([r[id].by, r[id].editBy, r[id2].by, r[id2].editBy], ['', '', '阿管', '']);
-    assert.equal((await u.call('GET', '/floor/S0')).data.paid[now].F1.by, '');
+    if (u === o) assert.equal((await u.call('GET', '/floor/S0')).data.paid[now].F1.by, '');
     for (const x of ['/records', '/floor/S0', '/tenants', '/settings/machines', '/me']) assert.ok(!JSON.stringify((await u.call('GET', x)).data).includes('老闆'), x);
   }
 });

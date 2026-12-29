@@ -142,15 +142,16 @@ export const setTenants = (what, data) => call('PUT', `/tenants/${what}`, data);
 export const setFloor = (store, what, data) => call('PUT', `/floor/${store}/${what}`, data);
 export const getBoard = store => call('GET', `/boards/${store}`);
 export const setBoard = (store, what, data) => (mayEdit(), call('PUT', `/boards/${store}/${what}`, data));
-/** 把圖傳給 LINE 朋友。回傳值跟 shareCard 一樣；圖先放上網，LINE 才抓得到。有 card 就傳小卡，點一下打開大圖 */
+/** 把圖傳給 LINE 朋友。回傳值跟 shareCard 一樣；圖先放上網，LINE 才抓得到。有 card 就傳小卡 */
 export async function shareBoard(store, blob, card) {
   if (inLiff) await liffReady;
   if (!inLiff || !window.liff.isApiAvailable('shareTargetPicker')) return null;
-  const up = async o => location.origin + (await call('POST', `/boards/${store}/share`, o)).url, url = await up(blob);
+  const up = async o => location.origin + (await call('POST', `/boards/${store}/share`, o)).url;
   if (card) return !!await window.liff.shareTargetPicker([{
     type: 'flex', altText: card.text,
-    contents: { type: 'bubble', size: 'mega', hero: { type: 'image', url: await up(card.blob), size: 'full', aspectRatio: `${card.w}:${card.h}`, aspectMode: 'cover', action: { type: 'uri', label: '看大圖', uri: url } } },
+    contents: { type: 'bubble', size: 'mega', hero: { type: 'image', url: await up(card.blob), size: 'full', aspectRatio: `${card.w}:${card.h}`, aspectMode: 'cover' } },
   }], { isMultiple: true });
+  const url = await up(blob);
   return !!await window.liff.shareTargetPicker([{ type: 'image', originalContentUrl: url, previewImageUrl: url }], { isMultiple: true });
 }
 /** 圖先放上網，回傳網址 */
@@ -159,7 +160,7 @@ export const putShare = async (store, blob) => (await call('POST', `/boards/${st
 export async function sharePost(p, who, nums, art) {
   if (inLiff) await liffReady;
   if (!inLiff || !window.liff.isApiAvailable('shareTargetPicker')) return null;
-  const pic = o => ({ type: 'image', url: location.origin + o.img, size: 'full', aspectRatio: `${o.w}:${o.h}`, aspectMode: 'cover', action: { type: 'uri', label: '看大圖', uri: location.origin + o.img } }), pics = [art, p.img && p].filter(Boolean).map(pic), text = (t, o) => ({ type: 'text', text: t, wrap: true, ...o }), lines = [];
+  const pic = o => ({ type: 'image', url: location.origin + o.img, size: 'full', aspectRatio: `${o.w}:${o.h}`, aspectMode: 'cover' }), pics = [art, p.img && p].filter(Boolean).map(pic), text = (t, o) => ({ type: 'text', text: t, wrap: true, ...o }), lines = [];
   let gap = false;
   for (const l of p.x.split('\n').map(k => k.trim())) {
     if (!l) { gap = true; continue; }
@@ -175,7 +176,7 @@ export async function sharePost(p, who, nums, art) {
         ...(p.t ? [text(p.t, { size: 'xl', weight: 'bold', color: '#20249A', margin: 'sm' })] : []),
         ...(lines.length ? [{ type: 'separator', margin: 'lg', color: '#B9CDEB' }, { type: 'box', layout: 'vertical', margin: 'lg', contents: lines }] : []),
       ] },
-      ...(nums && { footer: { type: 'box', layout: 'vertical', paddingAll: '0px', contents: [{ type: 'image', url: location.origin + nums.url, size: 'full', aspectRatio: `${nums.w}:${nums.h}`, aspectMode: 'cover', action: { type: 'uri', label: '看中獎號碼', uri: location.origin + nums.big } }] } }),
+      ...(nums && { footer: { type: 'box', layout: 'vertical', paddingAll: '0px', contents: [{ type: 'image', url: location.origin + nums.url, size: 'full', aspectRatio: `${nums.w}:${nums.h}`, aspectMode: 'cover' }] } }),
     },
   }], { isMultiple: true });
 }

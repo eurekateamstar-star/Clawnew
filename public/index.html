@@ -646,10 +646,17 @@
         sway = $('.rig').animate([{ transform: 'none' }, { transform: 'translateX(5px) rotate(-1.4deg)' }, { transform: 'none' }, { transform: 'translateX(-5px) rotate(1.4deg)' }, { transform: 'none' }], { duration: 1500, delay: 1100, iterations: Infinity, easing: 'ease-in-out' });
     };
     /** 首頁（上次的或最新的）準備好了才飛過去；還沒好就在原地晃 */
-    window.introGo = () => { ready = true; if (held) { held = false; fly(); } };
+    window.introGo = fresh => { ready = true; if (fresh) begin?.(); if (held) { held = false; fly(); } };
     window.introOff = off;
-    if (/patrol|liff\.state/.test(location.search) || matchMedia('(prefers-reduced-motion: reduce)').matches) off();
-    else { play(); el.addEventListener('click', off); setTimeout(() => { if (ready) fly(); else held = true; }, 1290); }
+    let begin = null; const still = v => { for (const q of ['.arm', '.name']) $(q).style.visibility = v; };
+    const start = () => { play(); setTimeout(() => { if (ready) fly(); else held = true; }, 1290); };
+    if (/patrol/.test(location.search) || matchMedia('(prefers-reduced-motion: reduce)').matches) off();
+    else {
+        el.addEventListener('click', off);
+        // 從分享的小卡進來，LINE 會先開一次中轉頁再重開：中轉頁停在第一格，重開後才從這一格播下去
+        if (/liff\.state/.test(location.search)) { still('hidden'); el.hidden = false; begin = () => { begin = null; if (!done) { still(''); start(); } }; setTimeout(() => begin?.(), 4000); }
+        else start();
+    }
 }
 </script>
 <div id="app-container" data-page="home">
@@ -942,7 +949,7 @@
     let go = null, box = null;
     window.snapOff = (forget, quiet) => {
         if (forget) try { localStorage.removeItem('claw_snap'); } catch {}
-        if (forget || quiet) introOff(); else introGo();
+        if (forget || quiet) introOff(); else introGo(true);
         if (!box) return; box.remove(); box = null;
         const el = go && (go === '.avatar' ? document.querySelector('.avatar') : [...document.querySelectorAll('#app-container [onclick]')].find(e => e.getAttribute('onclick') === go)); if (el && !forget && !quiet) el.click();
     };

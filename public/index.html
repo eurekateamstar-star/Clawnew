@@ -330,6 +330,7 @@
         .mb-q { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 9px; } .qpanel .mb-q button { min-height: 66px; padding: 8px 6px; border-radius: 17px; background: #1C7358; color: #FFF; font: 400 20px/26px Huninn, "PingFang TC", sans-serif; } .qpanel .mb-q .b { background: #20249A; } .mb-q small { display: block; font: 700 14px/18px sans-serif; }
         .qpanel .mb-t { flex: none; min-height: 48px; border-radius: 14px; background: #E9EDFB; color: #20249A; font: 400 18px Huninn, "PingFang TC", sans-serif; } .mb-l > .mb-x { flex: none; }
         .qpanel .mb-n, .qpanel .mb-w { flex: none; display: flex; align-items: center; gap: 10px; min-height: 50px; padding: 5px 14px; border-radius: 15px; background: #FFF3D0; color: #5B3B00; font: 400 17px Huninn, "PingFang TC", sans-serif; text-align: left; } .mb-n img { width: 38px; height: 38px; border-radius: 19px; object-fit: cover; } .mb-n span, .mb-w span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .mb-f { flex: none !important; width: 100%; }
+        .qpanel .mb-g { flex: none; height: 34px; background: none; color: #6B7099; font-size: 14px; font-weight: 700; }
         .qpanel .mb-x { height: 46px; border-radius: 14px; background: #FCE1E9; color: #A81E48; font-size: 16px; font-weight: 800; }
         #rd-panel, #mb-panel, #tb-panel, #ex-panel, #sr-panel, #hi-panel { max-height: calc(100% - 20px - env(safe-area-inset-bottom)); user-select: text; -webkit-user-select: text; }
         .hi-t { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
@@ -1901,7 +1902,7 @@ window.mbSave = async (block = false) => {
     if (!block && d.role === 'staff' && !d.stores.length) return appAlert('請選他可以看哪一間分店');
     if (block && !(await appConfirm(m.role === 'pending' ? `不讓「${escAttr(m.name)}」進來嗎？` : `要移除「${escAttr(m.name)}」嗎？<br>他會馬上看不到帳本，已經記的帳會留著。`))) return;
     x.saving = true; mbRender();
-    try { await setMember(m.id, d); await mbLoad(); x.id = null; x.own = false; if (x.at >= mbWait()) x.at = 0; toast(block ? '✓ 已設成不給進' : `✓ ${m.name}：${mbRole({ ...m, ...d })}`); }
+    try { await setMember(m.id, d); await mbLoad(); x.id = null; x.own = false; if (x.at >= mbWait()) x.at = 0; if (x.view === 'out') x.view = 'list'; toast(block ? `✓ 已踢掉 ${m.name}` : `✓ ${m.name}：${mbRole({ ...m, ...d })}`); }
     catch (e) { appAlert(`沒有存成功：${escAttr(e.message)}`); }
     x.saving = false; mbRender();
 };
@@ -1927,7 +1928,7 @@ window.mbRender = () => {
                 <button type="button" class="qp-go" style="background:#1C7358; box-shadow:0 5px 0 #12503D; margin:4px 0 6px;" onclick="mbSave()">${x.saving ? '儲存中…' : m.role === 'pending' ? '通過' : '儲存'}</button>
                 ${m.role === 'blocked' ? '' : `<button type="button" class="mb-x" onclick="mbSave(true)">${m.role === 'pending' ? '不給進' : '移除這個人'}</button>`}</div>`;
     const share = '<button type="button" class="qp-add" onclick="mbShare()"><i class="fa-solid fa-share-nodes" style="margin-right:8px;"></i>傳加入連結給新的人</button>';
-    const wait = x.list.filter(m => m.role === 'pending'), rest = x.list.length - wait.length;
+    const wait = x.list.filter(m => m.role === 'pending'), gone = x.list.filter(m => m.role === 'blocked').length, out = x.view === 'out' && gone > 0, rest = x.list.length - wait.length - gone;      // 踢掉的不列在名單上
     if (x.view === 'one' && wait.length) {          // 一個一個審
         const m = wait[x.at % wait.length], next = wait[(x.at + 1) % wait.length], t = new Date(m.askedAt), hm = `${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`, own = x.id === m.id && x.own;
         el.innerHTML = head('人員審核', wait.length > 1 ? `${wait.length} 個人在等，這是第 ${x.at % wait.length + 1} 個` : '1 個人在等') + `
@@ -1941,13 +1942,13 @@ window.mbRender = () => {
             <button type="button" class="qp-add" onclick="mbView('list')">${rest ? `看已經通過的人（${rest}）` : '看全部的人、傳加入連結'}</button>`;
         return;
     }
-    const show = x.list.filter(m => m.role !== 'pending' && m.name.toLowerCase().includes(x.q.trim().toLowerCase()));
-    el.innerHTML = head('人員', rest ? `${rest} 個人` : '還沒有通過的人') + `
-        ${wait.length ? `<button type="button" class="mb-w" onclick="mbView('one')"><span>有 ${wait.length} 個人等你審核</span><i class="fa-solid fa-chevron-right"></i></button>` : ''}
-        ${rest > 6 ? '<input class="qp-name-in mb-f" id="mb-q" type="search" enterkeyhint="done" placeholder="找名字" aria-label="找名字" oninput="_mb.q = this.value; if (!event.isComposing) mbRender()" oncompositionend="_mb.q = this.value; mbRender()">' : ''}
+    const show = x.list.filter(m => m.role !== 'pending' && (m.role === 'blocked') === out && m.name.toLowerCase().includes(x.q.trim().toLowerCase()));
+    el.innerHTML = head(out ? '踢掉的人' : '人員', out ? '踢錯了，點他重新選分店' : rest ? `${rest} 個人` : '還沒有通過的人') + `
+        ${wait.length && !out ? `<button type="button" class="mb-w" onclick="mbView('one')"><span>有 ${wait.length} 個人等你審核</span><i class="fa-solid fa-chevron-right"></i></button>` : ''}
+        ${rest > 6 && !out ? '<input class="qp-name-in mb-f" id="mb-q" type="search" enterkeyhint="done" placeholder="找名字" aria-label="找名字" oninput="_mb.q = this.value; if (!event.isComposing) mbRender()" oncompositionend="_mb.q = this.value; mbRender()">' : ''}
         <div class="mb-l">${show.map(m => `<div class="mb-i ${m.role} ${x.id === m.id ? 'on' : ''}">
             <div class="mb-h" ${isDev || m.role !== 'admin' ? `role="button" aria-expanded="${x.id === m.id}" onclick="mbPick('${m.id}')"` : 'style="cursor:default;"'}>${mbPic(m)}<span><b>${escAttr(m.name)}</b><small>${escAttr(mbRole(m))}</small></span>${isDev || m.role !== 'admin' ? `<i class="fa-solid fa-chevron-${x.id === m.id ? 'up' : 'down'}"></i>` : ''}</div>
-            ${x.id === m.id ? form(m) : ''}</div>`).join('') || (rest ? '<p class="set-tip" style="text-align:center; padding:12px;">找不到這個名字</p>' : '')}</div>${share}`;
+            ${x.id === m.id ? form(m) : ''}</div>`).join('') || (rest ? '<p class="set-tip" style="text-align:center; padding:12px;">找不到這個名字</p>' : '')}</div>${out ? '<button type="button" class="mb-t" onclick="mbView(\'list\')">‹ 回到人員</button>' : share + (gone ? '<button type="button" class="mb-g" onclick="mbView(\'out\')">踢錯人了？</button>' : '')}`;
     const f = document.getElementById('mb-q'); if (f) { f.value = x.q; if (typing) { f.focus(); f.setSelectionRange(f.value.length, f.value.length); } }
     const l = el.querySelector('.mb-l'); if (l) l.scrollTop = top;
 };

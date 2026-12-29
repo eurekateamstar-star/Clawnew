@@ -55,6 +55,15 @@ export function createStore(db) {
         return { writes: [db.set(path, { json: JSON.stringify(m) })], result: m };
       });
     },
+    /** 被踢掉的人自己重新申請：回到等審核，權限要重新給 */
+    reapply(id) {
+      const path = `clawMembers/${id}`;
+      return db.transaction(async read => {
+        const m = parse((await read([path]))[0], null);
+        if (m?.role !== 'blocked') return { writes: [] };
+        return { writes: [db.set(path, { json: JSON.stringify({ ...m, role: 'pending', stores: [], edit: false, askedAt: Date.now() }) })] };
+      });
+    },
     async members(owner) {
       return (await db.list('clawMembers')).map(d => ({ id: d.id, ...JSON.parse(d.data.json) })).filter(m => !m.owner || m.owner === owner);
     },

@@ -252,6 +252,7 @@ export function createApi() {
   const api = new Hono();
 
   api.get('/me', c => c.json((({ name, picture, role, edit, code }) => ({ name, picture, role, edit, code }))(c.var.user)));
+  api.post('/reapply', async c => { await c.var.store.reapply(c.var.user.id); return c.body(null, 204); });
   api.use('*', requireMember);
 
   /* ── 人員審核：開發者和管理員。管理員只能管等審核的人和店長，不能設管理員、也動不到管理員 ── */

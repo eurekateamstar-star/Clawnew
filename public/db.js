@@ -68,12 +68,12 @@ function showWait() {
     </div>`;
   const [go, out] = el.querySelectorAll('button'), [msg, code] = el.querySelectorAll('p');
   el.querySelector('img').src = me.picture || 'icon.png';
-  el.querySelector('h1').textContent = no ? '沒有開放使用' : '等審核中';
-  msg.textContent = no ? `${me.name}，你的帳號目前不能進來。有問題請直接找開發者。` : `${me.name}，已經幫你送出申請。開發者通過後，這裡會自動打開。`;
+  el.querySelector('h1').textContent = no ? '目前沒有權限' : '等審核中';
+  msg.textContent = no ? `${me.name}，你現在不能看帳本。要再進來的話，按下面重新申請。` : `${me.name}，已經幫你送出申請。開發者通過後，這裡會自動打開。`;
   code.textContent = `你的代號 ${me.code}`;
   const check = async () => { if ((await call('GET', '/me')).role !== me.role) location.reload(); };
-  go.hidden = no;
-  go.onclick = async () => { go.textContent = '查詢中…'; try { await check(); go.textContent = '還沒通過，再等一下'; } catch (e) { go.textContent = e.message; } setTimeout(() => { go.textContent = '看看通過了沒'; }, 2500); };
+  if (no) go.textContent = '重新申請';
+  go.onclick = no ? async () => { go.disabled = true; go.textContent = '送出中…'; try { await call('POST', '/reapply'); location.reload(); } catch (e) { go.disabled = false; go.textContent = '重新申請'; code.textContent = e.message; } } : async () => { go.textContent = '查詢中…'; try { await check(); go.textContent = '還沒通過，再等一下'; } catch (e) { go.textContent = e.message; } setTimeout(() => { go.textContent = '看看通過了沒'; }, 2500); };
   out.onclick = () => logout();
   document.body.append(el);
   if (!no) setInterval(() => { if (!document.hidden) check().catch(() => {}); }, 20_000);

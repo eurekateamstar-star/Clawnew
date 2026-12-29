@@ -239,6 +239,10 @@ test('審核：沒通過看不到，店長只看得到指定的分店，管理�
   const seenBy = async u => (await u.call('GET', '/members')).data.filter(x => ['U-new', 'U-adm'].includes(x.id)).map(x => x.role);
   assert.deepEqual(await seenBy(ad), await seenBy(dev));
   assert.equal(await set('U-new', 'blocked', [], false, ad), 204); assert.equal((await s.call('GET', '/records')).status, 403);
+  // 踢掉以後可以重新申請：回到等審核，還是看不到帳；沒被踢的人按了不影響權限
+  assert.equal((await s.call('GET', '/me')).data.role, 'blocked'); assert.equal((await s.call('POST', '/reapply')).status, 204);
+  { const me = (await s.call('GET', '/me')).data; assert.deepEqual([me.role, me.edit], ['pending', false]); assert.equal((await s.call('GET', '/records')).status, 403); }
+  await ad.call('POST', '/reapply'); assert.equal((await ad.call('GET', '/me')).data.role, 'admin');
   assert.equal(await set('U-new', 'staff', ['S0', 'S1'], true, ad), 204); assert.equal((await s.call('GET', '/records')).status, 200);
   assert.equal(await set('U-new', 'staff', ['S9'], true, ad), 400);
   assert.equal(await set('U-new', 'admin', [], true, ad), 403);

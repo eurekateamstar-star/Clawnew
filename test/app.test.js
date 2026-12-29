@@ -237,6 +237,11 @@ test('審核：沒通過看不到，店長只看得到指定的分店，管理�
   assert.equal((await bd(ad, 'new', { id: 'old', name: 'y', groups: gs })).status, 409); assert.equal((await bd(dev, 'new', { id: B.id, name: 'y', groups: gs, hits: [2] })).status, 200);
   { const x = (await s.call('GET', '/boards/S0')).data; assert.deepEqual([x.cur.name, x.cur.hits[2].by, x.past.length, x.past[0].name], ['y', '', 1, '403刮']); }
   assert.equal((await bd(ad, 'hit', { id: B.id, n: 3, w: '', ok: true, at: 0 })).status, 409);
+  // 分享圖：沒登入也看得到，網址要對；別間店的不能傳
+  const post = (u, st, b) => fetch(`${t.base}/api/boards/${st}/share`, { method: 'POST', headers: { cookie: u.sid, 'X-Requested-With': 'claw', 'Content-Type': 'application/octet-stream' }, body: b });
+  { const x = await post(s, 'S0', jpg(500)); assert.equal(x.status, 201); const g = await fetch(t.base + (await x.json()).url); assert.deepEqual([g.status, g.headers.get('content-type'), (await g.arrayBuffer()).byteLength], [200, 'image/jpeg', jpg(500).length]); }
+  assert.equal((await post(s, 'S2', jpg(500))).status, 403); assert.equal((await post(s, 'S0', Buffer.from('<html>'.repeat(50)))).status, 400);
+  for (const x of ['x', '00000000-0000-0000-0000-000000000000']) assert.equal((await fetch(`${t.base}/api/share/${x}`)).status, 404);
   // 貨的清單：能記帳的可以新增、改價格，改名和刪除只有管理員；照片換掉或刪掉就清掉
   const goods = (u, d, w = '') => u.call('PUT', '/goods' + w, d), gp = (await (await upload(ad, jpg(200), jpg(300))).json()).url, has = async () => (await dev.call('GET', '/settings/machines'), (await fetch(t.base + gp, { headers: { cookie: dev.sid } })).status);
   assert.equal((await goods(s, { n: ' 綠寶石 ', a: 1500, img: gp })).status, 200);

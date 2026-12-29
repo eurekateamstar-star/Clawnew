@@ -212,6 +212,20 @@ export function createStore(db) {
       });
     },
 
+    /** 分享到 LINE 的圖：收到的人沒有登入也要看得到，所以網址是猜不到的亂碼。每間店留最近 30 張 */
+    addShare(uid, store, mime, data) {
+      const path = `${user(uid)}/boards/${store}-share`, id = randomUUID();
+      return db.transaction(async read => {
+        const ids = [id, ...parse((await read([path]))[0], [])];
+        return { result: id, writes: [db.set(`clawShares/${id}`, { mime, data }), db.set(path, { json: JSON.stringify(ids.slice(0, 30)) }), ...ids.slice(30).map(x => db.delete(`clawShares/${x}`))] };
+      });
+    },
+    async share(id) {
+      const d = await db.get(`clawShares/${id}`);
+      if (!d) throw new HttpError(404, '找不到這張圖');
+      return d;
+    },
+
     /* ── 場地圖 ── */
     floor: async (uid, store) => parse(await db.get(`${user(uid)}/floors/${store}`), null),
     /** make 直接改目前的資料；搬位置、改租客、記繳錢各改各的，兩個人同時用不會互相蓋掉 */

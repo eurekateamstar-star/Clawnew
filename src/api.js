@@ -363,6 +363,11 @@ export function createApi() {
     return id;
   };
   api.get('/boards/:store', async c => c.json(await c.var.store.board(c.var.user.ledger, await boardStore(c))));
+  api.post('/boards/:store/share', canEdit, async c => {
+    const store = await boardStore(c), b = await readBody(c, 900_000);
+    if (mimeOf(b) !== 'image/jpeg') throw bad('圖片格式不正確');
+    return c.json({ url: `/api/share/${await c.var.store.addShare(c.var.user.ledger, store, 'image/jpeg', b)}` }, 201);
+  });
   api.put('/boards/:store/:what', canEdit, async c => {
     const what = c.req.param('what'), d = await readJson(c), u = c.var.user;
     if (!Object.hasOwn(boardEdit, what) || !d || typeof d !== 'object') throw bad('資料格式不正確');
@@ -406,4 +411,12 @@ export function createApi() {
   });
 
   return api;
+}
+
+/** 不用登入就看得到的分享圖，只有號碼，沒有中獎人的名字 */
+export async function sharedImage(c) {
+  const id = c.req.param('id');
+  if (!UUID.test(id)) throw new HttpError(404, '找不到這張圖');
+  const { mime, data } = await c.var.store.share(id);
+  return c.body(data, 200, { 'Content-Type': mime, 'Cache-Control': 'public, max-age=31536000, immutable' });
 }

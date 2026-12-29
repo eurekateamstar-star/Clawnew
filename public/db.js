@@ -142,6 +142,13 @@ export const setTenants = (what, data) => call('PUT', `/tenants/${what}`, data);
 export const setFloor = (store, what, data) => call('PUT', `/floor/${store}/${what}`, data);
 export const getBoard = store => call('GET', `/boards/${store}`);
 export const setBoard = (store, what, data) => (mayEdit(), call('PUT', `/boards/${store}/${what}`, data));
+/** 把圖傳給 LINE 朋友。回傳值跟 shareCard 一樣；圖先放上網，LINE 才抓得到 */
+export async function shareBoard(store, blob) {
+  if (inLiff) await liffReady;
+  if (!inLiff || !window.liff.isApiAvailable('shareTargetPicker')) return null;
+  const url = location.origin + (await call('POST', `/boards/${store}/share`, blob)).url;
+  return !!await window.liff.shareTargetPicker([{ type: 'image', originalContentUrl: url, previewImageUrl: url }], { isMultiple: true });
+}
 export const getGoods = () => call('GET', '/goods');
 export const setGoods = (d, drop) => (mayEdit(), call('PUT', drop ? '/goods/drop' : '/goods', d));
 export const getMembers = () => call('GET', '/members');

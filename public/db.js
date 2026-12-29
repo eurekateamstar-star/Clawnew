@@ -155,11 +155,11 @@ export async function shareBoard(store, blob, card) {
 }
 /** 圖先放上網，回傳網址 */
 export const putShare = async (store, blob) => (await call('POST', `/boards/${store}/share`, blob)).url;
-/** 活動公告：最大的小卡，上面照片、中間文字、最下面中獎號碼圖（nums，可以不放）。有號碼的那幾行用粗體 */
-export async function sharePost(p, who, nums) {
+/** 活動公告和中獎小卡：最大的小卡，上面照片、中間文字、最下面中獎號碼圖（nums，可以不放）。有號碼的那幾行用粗體 */
+export async function sharePost(p, who, nums, art) {
   if (inLiff) await liffReady;
   if (!inLiff || !window.liff.isApiAvailable('shareTargetPicker')) return null;
-  const url = location.origin + p.img, text = (t, o) => ({ type: 'text', text: t, wrap: true, ...o }), lines = [];
+  const pic = o => ({ type: 'image', url: location.origin + o.img, size: 'full', aspectRatio: `${o.w}:${o.h}`, aspectMode: 'cover', action: { type: 'uri', label: '看大圖', uri: location.origin + o.img } }), pics = [art, p.img && p].filter(Boolean).map(pic), text = (t, o) => ({ type: 'text', text: t, wrap: true, ...o }), lines = [];
   let gap = false;
   for (const l of p.x.split('\n').map(k => k.trim())) {
     if (!l) { gap = true; continue; }
@@ -169,7 +169,7 @@ export async function sharePost(p, who, nums) {
     type: 'flex', altText: `${who}：${p.t || '活動公告'}`.slice(0, 380),
     contents: {
       type: 'bubble', size: 'giga',
-      hero: { type: 'image', url, size: 'full', aspectRatio: `${p.w}:${p.h}`, aspectMode: 'cover', action: { type: 'uri', label: '看大圖', uri: url } },
+      hero: pics.length > 1 ? { type: 'box', layout: 'vertical', contents: pics } : pics[0],
       body: { type: 'box', layout: 'vertical', backgroundColor: '#EAF3FD', paddingAll: '20px', contents: [
         text(who, { size: 'sm', weight: 'bold', color: '#1C7358' }),
         ...(p.t ? [text(p.t, { size: 'xl', weight: 'bold', color: '#20249A', margin: 'sm' })] : []),

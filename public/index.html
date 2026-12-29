@@ -360,8 +360,9 @@
         .qpanel .dm-go { width: 100%; margin-top: 10px; padding: 9px; border-radius: 13px; background: #1C7358; color: #FFF; font: 700 18px/24px sans-serif; } #pz-panel .dm-go small { color: #D9F2E6; } .dm-no { margin-top: 6px; font: 700 15px/20px sans-serif; color: #A81E48; } .dm-go[hidden], .dm-no[hidden] { display: none !important; }
         #pv { position: fixed; inset: 0; z-index: 44000; display: flex; flex-direction: column; background: #20249A; } .pv-h { flex: none; display: flex; align-items: center; gap: 10px; padding: 8px 12px; color: #FFF; } .pv-h img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background: #FFF; } .pv-h span { flex: 1; min-width: 0; } .pv-h b { display: block; font: 700 17px/22px sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .pv-h small { display: block; font: 700 14px/18px sans-serif; color: #FFE08A; } .pv-h button { flex: none; height: 44px; padding: 0 16px; border: 0; border-radius: 13px; background: #FFD45E; color: #171A4D; font: 700 17px sans-serif; } #pv iframe { flex: 1; width: 100%; min-height: 0; border: 0; background: #EDF1FC; } .qpanel .pv-go { width: 100%; height: 48px; border-radius: 14px; background: #20249A; color: #FFF; font: 700 17px sans-serif; } .pv-go i { margin-right: 8px; }
         .pz-i[hidden], .gd-n[hidden] { display: none; } .po-k { display:grid; grid-template-columns:repeat(7, 1fr); gap:6px; flex:none; padding:3px; }
+        .po-k.s { grid-template-columns: auto repeat(4, 1fr); align-items: center; } .po-k.s span { font: 700 15px/20px sans-serif; color: #33386F; padding-right: 2px; } .po-k.s button { box-shadow: inset 0 0 0 1.5px rgba(23,26,77,.25); }
         .po-k button { min-height:44px; border:0; border-radius:12px; padding:0; font:inherit; font-size:15.5px; white-space:nowrap; }
-        .po-k button.on { box-shadow:0 0 0 2px #FFF, 0 0 0 5px #20249A; }
+        .po-k button.on, .po-k.s button.on { box-shadow:0 0 0 2px #FFF, 0 0 0 5px #20249A; }
         .po { flex: none; display: grid; gap: 9px; padding: 4px 0 8px; } .qpanel .po .qp-add { position: relative; overflow: hidden; } .po .qp-add input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; } .po > div:not([class]) { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .po label { min-width: 0; } .po small { display: block; margin-bottom: 2px; font: 700 14px/18px sans-serif; color: #4A4F85; } .po label input { width: 100%; box-sizing: border-box; height: 46px; padding: 0 11px; border: 2px solid #CBD4F3; border-radius: 13px; background: #FFF; color: #171A4D; font: 700 17px "PingFang TC", sans-serif; }
         .pz-i { flex: none; width: 100%; display: block; border-radius: 14px; -webkit-touch-callout: default; -webkit-user-select: auto; user-select: auto; }
         .pz-f { flex: none; padding: 10px; border-radius: 16px; background: #F5F7FE; display: grid; grid-template-columns: 1fr 1fr; gap: 7px; } .pz-f label { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; font: 700 15px/20px sans-serif; color: #33386F; } .pz-f span { min-width: 0; } .pz-f small { display: block; margin-bottom: 2px; font: 700 14px/18px sans-serif; color: #4A4F85; } .pz-f input, .pz-n { width: 100%; min-width: 0; height: 46px; border: 2px solid #CBD4F3; border-radius: 13px; padding: 0 11px; background: #FFF; color: #171A4D; font: 700 17px "PingFang TC", sans-serif; box-sizing: border-box; } .qpanel .pz-f button { height: 34px; padding: 0 12px; border-radius: 11px; background: #FCE1E8; color: #A81E48; font-size: 14px; font-weight: 700; }
@@ -2567,12 +2568,20 @@ const PZ_LOOK = {
     cny: { n: '過年', num: '#C8141F', btn: ['#FFCF4A', true], c: ['#C8141F', '#FFD869'], bg: ['#D31A24', '#B90F1B', '#960A15'], ti: ['#FFE08A', '#7A0610'], hi: '#FFDD7A', tx: '#FFF', ink: '#5A0B12', ft: ['#FFCF4A', '#A80C18', '#5A0B12'], fr: '#FFCF4A', pan: '#FFF8E6', h: 430 },
     poster: { n: '海報', num: '#8E1F6B', btn: ['#FFE24A', true], c: ['#8E1F8A', '#FFE24A'], bg: ['#5B1FA8', '#B81F6B', '#F0592B'], ti: ['#FFF', '#4A0F5C'], tag: ['#FFE24A', '#7A1030'], hi: '#FFE24A', tx: '#FFF', ink: '#3B1050', ft: ['#3B0F55', '#FFE24A', '#FFF'], fr: '#FFF', h: 396 },
 };
+/** 店名的吊牌：n 名稱、c 按鈕的底色和字色 */
+const PZ_SIGN = { bulb: { n: '燈泡', c: ['#FFF6DD', '#A80C1C'] }, red: { n: '紅金', c: ['#C8141F', '#FFE9A8'] }, wood: { n: '木頭', c: ['#935A28', '#FFF3D6'] }, neon: { n: '霓虹', c: ['#14132B', '#8FEBFF'] } };
 const pzKind = p => p.ev ? 'ev' : p.win ? 'win' : p.rate ? 'rate' : 'post';
 const pzLook = p => { let o = {}; try { o = JSON.parse(localStorage.getItem('claw_look')) || {}; } catch {} const t = pzKind(p), k = p.look || o[t]; return PZ_LOOK[k] ? k : { ev: 'lux', win: 'sign', rate: 'spot', post: 'poster' }[t]; };
+const pzSign = p => { let o = {}; try { o = JSON.parse(localStorage.getItem('claw_sign')) || {}; } catch {} const k = p.sign || o[pzKind(p)]; return PZ_SIGN[k] ? k : 'bulb'; };
+window.pzSetSign = k => {
+    const x = window._pz, p = x.post; if (x.saving || pzSign(p) === k) return; p.sign = k;
+    try { localStorage.setItem('claw_sign', JSON.stringify({ ...JSON.parse(localStorage.getItem('claw_sign') || '{}'), [pzKind(p)]: k })); } catch {}
+    document.querySelectorAll('.po-k.s button').forEach(b => { const on = b.dataset.k === k; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); document.querySelector('#pz-panel .pz-l').scrollTop = 0; pzPaint();
+};
 window.pzSetLook = k => {
     const x = window._pz, p = x.post; if (x.saving || pzLook(p) === k) return; p.look = k;
     try { localStorage.setItem('claw_look', JSON.stringify({ ...JSON.parse(localStorage.getItem('claw_look') || '{}'), [pzKind(p)]: k })); } catch {}
-    document.querySelectorAll('.po-k button').forEach(b => { const on = b.dataset.k === k; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); document.querySelector('#pz-panel .pz-l').scrollTop = 0; pzPaint();
+    document.querySelectorAll('.po-k:not(.s) button').forEach(b => { const on = b.dataset.k === k; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); document.querySelector('#pz-panel .pz-l').scrollTop = 0; pzPaint();
 };
 /* 公司台活動：不看哪一張板，全部的店一起公布。內容記在這支手機 */
 const pzEvNew = () => {
@@ -2603,16 +2612,19 @@ async function pzJpg(cv) {
     for (const z of [.9, .78, .6, .45]) { const o = await new Promise(ok => cv.toBlob(ok, 'image/jpeg', z)); if (o && o.size < 850_000) return { blob: o, url: URL.createObjectURL(o), w: cv.width, h: cv.height }; }
     throw new Error('圖太大了');
 }
+/** 吊牌佔的高度 */
+const PZ_DROP = 84;
 /** 中獎小卡：恭喜誰、號碼（越多字越小）、獎品和幾個、一句話 */
 function pzCard(b, p, K) {
+    const D = PZ_DROP;
     const ns = p.ns, n = ns.length, C = n < 4 ? n : n < 9 ? 4 : 6, FS = n === 1 ? 210 : n === 2 ? 172 : n === 3 ? 136 : n < 9 ? 112 : 82, RH = Math.round(FS * 1.1), rows = Math.ceil(n / C);
     const pr = []; for (const k of ns) { const t = pzP(pzG(b, k)), o = pr.find(q => q.t === t); if (o) o.n++; else pr.push({ t, n: 1 }); }
     const show = pr.length > 4 ? [...pr.slice(0, 3), { t: `還有 ${pr.slice(3).reduce((t, q) => t + q.n, 0)} 個獎`, n: 1 }] : pr;
-    const top = K === 'sign' ? 206 + 106 : K === 'cny' ? 206 + 108 : K === 'slot' ? 236 : 212, ph = 26 + rows * RH + show.length * 78 + 22, pics = p.url ? 24 + 420 : 0, sub = p.sub.trim(), H = top + ph + 26 + pics + (sub ? 86 : 8);
-    return { H, paint({ g, T, box, path, wide, sheep, ticket, bear, pic, who, L, W, HU, HH }) {
+    const top = D + (K === 'sign' ? 206 + 106 : K === 'cny' ? 206 + 108 : K === 'slot' ? 236 : 212), ph = 26 + rows * RH + show.length * 78 + 22, pics = p.url ? 24 + 420 : 0, sub = p.sub.trim(), H = top + ph + 26 + pics + (sub ? 86 : 8);
+    return { H, paint({ sign, g, T, box, path, wide, sheep, ticket, bear, pic, who, L, W, HU, HH }) {
         const [tc, to] = L.ti, narrow = K === 'cny' ? 690 : 980, at = p.at.trim(), px = K === 'slot' ? 74 : 50, pw = K === 'slot' ? 884 : 980, mid = px + pw / 2;
-        T(who, W / 2, 66, 46, K === 'spot' ? '#C9CDFA' : '#FFF', { f: HU, w: 400, align: 'center', max: narrow });
-        T(at ? `恭喜 ${at} 中獎` : '恭喜中獎！', W / 2, 172, 104, tc, { align: 'center', max: narrow, out: to ? 20 : 0, outC: to });
+        sign();
+        T(at ? `恭喜 ${at} 中獎` : '恭喜中獎！', W / 2, 176 + D, 104, tc, { align: 'center', max: narrow, out: to ? 20 : 0, outC: to });
         if (K === 'sign' && bear) g.drawImage(bear, W / 2 - 140, HH - 6, 280, 280 * 878 / 1072);
         if (K === 'cny') { sheep(W / 2 - 92, HH + 66, .8, 3); sheep(W / 2 + 92, HH + 66, .8, -3); }
         if (K === 'gold') { const gd = g.createLinearGradient(50, top, 450, top + ph); gd.addColorStop(0, '#FFF1A8'); gd.addColorStop(.5, '#FFCB2E'); gd.addColorStop(1, '#F2A100'); ticket(px, top, pw, ph, gd); }
@@ -2630,7 +2642,7 @@ function pzCard(b, p, K) {
 async function pzPoster(b, who, p) {
     if (!document.getElementById('heavy-css')) await new Promise((ok, no) => { const l = document.createElement('link'); l.id = 'heavy-css'; l.rel = 'stylesheet'; l.href = '/vendor/fonts/heavy.css'; l.onload = ok; l.onerror = () => { l.remove(); no(new Error('字型載不到')); }; document.head.append(l); });
     const W = 1080, C = 10, R = !!p.rate, K = pzLook(p), L = PZ_LOOK[K], spot = K === 'spot', E = p.ev ? pzEvData(p.ev) : null, one1 = E?.pr[0] || { a: '頭獎', p: '獎品', v: 0, c: 0 }, top = E ? { a: 0, b: 0, p: one1.p, v: one1.v } : pzTop(b), rest = b.groups.filter(g => g !== top).sort((m, n) => n.v - m.v), many = b.groups.filter(g => g.a !== g.b), nos = (many.length ? many : b.groups).flatMap(g => Array.from({ length: g.b - g.a + 1 }, (_, i) => g.a + i)).sort((m, n) => m - n), hit = n => R && b.hits[n];
-    const rows = Math.ceil(nos.length / C), CH = rows > 5 ? Math.max(46, 330 / rows) : 66, show = rest.slice(0, 4), rh = show.length > 2 ? 56 : show.length === 2 ? 64 : 84, cap = R ? 54 : 0, boxH = 28 + cap + rows * CH, foot = R ? 118 : 160, HH = p.win ? 206 : E ? K === 'sign' ? 190 : 184 : !R ? spot ? 250 : 262 : spot ? 132 : K === 'sign' ? 190 : 184, PH = Math.max(290, Math.min(376, 1652 - HH - L.h - 32 - show.length * rh - 10 - boxH - 30 - foot)), box0 = HH + L.h + 32 + PH + show.length * rh + 10, cd = p.win ? pzCard(b, p, K) : null, evH = E ? { info: 128, pr: E.pr.slice(1).length * 84, shop: E.shops.length ? 92 + E.shops.reduce((t, q) => t + 26 + q.l.length * 62, 0) + 14 : 0, how: E.how.length ? E.how.length * 58 + 26 : 0 } : null, H = E ? HH + L.h + 20 + evH.info + evH.pr + evH.shop + evH.how + 24 + 118 : cd ? cd.H : Math.round(box0 + boxH + 30 + foot);
+    const rows = Math.ceil(nos.length / C), CH = rows > 5 ? Math.max(46, 330 / rows) : R ? 66 : 60, show = rest.slice(0, 4), rh = show.length > 2 ? 56 : show.length === 2 ? 64 : 84, cap = R ? 54 : 0, boxH = 28 + cap + rows * CH, foot = R ? 118 : 148, HH = p.win ? 206 + PZ_DROP : R || E ? 184 + PZ_DROP : 330, PH = Math.max(272, Math.min(376, 1652 - HH - L.h - 32 - show.length * rh - 10 - boxH - 30 - foot)), box0 = HH + L.h + 32 + PH + show.length * rh + 10, cd = p.win ? pzCard(b, p, K) : null, evH = E ? { info: 128, pr: E.pr.slice(1).length * 84, shop: E.shops.length ? 92 + E.shops.reduce((t, q) => t + 26 + q.l.length * 62, 0) + 14 : 0, how: E.how.length ? E.how.length * 58 + 26 : 0 } : null, H = E ? HH + L.h + 20 + evH.info + evH.pr + evH.shop + evH.how + 24 + 118 : cd ? cd.H : Math.round(box0 + boxH + 30 + foot);
     const HV = '"Noto Sans TC Heavy", "PingFang TC", "Apple Color Emoji", sans-serif', HU = 'Huninn, "PingFang TC", sans-serif', words = (p.at || '') + '恭喜中獎×活動期間抽日指定公司台號名等你拿' + (p.ev ? JSON.stringify(p.ev) + stores.map(q => q.name).join('') : '') + p.t + p.sub + p.s.flat().join('') + b.name + b.groups.map(g => g.p).join('') + who + '大獎還在有共個元都中走了紅圈被放刮卡的照片！，快來拚洋得意羊億#～,・/0123456789';
     const load = u => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = u; });
     const [pic, bear] = await Promise.all([p.url ? load(p.url).catch(() => null) : null, K === 'sign' ? fetch('/raffle-bears.svg').then(o => o.text()).then(o => load('data:image/svg+xml,' + encodeURIComponent(o))).catch(() => null) : null, ...[['900 40px "Noto Sans TC Heavy"', words], ['40px Huninn', words], ['800 40px RoundNum', '#0123456789']].map(k => document.fonts.load(...k).catch(() => {}))]);
@@ -2646,7 +2658,7 @@ async function pzPoster(b, who, p) {
     if (spot) { const li = g.createLinearGradient(0, 0, 0, HH + 520); li.addColorStop(0, 'rgba(255,233,160,.4)'); li.addColorStop(1, 'rgba(255,233,160,0)'); g.fillStyle = li; for (const z of [1, -1]) { g.beginPath(); for (const [x, y] of [[-410, 0], [-310, 0], [220, HH + 520], [-320, HH + 520]]) g.lineTo(W / 2 + x * z, y); g.fill(); } }
     if (K === 'poster' || K === 'gold') { g.save(); g.translate(W / 2, HH + 180); g.fillStyle = K === 'gold' ? 'rgba(255,214,90,.1)' : 'rgba(255,255,255,.09)'; for (let i = 0; i < 26; i++) { g.rotate(Math.PI / 13); g.beginPath(); g.moveTo(0, 0); g.lineTo(-110, -1800); g.lineTo(110, -1800); g.fill(); } g.restore(); }
     if (K === 'slot') { g.fillStyle = '#1BA39C'; for (let y = 30; y < H; y += 60) for (let x = 30; x < W; x += 60) { g.beginPath(); g.arc(x, y, 9, 0, 7); g.fill(); } }
-    if (K === 'sign') { g.fillStyle = '#20249A'; g.fillRect(0, 0, W, HH - 16); }
+    if (K === 'sign') { g.fillStyle = '#20249A'; g.fillRect(0, 0, W, HH - (R || E || cd ? 14 : 2)); }
     if (K === 'lux') {
         const c = g.createRadialGradient(W / 2, HH + 190, 40, W / 2, HH + 190, 760); c.addColorStop(0, 'rgba(217,180,91,.3)'); c.addColorStop(1, 'rgba(217,180,91,0)'); g.fillStyle = c; g.fillRect(0, 0, W, H);
         g.strokeStyle = 'rgba(217,180,91,.16)'; g.lineWidth = 2; for (let i = -24; i <= 24; i++) { g.beginPath(); g.moveTo(W / 2, HH + 190); g.lineTo(W / 2 + Math.sin(i * Math.PI / 24) * 2000, HH + 190 - Math.cos(i * Math.PI / 24) * 2000); g.stroke(); }
@@ -2665,11 +2677,29 @@ async function pzPoster(b, who, p) {
         g.fillStyle = '#FF9C9C'; for (const m of [-1, 1]) { g.beginPath(); g.ellipse(m * 28, 22, 10, 7, 0, 0, 7); g.fill(); } g.lineWidth = 5; for (const m of [-1, 1]) { g.beginPath(); g.arc(m * 19 + look, 6, 8, Math.PI, 0); g.stroke(); } g.beginPath(); g.arc(-6 + look, 22, 6, 0, Math.PI); g.stroke(); g.beginPath(); g.arc(6 + look, 22, 6, 0, Math.PI); g.stroke(); g.restore();
     };
     const ticket = (x, y, w, h, gd) => { const r = 34, cy = y + h / 2; g.save(); g.shadowColor = 'rgba(70,0,0,.45)'; g.shadowBlur = 34; g.shadowOffsetY = 14; g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, cy, r); g.lineTo(x + w, cy - r); g.arc(x + w, cy, r, -Math.PI / 2, Math.PI / 2, true); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, cy, r); g.lineTo(x, cy + r); g.arc(x, cy, r, Math.PI / 2, -Math.PI / 2, true); g.arcTo(x, y, x + w, y, r); g.closePath(); g.fillStyle = gd; g.fill(); g.restore(); };
-    if (cd) { cd.paint({ g, T, box, path, wide, sheep, ticket, bear, pic, who, L, W, HU, HH }); return pzJpg(cv); }
+    /** 店名吊牌：從最上面掛下來，太長會一起縮 */
+    const sign = () => {
+        const [a, b0 = ''] = who.split('・'), b = b0.replace(/^板橋/, ''), k = pzSign(p), bulb = k === 'bulb', pad = bulb ? 170 : 140, gap = b ? 40 : 0; let z = bulb ? 45 : 47, wa = wide(a, z), wb = wide(b, z); { const m = (K === 'cny' ? 690 : 960) - pad - gap; if (wa + wb > m) { z *= m / (wa + wb); wa = wide(a, z); wb = wide(b, z); } }
+        const w = wa + gap + wb + pad, x = (W - w) / 2, y = bulb ? 42 : 48, h = bulb ? 94 : 88, m1 = x + 76, m2 = x + w - 76, mid = y + h / 2, q = W / 2 - (wa + gap + wb) / 2, by = mid + z * .36;
+        const rope = c => { g.strokeStyle = c; g.lineWidth = 6; for (const m of [m1, m2]) { g.beginPath(); g.moveTo(m, 0); g.lineTo(m, y + 10); g.stroke(); } }, nail = (c, r, dy) => { for (const m of [m1, m2]) { g.beginPath(); g.arc(m, y + dy, r, 0, 7); g.fillStyle = c; g.fill(); } }, lift = f => { g.save(); g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 18; g.shadowOffsetY = 8; f(); g.restore(); }, say = (c, c2) => { T(a, q, by, z, c); T(b, q + wa + gap, by, z, c2); };
+        if (bulb) {
+            rope('#FFD23A'); lift(() => box(x, y, w, h, 24, '#A80C1C')); path(x, y, w, h, 24); g.strokeStyle = '#FFD23A'; g.lineWidth = 3; g.stroke(); box(x + 25, y + 24, w - 50, h - 48, 10, '#FFF6DD');
+            const n = Math.round(w / 34), pts = [[x + 13, mid], [x + w - 13, mid]]; for (let i = 0; i <= n; i++) for (const Y of [y + 13, y + h - 13]) pts.push([x + 22 + (w - 44) * i / n, Y]);
+            g.save(); g.shadowColor = '#FFD84A'; g.shadowBlur = 12; pts.forEach(([X, Y], i) => { g.beginPath(); g.arc(X, Y, 6.5, 0, 7); g.fillStyle = i % 4 < 2 ? '#FFF3B8' : '#FFC928'; g.fill(); }); g.restore(); say('#20120A', '#C8141F');
+        } else if (k === 'red') { rope('#FFD869'); lift(() => box(x, y, w, h, 18, '#FFD869')); box(x + 7, y + 7, w - 14, h - 14, 12, '#C8141F'); path(x + 15, y + 15, w - 30, h - 30, 8); g.strokeStyle = 'rgba(255,216,105,.7)'; g.lineWidth = 2; g.stroke(); say('#FFE9A8', '#FFF'); nail('#8A5A00', 10, 5); }
+        else if (k === 'wood') {
+            rope('#C9A06A'); lift(() => box(x, y, w, h, 14, '#5A3213')); g.save(); path(x + 5, y + 5, w - 10, h - 10, 10); g.clip(); const c = g.createLinearGradient(0, y, 0, y + h); c.addColorStop(0, '#B97A3E'); c.addColorStop(1, '#935A28'); g.fillStyle = c; g.fillRect(x, y, w, h); g.strokeStyle = 'rgba(80,40,12,.35)'; g.lineWidth = 2;
+            for (let i = 0; i < 9; i++) { g.beginPath(); for (let j = 0; j <= 40; j++) g.lineTo(x + w * j / 40, y + 8 + i * 10 + Math.sin(j * .35 + i * 1.7) * (2 + i % 3)); g.stroke(); } g.restore();
+            g.save(); g.shadowColor = 'rgba(50,20,0,.8)'; g.shadowOffsetY = 3; g.shadowBlur = 2; say('#FFF3D6', '#FFE08A'); g.restore(); nail('#3A1D08', 8, 8);
+        } else {
+            rope('#8C93B8'); lift(() => box(x, y, w, h, 20, '#14132B')); const glow = (c, f) => { g.save(); g.shadowColor = c; g.shadowBlur = 26; f(); f(); g.restore(); };
+            glow('#FF3D8B', () => { path(x + 9, y + 9, w - 18, h - 18, 14); g.strokeStyle = '#FF7DB2'; g.lineWidth = 5; g.stroke(); }); glow('#26D7FF', () => T(a, q, by, z, '#D9F8FF')); glow('#FFC53D', () => T(b, q + wa + gap, by, z, '#FFF1C2'));
+        }
+    };
+    if (cd) { cd.paint({ sign, g, T, box, path, wide, sheep, ticket, bear, pic, who, L, W, HU, HH }); return pzJpg(cv); }
     /* 標題 */
-    const [tc, to] = L.ti, soft = spot ? '#B9BEF5' : '#FFF';
-    const R1 = R || E; if (R && spot) { T(who, 50, 78, 38, soft, { f: HU, w: 400, max: 480 }); T(p.t.trim(), 1030, 82, 64, tc, { align: 'right', max: 480 }); }
-    else { T(who, W / 2, R1 ? 54 : 62, 38, soft, { f: HU, w: 400, align: 'center', max: K === 'cny' ? 660 : 980 }); T(p.t.trim(), W / 2, R1 ? 144 : 152, R1 && K === 'sign' ? 80 : 92, tc, { align: 'center', max: K === 'cny' ? 690 : 960, out: to ? 20 : 0, outC: to }); if (!R1) T(p.sub.trim(), W / 2, 230, 58, tc, { align: 'center', max: 960, out: to ? 14 : 0, outC: to }); }
+    sign(); const [tc, to] = L.ti, nar = K === 'cny' ? 690 : 960, ty = (R || E ? 153 : 148) + PZ_DROP;
+    T(p.t.trim(), W / 2, ty, 92, tc, { align: 'center', max: nar, out: to ? 20 : 0, outC: to }); if (!R && !E) T(p.sub.trim(), W / 2, ty + 74, 56, tc, { align: 'center', max: nar, out: to ? 14 : 0, outC: to });
     /* 大獎 */
     const solo = top.a === top.b, left = pzLeft(b, top), gone = R && !left, wd = E ? one1.a : '大獎', num = E ? one1.c ? `${one1.c} 名` : '' : solo ? `#${pzNo(top.a)}` : `#${pzNo(top.a)}～#${pzNo(top.b)}`, no = `${wd} ${num}`.trim(), tag = E ? '等你拿！' : !R ? solo ? '' : `共 ${top.b - top.a + 1} 個` : gone ? '' : solo ? '大獎還在！' : `還有 ${left} 個`, name = top.v ? top.p : '', huge = top.v ? top.v.toLocaleString() : top.p, unit = top.v ? '元' : '', dim = v => { g.globalAlpha = gone ? v : 1; };
     const pill = (cx, y, k, tilt = .045) => { const w = wide(tag, 46 * k) + 56 * k; g.save(); g.translate(cx, y); g.rotate(tilt); path(-w / 2, -38 * k, w, 76 * k, 38 * k); g.fillStyle = '#E0203F'; g.fill(); g.strokeStyle = '#FFF'; g.lineWidth = 6 * k; g.stroke(); T(tag, 0, 16 * k, 46 * k, '#FFF', { align: 'center' }); g.restore(); };
@@ -2720,7 +2750,7 @@ async function pzPoster(b, who, p) {
         return pzJpg(cv);
     }
     /* 照片 */
-    const PW = 820, py = HH + L.h + 14 + PH / 2; g.save(); g.translate(W / 2, py); g.rotate(K === 'poster' ? -.022 : 0); g.shadowColor = spot ? 'rgba(255,200,60,.45)' : 'rgba(30,0,40,.38)'; g.shadowBlur = spot ? 36 : 24; g.shadowOffsetY = spot ? 0 : 10; g.fillStyle = L.fr; const e = spot ? 7 : 11; g.fillRect(-PW / 2, -PH / 2, PW, PH); g.shadowColor = 'transparent';
+    const PW = pic ? Math.max(560, Math.min(860, PH * 1.1 * pic.naturalWidth / pic.naturalHeight)) : 820, py = HH + L.h + 14 + PH / 2; g.save(); g.translate(W / 2, py); g.rotate(K === 'poster' ? -.022 : 0); g.shadowColor = spot ? 'rgba(255,200,60,.45)' : 'rgba(30,0,40,.38)'; g.shadowBlur = spot ? 36 : 24; g.shadowOffsetY = spot ? 0 : 10; g.fillStyle = L.fr; const e = spot ? 7 : 11; g.fillRect(-PW / 2, -PH / 2, PW, PH); g.shadowColor = 'transparent';
     { const w = PW - e * 2, h = PH - e * 2; if (pic) { const z = Math.max(w / pic.naturalWidth, h / pic.naturalHeight), sw = w / z, sh = h / z; g.drawImage(pic, (pic.naturalWidth - sw) / 2, (pic.naturalHeight - sh) / 2, sw, sh, -w / 2, -h / 2, w, h); } else { g.fillStyle = '#EBDDF6'; g.fillRect(-w / 2, -h / 2, w, h); T('放刮卡的照片', 0, 22, 62, '#7B4AA8', { align: 'center' }); } } g.restore();
     if (gone) { const s = 104, w = wide('大獎中走了', s) + 90; g.save(); g.translate(W / 2, mid); g.rotate(-.12); path(-w / 2, -84, w, 168, 28); g.fillStyle = 'rgba(255,255,255,.95)'; g.fill(); g.strokeStyle = '#E0203F'; g.lineWidth = 14; g.stroke(); T('大獎中走了', 0, 38, s, '#E0203F', { align: 'center' }); g.restore(); }
     /* 其他獎項 */
@@ -2746,7 +2776,7 @@ const pzPosterUi = x => {
     const p = x.post, f = (t, v, max, on) => `<label><small>${t}</small><input type="text" maxlength="${max}" value="${escAttr(v)}" oninput="${on}"></label>`;
     if (!p.out) setTimeout(() => { if (window._pz.post === p) pzPaint(); });
  const look = pzLook(p);
-    return `<div class="po-k" role="group" aria-label="樣子">${Object.entries(PZ_LOOK).map(([k, l]) => `<button type="button" data-k="${k}" class="${k === look ? 'on' : ''}" aria-pressed="${k === look}" style="background:${l.c[0]}; color:${l.c[1]};" onclick="pzSetLook('${k}')">${l.n}</button>`).join('')}</div><div class="pz-l"><img class="pz-i" id="po-img" alt="${p.ev ? '公司台活動' : p.win ? '中獎小卡' : p.rate ? '配率更新' : '活動公告'}" ${p.out ? `src="${p.out.url}"` : 'hidden'}><div class="gd-n" id="po-wait" ${p.out ? 'hidden' : ''}>畫圖中…</div>
+    return `<div class="po-k" role="group" aria-label="樣子">${Object.entries(PZ_LOOK).map(([k, l]) => `<button type="button" data-k="${k}" class="${k === look ? 'on' : ''}" aria-pressed="${k === look}" style="background:${l.c[0]}; color:${l.c[1]};" onclick="pzSetLook('${k}')">${l.n}</button>`).join('')}</div><div class="po-k s" role="group" aria-label="店名的吊牌"><span>吊牌</span>${Object.entries(PZ_SIGN).map(([k, l]) => `<button type="button" data-k="${k}" class="${k === pzSign(p) ? 'on' : ''}" aria-pressed="${k === pzSign(p)}" style="background:${l.c[0]}; color:${l.c[1]};" onclick="pzSetSign('${k}')">${l.n}</button>`).join('')}</div><div class="pz-l"><img class="pz-i" id="po-img" alt="${p.ev ? '公司台活動' : p.win ? '中獎小卡' : p.rate ? '配率更新' : '活動公告'}" ${p.out ? `src="${p.out.url}"` : 'hidden'}><div class="gd-n" id="po-wait" ${p.out ? 'hidden' : ''}>畫圖中…</div>
         ${p.ev ? `<div class="po">${f('標題', p.t, 16, "pzEv('t', this.value)")}<div>${f('活動期間', p.ev.from, 16, "pzEv('from', this.value)")}${f('抽獎日期', p.ev.day, 16, "pzEv('day', this.value)")}</div>
         ${p.ev.pr.map((q, i) => `<div class="ev-p">${[['獎', 6, ''], ['獎品', 14, ''], ['金額', 8, 'numeric'], ['幾名', 3, 'numeric']].map(([t, m, n], j) => `<label><small>${t}</small><input type="text" ${n && 'inputmode="numeric"'} maxlength="${m}" value="${escAttr(q[j])}" oninput="pzEv('pr', this.value, ${i}, ${j})"></label>`).join('')}</div>`).join('')}
         ${stores.map(q => f(`${escAttr(q.name || '分店')} 的公司台（不參加就清空）`, p.ev.m[q.id], 200, `pzEv('m', this.value, '${q.id}')`)).join('')}

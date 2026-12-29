@@ -129,7 +129,7 @@ const canEdit = async (c, next) => { if (!c.var.user.edit) throw new HttpError(4
 const boss = async (c, next) => { if (c.var.user.role === 'staff') throw new HttpError(403, '只有管理員可以改設定'); await next(); };
 /** 場地圖和台主名單還沒開放，先只給開發者；要開放給管理員就把下面的 floorOk 換回 boss */
 const floorOk = async (c, next) => { if (c.var.user.role !== 'dev') throw new HttpError(403, '場地圖還沒開放'); await next(); };
-const dev = async (c, next) => { if (c.var.user.role !== 'dev') throw new HttpError(403, '只有開發者可以審核'); await next(); };
+const checker = async (c, next) => { if (!['dev', 'admin'].includes(c.var.user.role)) throw new HttpError(403, '只有管理員可以審核'); await next(); };
 function memberData(d, stores) {
   if (!d || !['admin', 'staff', 'blocked'].includes(d.role) || !Array.isArray(d.stores) || typeof d.edit !== 'boolean') throw bad('權限設定不正確');
   if (d.role !== 'staff') return { role: d.role, stores: [], edit: d.role === 'admin' };
@@ -254,12 +254,14 @@ export function createApi() {
   api.get('/me', c => c.json((({ name, picture, role, edit, code }) => ({ name, picture, role, edit, code }))(c.var.user)));
   api.use('*', requireMember);
 
-  /* ── 人員審核：只有開發者 ── */
-  api.get('/members', dev, async c => c.json((await c.var.store.members(c.var.user.id)).map(({ owner, ...m }) => m)));
-  api.put('/members/:id', dev, async c => {
-    const id = c.req.param('id'), s = await c.var.store.machines(c.var.user.id);
+  /* ── 人員審核：開發者和管理員。管理員只能管等審核的人和店長，不能設管理員、也動不到管理員 ── */
+  api.get('/members', checker, async c => c.json((await c.var.store.members(c.var.user.ledger)).map(({ owner, ...m }) => m)));
+  api.put('/members/:id', checker, async c => {
+    const { ledger, role } = c.var.user, id = c.req.param('id'), s = await c.var.store.machines(ledger);
     if (!/^[\w-]{1,64}$/.test(id)) throw new HttpError(404, '找不到這個人');
-    await c.var.store.setMember(c.var.user.id, id, memberData(await readJson(c), s?.stores?.length ? s.stores.map(x => x.id) : ['S0']));
+    const d = memberData(await readJson(c), s?.stores?.length ? s.stores.map(x => x.id) : ['S0']);
+    if (role !== 'dev' && d.role === 'admin') throw new HttpError(403, '只有開發者可以設定管理員');
+    await c.var.store.setMember(ledger, id, d, role === 'dev');
     return c.body(null, 204);
   });
 

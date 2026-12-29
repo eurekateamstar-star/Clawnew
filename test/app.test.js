@@ -218,14 +218,21 @@ test('審核：沒通過看不到，店長只看得到指定的分店，管理�
   assert.equal(await look(s, { id: 'C', name: 'x' }), 400);
   assert.equal(await look(s, { id: 'NEW', name: 'x' }), 400);
   assert.equal(await look(s, { id: 'B', name: ' ' }), 400);
-  // 管理員看全部、可以改設定，但不能審核別人；別的開發者也動不到
+  // 管理員看全部、可以改設定；別的開發者也動不到
   assert.equal(await set('U-adm', 'admin'), 204);
   assert.equal((await seen(ad)).length, 7);
   assert.equal((await batch(ad, add(rec({ machineId: 'C' })))).status, 200);
-  assert.equal((await ad.call('GET', '/members')).status, 403);
   // 場地圖和台主名單還沒開放，管理員和店長都看不到、改不了
   for (const u of [ad, s]) for (const [m, p, d] of [['GET', '/floor/S0'], ['GET', '/tenants'], ['PUT', '/floor/S0/layout', { items: [] }], ['PUT', '/tenants/add', { name: 'x', rent: 1 }]]) assert.equal((await u.call(m, p, d)).status, 403, p);
+  // 管理員可以審核、改店長、不給進；不能設管理員，也動不到管理員（包括自己）
+  const seenBy = async u => (await u.call('GET', '/members')).data.filter(x => ['U-new', 'U-adm'].includes(x.id)).map(x => x.role);
+  assert.deepEqual(await seenBy(ad), await seenBy(dev));
+  assert.equal(await set('U-new', 'blocked', [], false, ad), 204); assert.equal((await s.call('GET', '/records')).status, 403);
+  assert.equal(await set('U-new', 'staff', ['S0', 'S1'], true, ad), 204); assert.equal((await s.call('GET', '/records')).status, 200);
+  assert.equal(await set('U-new', 'staff', ['S9'], true, ad), 400);
   assert.equal(await set('U-new', 'admin', [], true, ad), 403);
+  for (const r of ['staff', 'blocked']) assert.equal(await set('U-adm', r, r === 'staff' ? ['S0'] : [], true, ad), 403);
+  assert.equal((await s.call('GET', '/members')).status, 403); assert.equal(await set('U-new', 'staff', ['S2'], true, s), 403);
   assert.equal(await set('U-new', 'admin', [], true, a), 404);
   // 重新登入不會重設權限；移除後同一個登入馬上失效
   await t.login('U-new', '小華改名');

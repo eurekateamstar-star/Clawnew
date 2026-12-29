@@ -19,7 +19,7 @@
 /machine*.webp
   Cache-Control: public, max-age=604800
 
-/sign-claw.png
+/sign-claw.svg
   Cache-Control: public, max-age=604800
 
 /bg.svg

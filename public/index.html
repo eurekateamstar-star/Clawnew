@@ -2566,7 +2566,7 @@ async function pzJpg(cv) {
     for (const z of [.9, .78, .6, .45]) { const o = await new Promise(ok => cv.toBlob(ok, 'image/jpeg', z)); if (o && o.size < 850_000) return { blob: o, url: URL.createObjectURL(o), w: cv.width, h: cv.height }; }
     throw new Error('圖太大了');
 }
-/** 中獎小卡：恭喜 @誰、號碼（越多字越小）、獎品和幾個、一句話 */
+/** 中獎小卡：恭喜誰、號碼（越多字越小）、獎品和幾個、一句話 */
 function pzCard(b, p, K) {
     const ns = p.ns, n = ns.length, C = n < 4 ? n : n < 9 ? 4 : 6, FS = n === 1 ? 210 : n === 2 ? 172 : n === 3 ? 136 : n < 9 ? 112 : 82, RH = Math.round(FS * 1.1), rows = Math.ceil(n / C);
     const pr = []; for (const k of ns) { const t = pzP(pzG(b, k)), o = pr.find(q => q.t === t); if (o) o.n++; else pr.push({ t, n: 1 }); }
@@ -2575,7 +2575,7 @@ function pzCard(b, p, K) {
     return { H, paint({ g, T, box, path, wide, sheep, ticket, bear, pic, who, L, W, HU, HH }) {
         const [tc, to] = L.ti, narrow = K === 'cny' ? 690 : 980, at = p.at.trim(), px = K === 'slot' ? 74 : 50, pw = K === 'slot' ? 884 : 980, mid = px + pw / 2;
         T(who, W / 2, 66, 46, K === 'spot' ? '#C9CDFA' : '#FFF', { f: HU, w: 400, align: 'center', max: narrow });
-        T(at ? `恭喜 @${at} 中獎` : '恭喜中獎！', W / 2, 172, 104, tc, { align: 'center', max: narrow, out: to ? 20 : 0, outC: to });
+        T(at ? `恭喜 ${at} 中獎` : '恭喜中獎！', W / 2, 172, 104, tc, { align: 'center', max: narrow, out: to ? 20 : 0, outC: to });
         if (K === 'sign' && bear) g.drawImage(bear, W / 2 - 140, HH - 6, 280, 280 * 878 / 1072);
         if (K === 'cny') { sheep(W / 2 - 92, HH + 66, .8, 3); sheep(W / 2 + 92, HH + 66, .8, -3); }
         if (K === 'gold') { const gd = g.createLinearGradient(50, top, 450, top + ph); gd.addColorStop(0, '#FFF1A8'); gd.addColorStop(.5, '#FFCB2E'); gd.addColorStop(1, '#F2A100'); ticket(px, top, pw, ph, gd); }
@@ -2594,7 +2594,7 @@ async function pzPoster(b, who, p) {
     if (!document.getElementById('heavy-css')) await new Promise((ok, no) => { const l = document.createElement('link'); l.id = 'heavy-css'; l.rel = 'stylesheet'; l.href = '/vendor/fonts/heavy.css'; l.onload = ok; l.onerror = () => { l.remove(); no(new Error('字型載不到')); }; document.head.append(l); });
     const W = 1080, C = 10, R = !!p.rate, K = pzLook(p), L = PZ_LOOK[K], spot = K === 'spot', top = pzTop(b), rest = b.groups.filter(g => g !== top).sort((m, n) => n.v - m.v), many = b.groups.filter(g => g.a !== g.b), nos = (many.length ? many : b.groups).flatMap(g => Array.from({ length: g.b - g.a + 1 }, (_, i) => g.a + i)).sort((m, n) => m - n), hit = n => R && b.hits[n];
     const rows = Math.ceil(nos.length / C), CH = rows > 5 ? Math.max(46, 330 / rows) : 66, show = rest.slice(0, 4), rh = show.length > 2 ? 56 : show.length === 2 ? 64 : 84, cap = R ? 54 : 0, boxH = 28 + cap + rows * CH, foot = R ? 118 : 160, HH = p.win ? 206 : !R ? spot ? 250 : 262 : spot ? 132 : K === 'sign' ? 190 : 184, PH = Math.max(290, Math.min(376, 1652 - HH - L.h - 32 - show.length * rh - 10 - boxH - 30 - foot)), box0 = HH + L.h + 32 + PH + show.length * rh + 10, cd = p.win ? pzCard(b, p, K) : null, H = cd ? cd.H : Math.round(box0 + boxH + 30 + foot);
-    const HV = '"Noto Sans TC Heavy", "PingFang TC", "Apple Color Emoji", sans-serif', HU = 'Huninn, "PingFang TC", sans-serif', words = (p.at || '') + '@恭喜中獎×' + p.t + p.sub + p.s.flat().join('') + b.name + b.groups.map(g => g.p).join('') + who + '大獎還在有共個元都中走了紅圈被放刮卡的照片！，快來拚洋得意羊億#～,・/0123456789';
+    const HV = '"Noto Sans TC Heavy", "PingFang TC", "Apple Color Emoji", sans-serif', HU = 'Huninn, "PingFang TC", sans-serif', words = (p.at || '') + '恭喜中獎×' + p.t + p.sub + p.s.flat().join('') + b.name + b.groups.map(g => g.p).join('') + who + '大獎還在有共個元都中走了紅圈被放刮卡的照片！，快來拚洋得意羊億#～,・/0123456789';
     const load = u => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = u; });
     const [pic, bear] = await Promise.all([p.url ? load(p.url).catch(() => null) : null, K === 'sign' ? fetch('/raffle-bears.svg').then(o => o.text()).then(o => load('data:image/svg+xml,' + encodeURIComponent(o))).catch(() => null) : null, ...[['900 40px "Noto Sans TC Heavy"', words], ['40px Huninn', words], ['800 40px RoundNum', '#0123456789']].map(k => document.fonts.load(...k).catch(() => {}))]);
     const cv = document.createElement('canvas'), g = cv.getContext('2d'); cv.width = W; cv.height = H;
@@ -2713,7 +2713,7 @@ window.pzSendPoster = async () => {
         if (p.win) { try { localStorage.setItem('claw_msg', p.sub.trim()); localStorage.setItem('claw_dm', p.dm.trim()); } catch {} }
         else if (p.rate) { try { localStorage.setItem('claw_rate', JSON.stringify({ t: p.t.trim(), sub: p.sub.trim() })); } catch {} }
         else x.d = await setBoard(x.store, 'post', { id: x.d.cur.id, t: p.t.trim(), x: PO + [cut(p.sub), ...p.s.map(k => k.map(cut).join('｜'))].join('\n'), img: p.img, w: p.w, h: p.h });
-        const list = window.liff?.isInClient?.() ? [{ url: await putShare(x.store, o.blob), w: o.w, h: o.h }] : [], c = PZ_LOOK[pzLook(p)], r = await sharePics(list, p.win ? `恭喜${p.at.trim() ? ` @${p.at.trim()}` : ''} 中獎 ${p.ns.map(n => `#${pzNo(n)}`).join(' ')}（${pzWho(x)}）` : `${pzWho(x)}：${p.t.trim()} ${p.rate ? `還有 ${x.d.cur.groups.reduce((t, g) => t + pzLeft(x.d.cur, g), 0)} 個獎` : p.sub.trim()}`, p.win ? { small: true, bg: c.bg[2], btn: dm && { label: '私訊我領獎', uri: dm, color: c.btn[0], dark: c.btn[1] } } : {}); done(); if (r !== null) { if (r) toast('✓ 已傳出去'); return; }
+        const list = window.liff?.isInClient?.() ? [{ url: await putShare(x.store, o.blob), w: o.w, h: o.h }] : [], c = PZ_LOOK[pzLook(p)], r = await sharePics(list, p.win ? `恭喜${p.at.trim() ? ` ${p.at.trim()}` : ''} 中獎 ${p.ns.map(n => `#${pzNo(n)}`).join(' ')}（${pzWho(x)}）` : `${pzWho(x)}：${p.t.trim()} ${p.rate ? `還有 ${x.d.cur.groups.reduce((t, g) => t + pzLeft(x.d.cur, g), 0)} 個獎` : p.sub.trim()}`, p.win ? { small: true, bg: c.bg[2], btn: dm && { label: '私訊我領獎', uri: dm, color: c.btn[0], dark: c.btn[1] } } : {}); done(); if (r !== null) { if (r) toast('✓ 已傳出去'); return; }
     } catch (e) { done(); return appAlert(`圖沒有傳成功，請再試一次。<br><small>${escAttr(e.code || '')} ${escAttr(e.message || e)}</small>`); }
     const file = new File([p.out.blob], `${p.win ? '中獎小卡' : p.rate ? '配率更新' : '活動公告'}.jpg`, { type: 'image/jpeg' });
     try { if (navigator.canShare?.({ files: [file] })) return await navigator.share({ files: [file], ...(dm && { text: `私訊我：${dm}` }) }); } catch (e) { if (e.name === 'AbortError') return; }

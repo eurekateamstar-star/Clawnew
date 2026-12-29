@@ -91,8 +91,17 @@ export async function requireUser(c, next) {
   const sid = getCookie(c, site(c).sid);
   const user = sid && await c.var.store.session(hash(sid));
   if (!user) throw new HttpError(401, '請先登入');
-  c.set('user', await withRole(c, user));
+  const u = await withRole(c, user), as = u.role === 'dev' && c.req.header('X-View-As');
+  c.set('user', as ? await viewAs(c, u, as) : u);
   await next();
+}
+
+/** 開發者看別人的畫面：照那個人現在的權限給資料，任何會改到東西的請求都擋掉。別人帶這個標頭沒有作用 */
+async function viewAs(c, dev, id) {
+  if (c.req.method !== 'GET') throw new HttpError(403, '你在看別人的畫面，只能看，不會存');
+  const m = /^[\w-]{1,64}$/.test(id) && await c.var.store.member(id);
+  if (!m || m.owner !== dev.ledger || !['admin', 'staff'].includes(m.role)) throw new HttpError(404, '找不到這個人，可能已經移除了');
+  return { id, name: m.name, picture: m.picture, role: m.role, edit: m.role === 'admin' || m.edit, stores: m.stores, ledger: m.owner, code: hash(id).slice(0, 6) };
 }
 
 /** 開發者不露出自己的 LINE 名字和大頭貼，畫面上一律寫這個 */

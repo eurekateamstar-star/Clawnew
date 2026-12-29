@@ -22,6 +22,7 @@ export function createApp(overrides = () => ({})) {
     if (storeKey !== key) { store = createStore(connect({ serviceAccount: env.FIREBASE_SERVICE_ACCOUNT, emulator: o.emulator })); storeKey = key; }
     c.set('store', store);
     c.set('line', o.line ?? LINE);
+    c.set('boards', !!o.boards);              // 中獎登記要開放給大家時改成 true
     c.set('channelId', env.LINE_CHANNEL_ID.trim());
     c.set('channelSecret', env.LINE_CHANNEL_SECRET.trim());
     c.set('owners', (env.OWNER_HASH ?? '').split(',').filter(Boolean));

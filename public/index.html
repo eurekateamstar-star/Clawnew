@@ -23,8 +23,11 @@
 <link rel="manifest" href="manifest.json">
     
     <script>
+    // 開發者在看別人的畫面（在小視窗裡）：用他的權限拿資料，也不要動到開發者自己手機裡記的東西
+    window._as = (() => { try { return parent !== window && parent._viewAs || ''; } catch { return ''; } })();
+    if (_as) for (const k of ['localStorage', 'sessionStorage']) { const m = new Map(); Object.defineProperty(window, k, { value: { getItem: q => m.get(q) ?? null, setItem: (q, v) => { m.set(q, String(v)); }, removeItem: q => { m.delete(q); } } }); }
     // 一打開就同時去拿資料，不用等整頁讀完；db.js 會接著用
-    window._pre = {}; for (const p of ['/me', '/settings/machines', '/records']) (_pre[p] = fetch('/api' + p, { headers: { 'X-Requested-With': 'claw' } })).catch(() => {});
+    window._pre = {}; for (const p of ['/me', '/settings/machines', '/records']) (_pre[p] = fetch('/api' + p, { headers: { 'X-Requested-With': 'claw', ...(_as && { 'X-View-As': _as }) } })).catch(() => {});
     // 圖表只有分析頁才用：先放替身，真的要畫時才載
     window.loadChart = () => window._chart ??= new Promise((ok, no) => { const stub = window.Chart, s = document.createElement('script'); s.src = '/vendor/chart.umd.js'; s.onload = () => ok(window.Chart); s.onerror = () => { window._chart = null; window.Chart = stub; no(new Error('圖表載入失敗')); }; document.head.append(s); });
     window.Chart = class { constructor(...a) { loadChart().then(C => { if (!this.off) this.real = new C(...a); }).catch(e => console.warn(e)); } destroy() { this.off = true; this.real?.destroy(); } };
@@ -354,6 +357,7 @@
        
         .wn { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; } .qpanel .wn button { height: 46px; padding: 0; border-radius: 12px; background: #FFF; box-shadow: inset 0 0 0 2px #CBD4F3; color: #171A4D; font: 800 20px RoundNum, sans-serif; } .qpanel .wn .on { background: #20249A; box-shadow: none; color: #FFF; } .wn-t { flex: none; font: 700 16px/22px sans-serif; color: #33386F; }
         .qpanel .dm-go { width: 100%; margin-top: 10px; padding: 9px; border-radius: 13px; background: #1C7358; color: #FFF; font: 700 18px/24px sans-serif; } #pz-panel .dm-go small { color: #D9F2E6; } .dm-no { margin-top: 6px; font: 700 15px/20px sans-serif; color: #A81E48; } .dm-go[hidden], .dm-no[hidden] { display: none !important; }
+        #pv { position: fixed; inset: 0; z-index: 44000; display: flex; flex-direction: column; background: #20249A; } .pv-h { flex: none; display: flex; align-items: center; gap: 10px; padding: 8px 12px; color: #FFF; } .pv-h img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background: #FFF; } .pv-h span { flex: 1; min-width: 0; } .pv-h b { display: block; font: 700 17px/22px sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .pv-h small { display: block; font: 700 14px/18px sans-serif; color: #FFE08A; } .pv-h button { flex: none; height: 44px; padding: 0 16px; border: 0; border-radius: 13px; background: #FFD45E; color: #171A4D; font: 700 17px sans-serif; } #pv iframe { flex: 1; width: 100%; min-height: 0; border: 0; background: #EDF1FC; } .qpanel .pv-go { width: 100%; height: 48px; border-radius: 14px; background: #20249A; color: #FFF; font: 700 17px sans-serif; } .pv-go i { margin-right: 8px; }
         .pz-i[hidden], .gd-n[hidden] { display: none; } .po-k { display:grid; grid-template-columns:repeat(7, 1fr); gap:6px; flex:none; padding:3px; }
         .po-k button { min-height:44px; border:0; border-radius:12px; padding:0; font:inherit; font-size:15.5px; white-space:nowrap; }
         .po-k button.on { box-shadow:0 0 0 2px #FFF, 0 0 0 5px #20249A; }
@@ -673,7 +677,7 @@
     window.introOff = off;
     let begin = null; const still = v => { for (const q of ['.arm', '.name']) $(q).style.visibility = v; };
     const start = () => { play(); setTimeout(() => { if (ready) fly(); else held = true; }, 1290); };
-    if (/patrol/.test(location.search) || matchMedia('(prefers-reduced-motion: reduce)').matches) off();
+    if (_as || /patrol/.test(location.search) || matchMedia('(prefers-reduced-motion: reduce)').matches) off();
     else {
         el.addEventListener('click', off);
         // 從分享的小卡進來，LINE 會先開一次中轉頁再重開：中轉頁停在第一格，重開後才從這一格播下去
@@ -981,7 +985,7 @@
         const s = JSON.parse((localStorage.getItem('claw_snap') || 'null').replace('在夾', '再夾'));
         if (s?.v === 1 && s.h) {
             window._snapId = s.id; box = document.createElement('div'); box.id = 'snap'; box.innerHTML = `<div id="app-container" data-page="home">${s.h}</div><p role="status">更新中…</p>`;
-            if (!s.d) box.querySelectorAll('[data-go^="flOpen"], [onclick^="flOpen"]').forEach(b => b.remove());      // 場地圖還沒開放
+            if (!s.d) box.querySelectorAll('[data-go^="flOpen"], [onclick^="flOpen"], [data-go^="pzOpen"], [onclick^="pzOpen"]').forEach(b => b.remove());      // 場地圖和中獎還沒開放
             box.addEventListener('click', e => { const t = e.target.closest('[data-go], .avatar'); if (!t) return; go = t.dataset.go || '.avatar'; box.querySelector('p').textContent = '馬上幫你打開…'; });
             document.body.append(box); introGo();
         }
@@ -1042,6 +1046,7 @@ async function saveShop() {
     allMachines = list; machineList = list.filter(m => m.store === storeId);
 }
 const isDev = currentUser.role === 'dev', isStaff = currentUser.role === 'staff', readOnly = !currentUser.edit;
+const pzOn = isDev;      // 中獎登記還沒開放，先只有開發者看得到
 const canCheck = isDev || currentUser.role === 'admin';      // 可以審核人員；設管理員、動管理員只有開發者
 document.body.classList.toggle('r-staff', isStaff); document.body.classList.toggle('r-ro', readOnly);
 // 誰登記的；店長只能刪自己登記的
@@ -1928,6 +1933,14 @@ window.mbSave = async (block = false) => {
     catch (e) { appAlert(`沒有存成功：${escAttr(e.message)}`); }
     x.saving = false; mbRender();
 };
+/** 看他的畫面：在小視窗裡用他的權限打開整個系統，伺服器會擋掉所有會改到東西的動作 */
+window.pvOpen = id => {
+    const m = window._mb.list.find(k => k.id === id); if (!m || document.getElementById('pv')) return;
+    window._viewAs = id; const el = document.createElement('div'); el.id = 'pv';
+    el.innerHTML = `<div class="pv-h">${mbPic(m)}<span><b>${escAttr(m.name)} 看到的畫面</b><small>${escAttr(mbRole(m))}・你在這裡改不了東西</small></span><button type="button" onclick="pvClose()">關閉</button></div><iframe src="/?view=1" title="他看到的畫面"></iframe>`;
+    document.body.append(el);
+};
+window.pvClose = () => { window._viewAs = ''; document.getElementById('pv')?.remove(); };
 window.mbShare = async () => {
     try {
         const r = await shareCard();                  // LINE 裡：選朋友，直接送出小圖卡
@@ -1943,7 +1956,7 @@ window.mbRender = () => {
     if (!canCheck) { el.innerHTML = head('我的帳號', '已綁定 LINE') + `<div class="mb-i"><div class="mb-h" style="cursor:default;">${mbPic(u)}<span><b>${escAttr(u.name)}</b><small>${mbRole({ role: u.role, stores: stores.map(s => s.id), edit: u.edit })}</small></span></div></div><button type="button" class="qp-add" onclick="clawLogout()">登出</button>`; return; }
     const seg = (k, v, t, s) => `<button type="button" class="${x.d[k] === v ? 'on' : ''}" aria-pressed="${x.d[k] === v}" onclick="mbSet('${k}', ${typeof v === 'string' ? `'${v}'` : v})">${t}<small>${s}</small></button>`;
     // 自己選身分、分店和權限
-    const form = m => `<div class="mb-e">
+    const form = m => `<div class="mb-e">${isDev && ['admin', 'staff'].includes(m.role) ? `<button type="button" class="pv-go" onclick="pvOpen('${m.id}')"><i class="fa-solid fa-eye"></i>看他的畫面</button>` : ''}
                 <label>身分</label><div class="mb-s">${seg('role', 'staff', '店長', '只看指定分店')}${isDev ? seg('role', 'admin', '管理員', '全部分店、可改設定') : ''}</div>
                 ${x.d.role === 'staff' ? `<label>可以看哪幾間（可多選）</label><div class="mb-c">${stores.map(s => { const on = x.d.stores.includes(s.id); return `<button type="button" class="${on ? 'on' : ''}" aria-pressed="${on}" onclick="mbStore('${s.id}')"><i class="fa-${on ? 'solid fa-square-check' : 'regular fa-square'}"></i>${escAttr(s.name || '未命名分店')}</button>`; }).join('')}</div>
                 <label>可以做什麼</label><div class="mb-s">${seg('edit', false, '只能看', '不能動帳目')}${seg('edit', true, '可以記帳', '巡台、結算、支出')}</div>` : ''}
@@ -2294,7 +2307,7 @@ window.renderCompTable = () => {
             <div class="hs-b" style="color:${pn(all)};">${all >= 0 ? '賺' : '虧'}<b${Math.abs(all) > 99999 ? ' style="font-size:32px;"' : Math.abs(all) > 9999 ? ' style="font-size:38px;"' : ''}>${qeFmt(Math.abs(all))}</b></div>
             <div class="hs-r"><div role="button" onclick="showDetail('income')"><span>收幣</span><b>${fmt(t.inc)}</b></div><div><span>− 獎</span><b>${fmt(prizes)}</b></div><div role="button" onclick="exOpen()"><span>− 支出</span><b>${fmt(spend)}</b></div></div>
         </div>
-        <div class="hs-c"><span>每台預估損益</span><small>✓ ${isStaff ? '今天' : ''}巡過</small>${!isDev ? '' : '<button type="button" onclick="flOpen()">地圖</button>'}<button type="button" onclick="pzOpen()">中獎</button><button type="button" onclick="tbOpen()">${isStaff ? '<i class="fa-solid fa-table-list"></i>' : ''}總表</button></div>
+        <div class="hs-c"><span>每台預估損益</span><small>✓ ${isStaff ? '今天' : ''}巡過</small>${!isDev ? '' : '<button type="button" onclick="flOpen()">地圖</button>'}${pzOn ? '<button type="button" onclick="pzOpen()">中獎</button>' : ''}<button type="button" onclick="tbOpen()">${isStaff ? '<i class="fa-solid fa-table-list"></i>' : ''}總表</button></div>
         <div class="hs-g">${tiles}</div>`;
     // 數據表：一台一列，點上面的欄位可以排序。預估和上面的照片同一套算法
     const cs = window.compSort, num = v => (v < 0 ? '−' : '') + Math.abs(v).toLocaleString(), wait = r => !(r.curInc > 0) && r.cur < 0;
@@ -2484,6 +2497,7 @@ window.stGoods = id => {
 window._pz = { d: null, v: 'no', n: null, f: null, e: null, saving: false };
 const pzNo = n => String(n).padStart(2, '0'), pzG = (b, n) => b.groups.find(g => n >= g.a && n <= g.b), pzP = g => `${g.p}${g.v ? ` ${g.v.toLocaleString()} 元` : ''}`, pzDay = t => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()}`; };
 window.pzOpen = async () => {
+    if (!pzOn) return;
     const x = window._pz = { d: null, v: 'no', n: null, f: null, e: null, saving: false, store: storeId };
     if (!document.getElementById('pz-pop')) document.body.insertAdjacentHTML('beforeend', '<div id="pz-pop" onclick="if (event.target === this && !_pz.f && !_pz.e) pzClose()"><div class="qpanel" id="pz-panel"></div></div>');
     document.getElementById('pz-pop').style.display = 'flex'; pzRender();

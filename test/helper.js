@@ -81,10 +81,10 @@ export async function start() {
     const b = await fetch(a.headers.get('location'), { redirect: 'manual' });
     const c = await fetch(b.headers.get('location'), { redirect: 'manual', headers: { cookie: oauth } });
     const sid = c.headers.getSetCookie().find(x => x.startsWith('sid='))?.split(';')[0];
-    const call = async (method, path, body) => {
+    const call = async (method, path, body, more = {}) => {
       const r = await fetch(`${base}/api${path}`, {
         method, body: body && JSON.stringify(body),
-        headers: { cookie: sid ?? '', 'X-Requested-With': 'claw', 'Content-Type': 'application/json' },
+        headers: { cookie: sid ?? '', 'X-Requested-With': 'claw', 'Content-Type': 'application/json', ...more },
       });
       const t = await r.text();
       let data; try { data = JSON.parse(t); } catch { data = t; }

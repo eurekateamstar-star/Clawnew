@@ -2,15 +2,17 @@
 // 這個模組會先確認 LINE 登入；沒登入就顯示登入畫面，後面的程式不會執行。
 
 class ApiError extends Error {}
+const AS = window._as || '';                  // 開發者正在看誰的畫面，見 index.html 的 pvOpen
 
 async function call(method, path, body, headers = {}) {
   const raw = body instanceof Blob, early = method === 'GET' && window._pre?.[path];
   let r;
+  if (AS && method !== 'GET') throw new ApiError('這是別人的畫面，只能看，不會存');
   if (early) { delete window._pre[path]; r = await early.catch(() => null); if (r && !r.ok && path !== '/me') r = null; }      // 網頁一打開就先去拿的
   try {
     r ??= await fetch(`/api${path}`, {
       method, body: raw ? body : body && JSON.stringify(body),
-      headers: { 'X-Requested-With': 'claw', ...(body && { 'Content-Type': raw ? 'application/octet-stream' : 'application/json' }), ...headers },
+      headers: { 'X-Requested-With': 'claw', ...(AS && { 'X-View-As': AS }), ...(body && { 'Content-Type': raw ? 'application/octet-stream' : 'application/json' }), ...headers },
     });
   } catch { throw new ApiError('連不上伺服器，請檢查網路後再試一次'); }
   if (r.status === 204) return null;
@@ -82,7 +84,7 @@ function showWait() {
 /* ── LIFF：從 LINE 聊天室打開時沒有網頁工具列，而且自動登入 ── */
 const LIFF_ID = '2013455279-drsY2lEu'; // LINE Developers → LINE Login channel → LIFF
 const q0 = new URLSearchParams(location.search);
-const inLiff = !!LIFF_ID && (/\bLIFF\b/i.test(navigator.userAgent) || q0.has('liff.state') || location.hash.includes('access_token='));
+const inLiff = !!LIFF_ID && !AS && (/\bLIFF\b/i.test(navigator.userAgent) || q0.has('liff.state') || location.hash.includes('access_token='));
 async function startLiff() {
   await new Promise((ok, no) => {
     const el = document.createElement('script');
@@ -160,6 +162,7 @@ export const setGoods = (d, drop) => (mayEdit(), call('PUT', drop ? '/goods/drop
 export const getMembers = () => call('GET', '/members');
 export const setMember = (id, data) => call('PUT', `/members/${id}`, data);
 export async function logout() {
+  if (AS) return window.parent.pvClose();
   await call('POST', '/logout');
   try { localStorage.removeItem('claw_snap'); } catch {}
   if (inLiff && window.liff) window.liff.closeWindow(); else location.href = '/';

@@ -230,6 +230,8 @@ test('審核：沒通過看不到，店長只看得到指定的分店，管理�
   for (const x of [{ name: '' }, { groups: [] }, { groups: [...gs, { a: 50, b: 51, p: 'x', v: 1 }] }, { groups: [{ a: 5, b: 1, p: 'x', v: 1 }] }, { groups: [{ a: 1, b: 999, p: 'x', v: 1 }] }, { hits: [51] }]) assert.equal((await bd(ad, 'new', { id: null, name: '403刮', groups: gs, ...x })).status, 400);
   const B = (await bd(ad, 'new', { id: null, name: '403刮', groups: gs, hits: [1, 55] })).data.cur; assert.deepEqual(Object.keys(B.hits), ['1', '55']);
   assert.equal((await bd(s, 'hit', { id: B.id, n: 7, w: '小<b>', ok: false, at: 0 })).data.cur.hits[7].w, '小＜b＞');
+  { const h = more => bd(s, 'hit', { id: B.id, n: 20, w: '阿明', ok: false, at: 0, more }); assert.equal((await h([{ n: 21, at: 0 }, { n: 1, at: 0 }])).status, 409); assert.equal((await h([{ n: 20, at: 0 }])).status, 400); assert.equal((await h([{ n: 51, at: 0 }])).status, 400); assert.equal((await h('x')).status, 400); assert.equal((await s.call('GET', '/boards/S0')).data.cur.hits[20], undefined);
+    const H = (await h([{ n: 21, at: 0 }, { n: 22, at: 0 }])).data.cur.hits; assert.deepEqual([20, 21, 22].map(n => H[n].w + H[n].ok), ['阿明false', '阿明false', '阿明false']); }
   assert.equal((await bd(ad, 'hit', { id: B.id, n: 7, w: '別人', ok: false, at: 0 })).status, 409); assert.equal((await bd(s, 'hit', { id: B.id, n: 51, w: '', ok: true, at: 0 })).status, 400);
   assert.equal((await bd(s, 'drop', { id: B.id, n: 1 })).status, 403); assert.equal((await bd(s, 'drop', { id: B.id, n: 7 })).status, 200);
   assert.equal((await bd(ad, 'edit', { id: B.id, name: 'x', groups: [gs[1]] })).status, 409);

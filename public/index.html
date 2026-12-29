@@ -351,13 +351,13 @@
         .pz-k { flex: none; display: flex; justify-content: space-around; font: 700 17px/36px "PingFang TC", sans-serif; color: #171A4D; } .pz-k span { display: flex; align-items: center; gap: 8px; } .pz-k i { position: relative; width: 32px; height: 34px; } .qpanel .pz-w { flex: none; height: 46px; margin-left: auto; margin-right: 8px; padding: 0 13px; border-radius: 15px; background: #20249A; color: #FFF; font: 400 18px Huninn, "PingFang TC", sans-serif; }
         .qpanel .pz-r { flex: none; min-height: 60px; display: flex; align-items: center; gap: 10px; padding: 6px 12px; border-radius: 16px; background: #F5F7FE; color: #171A4D; text-align: left; } .pz-r > b { flex: none; min-width: 48px; font: 800 22px RoundNum, sans-serif; color: #20249A; } .pz-r > span { flex: 1; min-width: 0; font: 400 19px/24px Huninn, "PingFang TC", sans-serif; overflow-wrap: anywhere; } .pz-r small { display: block; font: 700 14px/18px sans-serif; color: #4A4F85; } .pz-r em { flex: none; font: 700 15px sans-serif; color: #A81E48; } .pz-r em.k { color: #14654C; }
         .qpanel .pz-t { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px; border-radius: 16px; background: #DFE5FB; } .qpanel .pz-t button { height: 40px; border-radius: 12px; background: none; color: #20249A; font: 400 18px Huninn, "PingFang TC", sans-serif; } .qpanel .pz-t .on { background: #FFF; } .pz-2 { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-        .pz-p { flex: none; border-radius: 18px; overflow: hidden; background: #EAF3FD; } .pz-p .ph { position: relative; min-height: 110px; display: flex; align-items: center; justify-content: center; background: #DFE5FB; color: #20249A; font: 400 20px Huninn, "PingFang TC", sans-serif; } .pz-p .ph.s { min-height: 84px; font-size: 17px; } .pz-p .ph i { display: block; margin-bottom: 6px; font-size: 30px; text-align: center; } .pz-p .ph img { width: 100%; height: 100%; object-fit: cover; display: block; } .pz-p .ph input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; } .pz-p em { position: absolute; right: 8px; bottom: 8px; padding: 5px 11px; border-radius: 12px; background: rgba(23,26,77,.82); color: #FFF; font: 700 14px sans-serif; }
-        .pz-p .tx { padding: 14px; } .pz-p small { display: block; font: 700 14px/20px sans-serif; color: #1C7358; } .pz-p .tx input, .pz-p textarea { display: block; width: 100%; box-sizing: border-box; margin: 6px 0 0; padding: 8px 10px; border: 2px dashed #B9CDEB; border-radius: 12px; background: #FFF; color: #171A4D; resize: none; overflow: hidden; font: 400 17px/25px Huninn, "PingFang TC", sans-serif; } .pz-p .tx input { font: 400 25px Huninn, "PingFang TC", sans-serif; color: #20249A; } .pz-p .tx :focus { outline: none; border: 2px solid #20249A; }
-        .qpanel .dm-go { width: 100%; margin-top: 10px; padding: 9px; border-radius: 13px; background: #1C7358; color: #FFF; font: 700 18px/24px sans-serif; } .pz-p .dm-go small { color: #D9F2E6; } #pz-panel #pz-dm { font-size: 18px; } .dm-no { margin-top: 6px; font: 700 15px/20px sans-serif; color: #A81E48; } .dm-go[hidden], .dm-no[hidden] { display: none !important; }
+       
+        .wn { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; } .qpanel .wn button { height: 46px; padding: 0; border-radius: 12px; background: #FFF; box-shadow: inset 0 0 0 2px #CBD4F3; color: #171A4D; font: 800 20px RoundNum, sans-serif; } .qpanel .wn .on { background: #20249A; box-shadow: none; color: #FFF; } .wn-t { flex: none; font: 700 16px/22px sans-serif; color: #33386F; }
+        .qpanel .dm-go { width: 100%; margin-top: 10px; padding: 9px; border-radius: 13px; background: #1C7358; color: #FFF; font: 700 18px/24px sans-serif; } #pz-panel .dm-go small { color: #D9F2E6; } .dm-no { margin-top: 6px; font: 700 15px/20px sans-serif; color: #A81E48; } .dm-go[hidden], .dm-no[hidden] { display: none !important; }
         .pz-i[hidden], .gd-n[hidden] { display: none; } .po-k { display:grid; grid-template-columns:repeat(7, 1fr); gap:6px; flex:none; padding:3px; }
         .po-k button { min-height:44px; border:0; border-radius:12px; padding:0; font:inherit; font-size:15.5px; white-space:nowrap; }
         .po-k button.on { box-shadow:0 0 0 2px #FFF, 0 0 0 5px #20249A; }
-        .po { flex: none; display: grid; gap: 9px; padding: 4px 0 8px; } .qpanel .po .qp-add { position: relative; overflow: hidden; } .po .qp-add input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; } .po > div { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .po label { min-width: 0; } .po small { display: block; margin-bottom: 2px; font: 700 14px/18px sans-serif; color: #4A4F85; } .po label input { width: 100%; box-sizing: border-box; height: 46px; padding: 0 11px; border: 2px solid #CBD4F3; border-radius: 13px; background: #FFF; color: #171A4D; font: 700 17px "PingFang TC", sans-serif; }
+        .po { flex: none; display: grid; gap: 9px; padding: 4px 0 8px; } .qpanel .po .qp-add { position: relative; overflow: hidden; } .po .qp-add input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; } .po > div:not([class]) { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .po label { min-width: 0; } .po small { display: block; margin-bottom: 2px; font: 700 14px/18px sans-serif; color: #4A4F85; } .po label input { width: 100%; box-sizing: border-box; height: 46px; padding: 0 11px; border: 2px solid #CBD4F3; border-radius: 13px; background: #FFF; color: #171A4D; font: 700 17px "PingFang TC", sans-serif; }
         .pz-i { flex: none; width: 100%; display: block; border-radius: 14px; -webkit-touch-callout: default; -webkit-user-select: auto; user-select: auto; }
         .pz-f { flex: none; padding: 10px; border-radius: 16px; background: #F5F7FE; display: grid; grid-template-columns: 1fr 1fr; gap: 7px; } .pz-f label { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; font: 700 15px/20px sans-serif; color: #33386F; } .pz-f span { min-width: 0; } .pz-f small { display: block; margin-bottom: 2px; font: 700 14px/18px sans-serif; color: #4A4F85; } .pz-f input, .pz-n { width: 100%; min-width: 0; height: 46px; border: 2px solid #CBD4F3; border-radius: 13px; padding: 0 11px; background: #FFF; color: #171A4D; font: 700 17px "PingFang TC", sans-serif; box-sizing: border-box; } .qpanel .pz-f button { height: 34px; padding: 0 12px; border-radius: 11px; background: #FCE1E8; color: #A81E48; font-size: 14px; font-weight: 700; }
         #gd-pop { z-index: 41001; }
@@ -2492,7 +2492,9 @@ window.pzOpen = async () => {
 window.pzClose = () => { document.getElementById('pz-pop').style.display = 'none'; };
 window.pzBack = () => { const x = window._pz; if (x.saving) return; x.n = x.f = x.e = null; if (['past', 'img', 'win'].includes(x.v)) x.v = 'no'; pzRender(); };
 window.pzView = v => { window._pz.v = v; pzRender(true); };
-window.pzPick = n => { const x = window._pz, h = x.d.cur.hits[n]; if (readOnly) return; x.n = n; x.f = { w: h?.w || '', ok: !!h?.ok, at: h?.at || 0 }; pzRender(); };
+window.pzPick = n => { const x = window._pz, h = x.d.cur.hits[n]; if (readOnly) return; x.n = n; x.f = { w: h?.w || '', ok: !!h?.ok, at: h?.at || 0, more: [], open: false }; pzRender(); };
+/** 同一個人還中了別的：新登記就從還沒中的挑，改舊的就從他自己的號碼挑 */
+window.pzMore = n => { const f = window._pz.f; if (n === undefined) f.open = true; else f.more = f.more.includes(n) ? f.more.filter(k => k !== n) : [...f.more, n]; pzRender(); };
 window.pzOk = v => { window._pz.f.ok = v; pzRender(); };
 /** 開新的一張（先帶上一張的獎項）或改獎項 */
 window.pzForm = edit => {
@@ -2507,7 +2509,10 @@ async function pzSend(what, data, msg) {
     try { x.d = await setBoard(x.store, what, { id: x.d.cur?.id ?? null, ...data }); x.saving = false; x.n = x.f = x.e = null; pzRender(); toast(msg); return true; }
     catch (e) { x.saving = false; pzRender(); appAlert(`沒有存成功：${escAttr(e.message)}`); }
 }
-window.pzSave = async card => { const x = window._pz, n = x.n; if (await pzSend('hit', { n: x.n, w: x.f.w.trim(), ok: x.f.ok, at: x.f.at }, `✓ ${pzNo(x.n)} 號${x.f.w.trim() ? `：${x.f.w.trim()}` : ' 中了'}`) && card === true) pzWin(n); };
+window.pzSave = async card => {
+    const x = window._pz, n = x.n, w = x.f.w.trim(), more = x.f.more, all = [n, ...more].sort((p, q) => p - q), h = x.d.cur.hits;
+    if (await pzSend('hit', { n, w, ok: x.f.ok, at: x.f.at, more: more.map(k => ({ n: k, at: h[k]?.at || 0 })) }, `✓ ${all.map(pzNo).join('、')} 號${w ? `：${w}` : ' 中了'}`) && card === true) pzWin(n, more);
+};
 window.pzDrop = async () => { const x = window._pz; if (await appConfirm(`要取消 ${pzNo(x.n)} 號的中獎登記嗎？<br>這個號碼會變回還沒中。`)) pzSend('drop', { n: x.n }, `✓ ${pzNo(x.n)} 號變回還沒中`); };
 window.pzMake = async () => {
     const x = window._pz, e = x.e, groups = e.groups.map(g => ({ a: pzInt(g.a), b: g.b.trim() ? pzInt(g.b) : pzInt(g.a), p: g.p.trim(), v: g.v.trim() ? pzInt(g.v) : 0 }));
@@ -2520,47 +2525,6 @@ window.pzMake = async () => {
     if (x.d.cur && !(await appConfirm(`要換新的一張嗎？<br>「${escAttr(x.d.cur.name)}」會收到「以前的」，還是看得到。`))) return;
     pzSend('new', { name: e.name.trim(), groups, hits }, '✓ 新的一張開始了');
 };
-/** 中獎小卡下面的號碼圖：中了的號碼用紅圈圈起來，只有號碼沒有名字 */
-async function pzDraw(b, shopName, storeName) {
-    const W = 1080, P = 48, groups = [...b.groups].sort((p, q) => (q.a === q.b) - (p.a === p.b) || q.v - p.v), C = 10, CW = (W - P * 2 - 40) / C, CH = 82, TOP = 206, GAP = 16, ONE = 128, NS = 54, rows = g => Math.ceil((g.b - g.a + 1) / C);
-    const cardH = g => g.a === g.b ? ONE : 96 + rows(g) * CH + 14, H = TOP + groups.reduce((t, g) => t + cardH(g) + GAP, 0) + 104, Z = 900 / W;
-    const all = groups.reduce((t, g) => t + g.b - g.a + 1, 0), left = all - Object.keys(b.hits).length, words = shopName + storeName + b.name + groups.map(g => g.p).join('');
-    const bear = new Image(); bear.src = 'data:image/svg+xml,' + encodeURIComponent(await (await fetch('/raffle-bears.svg')).text());
-    await Promise.all([bear.decode(), document.fonts.load('40px Huninn', words + '中獎號碼一覽表更新紅圈是已經被走的還有個等你都元～・'), document.fonts.load('800 40px RoundNum', '#0123456789')]);
-    const cv = document.createElement('canvas'), g = cv.getContext('2d'); cv.width = Math.round(W * Z); cv.height = Math.round(H * Z); g.scale(Z, Z);
-    const T = (s, x, y, size, color, { f = 'Huninn', align = 'left', max = 9999, out = 0, outC = '#FFF' } = {}) => {
-        const font = k => { g.font = f === 'Huninn' ? `400 ${k}px Huninn, "PingFang TC", sans-serif` : `800 ${k}px RoundNum, sans-serif`; };
-        font(size); const w = g.measureText(s).width; if (w > max) font(size *= max / w);
-        g.textAlign = align; g.lineJoin = 'round'; if (out) { g.strokeStyle = outC; g.lineWidth = out; g.strokeText(s, x, y); } g.fillStyle = color; g.fillText(s, x, y); return Math.min(w, max);
-    }, box = (x, y, w, h, r, c) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.fillStyle = c; g.fill(); };
-    // 手畫的紅圈：每個號碼歪的方向不一樣
-    const ring = (x, y, rx, ry, n) => {
-        const r = k => { const v = Math.sin(n * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); }, t0 = -2.2 + r(1) * .8, tilt = (r(2) - .5) * .35;
-        g.save(); g.translate(x, y); g.rotate(tilt); g.strokeStyle = '#D81E33'; g.lineCap = 'round'; g.lineWidth = Math.min(9, Math.max(5, rx * .15)); g.beginPath();
-        for (let i = 0; i <= 60; i++) { const a = t0 + i / 60 * 6.9, k = 1 + (i / 60 - .5) * (.1 + r(3) * .1); g.lineTo(Math.cos(a) * rx * k, Math.sin(a) * ry * k); } g.stroke(); g.restore();
-    };
-    const sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#9CCBF5'); sky.addColorStop(1, '#E6F2FD'); g.fillStyle = sky; g.fillRect(0, 0, W, H);
-    g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 3; for (const r of [260, 360]) { g.beginPath(); g.arc(W - 120, 120, r, 0, 7); g.stroke(); }
-    const sea = H - 92; g.fillStyle = '#20249A'; g.beginPath(); g.moveTo(0, sea); g.bezierCurveTo(W * .3, sea - 14, W * .62, sea + 10, W, sea - 10); g.lineTo(W, H); g.lineTo(0, H); g.fill();
-    const who = `${shopName}${storeName ? `・${storeName}` : ''}`;
-    T(who, P, 72, 44, '#1C7358', { max: W - 330, out: 12 }); T('中獎號碼', P, 172, 92, '#20249A', { out: 18 }); T(`${b.name}・${pzDay(Date.now())}`, P + 392, 168, 38, '#2F3470', { max: 340 }); g.drawImage(bear, W - 262, 14, 226, 226 * 878 / 1072);
-    let y = TOP;
-    for (const q of groups) {
-        const h = cardH(q), prize = pzP(q);
-        if (q.a === q.b) {
-            box(P, y, W - P * 2, h, 34, '#FFD45E'); const w = T(`#${pzNo(q.a)}`, P + 170, y + h / 2 + 29, 84, '#20249A', { f: 'R', align: 'center', max: 230 }); if (b.hits[q.a]) ring(P + 170, y + h / 2, Math.max(105, w / 2 + 28), 54, q.a);
-            T(prize, P + 330, y + h / 2 + 22, 62, '#A3122B', { max: W - P * 2 - 370 });
-        } else {
-            box(P, y, W - P * 2, h, 34, 'rgba(255,255,255,.94)'); const no = Array.from({ length: q.b - q.a + 1 }, (_, i) => q.a + i), rest = no.filter(n => !b.hits[n]).length;
-            T(`#${pzNo(q.a)}～#${pzNo(q.b)}　${prize}`, P + 32, y + 66, 46, '#A3122B', { max: W - P * 2 - 300 }); T(rest ? `還有 ${rest} 個` : '都被中走了', W - P - 32, y + 64, 38, '#1C7358', { align: 'right' });
-            no.forEach((n, i) => { const cx = P + 20 + CW * (i % C + .5), cy = y + 96 + CH * (Math.floor(i / C) + .5), w = T(pzNo(n), cx, cy + NS * .35, NS, '#171A4D', { f: 'R', align: 'center', max: CW - 24 }); if (b.hits[n]) ring(cx, cy, Math.max(38, w / 2 + 10), 36, n); });
-        }
-        y += h + GAP;
-    }
-    T('紅圈是已經被中走的', P, H - 27, 42, '#FFF', { max: 560 }); T(left ? `還有 ${left} 個獎` : '都被中走了', W - P, H - 27, 46, '#FFD45E', { align: 'right' });
-    for (const q of [.9, .75, .55]) { const o = await new Promise(ok => cv.toBlob(ok, 'image/jpeg', q)); if (o && o.size < 850_000) return { blob: o, url: URL.createObjectURL(o), w: cv.width, h: cv.height }; }
-    throw new Error('圖太大了');
-}
 window.pzImg = () => { const x = window._pz; x.v = 'img'; x.tab = 'rate'; x.two = { rate: pzRate(x), post: pzPost(x) }; x.post = x.two.rate; pzRender(true); };
 window.pzTab = v => { if (window._pz.saving) return; const x = window._pz; clearTimeout(poWait); x.tab = v; x.post = x.two[v] || x.post; pzRender(true); };
 /* ── 活動公告（開版）和配率更新：整張一張圖，寬 1080、高 1660 剛好是一個 LINE 聊天畫面 ── */
@@ -2580,29 +2544,57 @@ const pzRate = x => {
 };
 /** 七種樣子：bg 底色、ti 標題（字、框）、tag 大獎那塊（底、字）、hi 重點字、tx 其他獎項、ink 號碼、ft 最下面（底、大字、小字）、fr 照片框 */
 const PZ_LOOK = {
-    spot: { n: '聚光', c: ['#1B1147', '#FFD23A'], bg: ['#0A0D2E', '#1B1147', '#0A0D2E'], ti: ['#FFF', ''], tag: ['#FFD23A', '#1B1147'], hi: '#FFD23A', tx: '#FFF', ink: '#1B1147', ft: ['', '#FFD23A', '#FFF'], fr: '#FFD23A', h: 440 },
-    gold: { n: '獎券', c: ['#C40F22', '#FFE27A'], bg: ['#E8212E', '#C9182A', '#A80C1C'], ti: ['#FFF', ''], hi: '#FFD84A', tx: '#FFF', ink: '#4A0A10', ft: ['#7A0612', '#FFD84A', '#FFF'], fr: '#FFF', h: 416 },
-    slot: { n: '拉霸', c: ['#0E8F8A', '#FFF'], bg: ['#0E8F8A', '#0E8F8A', '#0E8F8A'], ti: ['#FFF', ''], hi: '#FFE45C', tx: '#FFF', ink: '#0B4F4C', ft: ['#7B1022', '#FFE45C', '#FFF'], fr: '#FFF', h: 440 },
-    sign: { n: '熊熊', c: ['#FFD84D', '#20249A'], bg: ['#FFD84D', '#FFD84D', '#FFD84D'], ti: ['#FFF', ''], hi: '#D3122B', tx: '#20249A', ink: '#171A4D', ft: ['#20249A', '#FFD84D', '#FFF'], fr: '#20249A', h: 440 },
-    lux: { n: '黑金', c: ['#0D0B08', '#EBCB7E'], bg: ['#1C160C', '#0B0906', '#15110A'], ti: ['#F2D694', ''], tag: ['#D9B45B', '#15110A'], hi: '#F2D694', tx: '#FFF', ink: '#F6E8C3', ft: ['', '#F2D694', '#FFF'], fr: '#D9B45B', pan: '#1B1610', cap: '#F2D694', ring: '#FF4256', h: 396 },
-    cny: { n: '過年', c: ['#C8141F', '#FFD869'], bg: ['#D31A24', '#B90F1B', '#960A15'], ti: ['#FFE08A', '#7A0610'], hi: '#FFDD7A', tx: '#FFF', ink: '#5A0B12', ft: ['#FFCF4A', '#A80C18', '#5A0B12'], fr: '#FFCF4A', pan: '#FFF8E6', h: 430 },
-    poster: { n: '海報', c: ['#8E1F8A', '#FFE24A'], bg: ['#5B1FA8', '#B81F6B', '#F0592B'], ti: ['#FFF', '#4A0F5C'], tag: ['#FFE24A', '#7A1030'], hi: '#FFE24A', tx: '#FFF', ink: '#3B1050', ft: ['#3B0F55', '#FFE24A', '#FFF'], fr: '#FFF', h: 396 },
+    spot: { n: '聚光', num: '#1B1147', btn: ['#FFD23A', true], c: ['#1B1147', '#FFD23A'], bg: ['#0A0D2E', '#1B1147', '#0A0D2E'], ti: ['#FFF', ''], tag: ['#FFD23A', '#1B1147'], hi: '#FFD23A', tx: '#FFF', ink: '#1B1147', ft: ['', '#FFD23A', '#FFF'], fr: '#FFD23A', h: 440 },
+    gold: { n: '獎券', num: '#C40F22', btn: ['#FFCB2E', true], c: ['#C40F22', '#FFE27A'], bg: ['#E8212E', '#C9182A', '#A80C1C'], ti: ['#FFF', ''], hi: '#FFD84A', tx: '#FFF', ink: '#4A0A10', ft: ['#7A0612', '#FFD84A', '#FFF'], fr: '#FFF', h: 416 },
+    slot: { n: '拉霸', num: '#D3122B', btn: ['#FFE45C', true], c: ['#0E8F8A', '#FFF'], bg: ['#0E8F8A', '#0E8F8A', '#0E8F8A'], ti: ['#FFF', ''], hi: '#FFE45C', tx: '#FFF', ink: '#0B4F4C', ft: ['#7B1022', '#FFE45C', '#FFF'], fr: '#FFF', h: 440 },
+    sign: { n: '熊熊', num: '#D3122B', btn: ['#20249A', false], c: ['#FFD84D', '#20249A'], bg: ['#FFD84D', '#FFD84D', '#FFD84D'], ti: ['#FFF', ''], hi: '#D3122B', tx: '#20249A', ink: '#171A4D', ft: ['#20249A', '#FFD84D', '#FFF'], fr: '#20249A', h: 440 },
+    lux: { n: '黑金', num: '#F2D694', btn: ['#D9B45B', true], c: ['#0D0B08', '#EBCB7E'], bg: ['#1C160C', '#0B0906', '#15110A'], ti: ['#F2D694', ''], tag: ['#D9B45B', '#15110A'], hi: '#F2D694', tx: '#FFF', ink: '#F6E8C3', ft: ['', '#F2D694', '#FFF'], fr: '#D9B45B', pan: '#1B1610', cap: '#F2D694', ring: '#FF4256', h: 396 },
+    cny: { n: '過年', num: '#C8141F', btn: ['#FFCF4A', true], c: ['#C8141F', '#FFD869'], bg: ['#D31A24', '#B90F1B', '#960A15'], ti: ['#FFE08A', '#7A0610'], hi: '#FFDD7A', tx: '#FFF', ink: '#5A0B12', ft: ['#FFCF4A', '#A80C18', '#5A0B12'], fr: '#FFCF4A', pan: '#FFF8E6', h: 430 },
+    poster: { n: '海報', num: '#8E1F6B', btn: ['#FFE24A', true], c: ['#8E1F8A', '#FFE24A'], bg: ['#5B1FA8', '#B81F6B', '#F0592B'], ti: ['#FFF', '#4A0F5C'], tag: ['#FFE24A', '#7A1030'], hi: '#FFE24A', tx: '#FFF', ink: '#3B1050', ft: ['#3B0F55', '#FFE24A', '#FFF'], fr: '#FFF', h: 396 },
 };
-const pzLook = p => { let o = {}; try { o = JSON.parse(localStorage.getItem('claw_look')) || {}; } catch {} const k = p.look || o[p.rate ? 'rate' : 'post']; return PZ_LOOK[k] ? k : p.rate ? 'spot' : 'poster'; };
+const pzKind = p => p.win ? 'win' : p.rate ? 'rate' : 'post';
+const pzLook = p => { let o = {}; try { o = JSON.parse(localStorage.getItem('claw_look')) || {}; } catch {} const t = pzKind(p), k = p.look || o[t]; return PZ_LOOK[k] ? k : { win: 'sign', rate: 'spot', post: 'poster' }[t]; };
 window.pzSetLook = k => {
     const x = window._pz, p = x.post; if (x.saving || pzLook(p) === k) return; p.look = k;
-    try { localStorage.setItem('claw_look', JSON.stringify({ rate: pzLook(x.two.rate), post: pzLook(x.two.post) })); } catch {}
+    try { localStorage.setItem('claw_look', JSON.stringify({ ...JSON.parse(localStorage.getItem('claw_look') || '{}'), [pzKind(p)]: k })); } catch {}
     document.querySelectorAll('.po-k button').forEach(b => { const on = b.dataset.k === k; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); document.querySelector('#pz-panel .pz-l').scrollTop = 0; pzPaint();
 };
 /** 大獎：價值最高的那一種，一樣高就挑單獨一個號碼的 */
 const pzTop = b => [...b.groups].sort((m, n) => n.v - m.v || (n.a === n.b) - (m.a === m.b))[0];
 const pzLeft = (b, g) => { let n = 0; for (let i = g.a; i <= g.b; i++) if (!b.hits[i]) n++; return n; };
+async function pzJpg(cv) {
+    for (const z of [.9, .78, .6, .45]) { const o = await new Promise(ok => cv.toBlob(ok, 'image/jpeg', z)); if (o && o.size < 850_000) return { blob: o, url: URL.createObjectURL(o), w: cv.width, h: cv.height }; }
+    throw new Error('圖太大了');
+}
+/** 中獎小卡：恭喜 @誰、號碼（越多字越小）、獎品和幾個、一句話 */
+function pzCard(b, p, K) {
+    const ns = p.ns, n = ns.length, C = n < 4 ? n : n < 9 ? 4 : 6, FS = n === 1 ? 210 : n === 2 ? 172 : n === 3 ? 136 : n < 9 ? 112 : 82, RH = Math.round(FS * 1.1), rows = Math.ceil(n / C);
+    const pr = []; for (const k of ns) { const t = pzP(pzG(b, k)), o = pr.find(q => q.t === t); if (o) o.n++; else pr.push({ t, n: 1 }); }
+    const show = pr.length > 4 ? [...pr.slice(0, 3), { t: `還有 ${pr.slice(3).reduce((t, q) => t + q.n, 0)} 個獎`, n: 1 }] : pr;
+    const top = K === 'sign' ? 206 + 106 : K === 'cny' ? 206 + 108 : K === 'slot' ? 236 : 212, ph = 26 + rows * RH + show.length * 78 + 22, pics = p.url ? 24 + 420 : 0, sub = p.sub.trim(), H = top + ph + 26 + pics + (sub ? 86 : 8);
+    return { H, paint({ g, T, box, path, wide, sheep, ticket, bear, pic, who, L, W, HU, HH }) {
+        const [tc, to] = L.ti, narrow = K === 'cny' ? 690 : 980, at = p.at.trim(), px = K === 'slot' ? 74 : 50, pw = K === 'slot' ? 884 : 980, mid = px + pw / 2;
+        T(who, W / 2, 66, 46, K === 'spot' ? '#C9CDFA' : '#FFF', { f: HU, w: 400, align: 'center', max: narrow });
+        T(at ? `恭喜 @${at} 中獎` : '恭喜中獎！', W / 2, 172, 104, tc, { align: 'center', max: narrow, out: to ? 20 : 0, outC: to });
+        if (K === 'sign' && bear) g.drawImage(bear, W / 2 - 140, HH - 6, 280, 280 * 878 / 1072);
+        if (K === 'cny') { sheep(W / 2 - 92, HH + 66, .8, 3); sheep(W / 2 + 92, HH + 66, .8, -3); }
+        if (K === 'gold') { const gd = g.createLinearGradient(50, top, 450, top + ph); gd.addColorStop(0, '#FFF1A8'); gd.addColorStop(.5, '#FFCB2E'); gd.addColorStop(1, '#F2A100'); ticket(px, top, pw, ph, gd); }
+        else {
+            if (K === 'slot') { box(px - 30, top - 26, pw + 60, ph + 52, 54, '#7B1022'); box(px - 22, top - 18, pw + 44, ph + 36, 46, '#E8364B'); box(996, top + 60, 24, 170, 11, '#7B1022'); box(1002, top + 66, 12, 158, 6, '#FFD93D'); for (const [q, c] of [[34, '#7B1022'], [27, '#FFD93D']]) { g.beginPath(); g.arc(1008, top + 54, q, 0, 7); g.fillStyle = c; g.fill(); } }
+            box(px, top, pw, ph, 36, L.pan || '#FFF'); const e = { sign: ['#20249A', 12], cny: ['#FFCF4A', 10], lux: ['#D9B45B', 4], spot: ['#FFD23A', 8], slot: ['#7B1022', 8] }[K]; if (e) { path(px, top, pw, ph, 36); g.strokeStyle = e[0]; g.lineWidth = e[1]; g.stroke(); }
+        }
+        ns.forEach((k, i) => { const row = Math.floor(i / C), inRow = Math.min(C, n - row * C), cw = (pw - 60) / C; T(`#${pzNo(k)}`, mid + (i % C - (inRow - 1) / 2) * cw, top + 26 + RH * (row + .5) + FS * .35, FS, L.num, { align: 'center', max: cw - 18 }); });
+        show.forEach((q, i) => T(`${q.t}${q.n > 1 ? ` × ${q.n}` : ''}`, mid, top + 26 + rows * RH + 78 * i + 56, 62, L.ink, { align: 'center', max: pw - 90 }));
+        let y = top + ph + 26; if (pics) { y += 24; box(50, y - 10, 980, 420, 26, L.fr); if (pic) { const w = 960, h = 400, z = Math.max(w / pic.naturalWidth, h / pic.naturalHeight), sw = w / z, sv = h / z; g.save(); path(60, y, w, h, 18); g.clip(); g.drawImage(pic, (pic.naturalWidth - sw) / 2, (pic.naturalHeight - sv) / 2, sw, sv, 60, y, w, h); g.restore(); } y += 420; }
+        if (sub) T(sub, W / 2, y + 48, 54, L.tx, { align: 'center', max: 950 });
+    } };
+}
 /** p.rate 是配率更新（畫紅圈、寫還有幾個）；不是的話就是開版的活動公告（不管誰中了）。兩種都可以選七種樣子 */
 async function pzPoster(b, who, p) {
     if (!document.getElementById('heavy-css')) await new Promise((ok, no) => { const l = document.createElement('link'); l.id = 'heavy-css'; l.rel = 'stylesheet'; l.href = '/vendor/fonts/heavy.css'; l.onload = ok; l.onerror = () => { l.remove(); no(new Error('字型載不到')); }; document.head.append(l); });
     const W = 1080, C = 10, R = !!p.rate, K = pzLook(p), L = PZ_LOOK[K], spot = K === 'spot', top = pzTop(b), rest = b.groups.filter(g => g !== top).sort((m, n) => n.v - m.v), many = b.groups.filter(g => g.a !== g.b), nos = (many.length ? many : b.groups).flatMap(g => Array.from({ length: g.b - g.a + 1 }, (_, i) => g.a + i)).sort((m, n) => m - n), hit = n => R && b.hits[n];
-    const rows = Math.ceil(nos.length / C), CH = rows > 5 ? Math.max(46, 330 / rows) : 66, show = rest.slice(0, 4), rh = show.length > 2 ? 56 : show.length === 2 ? 64 : 84, cap = R ? 54 : 0, boxH = 28 + cap + rows * CH, foot = R ? 118 : 160, HH = !R ? spot ? 250 : 262 : spot ? 132 : K === 'sign' ? 190 : 184, PH = Math.max(290, Math.min(376, 1652 - HH - L.h - 32 - show.length * rh - 10 - boxH - 30 - foot)), box0 = HH + L.h + 32 + PH + show.length * rh + 10, H = Math.round(box0 + boxH + 30 + foot);
-    const HV = '"Noto Sans TC Heavy", "PingFang TC", sans-serif', HU = 'Huninn, "PingFang TC", sans-serif', words = p.t + p.sub + p.s.flat().join('') + b.name + b.groups.map(g => g.p).join('') + who + '大獎還在有共個元都中走了紅圈被放刮卡的照片！，快來拚洋得意羊億#～,・/0123456789';
+    const rows = Math.ceil(nos.length / C), CH = rows > 5 ? Math.max(46, 330 / rows) : 66, show = rest.slice(0, 4), rh = show.length > 2 ? 56 : show.length === 2 ? 64 : 84, cap = R ? 54 : 0, boxH = 28 + cap + rows * CH, foot = R ? 118 : 160, HH = p.win ? 206 : !R ? spot ? 250 : 262 : spot ? 132 : K === 'sign' ? 190 : 184, PH = Math.max(290, Math.min(376, 1652 - HH - L.h - 32 - show.length * rh - 10 - boxH - 30 - foot)), box0 = HH + L.h + 32 + PH + show.length * rh + 10, cd = p.win ? pzCard(b, p, K) : null, H = cd ? cd.H : Math.round(box0 + boxH + 30 + foot);
+    const HV = '"Noto Sans TC Heavy", "PingFang TC", "Apple Color Emoji", sans-serif', HU = 'Huninn, "PingFang TC", sans-serif', words = (p.at || '') + '@恭喜中獎×' + p.t + p.sub + p.s.flat().join('') + b.name + b.groups.map(g => g.p).join('') + who + '大獎還在有共個元都中走了紅圈被放刮卡的照片！，快來拚洋得意羊億#～,・/0123456789';
     const load = u => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = u; });
     const [pic, bear] = await Promise.all([p.url ? load(p.url).catch(() => null) : null, K === 'sign' ? fetch('/raffle-bears.svg').then(o => o.text()).then(o => load('data:image/svg+xml,' + encodeURIComponent(o))).catch(() => null) : null, ...[['900 40px "Noto Sans TC Heavy"', words], ['40px Huninn', words], ['800 40px RoundNum', '#0123456789']].map(k => document.fonts.load(...k).catch(() => {}))]);
     const cv = document.createElement('canvas'), g = cv.getContext('2d'); cv.width = W; cv.height = H;
@@ -2627,6 +2619,16 @@ async function pzPoster(b, who, p) {
         g.strokeStyle = 'rgba(255,216,105,.13)'; g.lineWidth = 4; for (let y = 0, o = 0; y < H + 60; y += 45, o ^= 1) for (let x = o * 45; x < W + 60; x += 90) for (const z of [44, 29, 14]) { g.beginPath(); g.arc(x, y, z, Math.PI, 0); g.stroke(); }
         for (const x of [104, W - 104]) { /* 燈籠 */ g.strokeStyle = '#FFCF4A'; g.lineWidth = 5; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 34); g.stroke(); g.fillStyle = '#F2303A'; g.beginPath(); g.ellipse(x, 84, 60, 46, 0, 0, 7); g.fill(); g.lineWidth = 4; g.stroke(); g.lineWidth = 3; for (const k of [20, 42]) { g.beginPath(); g.ellipse(x, 84, k, 46, 0, 0, 7); g.stroke(); } box(x - 28, 32, 56, 14, 5, '#FFCF4A'); box(x - 28, 122, 56, 14, 5, '#FFCF4A'); g.lineWidth = 4; for (const k of [-14, 0, 14]) { g.beginPath(); g.moveTo(x + k, 136); g.lineTo(x + k, 164 - Math.abs(k) / 3); g.stroke(); } }
     }
+    /* 小羊：一球一球的毛、捲捲的角 */
+    const sheep = (cx, cy, z, look) => {
+        g.save(); g.translate(cx, cy); g.scale(z, z); g.lineWidth = 7; g.strokeStyle = '#5A2A1A'; g.lineJoin = 'round'; const wool = [[-50, 34, 34], [50, 34, 34], [-58, -8, 32], [58, -8, 32], [-38, -46, 32], [38, -46, 32], [0, -60, 34], [0, 30, 60]];
+        for (const [a, b, c] of wool) { g.beginPath(); g.arc(a, b, c, 0, 7); g.stroke(); } g.fillStyle = '#FFF'; for (const [a, b, c] of wool) { g.beginPath(); g.arc(a, b, c, 0, 7); g.fill(); } g.fillRect(-50, -50, 100, 100);
+        for (const m of [-1, 1]) { g.save(); g.scale(m, 1); g.fillStyle = '#FFD9BF'; g.lineWidth = 6; g.beginPath(); g.ellipse(68, 8, 24, 13, .45, 0, 7); g.fill(); g.stroke(); g.lineCap = 'round'; for (const [c, v] of [['#5A2A1A', 24], ['#FFC22E', 13]]) { g.strokeStyle = c; g.lineWidth = v; g.beginPath(); for (let i = 0; i <= 30; i++) { const t = -2.5 + i / 30 * 5, q = 25 - i * .52; g.lineTo(60 + Math.cos(t) * q, -34 + Math.sin(t) * q); } g.stroke(); } g.strokeStyle = '#5A2A1A'; g.restore(); }
+        g.fillStyle = '#FFE6D2'; g.lineWidth = 6; g.beginPath(); g.ellipse(0, 6, 44, 47, 0, 0, 7); g.fill(); g.stroke(); g.fillStyle = '#FFF'; for (const [a, b, c] of [[-24, -38, 18], [24, -38, 18], [0, -46, 21]]) { g.beginPath(); g.arc(a, b, c, 0, 7); g.fill(); }
+        g.fillStyle = '#FF9C9C'; for (const m of [-1, 1]) { g.beginPath(); g.ellipse(m * 28, 22, 10, 7, 0, 0, 7); g.fill(); } g.lineWidth = 5; for (const m of [-1, 1]) { g.beginPath(); g.arc(m * 19 + look, 6, 8, Math.PI, 0); g.stroke(); } g.beginPath(); g.arc(-6 + look, 22, 6, 0, Math.PI); g.stroke(); g.beginPath(); g.arc(6 + look, 22, 6, 0, Math.PI); g.stroke(); g.restore();
+    };
+    const ticket = (x, y, w, h, gd) => { const r = 34, cy = y + h / 2; g.save(); g.shadowColor = 'rgba(70,0,0,.45)'; g.shadowBlur = 34; g.shadowOffsetY = 14; g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, cy, r); g.lineTo(x + w, cy - r); g.arc(x + w, cy, r, -Math.PI / 2, Math.PI / 2, true); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, cy, r); g.lineTo(x, cy + r); g.arc(x, cy, r, Math.PI / 2, -Math.PI / 2, true); g.arcTo(x, y, x + w, y, r); g.closePath(); g.fillStyle = gd; g.fill(); g.restore(); };
+    if (cd) { cd.paint({ g, T, box, path, wide, sheep, ticket, bear, pic, who, L, W, HU, HH }); return pzJpg(cv); }
     /* 標題 */
     const [tc, to] = L.ti, soft = spot ? '#B9BEF5' : '#FFF';
     if (R && spot) { T(who, 50, 78, 38, soft, { f: HU, w: 400, max: 480 }); T(p.t.trim(), 1030, 82, 64, tc, { align: 'right', max: 480 }); }
@@ -2638,8 +2640,8 @@ async function pzPoster(b, who, p) {
     const amount = (cx, by, S, U, max, draw) => { const w = wide(huge, S) + (unit ? wide(unit, U) + 20 : 0), k = Math.min(1, max / w); S *= k; U *= k; const hw = wide(huge, S), x = cx - w * k / 2; draw(huge, x, by, S, 1); if (unit) draw(unit, x + hw + 20 * k, by, U, .7); };
     let mid = HH + 246;
     if (K === 'gold') {
-        const x = 50, w = 980, y = HH, h = 400, r = 34, cy = y + h / 2, gd = g.createLinearGradient(x, y, x + 400, y + h); gd.addColorStop(0, '#FFF1A8'); gd.addColorStop(.5, '#FFCB2E'); gd.addColorStop(1, '#F2A100');
-        g.save(); g.shadowColor = 'rgba(70,0,0,.45)'; g.shadowBlur = 34; g.shadowOffsetY = 14; g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, cy, r); g.lineTo(x + w, cy - r); g.arc(x + w, cy, r, -Math.PI / 2, Math.PI / 2, true); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, cy, r); g.lineTo(x, cy + r); g.arc(x, cy, r, Math.PI / 2, -Math.PI / 2, true); g.arcTo(x, y, x + w, y, r); g.closePath(); g.fillStyle = gd; g.fill(); g.restore();
+        const x = 50, w = 980, y = HH, h = 400, cy = y + h / 2, gd = g.createLinearGradient(x, y, x + 400, y + h); gd.addColorStop(0, '#FFF1A8'); gd.addColorStop(.5, '#FFCB2E'); gd.addColorStop(1, '#F2A100');
+        ticket(x, y, w, h, gd);
         g.strokeStyle = '#C77A00'; g.lineWidth = 7; g.setLineDash([18, 14]); g.beginPath(); g.moveTo(352, y + 30); g.lineTo(352, y + h - 30); g.stroke(); g.setLineDash([]);
         dim(.4); T('大獎', 212, cy - 38, 62, '#A80C1C', { align: 'center' }); T(num, 212, cy + 78, 122, '#A80C1C', { align: 'center', max: 236 }); if (name) T(name, 688, y + 88, 66, '#7A0A14', { align: 'center', max: 600 });
         amount(688, name ? y + 282 : y + 250, 212, 84, 560, (t, X, Y, z) => T(t, X, Y, z, '#C40F22')); g.globalAlpha = 1; if (tag) pill(860, y + 350, 1, 0); mid = cy;
@@ -2652,14 +2654,6 @@ async function pzPoster(b, who, p) {
         if (unit) T(unit, x + 40, y + 388, 52, '#FFF'); const say = tag === '大獎還在！' ? '大獎還在，快來拚！' : tag; if (say) T(say, x + w - 40, y + 388, 52, '#FFE45C', { align: 'right' }); mid = y + 231;
     } else if (K === 'cny') {
         const y = HH + 104, h = 306, x = 212, w = 656;
-        /* 小羊：一球一球的毛、捲捲的角 */
-        const sheep = (cx, cy, z, look) => {
-            g.save(); g.translate(cx, cy); g.scale(z, z); g.lineWidth = 7; g.strokeStyle = '#5A2A1A'; g.lineJoin = 'round'; const wool = [[-50, 34, 34], [50, 34, 34], [-58, -8, 32], [58, -8, 32], [-38, -46, 32], [38, -46, 32], [0, -60, 34], [0, 30, 60]];
-            for (const [a, b, c] of wool) { g.beginPath(); g.arc(a, b, c, 0, 7); g.stroke(); } g.fillStyle = '#FFF'; for (const [a, b, c] of wool) { g.beginPath(); g.arc(a, b, c, 0, 7); g.fill(); } g.fillRect(-50, -50, 100, 100);
-            for (const m of [-1, 1]) { g.save(); g.scale(m, 1); g.fillStyle = '#FFD9BF'; g.lineWidth = 6; g.beginPath(); g.ellipse(68, 8, 24, 13, .45, 0, 7); g.fill(); g.stroke(); g.lineCap = 'round'; for (const [c, v] of [['#5A2A1A', 24], ['#FFC22E', 13]]) { g.strokeStyle = c; g.lineWidth = v; g.beginPath(); for (let i = 0; i <= 30; i++) { const t = -2.5 + i / 30 * 5, q = 25 - i * .52; g.lineTo(60 + Math.cos(t) * q, -34 + Math.sin(t) * q); } g.stroke(); } g.strokeStyle = '#5A2A1A'; g.restore(); }
-            g.fillStyle = '#FFE6D2'; g.lineWidth = 6; g.beginPath(); g.ellipse(0, 6, 44, 47, 0, 0, 7); g.fill(); g.stroke(); g.fillStyle = '#FFF'; for (const [a, b, c] of [[-24, -38, 18], [24, -38, 18], [0, -46, 21]]) { g.beginPath(); g.arc(a, b, c, 0, 7); g.fill(); }
-            g.fillStyle = '#FF9C9C'; for (const m of [-1, 1]) { g.beginPath(); g.ellipse(m * 28, 22, 10, 7, 0, 0, 7); g.fill(); } g.lineWidth = 5; for (const m of [-1, 1]) { g.beginPath(); g.arc(m * 19 + look, 6, 8, Math.PI, 0); g.stroke(); } g.beginPath(); g.arc(-6 + look, 22, 6, 0, Math.PI); g.stroke(); g.beginPath(); g.arc(6 + look, 22, 6, 0, Math.PI); g.stroke(); g.restore();
-        };
         sheep(W / 2 - 92, HH + 61, .8, 3); sheep(W / 2 + 92, HH + 61, .8, -3);
         box(x, y, w, h, 36, '#FFCF4A'); box(x + 9, y + 9, w - 18, h - 18, 28, '#FFF8E6');
         for (const [cx, t] of [[122, '洋洋得意'], [W - 122, '羊羊得億']]) { box(cx - 72, HH + 6, 144, 404, 16, '#7A0610'); box(cx - 66, HH, 132, 404, 14, '#FFCF4A'); g.strokeStyle = '#C8141F'; g.lineWidth = 3; path(cx - 56, HH + 10, 112, 384, 8); g.stroke(); Array.from(t).forEach((c, i) => T(c, cx, HH + 92 + i * 92, 88, '#B90F1B', { align: 'center' })); }
@@ -2687,8 +2681,7 @@ async function pzPoster(b, who, p) {
     if (L.ft[0]) { g.fillStyle = L.ft[0]; g.fillRect(0, H - foot, W, foot); }
     if (R) T(p.sub.trim(), W / 2, H - (L.ft[0] ? 38 : 48), 60, L.ft[1], { align: 'center', max: 960 });
     else { const up = K === 'lux' ? 20 : 0, st = p.s.filter(k => k[0].trim() || k[1].trim()), sw = W / Math.max(1, st.length); st.forEach(([a, d], i) => { const cx = sw * (i + .5), two = a.trim() && d.trim(); if (a.trim()) T(a.trim(), cx, H - up - (two ? 84 : 62), 48, L.ft[1], { align: 'center', max: sw - 70 }); if (d.trim()) T(d.trim(), cx, H - up - (two ? 32 : 62), 38, L.ft[2], { f: HU, w: 400, align: 'center', max: sw - 64 }); if (i) { g.fillStyle = L.ft[1]; g.beginPath(); g.moveTo(sw * i - 15, H - up - 105); g.lineTo(sw * i + 17, H - up - 80); g.lineTo(sw * i - 15, H - up - 55); g.fill(); } }); }
-    for (const z of [.9, .78, .6, .45]) { const o = await new Promise(ok => cv.toBlob(ok, 'image/jpeg', z)); if (o && o.size < 850_000) return { blob: o, url: URL.createObjectURL(o), w: W, h: H }; }
-    throw new Error('圖太大了');
+    return pzJpg(cv);
 }
 /** 改一個字就重畫，只換上面那張圖，打字不會中斷 */
 let poNo = 0, poWait = null;
@@ -2702,97 +2695,47 @@ const pzPosterUi = x => {
     const p = x.post, f = (t, v, max, on) => `<label><small>${t}</small><input type="text" maxlength="${max}" value="${escAttr(v)}" oninput="${on}"></label>`;
     if (!p.out) setTimeout(() => { if (window._pz.post === p) pzPaint(); });
  const look = pzLook(p);
-    return `<div class="po-k" role="group" aria-label="樣子">${Object.entries(PZ_LOOK).map(([k, l]) => `<button type="button" data-k="${k}" class="${k === look ? 'on' : ''}" aria-pressed="${k === look}" style="background:${l.c[0]}; color:${l.c[1]};" onclick="pzSetLook('${k}')">${l.n}</button>`).join('')}</div><div class="pz-l"><img class="pz-i" id="po-img" alt="${p.rate ? '配率更新' : '活動公告'}海報" ${p.out ? `src="${p.out.url}"` : 'hidden'}><div class="gd-n" id="po-wait" ${p.out ? 'hidden' : ''}>畫圖中…</div>
-        <div class="po"><button type="button" class="qp-add">${p.url ? '換刮卡照片' : '放刮卡照片'}<input type="file" accept="image/*" aria-label="放刮卡的照片" onchange="pzPhoto(this)"></button>
-        ${f('標題', p.t, 24, "pzEdit('t', this.value)")}${f(p.rate ? '最下面一句' : '副標', p.sub, 24, "pzEdit('sub', this.value)")}
-        ${p.s.map(([a, d], i) => `<div>${f(`步驟 ${i + 1}`, a, 12, `pzEdit('s', this.value, ${i}, 0)`)}${f('說明', d, 14, `pzEdit('s', this.value, ${i}, 1)`)}</div>`).join('')}</div></div>
+    return `<div class="po-k" role="group" aria-label="樣子">${Object.entries(PZ_LOOK).map(([k, l]) => `<button type="button" data-k="${k}" class="${k === look ? 'on' : ''}" aria-pressed="${k === look}" style="background:${l.c[0]}; color:${l.c[1]};" onclick="pzSetLook('${k}')">${l.n}</button>`).join('')}</div><div class="pz-l"><img class="pz-i" id="po-img" alt="${p.win ? '中獎小卡' : p.rate ? '配率更新' : '活動公告'}" ${p.out ? `src="${p.out.url}"` : 'hidden'}><div class="gd-n" id="po-wait" ${p.out ? 'hidden' : ''}>畫圖中…</div>
+        <div class="po">${p.win && p.can.length > 1 ? `<small>他中的號碼，點一下放上去或拿掉</small><div class="wn">${p.can.map(n => { const on = p.ns.includes(n); return `<button type="button" data-n="${n}" class="${on ? 'on' : ''}" aria-pressed="${on}" onclick="pzWinNo(${n})">${pzNo(n)}</button>`; }).join('')}</div>` : ''}<button type="button" class="qp-add">${p.win ? p.url ? '換刮中的照片' : '放刮中的照片（可以不放）' : p.url ? '換刮卡照片' : '放刮卡照片'}<input type="file" accept="image/*" aria-label="放刮卡的照片" onchange="pzPhoto(this)"></button>
+        ${p.win ? f('恭喜誰（不寫就清空）', p.at, 20, "pzEdit('at', this.value)") : f('標題', p.t, 24, "pzEdit('t', this.value)")}${f(p.win || p.rate ? '最下面一句' : '副標', p.sub, 24, "pzEdit('sub', this.value)")}
+        ${p.s.map(([a, d], i) => `<div>${f(`步驟 ${i + 1}`, a, 12, `pzEdit('s', this.value, ${i}, 0)`)}${f('說明', d, 14, `pzEdit('s', this.value, ${i}, 1)`)}</div>`).join('')}${p.win ? `${f('私訊按鈕：貼你的 LINE 連結或 LINE ID', p.dm, 200, 'pzDmIn(this.value)')}<div class="dm-no" id="dm-no" ${!p.dm.trim() || pzDm(p.dm) ? 'hidden' : ''}>這個不是 LINE 的連結或 ID</div><button type="button" class="dm-go" id="dm-go" ${pzDm(p.dm) ? '' : 'hidden'} onclick="pzDmTry()">私訊我領獎<small>按一下試試有沒有連到你</small></button>` : ''}</div></div>
         <button type="button" class="qp-go" id="po-go" style="flex:none; height:56px; margin-bottom:5px; background:#1C7358; box-shadow:0 5px 0 #12503D;" ${x.saving || !p.out ? 'disabled' : ''} onclick="pzSendPoster()">${x.saving ? '準備中…' : '傳到 LINE'}</button><div class="qp-hint">往下滑可以改照片和文字</div>`;
 };
 window.pzSendPoster = async () => {
     const x = window._pz, p = x.post, done = () => { x.saving = false; pzRender(); }, cut = v => v.replace(/[｜\n]/g, ' ').trim(); if (x.saving) return;
-    if (!p.url) return appAlert('先放一張刮卡的照片');
-    if (!p.t.trim()) return appAlert('請填標題');
+    const dm = p.win ? pzDm(p.dm) : ''; if (p.win && p.dm.trim() && !dm) return appAlert('私訊按鈕的連結不對，要貼 LINE 的連結或 LINE ID。<br>不放按鈕就把那格清空。');
+    if (!p.win && !p.url) return appAlert('先放一張刮卡的照片');
+    if (!p.win && !p.t.trim()) return appAlert('請填標題');
     x.saving = true; pzRender(); clearTimeout(poWait);
     try {
         await pzPaint(); const o = p.out;
-        if (!p.img) p.img = await putShare(x.store, p.file);
-        if (p.rate) { try { localStorage.setItem('claw_rate', JSON.stringify({ t: p.t.trim(), sub: p.sub.trim() })); } catch {} }
+        if (!p.win && !p.rate && !p.img) p.img = await putShare(x.store, p.file);
+        if (p.win) { try { localStorage.setItem('claw_msg', p.sub.trim()); localStorage.setItem('claw_dm', p.dm.trim()); } catch {} }
+        else if (p.rate) { try { localStorage.setItem('claw_rate', JSON.stringify({ t: p.t.trim(), sub: p.sub.trim() })); } catch {} }
         else x.d = await setBoard(x.store, 'post', { id: x.d.cur.id, t: p.t.trim(), x: PO + [cut(p.sub), ...p.s.map(k => k.map(cut).join('｜'))].join('\n'), img: p.img, w: p.w, h: p.h });
-        const list = window.liff?.isInClient?.() ? [{ url: await putShare(x.store, o.blob), w: o.w, h: o.h }] : [], r = await sharePics(list, `${pzWho(x)}：${p.t.trim()} ${p.rate ? `還有 ${x.d.cur.groups.reduce((t, g) => t + pzLeft(x.d.cur, g), 0)} 個獎` : p.sub.trim()}`); done(); if (r !== null) { if (r) toast('✓ 已傳出去'); return; }
+        const list = window.liff?.isInClient?.() ? [{ url: await putShare(x.store, o.blob), w: o.w, h: o.h }] : [], c = PZ_LOOK[pzLook(p)], r = await sharePics(list, p.win ? `恭喜${p.at.trim() ? ` @${p.at.trim()}` : ''} 中獎 ${p.ns.map(n => `#${pzNo(n)}`).join(' ')}（${pzWho(x)}）` : `${pzWho(x)}：${p.t.trim()} ${p.rate ? `還有 ${x.d.cur.groups.reduce((t, g) => t + pzLeft(x.d.cur, g), 0)} 個獎` : p.sub.trim()}`, p.win ? { small: true, bg: c.bg[2], btn: dm && { label: '私訊我領獎', uri: dm, color: c.btn[0], dark: c.btn[1] } } : {}); done(); if (r !== null) { if (r) toast('✓ 已傳出去'); return; }
     } catch (e) { done(); return appAlert(`圖沒有傳成功，請再試一次。<br><small>${escAttr(e.code || '')} ${escAttr(e.message || e)}</small>`); }
-    const file = new File([p.out.blob], `${p.rate ? '配率更新' : '活動公告'}.jpg`, { type: 'image/jpeg' });
-    try { if (navigator.canShare?.({ files: [file] })) return await navigator.share({ files: [file] }); } catch (e) { if (e.name === 'AbortError') return; }
+    const file = new File([p.out.blob], `${p.win ? '中獎小卡' : p.rate ? '配率更新' : '活動公告'}.jpg`, { type: 'image/jpeg' });
+    try { if (navigator.canShare?.({ files: [file] })) return await navigator.share({ files: [file], ...(dm && { text: `私訊我：${dm}` }) }); } catch (e) { if (e.name === 'AbortError') return; }
     const a = document.createElement('a'); a.href = p.out.url; a.download = file.name; a.click();
 };
-/** 把標題和內容畫成圖：有號碼的行用紅色；標點不會跑到行首 */
-async function pzWords(who, title, body) {
-    const W = 1080, P = 56, cv = document.createElement('canvas'), g = cv.getContext('2d'), F = 'Huninn, "PingFang TC", "Apple Color Emoji", "Noto Color Emoji", sans-serif';
-    await document.fonts.load('40px Huninn', who + title + body);
-    const cut = t => { const L = window.Intl?.Segmenter ? [...new Intl.Segmenter('zh', { granularity: 'grapheme' }).segment(t)].map(k => k.segment) : Array.from(t), o = []; for (const c of L) if (/^[!-~]$/.test(c) && /^[!-~]+$/.test(o.at(-1) || '')) o[o.length - 1] += c; else o.push(c); return o; };
-    const wrap = (t, size) => {
-        g.font = `400 ${size}px ${F}`; const max = W - P * 2, out = []; let cur = [];
-        for (const k of cut(t).flatMap(k => g.measureText(k).width > max ? Array.from(k) : [k])) {
-            if (cur.length && g.measureText(cur.join('') + k).width > max && !(k === ' ')) { const next = /^[，。！？、；：）」』!?,.)〕～]/.test(k) && cur.length > 1 ? [cur.pop()] : []; out.push(cur.join('')); cur = next; }
-            if (k !== ' ' || cur.length) cur.push(k);
-        }
-        if (cur.length) out.push(cur.join('')); return out;
-    };
-    const ops = []; let y = 48; const put = (lines, size, lh, color) => { for (const l of lines) { ops.push([l, size, color, y + lh * .74]); y += lh; } };
-    put(wrap(who, 38), 38, 52, '#1C7358'); if (title) { y += 8; put(wrap(title, 74), 74, 94, '#20249A'); }
-    const rows = body.split('\n').map(k => k.trim()); let line = 0, gap = false, first = true; if (rows.some(Boolean)) { y += 18; line = y; y += 34; }
-    for (const l of rows) { if (!l) { gap = true; continue; } if (gap && !first) y += 34; put(wrap(l, 47), 47, 68, /[#＃]\d/.test(l) ? '#A3122B' : '#171A4D'); gap = first = false; }
-    const H = Math.min(3200, Math.round(y + 44)); cv.width = W; cv.height = H; g.fillStyle = '#EAF3FD'; g.fillRect(0, 0, W, H);
-    if (line) { g.fillStyle = '#B9CDEB'; g.fillRect(P, line, W - P * 2, 3); }
-    for (const [t, size, color, at] of ops) { g.font = `400 ${size}px ${F}`; g.fillStyle = color; g.fillText(t, P, at); }
-    let o; for (const q of [.92, .8, .6]) { o = await new Promise(ok => cv.toBlob(ok, 'image/jpeg', q)); if (o && o.size < 850_000) break; }
-    return { blob: o, w: W, h: H };
-}
 /** 私訊用的連結：可以貼 LINE 的加好友連結，或直接打 LINE ID；不是 LINE 的網址不收 */
 const pzDm = v => {
     v = String(v || '').trim(); const u = v.match(/https?:\/\/[^\s"'<>]+/i)?.[0];
     if (u) { try { const l = new URL(u), h = l.hostname; return h === 'lin.ee' || h === 'line.me' || h.endsWith('.line.me') ? `https://${l.host}${l.pathname}${l.search}` : ''; } catch { return ''; } }
     return /^@[a-z0-9._-]{3,30}$/i.test(v) ? `https://line.me/R/ti/p/${encodeURIComponent(v)}` : /^[a-z0-9._-]{4,30}$/i.test(v) ? `https://line.me/ti/p/~${v}` : '';
 };
-/* 中獎小卡：上面恭喜的圖，中間刮中的照片，下面怎麼領獎 */
-const pzWinLine = (b, n) => `🎁 #${pzNo(n)} 號｜${pzP(pzG(b, n))}`;
-async function pzWinArt(n, prize, who, at) {
-    const W = 1080, H = 600, cv = document.createElement('canvas'), g = cv.getContext('2d'), bear = new Image(), no = `#${pzNo(n)}`; cv.width = W; cv.height = H;
-    bear.src = 'data:image/svg+xml,' + encodeURIComponent(await (await fetch('/raffle-bears.svg')).text());
-    await Promise.all([bear.decode(), document.fonts.load('40px Huninn', who + prize + at + '@恭喜中獎號'), document.fonts.load('800 40px RoundNum', no)]);
-    const T = (t, x, y, size, color, { f = 'Huninn', max = 9999, out = 0, outC = '#FFF' } = {}) => { const font = k => { g.font = f === 'Huninn' ? `400 ${k}px Huninn, "PingFang TC", sans-serif` : `800 ${k}px RoundNum, sans-serif`; }; font(size); const w = g.measureText(t).width; if (w > max) font(size *= max / w); g.lineJoin = 'round'; if (out) { g.strokeStyle = outC; g.lineWidth = out; g.strokeText(t, x, y); } g.fillStyle = color; g.fillText(t, x, y); return Math.min(w, max); };
-    const bg = g.createRadialGradient(330, 300, 60, 420, 320, 900); bg.addColorStop(0, '#FFE28A'); bg.addColorStop(.55, '#FFC24A'); bg.addColorStop(1, '#F59A3C'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
-    g.save(); g.translate(330, 300); g.fillStyle = 'rgba(255,255,255,.22)'; for (let i = 0; i < 16; i++) { g.rotate(Math.PI / 8); g.beginPath(); g.moveTo(0, 0); g.lineTo(-62, -1100); g.lineTo(62, -1100); g.fill(); } g.restore();
-    const col = ['#20249A', '#C42552', '#1C7358', '#FFF', '#5B9DFF'], rnd = k => { const v = Math.sin(k * 91.7) * 43758.5453; return v - Math.floor(v); };
-    for (let i = 0; i < 70; i++) { const y = rnd(i + 1) * 470, x = rnd(i + 200) * W; if (x > 30 && x < 730 && y > 34 && y < 470) continue; g.save(); g.translate(x, y); g.rotate(rnd(i + 400) * 6.3); g.fillStyle = col[i % 5]; if (i % 3) g.fillRect(-13, -6, 26, 12); else { g.beginPath(); g.arc(0, 0, 9, 0, 7); g.fill(); } g.restore(); }
-    g.fillStyle = '#20249A'; g.beginPath(); g.moveTo(0, H - 104); g.bezierCurveTo(W * .3, H - 134, W * .62, H - 70, W, H - 112); g.lineTo(W, H); g.lineTo(0, H); g.fill();
-    T(who, 56, 88, 42, '#1C7358', { max: 700, out: 12 }); T('恭喜中獎', 52, 236, 146, '#C42552', { out: 26 });
-    const w = T(no, 60, 412, 160, '#20249A', { f: 'R', out: 26, max: 520 }); T('號', 60 + w + 24, 404, 92, '#20249A', { out: 20 });
-    if (at) { /* 熊在喊他的名字 */
-        const t = `@${at}`; g.font = '400 76px Huninn, "PingFang TC", sans-serif'; const all = g.measureText(t).width, c = Array.from(t), two = all > 460, L = two ? [c.slice(0, Math.ceil(c.length / 2)).join(''), c.slice(Math.ceil(c.length / 2)).join('')] : [t], S = two ? 50 : 76 * Math.min(1, 316 / all), w = Math.min(372, Math.max(230, Math.max(...L.map(l => g.measureText(l).width)) * S / 76 + 56)), x = W - 32 - w, y = 52, h = 116;
-        g.lineJoin = 'round'; g.lineWidth = 14; g.strokeStyle = '#C42552'; g.fillStyle = '#FFF'; g.beginPath(); g.roundRect(x, y, w, h, 34); g.moveTo(W - 230, y + h - 4); g.lineTo(W - 196, y + h + 38); g.lineTo(W - 166, y + h - 4); g.stroke(); g.fill(); g.beginPath(); g.roundRect(x, y, w, h, 34); g.fill();
-        g.textAlign = 'center'; L.forEach((l, i) => T(l, x + w / 2, y + h / 2 + S * .36 + (two ? (i - .5) * 52 : 0), S, '#C42552', { max: 316 })); g.textAlign = 'left';
-    }
-    g.drawImage(bear, W - 380, H - 372, 340, 340 * 878 / 1072); T(prize, 56, H - 30, 58, '#FFF', { max: 620 });
-    const o = await new Promise(ok => cv.toBlob(ok, 'image/jpeg', .9)); return { blob: o, url: URL.createObjectURL(o), w: W, h: H };
-}
-window.pzWin = async n => {
-    const x = window._pz, b = x.d.cur, store = stores.find(s => s.id === x.store)?.name || '', who = `${shop.name || '再夾5分鐘'}${store ? `・${store}` : ''}`; let tail = '';
-    let dm = ''; try { tail = localStorage.getItem('claw_win') || ''; dm = localStorage.getItem('claw_dm') || ''; } catch {}
-    if (x.img) URL.revokeObjectURL(x.img.url);
-    const p = x.post = { win: n, at: (b.hits[n]?.w || '').replace(/^[@＠\s]+/, ''), dm, t: `${pzNo(n)} 號中獎公布 🎊`, x: `${pzWinLine(b, n)}\n${tail || '\n私訊我中獎號碼，約時間領取喔！\n謝謝 😊'}`, img: '', url: '', w: 0, h: 0, file: null, art: null };
-    x.v = 'win'; x.n = null; x.nums = true; x.img = null; pzRender(true);
-    try { const art = await pzWinArt(n, pzP(pzG(b, n)), who, p.at), img = await pzDraw(b, shop.name || '再夾5分鐘', store); if (x.post !== p) return; p.art = art; x.img = img; if (window._pz === x && x.v === 'win') pzRender(); }
-    catch (e) { x.v = 'no'; pzRender(); appAlert(`圖沒有畫成功：${escAttr(e.message)}`); }
+/* 中獎小卡：一張小圖加一個私訊按鈕。ns 是這個人中的號碼，可以好幾個 */
+const pzSame = (b, w) => { const k = w.replace(/^[@＠\s]+/, '').trim(); return k ? Object.keys(b.hits).map(Number).filter(n => b.hits[n].w.replace(/^[@＠\s]+/, '').trim() === k) : []; };
+window.pzWin = (n, more = []) => {
+    const x = window._pz, b = x.d.cur, w = b.hits[n]?.w || '', mine = pzSame(b, w), on = new Set([n, ...more, ...mine.filter(k => !b.hits[k].ok && !b.hits[n].ok)]);
+    let dm = '', sub = null; try { dm = localStorage.getItem('claw_dm') || ''; sub = localStorage.getItem('claw_msg'); } catch {}
+    x.post = { win: n, can: [...new Set([n, ...more, ...mine])].sort((p, q) => p - q), ns: [...on].sort((p, q) => p - q), at: w.replace(/^[@＠\s]+/, ''), dm, t: '', sub: sub ?? '私訊我，約時間領獎喔！', s: [], img: '', url: '', w: 0, h: 0, file: null, out: null };
+    x.v = 'win'; x.n = null; pzRender(true);
 };
-/** 改了 @ 誰，只重畫上面那張圖 */
-let atWait = null;
-window.pzAt = v => {
-    const x = window._pz, p = x.post; p.at = v.replace(/^[@＠\s]+/, '').trim(); clearTimeout(atWait);
-    atWait = setTimeout(async () => { const at = p.at; try { const art = await pzWinArt(p.win, pzP(pzG(x.d.cur, p.win)), pzWho(x), at); if (x.post !== p || p.at !== at) return URL.revokeObjectURL(art.url); if (p.art) URL.revokeObjectURL(p.art.url); p.art = art; const im = document.getElementById('win-img'); if (im) im.src = art.url; } catch {} }, 350);
-};
+window.pzWinNo = n => { const p = window._pz.post, on = p.ns.includes(n); if (on && p.ns.length === 1) return toast('至少要留一個號碼'); p.ns = on ? p.ns.filter(k => k !== n) : [...p.ns, n].sort((a, b) => a - b); const el = document.querySelector(`.wn [data-n="${n}"]`); el.classList.toggle('on', !on); el.setAttribute('aria-pressed', !on); pzPaint(); };
 window.pzDmIn = v => { const p = window._pz.post, u = pzDm(v); p.dm = v; document.getElementById('dm-go').hidden = !u; document.getElementById('dm-no').hidden = !v.trim() || !!u; };
 window.pzDmTry = () => { const url = pzDm(window._pz.post.dm); if (!url) return; if (window.liff?.isInClient?.()) window.liff.openWindow({ url, external: false }); else window.open(url, '_blank', 'noopener'); };
-window.pzNumsOn = () => { const x = window._pz; if (x.saving) return; x.nums = !x.nums; pzRender(); };
 window.pzPhoto = async el => {
     const p = window._pz.post, f = el.files[0]; if (!f) return;
     try {
@@ -2800,27 +2743,8 @@ window.pzPhoto = async el => {
         const k = Math.min(1, 1200 / Math.max(im.naturalWidth, im.naturalHeight)), cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(im.naturalWidth * k)); cv.height = Math.max(1, Math.round(im.naturalHeight * k));
         const g = cv.getContext('2d'); g.fillStyle = '#FFF'; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(im, 0, 0, cv.width, cv.height); URL.revokeObjectURL(u);
         let o; for (const q of [.88, .75, .6, .45]) { o = await new Promise(ok => cv.toBlob(ok, 'image/jpeg', q)); if (o && o.size < 850_000) break; }
-        if (p.file) URL.revokeObjectURL(p.url); Object.assign(p, { file: o, url: URL.createObjectURL(o), w: cv.width, h: Math.min(cv.height, cv.width * 3), img: '' }); if (p.win) pzRender(); else { p.out = null; pzRender(); }
+        if (p.file) URL.revokeObjectURL(p.url); Object.assign(p, { file: o, url: URL.createObjectURL(o), w: cv.width, h: Math.min(cv.height, cv.width * 3), img: '' }); p.out = null; pzRender();
     } catch { appAlert('這張照片打不開，換一張試試'); }
-};
-window.pzSendPost = async () => {
-    const x = window._pz, p = x.post, done = () => { x.saving = false; pzRender(); }; if (x.saving) return;
-    if (!p.t.trim() && !p.x.trim()) return appAlert('請寫一點內容');
-    const dm = pzDm(p.dm); if (p.dm.trim() && !dm) return appAlert('私訊按鈕的連結不對，要貼 LINE 的連結或 LINE ID。<br>不放按鈕就把那格清空。');
-    x.saving = true; pzRender(); const who = pzWho(x), t = p.t.trim(), body = p.x.trim();
-    try {
-        const file = p.file, inLine = window.liff?.isInClient?.(); if (!p.img && file) p.img = await putShare(x.store, file);
-        { const L = pzWinLine(x.d.cur, p.win); try { localStorage.setItem('claw_win', body.startsWith(L) ? body.slice(L.length + 1) : ''); localStorage.setItem('claw_dm', p.dm.trim()); } catch {} }
-        clearTimeout(atWait); const old = p.art; p.art = await pzWinArt(p.win, pzP(pzG(x.d.cur, p.win)), who, p.at); URL.revokeObjectURL(old.url);
-        const files = [p.art, p.url && { url: p.img, w: p.w, h: p.h, blob: file }, await pzWords(who, t, body), dm && { btn: '私訊我領獎', uri: dm }, x.nums && x.img].filter(Boolean), list = [];
-        if (inLine) for (const f of files) list.push(f.btn || (p.img && f.url === p.img) ? f : { url: await putShare(x.store, f.blob), w: f.w, h: f.h });
-        p.out = files; const r = await sharePics(list, `${p.at ? `@${p.at} ` : ''}${t || body.slice(0, 40)}（${who}）`); done(); if (r !== null) { if (r) toast('✓ 已傳出去'); return; }
-    } catch (e) { done(); return appAlert(`小卡沒有傳成功，請再試一次。<br><small>${escAttr(e.code || '')} ${escAttr(e.message || e)}</small>`); }
-    const text = `${p.at ? `@${p.at}\n` : ''}${who}\n${t}\n\n${body}${dm ? `\n\n私訊我：${dm}` : ''}`;
-    try { const files = p.out.filter(o => o.blob).map((o, i) => new File([o.blob], `小卡${i + 1}.jpg`, { type: 'image/jpeg' })); if (navigator.canShare?.({ files })) return await navigator.share({ files }); } catch (e) { if (e.name === 'AbortError') return; }
-    const link = p.img ? location.origin + p.img : '';
-    try { if (navigator.share) return await navigator.share({ text, ...(link && { url: link }) }); } catch (e) { if (e.name === 'AbortError') return; }
-    try { await navigator.clipboard.writeText(`${text}\n${link}`.trim()); toast('✓ 已複製文字'); } catch { appAlert('這裡不能直接分享，請在 LINE 裡面打開'); }
 };
 /* 看號碼：跟現場那張板一樣，中了畫紅圈，領了再打叉。每個圈歪的方向不一樣 */
 const pzMark = (n, ok, big) => `<svg viewBox="0 0 100 100" ${big ? 'preserveAspectRatio="none"' : ''} aria-hidden="true"><path transform="rotate(${big ? 0 : n * 37 % 30 - 15} 50 50)" d="M58 9C28 5 6 24 7 51C8 79 34 93 58 90C84 87 97 65 93 42C89 20 66 7 42 12" stroke-width="${ok ? 6 : 10}"/>${ok ? '<path d="M24 24L76 76M76 24L24 76" stroke-width="7"/>' : ''}</svg>`;
@@ -2830,18 +2754,15 @@ const pzNums = (b, tap) => `<div class="pz-b">${[...b.groups].sort((m, n) => (n.
     return one ? `<div class="pz-g big">${btn(g.a, `<span>${escAttr(pzP(g))}</span>`)}</div>` : `<h4>${escAttr(pzP(g))}<span>${left ? `還有 ${left} 個` : '都被中了'}</span></h4><div class="pz-g ${g.b > 999 ? 'n4' : g.b > 99 ? 'n3' : ''}">${all.map(n => btn(n)).join('')}</div>`;
 }).join('')}</div>`;
 const pzList = (b, tap) => Object.entries(b.hits).map(([n, h]) => ({ n: +n, ...h })).sort((p, q) => p.ok - q.ok || q.at - p.at || p.n - q.n).map(h => `<button type="button" class="pz-r" ${tap ? `onclick="pzPick(${h.n})"` : 'disabled'}><b>${pzNo(h.n)}</b><span>${escAttr(h.w || '沒寫名字')}<small>${pzDay(h.at)}・${escAttr(pzP(pzG(b, h.n)))}${h.by ? `・${escAttr(h.by)} 登記` : ''}</small></span><em class="${h.ok ? 'k' : ''}">${h.ok ? '領了' : '還沒領'}</em></button>`).join('') || '<div class="gd-n">還沒有人中獎</div>';
-const pzEditor = (x, shopName) => `<div class="pz-l"><div class="pz-p">${x.post.art ? `<img class="pz-i" id="win-img" style="border-radius:0;" src="${x.post.art.url}" alt="恭喜中獎">` : '<div class="gd-n">畫圖中…</div>'}<div class="ph s" ${x.post.url ? `style="aspect-ratio:${x.post.w} / ${x.post.h};"` : ''}>${x.post.url ? `<img src="${x.post.url}" alt="刮中的照片"><em>換照片</em>` : `<span><i class="fa-solid fa-camera"></i>放刮中的照片（可以不放）</span>`}<input type="file" accept="image/*" aria-label="放刮中的照片" onchange="pzPhoto(this)"></div>
-            <div class="tx"><small>@ 誰（寫在上面的圖，不寫就清空）</small><input id="pz-at" type="text" maxlength="20" aria-label="@ 誰" placeholder="例：小陳" oninput="pzAt(this.value)"><small style="margin-top:12px;">${escAttr(shop.name || '再夾5分鐘')}・${shopName}</small><input id="pz-pt" type="text" maxlength="60" aria-label="標題" placeholder="標題" oninput="_pz.post.t = this.value"><textarea id="pz-px" maxlength="1200" aria-label="活動內容" placeholder="活動內容" oninput="_pz.post.x = this.value; pzGrow(this)"></textarea>
-            <small style="margin-top:12px;">私訊按鈕：貼你的 LINE 連結或 LINE ID</small><input id="pz-dm" type="text" maxlength="200" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="你的 LINE 連結或 LINE ID" placeholder="https://line.me/ti/p/…" oninput="pzDmIn(this.value)"><div class="dm-no" id="dm-no" ${!x.post.dm.trim() || pzDm(x.post.dm) ? 'hidden' : ''}>這個不是 LINE 的連結或 ID</div><button type="button" class="dm-go" id="dm-go" ${pzDm(x.post.dm) ? '' : 'hidden'} onclick="pzDmTry()">私訊我領獎<small>按一下試試有沒有連到你</small></button></div>${x.nums ? x.img ? `<img class="pz-i" style="border-radius:0;" src="${x.img.url}" alt="中獎號碼圖">` : '<div class="gd-n">號碼圖畫圖中…</div>' : ''}</div><button type="button" class="qp-add" style="flex:none;" onclick="pzNumsOn()">${x.nums ? '拿掉中獎號碼圖' : '＋ 加上中獎號碼圖'}</button></div><button type="button" class="qp-go" style="flex:none; height:56px; margin-bottom:5px; background:#1C7358; box-shadow:0 5px 0 #12503D;" ${x.saving || !x.img || !x.post.art ? 'disabled' : ''} onclick="pzSendPost()">${x.saving ? '準備中…' : '傳到 LINE'}</button>`;
 window.pzRender = reset => {
     const x = window._pz, b = x.d?.cur, el = document.getElementById('pz-panel'), was = el.querySelector('.pz-b'), top = reset ? 0 : el.querySelector('.pz-l')?.scrollTop || 0, sub = x.f || x.e || x.v === 'past' || x.v === 'img' || x.v === 'win', shopName = escAttr(stores.find(s => s.id === x.store)?.name || '');
     const head = (t, s) => `<div class="qp-head"><div class="qp-name">${t}<small>${s}</small></div><button type="button" class="set-x" onclick="${sub ? 'pzBack' : 'pzClose'}()" aria-label="${sub ? '返回' : '關閉'}"><i class="fa-solid fa-${sub ? 'chevron-left' : 'xmark'}"></i></button></div>`, go = (t, f) => `<button type="button" class="qp-go" style="flex:none; height:56px; margin-bottom:5px; background:#1C7358; box-shadow:0 5px 0 #12503D;" ${x.saving ? 'disabled' : ''} onclick="${f}">${x.saving ? '儲存中…' : t}</button>`;
     if (was) x.at = { id: el.dataset.board, top: was.parentElement.scrollTop }; el.dataset.board = b?.id || '';
     if (!x.d) el.innerHTML = head('中獎登記', shopName) + '<div class="gd-n">讀取中…</div>';
     else if (x.f) {
-        const h = b.hits[x.n], seg = (v, t) => `<button type="button" class="${x.f.ok === v ? 'on' : ''}" aria-pressed="${x.f.ok === v}" onclick="pzOk(${v})">${t}</button>`;
+        const h = b.hits[x.n], cand = h ? pzSame(b, h.w).filter(n => n !== x.n) : b.groups.flatMap(g => Array.from({ length: g.b - g.a + 1 }, (_, i) => g.a + i)).filter(n => n !== x.n && !b.hits[n]).sort((p, q) => p - q), seg = (v, t) => `<button type="button" class="${x.f.ok === v ? 'on' : ''}" aria-pressed="${x.f.ok === v}" onclick="pzOk(${v})">${t}</button>`;
         el.innerHTML = head(`${pzNo(x.n)} 號`, escAttr(pzP(pzG(b, x.n)))) + `<input class="qp-name-in" style="flex:none;" id="pz-w" type="text" maxlength="30" enterkeyhint="done" aria-label="誰中獎" placeholder="誰中的？名字或 LINE 暱稱" oninput="_pz.f.w = this.value" onkeydown="if (event.key === 'Enter' && !event.isComposing) this.blur()">
-            <div class="mb-s">${seg(false, '還沒領')}${seg(true, '領了')}</div>${go(h ? '儲存' : '登記中獎', 'pzSave()')}<button type="button" class="qp-add" style="flex:none;" ${x.saving ? 'disabled' : ''} onclick="pzSave(true)"><i class="fa-solid fa-share-nodes" style="margin-right:8px;"></i>${h ? '做中獎小卡' : '登記，並做中獎小卡'}</button>${h ? '<button type="button" class="mb-x" onclick="pzDrop()">按錯了，取消登記</button>' : ''}`;
+            <div class="mb-s">${seg(false, '還沒領')}${seg(true, '領了')}</div>${!cand.length ? '' : !h && !x.f.open ? '<button type="button" class="qp-add" style="flex:none;" onclick="pzMore()">＋ 他還中了別的號碼</button>' : `<div class="wn-t">${h ? '他還中了這些，要一起改就點亮' : '他還中了哪幾號？點亮就好'}</div><div class="pz-l"><div class="wn">${cand.map(n => { const on = x.f.more.includes(n); return `<button type="button" class="${on ? 'on' : ''}" aria-pressed="${on}" onclick="pzMore(${n})">${pzNo(n)}</button>`; }).join('')}</div></div>`}${go(h ? x.f.more.length ? `儲存 ${x.f.more.length + 1} 個` : '儲存' : x.f.more.length ? `登記 ${x.f.more.length + 1} 個中獎` : '登記中獎', 'pzSave()')}<button type="button" class="qp-add" style="flex:none;" ${x.saving ? 'disabled' : ''} onclick="pzSave(true)"><i class="fa-solid fa-share-nodes" style="margin-right:8px;"></i>${h ? '做中獎小卡' : '登記，並做中獎小卡'}</button>${h ? '<button type="button" class="mb-x" onclick="pzDrop()">按錯了，取消登記</button>' : ''}`;
         document.getElementById('pz-w').value = x.f.w;
     } else if (x.e) {
         const e = x.e;
@@ -2851,7 +2772,7 @@ window.pzRender = reset => {
             ${e.edit ? '' : '<div class="pz-f"><span style="grid-column:1 / -1;"><small>已經被中的號碼（可以不填）</small><input id="pz-hits" type="text" maxlength="1500" aria-label="已經被中的號碼" placeholder="例：1, 3, 4" oninput="_pz.e.hits = this.value"></span></div>'}</div>${go(e.edit ? '儲存' : '開始這張', 'pzMake()')}`;
         document.getElementById('pz-name').value = e.name; el.querySelectorAll('.pz-f').forEach((f, i) => f.querySelectorAll('[data-k]').forEach(k => { k.value = e.groups[i][k.dataset.k]; })); const h = document.getElementById('pz-hits'); if (h) h.value = e.hits;
     } else if (x.v === 'img') el.innerHTML = head('分享圖', x.tab === 'post' ? '開新板用的，不會畫圈' : '只有號碼，不會出現中獎人的名字') + `<div class="pz-t">${[['rate', '配率更新'], ['post', '活動公告']].map(([k, t]) => `<button type="button" class="${x.tab === k ? 'on' : ''}" aria-pressed="${x.tab === k}" onclick="pzTab('${k}')">${t}</button>`).join('')}</div>` + pzPosterUi(x);
-    else if (x.v === 'win') el.innerHTML = head(`${pzNo(x.post.win)} 號中獎小卡`, '照片和文字點一下就能改') + pzEditor(x, shopName);
+    else if (x.v === 'win') el.innerHTML = head(`${pzNo(x.post.win)} 號中獎小卡`, '小小一張，可以選樣子') + pzPosterUi(x);
     else if (x.v === 'past') el.innerHTML = head('以前的板', shopName) + `<div class="pz-l">${x.d.past.map(p => `<h4>${escAttr(p.name)}<span>${pzDay(p.start)}～${pzDay(p.end)}</span></h4>${pzList(p, false)}`).join('')}</div>`;
     else if (!b) el.innerHTML = head('中獎登記', shopName) + `<div class="gd-n">還沒有板</div>${readOnly || isStaff ? '<div class="qp-hint">請管理員先開一張</div>' : go('開一張新的板', 'pzForm(false)')}`;
     else {
@@ -2862,11 +2783,9 @@ window.pzRender = reset => {
             ${readOnly ? '' : `<button type="button" class="qp-go" style="flex:none; height:50px; margin-bottom:5px; background:#20249A; box-shadow:0 5px 0 #13165F;" onclick="pzImg()"><i class="fa-solid fa-share-nodes" style="margin-right:8px;"></i>做成分享圖</button>`}
             ${readOnly || isStaff ? '' : '<div class="pz-2"><button type="button" class="qp-add" onclick="pzForm(true)">改獎項</button><button type="button" class="qp-add" onclick="pzForm(false)">換新的一張</button></div>'}`;
     }
-    const pt = document.getElementById('pz-pt'); if (pt) { pt.value = x.post.t; const px = document.getElementById('pz-px'); px.value = x.post.x; pzGrow(px); document.getElementById('pz-at').value = x.post.at; document.getElementById('pz-dm').value = x.post.dm; }
     /* 登記完回到剛剛滑到的地方；換了新的一張就從頭看 */
     const l = el.querySelector('.pz-l'); if (l) l.scrollTop = el.querySelector('.pz-b') && !was ? x.at?.id === b.id ? x.at.top : 0 : top;
 };
-window.pzGrow = t => { t.style.height = 'auto'; t.style.height = `${t.scrollHeight + 4}px`; };
 /* ── 貨的清單：先把貨建好，上獎時直接點 ── */
 window._goods = []; window._gd = { f: null, pad: false, fresh: true, saving: false };
 async function gdLoad() { gdSet(await getGoods()); }

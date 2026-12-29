@@ -155,11 +155,14 @@ const boardEdit = {
     if (Object.keys(cur.hits).some(n => !inBoard(x.groups, +n))) throw new HttpError(409, '已經有人中的號碼不能拿掉');
     Object.assign(cur, x);
   },
+  /** more 是同一個人的其他號碼 [{n, at}]，名字和領了沒一起記；有一個不對就全部不存 */
   hit(b, d, who) {
-    const cur = boardNow(b, d), old = cur.hits[d.n];
-    if (!Number.isInteger(d.n) || !inBoard(cur.groups, d.n) || !str(30)(d.w) || !bool(d.ok)) throw bad('中獎的資料不正確');
-    if ((old?.at ?? 0) !== (d.at ?? 0)) throw new HttpError(409, `${d.n} 號剛剛有人登記過了，請重新打開看看`);
-    cur.hits[d.n] = { w: clean(d.w.trim()), ok: d.ok, at: old?.at ?? Date.now(), by: old?.by ?? who.by, byId: old?.byId ?? who.byId };
+    const cur = boardNow(b, d), more = d.more ?? [];
+    if (!Array.isArray(more) || more.length > 100 || !str(30)(d.w) || !bool(d.ok)) throw bad('中獎的資料不正確');
+    const all = [d, ...more];
+    if (all.some(x => !Number.isInteger(x?.n) || !inBoard(cur.groups, x.n)) || new Set(all.map(x => x.n)).size !== all.length) throw bad('中獎的資料不正確');
+    for (const x of all) if ((cur.hits[x.n]?.at ?? 0) !== (x.at ?? 0)) throw new HttpError(409, `${x.n} 號剛剛有人登記過了，請重新打開看看`);
+    for (const { n } of all) { const old = cur.hits[n]; cur.hits[n] = { w: clean(d.w.trim()), ok: d.ok, at: old?.at ?? Date.now(), by: old?.by ?? who.by, byId: old?.byId ?? who.byId }; }
   },
   /** 活動公告的小卡：照片和文字記下來，下次打開還在 */
   post(b, d) {

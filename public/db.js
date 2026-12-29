@@ -144,14 +144,15 @@ export const getBoard = store => call('GET', `/boards/${store}`);
 export const setBoard = (store, what, data) => (mayEdit(), call('PUT', `/boards/${store}/${what}`, data));
 /** 圖先放上網，回傳網址 */
 export const putShare = async (store, blob) => (await call('POST', `/boards/${store}/share`, blob)).url;
-/** 活動公告和中獎小卡：最大的小卡，整張都是圖，從上到下接起來。list 是 [{url, w, h}] */
-export async function sharePics(list, altText) {
+/** 把畫好的圖傳出去。small 是小張的（中獎小卡），btn 是圖下面的按鈕。list 是 [{url, w, h}] */
+export async function sharePics(list, altText, { small, bg, btn } = {}) {
   if (inLiff) await liffReady;
   if (!inLiff || !window.liff.isApiAvailable('shareTargetPicker')) return null;
-  const pics = list.map(o => o.btn ? { type: 'box', layout: 'vertical', paddingAll: '14px', backgroundColor: '#EAF3FD', contents: [{ type: 'button', style: 'primary', color: '#1C7358', action: { type: 'uri', label: o.btn, uri: o.uri } }] } : ({ type: 'image', url: location.origin + o.url, size: 'full', aspectRatio: `${o.w}:${o.h}`, aspectMode: 'cover' }));
+  const pics = list.map(o => ({ type: 'image', url: location.origin + o.url, size: 'full', aspectRatio: `${o.w}:${o.h}`, aspectMode: 'cover' }));
+  if (btn) pics.push({ type: 'box', layout: 'vertical', paddingAll: '12px', paddingTop: '2px', backgroundColor: bg, contents: [{ type: 'button', height: 'sm', style: btn.dark ? 'secondary' : 'primary', color: btn.color, action: { type: 'uri', label: btn.label, uri: btn.uri } }] });
   return !!await window.liff.shareTargetPicker([{
     type: 'flex', altText: altText.slice(0, 380),
-    contents: { type: 'bubble', size: 'giga', hero: pics.length > 1 ? { type: 'box', layout: 'vertical', contents: pics } : pics[0] },
+    contents: { type: 'bubble', size: small ? 'mega' : 'giga', hero: pics.length > 1 ? { type: 'box', layout: 'vertical', contents: pics } : pics[0] },
   }], { isMultiple: true });
 }
 export const getGoods = () => call('GET', '/goods');

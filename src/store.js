@@ -167,6 +167,29 @@ export function createStore(db) {
       });
     },
 
+    /* ── 貨的清單：先建好、上獎時直接點。拿掉的留一筆 off，以前上過的獎才不會又跑出來 ── */
+    goods: async uid => parse(await db.get(`${user(uid)}/settings/goods`), []),
+    /** make 直接改清單；照片跟紀錄、機台共用同一份使用次數 */
+    editGoods(uid, make) {
+      const path = `${user(uid)}/settings/goods`, metaPath = `${user(uid)}/settings/meta`, keys = l => l.filter(g => g.img).map(g => g.img.slice(12));
+      return db.transaction(async read => {
+        const [old, m] = await read([path, metaPath]);
+        const list = parse(old, []), meta = parse(m, NEW_META), was = keys(list), dropped = [];
+        make(list);
+        if (list.length > 500) throw new HttpError(409, '貨太多了，最多 500 種');
+        const now = keys(list), writes = [db.set(path, { json: JSON.stringify(list) })];
+        if (was.join() !== now.join()) {
+          for (const k of now) {
+            if (!Object.hasOwn(meta.images, k)) throw new HttpError(400, '找不到這張照片，請重新上傳');
+            meta.images[k]++;
+          }
+          for (const k of was) if (Object.hasOwn(meta.images, k) && --meta.images[k] <= 0) { delete meta.images[k]; dropped.push(k); }
+          writes.push(db.set(metaPath, { json: JSON.stringify(meta) }), ...dropped.flatMap(k => [db.delete(`${user(uid)}/images/${k}`), db.delete(`${user(uid)}/photos/${k}`)]));
+        }
+        return { writes, result: list };
+      });
+    },
+
     /* ── 場地圖 ── */
     floor: async (uid, store) => parse(await db.get(`${user(uid)}/floors/${store}`), null),
     /** make 直接改目前的資料；搬位置、改租客、記繳錢各改各的，兩個人同時用不會互相蓋掉 */

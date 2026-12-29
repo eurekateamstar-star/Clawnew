@@ -248,7 +248,7 @@
         .st-up { display: flex; flex-direction: column; gap: 8px; max-height: 27vh; overflow-y: auto; }
         .qpanel .st-tog { flex: 0 0 76px; border-radius: 14px; background: #20249A; color: #FFF; font-size: 17px; font-weight: 700; }
         .qpanel .st-tog.keep { background: #DDF1E9; color: #155C46; }
-        #hi-pop, #ex-pop, #sr-pop, #tb-pop, #mb-pop, #rd-pop { display: none; position: fixed; left: 0; right: 0; top: var(--vt, 0px); height: var(--vh, 100%); z-index: 41000; background: rgba(41,37,36,0.55); justify-content: center; align-items: flex-start; }
+        #hi-pop, #ex-pop, #sr-pop, #tb-pop, #mb-pop, #rd-pop, #gd-pop { display: none; position: fixed; left: 0; right: 0; top: var(--vt, 0px); height: var(--vh, 100%); z-index: 41000; background: rgba(41,37,36,0.55); justify-content: center; align-items: flex-start; }
         #ex-panel .hi-l { min-height: 0; }
         .top-shop { cursor: pointer; } #shop-sub { display: flex; align-items: center; gap: 8px; white-space: nowrap; } #shop-sub b { display: inline-flex; align-items: center; gap: 6px; padding: 1px 10px; border-radius: 13px; background: #FFF; color: #20249A; font-weight: 400; line-height: 24px; box-shadow: 0 1px 4px rgba(32,36,154,0.18); } #shop-sub i { font: 900 13px 'Font Awesome 6 Free'; }
         .set-head b small { display: block; font-size: 14px; line-height: 17px; color: #2B3070; }
@@ -343,6 +343,12 @@
         .hi-s { font-size: 15px; font-weight: 700; line-height: 22px; color: #4A4F85; padding: 2px 0 6px; }
         .hi-v { display: grid; grid-template-columns: 1fr auto 58px 56px; align-items: center; gap: 6px; min-height: 46px; border-top: 1px solid #DFE5FB; font-size: 15px; font-weight: 700; color: #4A4F85; } .hi-v b { font: 800 19px RoundNum, sans-serif; color: #171A4D; } .hi-v span:nth-child(3) { text-align: right; }
         .qpanel .hi-v button { height: 36px; border-radius: 11px; background: #FCE1E9; color: #B81F4E; font-size: 14px; font-weight: 700; }
+        #gd-pop { z-index: 41001; }
+        .gd-l { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; overscroll-behavior: contain; min-height: 0; } #gd-panel { max-height: calc(100% - 20px); }
+        .gd-i { flex: none; display: flex; align-items: center; gap: 10px; padding: 6px; border-radius: 18px; background: #F5F7FE; } .qpanel .gd-e { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 0; background: none; text-align: left; color: #171A4D; }
+        .gd-e span:last-child { flex: 1; min-width: 0; font: 400 20px/26px Huninn, "PingFang TC", sans-serif; overflow-wrap: anywhere; } .gd-e small { display: block; font: 800 17px/22px RoundNum, sans-serif; color: #4A4F85; } .qpanel .gd-i .qp-del { flex: 0 0 48px; height: 48px; }
+        .st-cap.r { display: flex; align-items: center; justify-content: space-between; } .qpanel .gd-m { height: 34px; padding: 0 13px; border-radius: 12px; background: #DFE5FB; color: #20249A; font-size: 15px; font-weight: 700; }
+        .gd-n { flex: none; text-align: center; padding: 24px 0; font-size: 17px; font-weight: 700; color: #4A4F85; }
         #st-pop { display: none; position: fixed; left: 0; right: 0; top: var(--vt, 0px); height: var(--vh, 100%); z-index: 41000; background: rgba(41,37,36,0.55); justify-content: center; align-items: flex-start; overflow-y: auto; }
         #st-flash { position: fixed; left: 14px; right: 14px; bottom: 96px; z-index: 41500; max-width: 452px; margin: 0 auto; pointer-events: none; }
         .st-head { display: flex; align-items: center; justify-content: space-between; padding: 6px 14px 8px; font: 400 23px Huninn, "PingFang TC", sans-serif; color: #171A4D; }
@@ -897,6 +903,7 @@
             <div id="st-log"></div>
             <div style="display:flex; gap:12px; padding:0 14px 20px;">
                 <button class="more-btn" onclick="exOpen()">記支出</button>
+                <button class="more-btn" onclick="gdOpen()">貨的清單</button>
             </div>
             <div id="scr-sheet-overlay" class="modal-overlay" style="display:none; z-index:20000; align-items:flex-end;" onclick="if(event.target===this)closeScratchSheet()">
                 <div class="bottom-sheet" style="height:90vh; padding:0;">
@@ -983,7 +990,7 @@ window.compressImage = (file, max = 800, q = 0.78) => new Promise((resolve, reje
     } catch (e) { reject(e); }
 });
 
-import { collection, addDoc, getDocs, query, orderBy, deleteDoc, doc, updateDoc, getDoc, setDoc, writeBatch, uploadImage, currentUser, logout, getMembers, setMember, saveLook, getFloor, setFloor, getTenants, setTenants, LINK, shareCard } from "/db.js";
+import { collection, addDoc, getDocs, query, orderBy, deleteDoc, doc, updateDoc, getDoc, setDoc, writeBatch, uploadImage, currentUser, logout, getMembers, setMember, getGoods, setGoods, saveLook, getFloor, setFloor, getTenants, setTenants, LINK, shareCard } from "/db.js";
 const db = null;   // 資料庫在伺服器端，這裡只是保留原本的函式寫法
 
 // 用手機當地日期（原本用 UTC，台灣早上 8 點前會記成前一天）
@@ -1144,6 +1151,7 @@ function later() {
             for (const n of ['map.webp', 'big.webp?3', 'quad.webp?3', 'coin.webp?3']) new Image().src = `/machine-${n}`;
             await getTenants().then(({ floors }) => { if (_fl.all) return; Object.values(floors).forEach(flConv); _fl.all = floors; }).catch(() => {});
         }
+        gdLoad().catch(() => {});
         loadChart().catch(() => {});
     }, 400);
 }
@@ -2437,10 +2445,86 @@ window.stGoods = id => {
     const seen = new Map();
     (window._everyRecords || []).filter(x => x.type === 'cost' && x.isPrize && x.desc).sort((a, b) => b.timestamp - a.timestamp).forEach(x => {
         const g = seen.get(x.desc);
-        if (!g) seen.set(x.desc, { n: x.desc, a: String(x.amount || ''), img: x.img || '', here: x.machineId === id });
+        if (!g) seen.set(x.desc, { n: x.desc, a: String(x.amount || ''), img: x.img || '', here: x.machineId === id, ts: x.timestamp });
         else { g.here = g.here || x.machineId === id; g.img = g.img || x.img || ''; }
     });
-    return [...seen.values()].sort((a, b) => b.here - a.here).slice(0, 30);
+    // 清單裡建好的、改過價格的、拿掉的；拿掉以後又上過這個獎就再出現
+    for (const g of window._goods) {
+        const s = seen.get(g.n);
+        if (g.off) { if (s && s.ts <= g.at) seen.delete(g.n); }
+        else if (!s) seen.set(g.n, { n: g.n, a: String(g.a || ''), img: g.img, here: 2, ts: g.at });
+        else if (g.at > s.ts) { s.a = String(g.a || ''); s.img = g.img; }
+    }
+    return [...seen.values()].sort((a, b) => b.here - a.here || b.ts - a.ts).slice(0, id ? 40 : 600);
+};
+/* ── 貨的清單：先把貨建好，上獎時直接點 ── */
+window._goods = []; window._gd = { f: null, pad: false, fresh: true, saving: false };
+async function gdLoad() { gdSet(await getGoods()); }
+function gdSet(l) {
+    window._goods = l; const st = window._st;
+    if (st.id === null || st.saving) return;
+    st.goods = stGoods(st.id);          // 上獎畫面開著就一起換，已經點好的留著
+    st.items.forEach(x => { if (x.g) x.g = st.goods.find(g => g.n === x.n) || { n: x.n }; });
+    stRender();
+}
+window.gdOpen = async () => {
+    Object.assign(window._gd, { f: null, pad: false, saving: false }); window.stRow && window._st.id !== null && stRow(null);
+    if (!document.getElementById('gd-pop')) document.body.insertAdjacentHTML('beforeend', '<div id="gd-pop" onclick="gdOutside(event)"><div class="qpanel" id="gd-panel"></div><div class="numpad" id="gd-pad"></div></div>');
+    document.getElementById('gd-pop').style.display = 'flex'; gdRender();
+    try { await gdLoad(); if (!window._gd.f) gdRender(); } catch (e) { appAlert(escAttr(e.message)); }
+};
+window.gdClose = () => { document.getElementById('gd-pop').style.display = 'none'; window._gd.f = null; };
+window.gdOutside = e => { if (e.target.closest('.qp-f, .numpad, button, input')) return; const x = window._gd; if (x.pad) gdPad(false); else if (e.target.id === 'gd-pop' && !x.f) gdClose(); };
+window.gdPad = on => { const x = window._gd; x.pad = on; x.fresh = true; if (on) document.activeElement?.blur?.(); gdShow(); };
+window.gdKey = k => {
+    const x = window._gd, f = x.f; if (!f || x.saving) return;
+    if (k === 'clear') f.a = ''; else if (k === 'del') f.a = f.a.slice(0, -1);
+    else { const v = (x.fresh ? '' : f.a) + k; if (v.length > 7) return; f.a = String(Number(v)); }
+    x.fresh = false; gdShow();
+};
+window.gdEdit = i => { const g = i === null ? null : window._gd.list[i]; Object.assign(window._gd, { f: g ? { was: g.n, n: g.n, a: g.a, img: g.img } : { n: '', a: '', img: '' }, pad: false }); gdRender(); };
+window.gdBack = () => { const x = window._gd; if (x.saving) return; if (x.f?.url) URL.revokeObjectURL(x.f.url); x.f = null; x.pad = false; gdRender(); };
+window.gdPhoto = el => { const f = window._gd.f, k = el.files[0]; if (!k) return; f.file = k; if (f.url) URL.revokeObjectURL(f.url); f.url = URL.createObjectURL(k); gdRender(); };
+window.gdShow = () => {
+    const x = window._gd, el = document.getElementById('gd-a'), go = document.getElementById('gd-go');
+    document.getElementById('gd-pad').classList.toggle('show', !!(x.f && x.pad)); if (!el || !x.f) return;
+    el.classList.toggle('on', x.pad); el.querySelector('input').value = x.f.a; go.textContent = x.saving ? '儲存中…' : x.f.was ? '儲存修改' : '加到清單';
+};
+window.gdRender = () => {
+    const x = window._gd, f = x.f, el = document.getElementById('gd-panel'), top = el.querySelector('.gd-l')?.scrollTop || 0; x.list = stGoods('');
+    const head = (t, s) => `<div class="qp-head"><div class="qp-name">${t}<small>${s}</small></div><button type="button" class="set-x" onclick="${f ? 'gdBack' : 'gdClose'}()" aria-label="${f ? '返回' : '關閉'}"><i class="fa-solid fa-${f ? 'chevron-left' : 'xmark'}"></i></button></div>`;
+    el.innerHTML = f ? head(f.was ? '改貨' : '新增貨', '上獎時直接點，不會先算成本') + `
+        <div class="qp-row"><div class="st-photo"><span class="st-pic">${f.url || f.img ? `<img src="${f.url || timg(f.img)}" alt="">` : '<i class="fa-solid fa-camera"></i>'}</span><input type="file" accept="image/*" aria-label="拍照或選照片" onchange="gdPhoto(this)"></div>
+            <input class="qp-name-in" id="gd-n" type="text" maxlength="40" enterkeyhint="done" aria-label="貨的名稱" placeholder="名稱" ${f.was && isStaff ? 'readonly' : ''} onfocus="gdPad(false)" oninput="_gd.f.n = this.value" onkeydown="if (event.key === 'Enter' && !event.isComposing) this.blur()"></div>
+        <div class="qp-f" id="gd-a" onclick="gdPad(true)"><label>價格 $</label><input readonly tabindex="-1" aria-label="價格" placeholder="0"></div>
+        <button type="button" class="qp-go" id="gd-go" style="background:#1C7358; box-shadow:0 5px 0 #12503D;" onclick="gdSave()"></button>`
+        : head('貨的清單', x.list.length ? `${x.list.length} 種・點一下可以改` : '先建好，上獎時直接點') + `${readOnly ? '' : '<button type="button" class="qp-add" style="flex:none;" onclick="gdEdit(null)">＋ 新增貨</button>'}
+        <div class="gd-l">${x.list.map((g, i) => `<div class="gd-i"><button type="button" class="gd-e" ${readOnly ? 'disabled' : ''} onclick="gdEdit(${i})"><span class="st-photo"><span class="st-pic">${g.img ? `<img src="${timg(g.img)}" alt="" loading="lazy">` : '<i class="fa-solid fa-gift"></i>'}</span></span><span>${escAttr(g.n)}<small>$${Number(g.a || 0).toLocaleString()}</small></span></button>${readOnly || isStaff ? '' : `<button type="button" class="qp-del" onclick="gdDrop(${i})" aria-label="刪除 ${escAttr(g.n)}"><i class="fa-solid fa-trash-can"></i></button>`}</div>`).join('') || '<div class="gd-n">還沒有貨</div>'}</div>`;
+    const l = el.querySelector('.gd-l'), n = document.getElementById('gd-n'); if (l) l.scrollTop = top; if (n) n.value = f.n;
+    const key = k => `<button type="button" onclick="gdKey('${k}')">${k}</button>`;
+    document.getElementById('gd-pad').innerHTML = `${key(1)}${key(2)}${key(3)}<button type="button" class="fn" onclick="gdKey('del')" aria-label="刪除一個數字"><i class="fa-solid fa-delete-left"></i></button>${key(4)}${key(5)}${key(6)}<button type="button" class="fn" onclick="gdKey('clear')">清除</button>${key(7)}${key(8)}${key(9)}${key('00')}<button type="button" style="grid-column: span 2;" onclick="gdKey('0')">0</button><button type="button" class="ok" onclick="gdPad(false)">完成</button>`;
+    gdShow();
+};
+window.gdSave = async () => {
+    const x = window._gd, f = x.f; if (x.saving) return;
+    if (!f.n.trim()) return appAlert('請填貨的名稱');
+    if (!Number(f.a)) return appAlert('請填價格');
+    if (f.n.trim() !== f.was && x.list.some(g => g.n === f.n.trim())) return appAlert('清單裡已經有同名的貨');
+    x.saving = true; x.pad = false; gdShow();
+    try {
+        if (f.file) { f.img = await uploadImage(f.file); f.file = null; }
+        const l = await setGoods({ n: f.n.trim(), a: Number(f.a), img: f.img || '', ...(f.was && f.was !== f.n.trim() && { was: f.was }) });
+        const it = window._st.id !== null && f.was ? window._st.items.filter(k => k.g && k.n === f.was) : [];
+        it.forEach(k => Object.assign(k, { n: f.n.trim(), a: f.a, img: f.img }));      // 上獎已經點好的跟著改
+        x.saving = false; if (f.url) URL.revokeObjectURL(f.url); x.f = null; gdSet(l); gdRender(); toast(f.was ? '✓ 已修改' : `✓ 已新增 ${f.n.trim()}`);
+    } catch (e) { x.saving = false; gdShow(); appAlert(`沒有存成功：${escAttr(e.message)}`); }
+};
+window.gdDrop = async i => {
+    const x = window._gd, g = x.list[i]; if (x.saving) return;
+    if (!(await appConfirm(`要把「${escAttr(g.n)}」從清單刪掉嗎？<br>已經上獎和結算過的紀錄不會動。`))) return;
+    x.saving = true;
+    try { const l = await setGoods({ n: g.n }, true); x.saving = false; const st = window._st; st.items = st.items.filter(k => !(k.g && k.n === g.n)); gdSet(l); gdRender(); toast(`✓ 已刪除 ${g.n}`); }
+    catch (e) { x.saving = false; appAlert(`沒有刪除成功：${escAttr(e.message)}`); }
 };
 window.stPick = i => {
     const st = window._st, g = st.goods[i], x = st.items.find(k => k.g === g); if (st.saving) return;
@@ -2471,7 +2555,7 @@ window.stRender = () => {
             <button type="button" class="st-tog ${st.keep.has(x.id) ? 'keep' : ''}" onclick="stKeep(${i})">${st.keep.has(x.id) ? '留著' : '出獎了'}</button>
             <button type="button" class="qp-del" onclick="stTake(${i})" aria-label="放錯了，拿掉"><i class="fa-solid fa-xmark"></i></button>
         </div>`).join('')}</div>` : ''}
-        <div class="st-cap">${up.length ? '下一板放什麼？點一下' : '放什麼獎？點一下'}</div>
+        <div class="st-cap r">${up.length ? '下一板放什麼？點一下' : '放什麼獎？點一下'}<button type="button" class="gd-m" onclick="gdOpen()">管理貨</button></div>
         <div class="st-pick">
             <button type="button" onclick="stAdd()"><span class="st-pic"><i class="fa-solid fa-plus"></i></span><span>新東西</span><span>拍照</span></button>
             ${st.goods.map((g, i) => { const x = st.items.find(k => k.g === g); return `<button type="button" class="${x ? 'on' : ''}" onclick="stPick(${i})">${x ? `<i class="n" style="font-style:normal;">${x.q}</i>` : ''}<span class="st-pic">${g.img ? `<img src="${timg(g.img)}" alt="">` : '<i class="fa-solid fa-gift"></i>'}</span><span class="nm"></span><span>$${g.a}</span></button>`; }).join('')}

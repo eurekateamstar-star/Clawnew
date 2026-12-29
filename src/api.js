@@ -297,6 +297,26 @@ export function createApi() {
     return c.body(null, 204);
   });
 
+  /* ── 貨的清單：能記帳的都能新增、改價格；改名和刪除只有管理員 ── */
+  api.get('/goods', async c => c.json(await c.var.store.goods(c.var.user.ledger)));
+  api.put('/goods', canEdit, async c => {
+    const d = await readJson(c), name = v => str(40)(v) && !!v.trim();
+    if (!d || !name(d.n) || !(d.was === undefined || name(d.was)) || !Number.isInteger(d.a) || d.a < 0 || d.a > 9_999_999 || !FIELDS.img(d.img)) throw bad('貨的名稱、價格或照片不正確');
+    const n = clean(d.n.trim()), was = d.was === undefined ? n : clean(d.was.trim()), at = Date.now();
+    if (was !== n && c.var.user.role === 'staff') throw new HttpError(403, '只有管理員可以改貨的名稱');
+    return c.json(await c.var.store.editGoods(c.var.user.ledger, l => {
+      if (was !== n && l.some(g => g.n === n && !g.off)) throw new HttpError(409, '已經有同名的貨');
+      const rest = l.filter(g => g.n !== n && g.n !== was);
+      l.splice(0, l.length, ...rest, ...(was !== n ? [{ n: was, off: true, at }] : []), { n, a: d.a, img: d.img, at });
+    }));
+  });
+  api.put('/goods/drop', canEdit, boss, async c => {
+    const d = await readJson(c);
+    if (!d || !str(200)(d.n) || !d.n.trim()) throw bad('貨的名稱不正確');
+    const n = clean(d.n);
+    return c.json(await c.var.store.editGoods(c.var.user.ledger, l => { l.splice(0, l.length, ...l.filter(g => g.n !== n), { n, off: true, at: Date.now() }); }));
+  });
+
   /* ── 場地圖：誰租哪一台、繳錢了沒，還沒開放，只有開發者看得到 ── */
   const floorStore = async c => {
     const id = c.req.param('store'), s = await c.var.store.machines(c.var.user.ledger);

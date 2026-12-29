@@ -224,6 +224,17 @@ test('審核：沒通過看不到，店長只看得到指定的分店，管理�
   assert.equal((await batch(ad, add(rec({ machineId: 'C' })))).status, 200);
   // 場地圖和台主名單還沒開放，管理員和店長都看不到、改不了
   for (const u of [ad, s]) for (const [m, p, d] of [['GET', '/floor/S0'], ['GET', '/tenants'], ['PUT', '/floor/S0/layout', { items: [] }], ['PUT', '/tenants/add', { name: 'x', rent: 1 }]]) assert.equal((await u.call(m, p, d)).status, 403, p);
+  // 貨的清單：能記帳的可以新增、改價格，改名和刪除只有管理員；照片換掉或刪掉就清掉
+  const goods = (u, d, w = '') => u.call('PUT', '/goods' + w, d), gp = (await (await upload(ad, jpg(200), jpg(300))).json()).url, has = async () => (await dev.call('GET', '/settings/machines'), (await fetch(t.base + gp, { headers: { cookie: dev.sid } })).status);
+  assert.equal((await goods(s, { n: ' 綠寶石 ', a: 1500, img: gp })).status, 200);
+  const G = async () => (await ad.call('GET', '/goods')).data.map(({ at, ...g }) => g);
+  assert.deepEqual(await G(), [{ n: '綠寶石', a: 1500, img: gp }]);
+  assert.equal((await goods(s, { n: '綠寶石2', was: '綠寶石', a: 1, img: '' })).status, 403); assert.equal((await goods(s, { n: '綠寶石' }, '/drop')).status, 403);
+  assert.equal((await goods(ad, { n: '紅寶石', was: '綠寶石', a: 1600, img: gp })).status, 200);
+  assert.deepEqual(await G(), [{ n: '綠寶石', off: true }, { n: '紅寶石', a: 1600, img: gp }]); assert.equal(await has(), 200);
+  for (const d of [null, {}, { n: ' ', a: 1, img: '' }, { n: 'x', a: -1, img: '' }, { n: 'x', a: 1, img: 'http://x' }, { n: 'x', a: 1.5, img: '' }]) assert.equal((await goods(ad, d)).status, 400);
+  assert.equal((await goods(ad, { n: 'x', a: 1, img: '/api/images/00000000-0000-0000-0000-000000000000' })).status, 400);
+  assert.equal((await goods(ad, { n: '紅寶石' }, '/drop')).status, 200); assert.deepEqual((await G()).filter(g => !g.off), []); assert.equal(await has(), 404);
   // 管理員可以審核、改店長、不給進；不能設管理員，也動不到管理員（包括自己）
   const seenBy = async u => (await u.call('GET', '/members')).data.filter(x => ['U-new', 'U-adm'].includes(x.id)).map(x => x.role);
   assert.deepEqual(await seenBy(ad), await seenBy(dev));

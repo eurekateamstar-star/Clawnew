@@ -142,11 +142,15 @@ export const setTenants = (what, data) => call('PUT', `/tenants/${what}`, data);
 export const setFloor = (store, what, data) => call('PUT', `/floor/${store}/${what}`, data);
 export const getBoard = store => call('GET', `/boards/${store}`);
 export const setBoard = (store, what, data) => (mayEdit(), call('PUT', `/boards/${store}/${what}`, data));
-/** 把圖傳給 LINE 朋友。回傳值跟 shareCard 一樣；圖先放上網，LINE 才抓得到 */
-export async function shareBoard(store, blob) {
+/** 把圖傳給 LINE 朋友。回傳值跟 shareCard 一樣；圖先放上網，LINE 才抓得到。有 card 就傳小卡，點一下打開大圖 */
+export async function shareBoard(store, blob, card) {
   if (inLiff) await liffReady;
   if (!inLiff || !window.liff.isApiAvailable('shareTargetPicker')) return null;
-  const url = location.origin + (await call('POST', `/boards/${store}/share`, blob)).url;
+  const up = async o => location.origin + (await call('POST', `/boards/${store}/share`, o)).url, url = await up(blob);
+  if (card) return !!await window.liff.shareTargetPicker([{
+    type: 'flex', altText: card.text,
+    contents: { type: 'bubble', size: 'mega', hero: { type: 'image', url: await up(card.blob), size: 'full', aspectRatio: `${card.w}:${card.h}`, aspectMode: 'cover', action: { type: 'uri', label: '看大圖', uri: url } } },
+  }], { isMultiple: true });
   return !!await window.liff.shareTargetPicker([{ type: 'image', originalContentUrl: url, previewImageUrl: url }], { isMultiple: true });
 }
 export const getGoods = () => call('GET', '/goods');

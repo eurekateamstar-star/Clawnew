@@ -155,8 +155,8 @@ export async function shareBoard(store, blob, card) {
 }
 /** 圖先放上網，回傳網址 */
 export const putShare = async (store, blob) => (await call('POST', `/boards/${store}/share`, blob)).url;
-/** 活動公告：最大的小卡，上面照片、下面文字。有號碼的那幾行用粗體 */
-export async function sharePost(p, who) {
+/** 活動公告：最大的小卡，上面照片、中間文字、最下面中獎號碼圖（nums，可以不放）。有號碼的那幾行用粗體 */
+export async function sharePost(p, who, nums) {
   if (inLiff) await liffReady;
   if (!inLiff || !window.liff.isApiAvailable('shareTargetPicker')) return null;
   const url = location.origin + p.img, text = (t, o) => ({ type: 'text', text: t, wrap: true, ...o }), lines = [];
@@ -175,6 +175,7 @@ export async function sharePost(p, who) {
         ...(p.t ? [text(p.t, { size: 'xl', weight: 'bold', color: '#20249A', margin: 'sm' })] : []),
         ...(lines.length ? [{ type: 'separator', margin: 'lg', color: '#B9CDEB' }, { type: 'box', layout: 'vertical', margin: 'lg', contents: lines }] : []),
       ] },
+      ...(nums && { footer: { type: 'box', layout: 'vertical', paddingAll: '0px', contents: [{ type: 'image', url: location.origin + nums.url, size: 'full', aspectRatio: `${nums.w}:${nums.h}`, aspectMode: 'cover', action: { type: 'uri', label: '看中獎號碼', uri: location.origin + nums.big } }] } }),
     },
   }], { isMultiple: true });
 }

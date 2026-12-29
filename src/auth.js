@@ -10,7 +10,7 @@ export const LINE = {
 };
 const rand = () => randomBytes(32).toString('base64url');
 const sha256 = s => createHash('sha256').update(s).digest();
-const hash = s => sha256(s).toString('hex');     // 資料庫只存雜湊，外洩也無法冒用登入
+export const hash = s => sha256(s).toString('hex');     // 資料庫只存雜湊，外洩也無法冒用登入
 const same = (a, b) => timingSafeEqual(sha256(a), sha256(b));
 
 /** 網址直接取自目前的請求，換網域時不用改設定（但要記得改 LINE 的 Callback URL） */
@@ -95,13 +95,16 @@ export async function requireUser(c, next) {
   await next();
 }
 
+/** 開發者不露出自己的 LINE 名字和大頭貼，畫面上一律寫這個 */
+export const DEV = '開發者';
+
 /**
  * 身分：dev 開發者、admin 管理員（全部分店）、staff 店長（指定分店）、pending 等審核、blocked 不給進。
  * 每次請求都重新讀，改權限或移除會馬上生效。ledger 是帳本主人，大家共用開發者那一本。
  */
 async function withRole(c, user) {
   const code = hash(user.id);
-  if (c.var.owners.includes(code)) return { ...user, role: 'dev', edit: true, ledger: user.id, code: code.slice(0, 6) };
+  if (c.var.owners.includes(code)) return { ...user, name: DEV, picture: null, lineName: user.name, role: 'dev', edit: true, ledger: user.id, code: code.slice(0, 6) };
   let m = await c.var.store.member(user.id);
   if (!m || m.name !== user.name || m.picture !== user.picture) m = await c.var.store.askJoin(user);
   return { ...user, role: m.role, edit: m.role === 'admin' || (m.role === 'staff' && m.edit), stores: m.stores, ledger: m.owner, code: code.slice(0, 6) };

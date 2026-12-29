@@ -42,6 +42,7 @@ export function createStore(db) {
       const s = await db.get(`clawSessions/${tokenHash}`);
       return s && s.expiresAt > new Date() ? { id: s.userId, name: s.name, picture: s.picture } : null;
     },
+    lineName: async uid => (await db.get(user(uid)))?.name,
     logout: tokenHash => db.commit([db.delete(`clawSessions/${tokenHash}`)]),
 
     /* ── 人員 ── */

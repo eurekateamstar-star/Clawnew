@@ -224,6 +224,19 @@ test('審核：沒通過看不到，店長只看得到指定的分店，管理�
   assert.equal((await batch(ad, add(rec({ machineId: 'C' })))).status, 200);
   // 場地圖和台主名單還沒開放，管理員和店長都看不到、改不了
   for (const u of [ad, s]) for (const [m, p, d] of [['GET', '/floor/S0'], ['GET', '/tenants'], ['PUT', '/floor/S0/layout', { items: [] }], ['PUT', '/tenants/add', { name: 'x', rent: 1 }]]) assert.equal((await u.call(m, p, d)).status, 403, p);
+  // 中獎登記：管理員開板，店長登記自己那間店；同一個號碼不會互相蓋掉
+  const bd = (u, w, d, st = 'S0') => u.call('PUT', `/boards/${st}/${w}`, d), gs = [{ a: 55, b: 55, p: '禮券', v: 3500 }, { a: 1, b: 50, p: '禮券', v: 200 }];
+  assert.equal((await bd(s, 'new', { id: null, name: '403刮', groups: gs })).status, 403);
+  for (const x of [{ name: '' }, { groups: [] }, { groups: [...gs, { a: 50, b: 51, p: 'x', v: 1 }] }, { groups: [{ a: 5, b: 1, p: 'x', v: 1 }] }, { groups: [{ a: 1, b: 999, p: 'x', v: 1 }] }, { hits: [51] }]) assert.equal((await bd(ad, 'new', { id: null, name: '403刮', groups: gs, ...x })).status, 400);
+  const B = (await bd(ad, 'new', { id: null, name: '403刮', groups: gs, hits: [1, 55] })).data.cur; assert.deepEqual(Object.keys(B.hits), ['1', '55']);
+  assert.equal((await bd(s, 'hit', { id: B.id, n: 7, w: '小<b>', ok: false, at: 0 })).data.cur.hits[7].w, '小＜b＞');
+  assert.equal((await bd(ad, 'hit', { id: B.id, n: 7, w: '別人', ok: false, at: 0 })).status, 409); assert.equal((await bd(s, 'hit', { id: B.id, n: 51, w: '', ok: true, at: 0 })).status, 400);
+  assert.equal((await bd(s, 'drop', { id: B.id, n: 1 })).status, 403); assert.equal((await bd(s, 'drop', { id: B.id, n: 7 })).status, 200);
+  assert.equal((await bd(ad, 'edit', { id: B.id, name: 'x', groups: [gs[1]] })).status, 409);
+  assert.equal((await bd(s, 'hit', { id: B.id, n: 1, w: '', ok: true, at: 0 }, 'S2')).status, 403); assert.equal((await s.call('GET', '/boards/S2')).status, 403); assert.equal((await s.call('GET', '/boards/S9')).status, 404);
+  assert.equal((await bd(ad, 'new', { id: 'old', name: 'y', groups: gs })).status, 409); assert.equal((await bd(dev, 'new', { id: B.id, name: 'y', groups: gs, hits: [2] })).status, 200);
+  { const x = (await s.call('GET', '/boards/S0')).data; assert.deepEqual([x.cur.name, x.cur.hits[2].by, x.past.length, x.past[0].name], ['y', '', 1, '403刮']); }
+  assert.equal((await bd(ad, 'hit', { id: B.id, n: 3, w: '', ok: true, at: 0 })).status, 409);
   // 貨的清單：能記帳的可以新增、改價格，改名和刪除只有管理員；照片換掉或刪掉就清掉
   const goods = (u, d, w = '') => u.call('PUT', '/goods' + w, d), gp = (await (await upload(ad, jpg(200), jpg(300))).json()).url, has = async () => (await dev.call('GET', '/settings/machines'), (await fetch(t.base + gp, { headers: { cookie: dev.sid } })).status);
   assert.equal((await goods(s, { n: ' 綠寶石 ', a: 1500, img: gp })).status, 200);

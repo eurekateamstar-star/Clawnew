@@ -140,6 +140,8 @@ export const getFloor = store => call('GET', `/floor/${store}`);
 export const getTenants = () => call('GET', '/tenants');
 export const setTenants = (what, data) => call('PUT', `/tenants/${what}`, data);
 export const setFloor = (store, what, data) => call('PUT', `/floor/${store}/${what}`, data);
+export const getBoard = store => call('GET', `/boards/${store}`);
+export const setBoard = (store, what, data) => (mayEdit(), call('PUT', `/boards/${store}/${what}`, data));
 export const getGoods = () => call('GET', '/goods');
 export const setGoods = (d, drop) => (mayEdit(), call('PUT', drop ? '/goods/drop' : '/goods', d));
 export const getMembers = () => call('GET', '/members');

@@ -199,6 +199,19 @@ export function createStore(db) {
       });
     },
 
+    /* ── 中獎登記：每間店一張刮刮樂的板，換新的一張時舊的留著 ── */
+    board: async (uid, store) => parse(await db.get(`${user(uid)}/boards/${store}`), { cur: null, past: [] }),
+    editBoard(uid, store, make) {
+      const path = `${user(uid)}/boards/${store}`;
+      return db.transaction(async read => {
+        const d = parse((await read([path]))[0], { cur: null, past: [] });
+        make(d);
+        const json = JSON.stringify(d);
+        if (Buffer.byteLength(json) > LIMIT.packMax) throw new HttpError(409, '資料太大，存不進去');
+        return { writes: [db.set(path, { json })], result: d };
+      });
+    },
+
     /* ── 場地圖 ── */
     floor: async (uid, store) => parse(await db.get(`${user(uid)}/floors/${store}`), null),
     /** make 直接改目前的資料；搬位置、改租客、記繳錢各改各的，兩個人同時用不會互相蓋掉 */

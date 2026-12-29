@@ -248,7 +248,7 @@
         .st-up { display: flex; flex-direction: column; gap: 8px; max-height: 27vh; overflow-y: auto; }
         .qpanel .st-tog { flex: 0 0 76px; border-radius: 14px; background: #20249A; color: #FFF; font-size: 17px; font-weight: 700; }
         .qpanel .st-tog.keep { background: #DDF1E9; color: #155C46; }
-        #hi-pop, #ex-pop, #sr-pop, #tb-pop, #mb-pop, #rd-pop, #gd-pop { display: none; position: fixed; left: 0; right: 0; top: var(--vt, 0px); height: var(--vh, 100%); z-index: 41000; background: rgba(41,37,36,0.55); justify-content: center; align-items: flex-start; }
+        #hi-pop, #ex-pop, #sr-pop, #tb-pop, #mb-pop, #rd-pop, #gd-pop, #pz-pop { display: none; position: fixed; left: 0; right: 0; top: var(--vt, 0px); height: var(--vh, 100%); z-index: 41000; background: rgba(41,37,36,0.55); justify-content: center; align-items: flex-start; }
         #ex-panel .hi-l { min-height: 0; }
         .top-shop { cursor: pointer; } #shop-sub { display: flex; align-items: center; gap: 8px; white-space: nowrap; } #shop-sub b { display: inline-flex; align-items: center; gap: 6px; padding: 1px 10px; border-radius: 13px; background: #FFF; color: #20249A; font-weight: 400; line-height: 24px; box-shadow: 0 1px 4px rgba(32,36,154,0.18); } #shop-sub i { font: 900 13px 'Font Awesome 6 Free'; }
         .set-head b small { display: block; font-size: 14px; line-height: 17px; color: #2B3070; }
@@ -343,6 +343,12 @@
         .hi-s { font-size: 15px; font-weight: 700; line-height: 22px; color: #4A4F85; padding: 2px 0 6px; }
         .hi-v { display: grid; grid-template-columns: 1fr auto 58px 56px; align-items: center; gap: 6px; min-height: 46px; border-top: 1px solid #DFE5FB; font-size: 15px; font-weight: 700; color: #4A4F85; } .hi-v b { font: 800 19px RoundNum, sans-serif; color: #171A4D; } .hi-v span:nth-child(3) { text-align: right; }
         .qpanel .hi-v button { height: 36px; border-radius: 11px; background: #FCE1E9; color: #B81F4E; font-size: 14px; font-weight: 700; }
+        #pz-panel { max-height: calc(100% - 20px); } .pz-c { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .pz-c div { padding: 7px 4px; border-radius: 15px; text-align: center; background: #EDF1FC; font: 400 16px/20px Huninn, "PingFang TC", sans-serif; } .pz-c b { display: block; font: 800 24px/28px RoundNum, sans-serif; } .pz-c .w { background: #C42552; color: #FFF; } .pz-c .k { background: #1C7358; color: #FFF; }
+        .pz-l { flex: 0 1 auto; min-height: 90px; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 8px; } .pz-l h4 { flex: none; margin: 4px 0 0; display: flex; justify-content: space-between; gap: 8px; font: 400 18px/24px Huninn, "PingFang TC", sans-serif; color: #20249A; } .pz-l h4 span { flex: none; font: 700 15px/24px sans-serif; color: #4A4F85; }
+        .pz-g { flex: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; } .pz-g.big { grid-template-columns: 1fr; } .qpanel .pz-g button { height: 56px; padding: 3px 2px; border-radius: 13px; background: #FFF; box-shadow: inset 0 0 0 2px #CBD4F3; color: #171A4D; font: 800 21px/24px RoundNum, sans-serif; overflow: hidden; } .pz-g small { display: block; font: 700 13px/16px "PingFang TC", sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .qpanel .pz-g .w { background: #C42552; box-shadow: none; color: #FFF; } .qpanel .pz-g .k { background: #1C7358; box-shadow: none; color: #FFF; }
+        .qpanel .pz-r { flex: none; min-height: 60px; display: flex; align-items: center; gap: 10px; padding: 6px 12px; border-radius: 16px; background: #F5F7FE; color: #171A4D; text-align: left; } .pz-r > b { flex: none; min-width: 48px; font: 800 22px RoundNum, sans-serif; color: #20249A; } .pz-r > span { flex: 1; min-width: 0; font: 400 19px/24px Huninn, "PingFang TC", sans-serif; overflow-wrap: anywhere; } .pz-r small { display: block; font: 700 14px/18px sans-serif; color: #4A4F85; } .pz-r em { flex: none; font: 700 15px sans-serif; color: #A81E48; } .pz-r em.k { color: #14654C; }
+        .qpanel .pz-t { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px; border-radius: 16px; background: #DFE5FB; } .qpanel .pz-t button { height: 40px; border-radius: 12px; background: none; color: #20249A; font: 400 18px Huninn, "PingFang TC", sans-serif; } .qpanel .pz-t .on { background: #FFF; } .pz-2 { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .pz-f { flex: none; padding: 10px; border-radius: 16px; background: #F5F7FE; display: grid; grid-template-columns: 1fr 1fr; gap: 7px; } .pz-f label { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; font: 700 15px/20px sans-serif; color: #33386F; } .pz-f span { min-width: 0; } .pz-f small { display: block; margin-bottom: 2px; font: 700 14px/18px sans-serif; color: #4A4F85; } .pz-f input, .pz-n { width: 100%; min-width: 0; height: 46px; border: 2px solid #CBD4F3; border-radius: 13px; padding: 0 11px; background: #FFF; color: #171A4D; font: 700 17px "PingFang TC", sans-serif; box-sizing: border-box; } .qpanel .pz-f button { height: 34px; padding: 0 12px; border-radius: 11px; background: #FCE1E8; color: #A81E48; font-size: 14px; font-weight: 700; }
         #gd-pop { z-index: 41001; }
         .gd-l { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; overscroll-behavior: contain; min-height: 0; } #gd-panel { max-height: calc(100% - 20px); }
         .gd-i { flex: none; display: flex; align-items: center; gap: 10px; padding: 6px; border-radius: 18px; background: #F5F7FE; } .qpanel .gd-e { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 0; background: none; text-align: left; color: #171A4D; }
@@ -409,7 +415,7 @@
         #fab { flex: none; width: 82px; height: 82px; margin: -30px 0 -2px; box-sizing: border-box; border: 5px solid #FFF; border-radius: 50%; background: #1C7358; color: #FFF; font: 400 20px/24px Huninn, "PingFang TC", sans-serif; box-shadow: 0 6px 16px rgba(23,26,77,0.28); cursor: pointer; padding: 0; }
         #fab span { display: block; font: 800 16px/19px RoundNum, sans-serif; }
         #fab:active { transform: scale(0.95); }
-        [data-page=home] .home-more { text-align: left; padding: 0 16px 14px; } .hs-c button { min-height: 38px; padding: 0 14px; border: 0; border-radius: 19px; background: #FFF; color: #20249A; font: 400 17px Huninn, "PingFang TC", sans-serif; box-shadow: 0 2px 8px rgba(32,36,154,0.2); } .hs-c button i, .sr-t i { margin-right: 7px; font-size: 15px; }
+        [data-page=home] .home-more { text-align: left; padding: 0 16px 14px; } .hs-c button { min-height: 38px; padding: 0 11px; border: 0; border-radius: 19px; background: #FFF; color: #20249A; font: 400 17px Huninn, "PingFang TC", sans-serif; box-shadow: 0 2px 8px rgba(32,36,154,0.2); } .hs-c button i, .sr-t i { margin-right: 7px; font-size: 15px; }
         .content-area { padding-bottom: calc(124px + env(safe-area-inset-bottom)) !important; }
         #home-grid { min-height: calc(var(--full, 100dvh) - 200px - env(safe-area-inset-bottom)); display: flex; flex-direction: column; padding: 2px 16px 4px; }
         #shop-name { color: #14654C; font-size: 24px; -webkit-text-stroke: 5px #FFF; paint-order: stroke fill; } #shop-sub, .top-net div { color: #2B3070 !important; }
@@ -420,7 +426,7 @@
         .hs-b { font: 400 24px/54px Huninn, "PingFang TC", sans-serif; } .hs-b b { margin-left: 8px; font: 800 44px/54px RoundNum, sans-serif; }
         .hs-r { display: flex; margin-top: 8px; padding-top: 10px; border-top: 1px solid #E6EAF8; } .hs-r div { flex: 1; min-width: 0; cursor: pointer; }
         .hs-r span { display: block; font-size: 15px; line-height: 20px; font-weight: 700; color: #4A4F85; } .hs-r b { font: 800 19px/25px RoundNum, sans-serif; color: #171A4D; }
-        .hs-c { display: flex; align-items: center; gap: 10px; padding: 10px 0 0 4px; font: 400 19px/24px Huninn, "PingFang TC", sans-serif; } .hs-c small { flex: 1; font-size: 14px; color: #14654C; }
+        .hs-c { display: flex; align-items: center; gap: 7px; padding: 10px 0 0 4px; font: 400 19px/24px Huninn, "PingFang TC", sans-serif; } .hs-c small { flex: 1; white-space: nowrap; overflow: hidden; font-size: 14px; color: #14654C; }
         .ct { margin: 0 -13px; } .ct-r { display: grid; grid-template-columns: 43px 1.05fr 1.05fr 1.12fr .84fr 1.05fr 1.05fr; column-gap: 2px; } .ct-r > div { min-width: 0; min-height: 48px; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; padding-right: 3px; background: #F5F7FE; border-bottom: 1px solid #FFF; }
         .ct b { font: 800 13px/17px RoundNum, sans-serif; letter-spacing: -0.5px; color: #171A4D; white-space: nowrap; } .ct b.s { font-size: 12px; letter-spacing: -0.8px; } .ct small { font: 700 11px/14px sans-serif; letter-spacing: -0.3px; color: #4A4F85; white-space: nowrap; } .ct .up b { color: #0F5C44; } .ct .dn b { color: #A81E48; } .ct .av b { color: #6D28D9; }
         .ct-r.ct-h > div { min-height: 44px; font: 400 15px Huninn, "PingFang TC", sans-serif; color: #20249A; white-space: nowrap; background: #DFE5FB; cursor: pointer; } .ct-r.ct-h > div:first-child { background: none; } .ct-r.ct-h > .on { background: #20249A; color: #FFF; letter-spacing: -1px; }
@@ -990,7 +996,7 @@ window.compressImage = (file, max = 800, q = 0.78) => new Promise((resolve, reje
     } catch (e) { reject(e); }
 });
 
-import { collection, addDoc, getDocs, query, orderBy, deleteDoc, doc, updateDoc, getDoc, setDoc, writeBatch, uploadImage, currentUser, logout, getMembers, setMember, getGoods, setGoods, saveLook, getFloor, setFloor, getTenants, setTenants, LINK, shareCard } from "/db.js";
+import { collection, addDoc, getDocs, query, orderBy, deleteDoc, doc, updateDoc, getDoc, setDoc, writeBatch, uploadImage, currentUser, logout, getMembers, setMember, getGoods, setGoods, getBoard, setBoard, saveLook, getFloor, setFloor, getTenants, setTenants, LINK, shareCard } from "/db.js";
 const db = null;   // 資料庫在伺服器端，這裡只是保留原本的函式寫法
 
 // 用手機當地日期（原本用 UTC，台灣早上 8 點前會記成前一天）
@@ -2277,7 +2283,7 @@ window.renderCompTable = () => {
             <div class="hs-b" style="color:${pn(all)};">${all >= 0 ? '賺' : '虧'}<b${Math.abs(all) > 99999 ? ' style="font-size:32px;"' : Math.abs(all) > 9999 ? ' style="font-size:38px;"' : ''}>${qeFmt(Math.abs(all))}</b></div>
             <div class="hs-r"><div role="button" onclick="showDetail('income')"><span>收幣</span><b>${fmt(t.inc)}</b></div><div><span>− 獎</span><b>${fmt(prizes)}</b></div><div role="button" onclick="exOpen()"><span>− 支出</span><b>${fmt(spend)}</b></div></div>
         </div>
-        <div class="hs-c"><span>每台預估損益</span><small>✓ ${isStaff ? '今天' : ''}巡過</small>${!isDev ? '' : '<button type="button" onclick="flOpen()">場地圖</button>'}<button type="button" onclick="tbOpen()">${isStaff ? '<i class="fa-solid fa-table-list"></i>' : ''}總表</button></div>
+        <div class="hs-c"><span>每台預估損益</span><small>✓ ${isStaff ? '今天' : ''}巡過</small>${!isDev ? '' : '<button type="button" onclick="flOpen()">地圖</button>'}<button type="button" onclick="pzOpen()">中獎</button><button type="button" onclick="tbOpen()">${isStaff ? '<i class="fa-solid fa-table-list"></i>' : ''}總表</button></div>
         <div class="hs-g">${tiles}</div>`;
     // 數據表：一台一列，點上面的欄位可以排序。預估和上面的照片同一套算法
     const cs = window.compSort, num = v => (v < 0 ? '−' : '') + Math.abs(v).toLocaleString(), wait = r => !(r.curInc > 0) && r.cur < 0;
@@ -2462,6 +2468,78 @@ window.stGoods = id => {
         else if (g.at > s.ts) { s.a = String(g.a || ''); s.img = g.img; }
     }
     return [...seen.values()].sort((a, b) => b.here - a.here || b.ts - a.ts).slice(0, id ? 40 : 600);
+};
+/* ── 中獎登記：刮刮樂的板，哪個號碼被誰中了、領了沒 ── */
+window._pz = { d: null, v: 'no', n: null, f: null, e: null, saving: false };
+const pzNo = n => String(n).padStart(2, '0'), pzG = (b, n) => b.groups.find(g => n >= g.a && n <= g.b), pzP = g => `${g.p}${g.v ? ` ${g.v.toLocaleString()} 元` : ''}`, pzDay = t => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()}`; };
+window.pzOpen = async () => {
+    const x = window._pz = { d: null, v: 'no', n: null, f: null, e: null, saving: false, store: storeId };
+    if (!document.getElementById('pz-pop')) document.body.insertAdjacentHTML('beforeend', '<div id="pz-pop" onclick="if (event.target === this && !_pz.f && !_pz.e) pzClose()"><div class="qpanel" id="pz-panel"></div></div>');
+    document.getElementById('pz-pop').style.display = 'flex'; pzRender();
+    try { const d = await getBoard(x.store); if (window._pz === x) { x.d = d; pzRender(); } } catch (e) { if (window._pz === x) { pzClose(); appAlert(escAttr(e.message)); } }
+};
+window.pzClose = () => { document.getElementById('pz-pop').style.display = 'none'; };
+window.pzBack = () => { const x = window._pz; if (x.saving) return; x.n = x.f = x.e = null; if (x.v === 'past') x.v = 'no'; pzRender(); };
+window.pzView = v => { window._pz.v = v; pzRender(true); };
+window.pzPick = n => { const x = window._pz, h = x.d.cur.hits[n]; if (readOnly) return; x.n = n; x.f = { w: h?.w || '', ok: !!h?.ok, at: h?.at || 0 }; pzRender(); };
+window.pzOk = v => { window._pz.f.ok = v; pzRender(); };
+/** 開新的一張（先帶上一張的獎項）或改獎項 */
+window.pzForm = edit => {
+    const x = window._pz, c = x.d.cur;
+    x.e = { edit, name: c ? c.name : '403刮', hits: '', groups: (c ? c.groups : [{ a: 55, b: 55, p: '7-11禮券', v: 3500 }, { a: 1, b: 50, p: '7-11禮券', v: 200 }]).map(g => ({ a: String(g.a), b: String(g.b), p: g.p, v: String(g.v || '') })) };
+    pzRender();
+};
+window.pzRow = i => { const g = window._pz.e.groups; if (i === null) g.push({ a: '', b: '', p: '', v: '' }); else g.splice(i, 1); pzRender(); };
+const pzInt = s => Number(String(s).replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 65248)).replace(/[,，#＃\s]/g, '') || NaN);
+async function pzSend(what, data, msg) {
+    const x = window._pz; if (x.saving) return; x.saving = true; pzRender();
+    try { x.d = await setBoard(x.store, what, { id: x.d.cur?.id ?? null, ...data }); x.saving = false; x.n = x.f = x.e = null; pzRender(); toast(msg); }
+    catch (e) { x.saving = false; pzRender(); appAlert(`沒有存成功：${escAttr(e.message)}`); }
+}
+window.pzSave = () => { const x = window._pz; return pzSend('hit', { n: x.n, w: x.f.w.trim(), ok: x.f.ok, at: x.f.at }, `✓ ${pzNo(x.n)} 號${x.f.w.trim() ? `：${x.f.w.trim()}` : ' 中了'}`); };
+window.pzDrop = async () => { const x = window._pz; if (await appConfirm(`要取消 ${pzNo(x.n)} 號的中獎登記嗎？<br>這個號碼會變回還沒中。`)) pzSend('drop', { n: x.n }, `✓ ${pzNo(x.n)} 號變回還沒中`); };
+window.pzMake = async () => {
+    const x = window._pz, e = x.e, groups = e.groups.map(g => ({ a: pzInt(g.a), b: g.b.trim() ? pzInt(g.b) : pzInt(g.a), p: g.p.trim(), v: g.v.trim() ? pzInt(g.v) : 0 }));
+    if (!e.name.trim()) return appAlert('請填這張板的名稱');
+    if (!groups.length || groups.some(g => !(g.a >= 1) || !(g.b >= g.a) || !g.p || !(g.v >= 0))) return appAlert('獎項要填號碼和獎品，「到」不能比「從」小');
+    const s = [...groups].sort((p, q) => p.a - q.a); if (s.some((g, i) => i && g.a <= s[i - 1].b)) return appAlert('獎項的號碼重複了');
+    if (e.edit) return pzSend('edit', { name: e.name.trim(), groups }, '✓ 獎項改好了');
+    const hits = [...new Set((e.hits.replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 65248)).match(/\d+/g) || []).map(Number))], no = hits.filter(n => !groups.some(g => n >= g.a && n <= g.b));
+    if (no.length) return appAlert(`${no.slice(0, 5).join('、')} 不在獎項的號碼裡`);
+    if (x.d.cur && !(await appConfirm(`要換新的一張嗎？<br>「${escAttr(x.d.cur.name)}」會收到「以前的」，還是看得到。`))) return;
+    pzSend('new', { name: e.name.trim(), groups, hits }, '✓ 新的一張開始了');
+};
+const pzNums = (b, tap) => b.groups.map((g, i) => {
+    const all = Array.from({ length: g.b - g.a + 1 }, (_, k) => g.a + k), left = all.filter(n => !b.hits[n]).length;
+    return `<h4>${escAttr(pzP(g))}<span>${left ? `還有 ${left} 個` : '都被中了'}</span></h4><div class="pz-g ${all.length === 1 ? 'big' : ''}">${all.map(n => { const h = b.hits[n]; return `<button type="button" class="${h ? h.ok ? 'k' : 'w' : ''}" ${tap ? `onclick="pzPick(${n})"` : 'disabled'} aria-label="${n} 號${h ? `，${escAttr(h.w || '中了')}，${h.ok ? '領了' : '還沒領'}` : '，還沒中'}">${pzNo(n)}${h ? `<small>${escAttr(h.w || '中了')}</small>` : ''}</button>`; }).join('')}</div>`;
+}).join('');
+const pzList = (b, tap) => Object.entries(b.hits).map(([n, h]) => ({ n: +n, ...h })).sort((p, q) => p.ok - q.ok || q.at - p.at || p.n - q.n).map(h => `<button type="button" class="pz-r" ${tap ? `onclick="pzPick(${h.n})"` : 'disabled'}><b>${pzNo(h.n)}</b><span>${escAttr(h.w || '沒寫名字')}<small>${pzDay(h.at)}・${escAttr(pzP(pzG(b, h.n)))}${h.by ? `・${escAttr(h.by)} 登記` : ''}</small></span><em class="${h.ok ? 'k' : ''}">${h.ok ? '領了' : '還沒領'}</em></button>`).join('') || '<div class="gd-n">還沒有人中獎</div>';
+window.pzRender = reset => {
+    const x = window._pz, b = x.d?.cur, el = document.getElementById('pz-panel'), top = reset ? 0 : el.querySelector('.pz-l')?.scrollTop || 0, sub = x.f || x.e || x.v === 'past', shopName = escAttr(stores.find(s => s.id === x.store)?.name || '');
+    const head = (t, s) => `<div class="qp-head"><div class="qp-name">${t}<small>${s}</small></div><button type="button" class="set-x" onclick="${sub ? 'pzBack' : 'pzClose'}()" aria-label="${sub ? '返回' : '關閉'}"><i class="fa-solid fa-${sub ? 'chevron-left' : 'xmark'}"></i></button></div>`, go = (t, f) => `<button type="button" class="qp-go" style="flex:none; height:56px; margin-bottom:5px; background:#1C7358; box-shadow:0 5px 0 #12503D;" ${x.saving ? 'disabled' : ''} onclick="${f}">${x.saving ? '儲存中…' : t}</button>`;
+    if (!x.d) el.innerHTML = head('中獎登記', shopName) + '<div class="gd-n">讀取中…</div>';
+    else if (x.f) {
+        const h = b.hits[x.n], seg = (v, t) => `<button type="button" class="${x.f.ok === v ? 'on' : ''}" aria-pressed="${x.f.ok === v}" onclick="pzOk(${v})">${t}</button>`;
+        el.innerHTML = head(`${pzNo(x.n)} 號`, escAttr(pzP(pzG(b, x.n)))) + `<input class="qp-name-in" style="flex:none;" id="pz-w" type="text" maxlength="30" enterkeyhint="done" aria-label="誰中獎" placeholder="誰中的？名字或 LINE 暱稱" oninput="_pz.f.w = this.value" onkeydown="if (event.key === 'Enter' && !event.isComposing) this.blur()">
+            <div class="mb-s">${seg(false, '還沒領')}${seg(true, '領了')}</div>${go(h ? '儲存' : '登記中獎', 'pzSave()')}${h ? '<button type="button" class="mb-x" onclick="pzDrop()">按錯了，取消登記</button>' : ''}`;
+        document.getElementById('pz-w').value = x.f.w;
+    } else if (x.e) {
+        const e = x.e;
+        el.innerHTML = head(e.edit ? '改獎項' : '新的一張板', shopName) + `<div class="pz-l"><input class="pz-n" id="pz-name" style="flex:none;" type="text" maxlength="30" aria-label="板的名稱" placeholder="名稱，例：403刮" oninput="_pz.e.name = this.value">
+            ${e.groups.map((g, i) => `<div class="pz-f"><label>獎項 ${i + 1}${e.groups.length > 1 ? `<button type="button" onclick="pzRow(${i})">拿掉</button>` : ''}</label>${[['a', '從幾號', 1], ['b', '到幾號', 1], ['p', '獎品', 0], ['v', '價值 $', 1]].map(([k, t, num]) => `<span><small>${t}</small><input data-k="${k}" type="text" ${num ? 'inputmode="numeric" maxlength="8"' : 'maxlength="30"'} aria-label="${t}" oninput="_pz.e.groups[${i}].${k} = this.value"></span>`).join('')}</div>`).join('')}
+            <button type="button" class="qp-add" style="flex:none;" onclick="pzRow(null)">＋ 加一種獎項</button>
+            ${e.edit ? '' : '<div class="pz-f"><span style="grid-column:1 / -1;"><small>已經被中的號碼（可以不填）</small><input id="pz-hits" type="text" maxlength="1500" aria-label="已經被中的號碼" placeholder="例：1, 3, 4" oninput="_pz.e.hits = this.value"></span></div>'}</div>${go(e.edit ? '儲存' : '開始這張', 'pzMake()')}`;
+        document.getElementById('pz-name').value = e.name; el.querySelectorAll('.pz-f').forEach((f, i) => f.querySelectorAll('[data-k]').forEach(k => { k.value = e.groups[i][k.dataset.k]; })); const h = document.getElementById('pz-hits'); if (h) h.value = e.hits;
+    } else if (x.v === 'past') el.innerHTML = head('以前的板', shopName) + `<div class="pz-l">${x.d.past.map(p => `<h4>${escAttr(p.name)}<span>${pzDay(p.start)}～${pzDay(p.end)}</span></h4>${pzList(p, false)}`).join('')}</div>`;
+    else if (!b) el.innerHTML = head('中獎登記', shopName) + `<div class="gd-n">還沒有板</div>${readOnly || isStaff ? '<div class="qp-hint">請管理員先開一張</div>' : go('開一張新的板', 'pzForm(false)')}`;
+    else {
+        const all = b.groups.reduce((t, g) => t + g.b - g.a + 1, 0), H = Object.values(b.hits), wait = H.filter(h => !h.ok).length;
+        el.innerHTML = head('中獎登記', `${shopName}・${escAttr(b.name)}`) + `<div class="pz-c"><div>還沒中<b>${all - H.length}</b></div><div class="${wait ? 'w' : ''}">還沒領<b>${wait}</b></div><div class="k">領了<b>${H.length - wait}</b></div></div>
+            <div class="pz-t"><button type="button" class="${x.v === 'no' ? 'on' : ''}" onclick="pzView('no')">看號碼</button><button type="button" class="${x.v === 'who' ? 'on' : ''}" onclick="pzView('who')">誰中獎</button></div>
+            <div class="pz-l">${x.v === 'who' ? pzList(b, !readOnly) : pzNums(b, !readOnly)}</div>
+            ${readOnly || isStaff ? '' : '<div class="pz-2"><button type="button" class="qp-add" onclick="pzForm(true)">改獎項</button><button type="button" class="qp-add" onclick="pzForm(false)">換新的一張</button></div>'}${x.d.past.length ? `<button type="button" class="mb-t" style="flex:none;" onclick="pzView('past')">看以前的（${x.d.past.length}）›</button>` : ''}`;
+    }
+    const l = el.querySelector('.pz-l'); if (l) l.scrollTop = top;
 };
 /* ── 貨的清單：先把貨建好，上獎時直接點 ── */
 window._goods = []; window._gd = { f: null, pad: false, fresh: true, saving: false };

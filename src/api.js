@@ -130,6 +130,44 @@ const boss = async (c, next) => { if (c.var.user.role === 'staff') throw new Htt
 /** 場地圖和台主名單還沒開放，先只給開發者；要開放給管理員就把下面的 floorOk 換回 boss */
 const floorOk = async (c, next) => { if (c.var.user.role !== 'dev') throw new HttpError(403, '場地圖還沒開放'); await next(); };
 const checker = async (c, next) => { if (!['dev', 'admin'].includes(c.var.user.role)) throw new HttpError(403, '只有管理員可以審核'); await next(); };
+/* 中獎登記的板：groups 是獎項 [{a 從幾號, b 到幾號, p 獎品, v 價值}]，hits 是中獎的號碼 → {w 誰, ok 領了沒, at, by, byId} */
+function boardData(d) {
+  const no = v => Number.isInteger(v) && v >= 1 && v <= 9999, g = d.groups;
+  if (!str(30)(d.name) || !d.name.trim()) throw bad('請填這張板的名稱');
+  if (!list(x => x && typeof x === 'object' && no(x.a) && no(x.b) && x.b >= x.a && str(30)(x.p) && !!x.p.trim() && Number.isInteger(x.v) && x.v >= 0 && x.v <= 9_999_999, 12)(g) || !g.length) throw bad('獎項的號碼、獎品或價值不正確');
+  const s = [...g].sort((x, y) => x.a - y.a);
+  if (s.some((x, i) => i && x.a <= s[i - 1].b)) throw bad('獎項的號碼重複了');
+  if (g.reduce((t, x) => t + x.b - x.a + 1, 0) > 300) throw bad('中獎號碼最多 300 個');
+  return { name: clean(d.name.trim()), groups: g.map(({ a, b, p, v }) => ({ a, b, p: clean(p.trim()), v })) };
+}
+const inBoard = (groups, n) => groups.some(g => n >= g.a && n <= g.b);
+const boardNow = (b, d) => { if (!b.cur || b.cur.id !== d.id) throw new HttpError(409, '這張板剛剛換過了，請重新打開'); return b.cur; };
+const boardEdit = {
+  new(b, d, who) {
+    const x = boardData(d), at = Date.now(), nums = d.hits ?? [];
+    if ((b.cur?.id ?? null) !== (d.id ?? null)) throw new HttpError(409, '這張板剛剛換過了，請重新打開');
+    if (!list(n => Number.isInteger(n) && inBoard(x.groups, n), 300)(nums)) throw bad('已經中的號碼不在獎項裡');
+    if (b.cur) b.past = [{ ...b.cur, end: at }, ...b.past].slice(0, 12);
+    b.cur = { id: at.toString(36), start: at, ...x, hits: Object.fromEntries(nums.map(n => [n, { w: '', ok: true, at, by: who.by, byId: who.byId }])) };
+  },
+  edit(b, d) {
+    const cur = boardNow(b, d), x = boardData(d);
+    if (Object.keys(cur.hits).some(n => !inBoard(x.groups, +n))) throw new HttpError(409, '已經有人中的號碼不能拿掉');
+    Object.assign(cur, x);
+  },
+  hit(b, d, who) {
+    const cur = boardNow(b, d), old = cur.hits[d.n];
+    if (!Number.isInteger(d.n) || !inBoard(cur.groups, d.n) || !str(30)(d.w) || !bool(d.ok)) throw bad('中獎的資料不正確');
+    if ((old?.at ?? 0) !== (d.at ?? 0)) throw new HttpError(409, `${d.n} 號剛剛有人登記過了，請重新打開看看`);
+    cur.hits[d.n] = { w: clean(d.w.trim()), ok: d.ok, at: old?.at ?? Date.now(), by: old?.by ?? who.by, byId: old?.byId ?? who.byId };
+  },
+  drop(b, d, who) {
+    const cur = boardNow(b, d), old = cur.hits[d.n];
+    if (!old) return;
+    if (who.staff && old.byId !== who.byId) throw new HttpError(403, '只能取消自己登記的，要取消請找管理員');
+    delete cur.hits[d.n];
+  },
+};
 function memberData(d, stores) {
   if (!d || !['admin', 'staff', 'blocked'].includes(d.role) || !Array.isArray(d.stores) || typeof d.edit !== 'boolean') throw bad('權限設定不正確');
   if (d.role !== 'staff') return { role: d.role, stores: [], edit: d.role === 'admin' };
@@ -316,6 +354,20 @@ export function createApi() {
     if (!d || !str(200)(d.n) || !d.n.trim()) throw bad('貨的名稱不正確');
     const n = clean(d.n);
     return c.json(await c.var.store.editGoods(c.var.user.ledger, l => { l.splice(0, l.length, ...l.filter(g => g.n !== n), { n, off: true, at: Date.now() }); }));
+  });
+
+  /* ── 中獎登記：能記帳的都能登記自己那間店；開新的一張、改獎項只有管理員 ── */
+  const boardStore = async c => {
+    const { role, stores } = c.var.user, id = await floorStore(c);
+    if (role === 'staff' && !stores.includes(id)) throw new HttpError(403, '你不能看這間店');
+    return id;
+  };
+  api.get('/boards/:store', async c => c.json(await c.var.store.board(c.var.user.ledger, await boardStore(c))));
+  api.put('/boards/:store/:what', canEdit, async c => {
+    const what = c.req.param('what'), d = await readJson(c), u = c.var.user;
+    if (!Object.hasOwn(boardEdit, what) || !d || typeof d !== 'object') throw bad('資料格式不正確');
+    if (['new', 'edit'].includes(what) && u.role === 'staff') throw new HttpError(403, '只有管理員可以開新的一張或改獎項');
+    return c.json(await c.var.store.editBoard(u.ledger, await boardStore(c), b => boardEdit[what](b, d, { by: signer(u), byId: u.code, staff: u.role === 'staff' })));
   });
 
   /* ── 場地圖：誰租哪一台、繳錢了沒，還沒開放，只有開發者看得到 ── */

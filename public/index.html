@@ -1464,6 +1464,12 @@ function flSt(x, m = _fl.mon, d = _fl.d) {
     return { k: x.rent ? 'b' : 'own', n: x.name };
 }
 const flPic = x => `<i class="fl-m ${x.big ? 'huge' : x.quad ? 'quad' : ''}"></i>`;
+// LINE 裡面不好存檔列印，用手機的瀏覽器打開
+window.flTicket = () => {
+    const url = location.origin + '/raffle.html';
+    try { if (window.liff?.isInClient?.()) return liff.openWindow({ url, external: true }); } catch {}
+    window.open(url, '_blank', 'noopener');
+};
 window.flOpen = async () => {
     if (!isDev) return;      // 還沒開放
     srClose(); Object.assign(_fl, { store: storeId, d: null, mon: flNow(), id: null, form: null, ed: null, only: '', tn: null, pick: null }); if (_fl.all) _fl.d = flOf(storeId);      // 背後先拿好的先畫，再去拿最新的
@@ -1560,7 +1566,7 @@ window.flRender = () => {
             <div class="fl-t fl-a">${[['L', '往左', 'arrow-left'], ['U', '往上', 'arrow-up'], ['D', '往下', 'arrow-down'], ['R', '往右', 'arrow-right']].map(([k, n, i]) => `<button type="button" data-mv="${k}" aria-label="${n}" ${sel ? '' : 'disabled'}><i class="fa-solid fa-${i}"></i></button>`).join('')}<button type="button" ${sel ? '' : 'disabled'} onclick="flTurn()">轉向</button><button type="button" class="r" ${sel ? '' : 'disabled'} onclick="flDrop()">拿掉</button></div>
             <div class="fl-z">${sel?.door ? `<div><button type="button" data-mv="N" aria-label="門寬減少"><i class="fa-solid fa-minus"></i></button><b data-wt="d">${flDoorTxt(sel)}</b><button type="button" data-mv="K" aria-label="門寬增加"><i class="fa-solid fa-plus"></i></button></div>` : sel?.len ? [['l', '長', 'S', 'G'], ['t', '厚', 'N', 'K']].map(([k, n, a, b]) => `<div><button type="button" data-mv="${a}" aria-label="牆${n}減少"><i class="fa-solid fa-minus"></i></button><b data-wt="${k}">${flWallTxt(sel)[k]}</b><button type="button" data-mv="${b}" aria-label="牆${n}增加"><i class="fa-solid fa-plus"></i></button></div>`).join('') : sel && !flCoin(sel) ? [['n', '一般台'], ['big', '巨無霸'], ['quad', '四人機']].map(([k, n]) => `<div class="sz ${flKind(sel) === k ? 'on' : ''}"><button type="button" aria-pressed="${flKind(sel) === k}" onclick="flSort('${k}')">${flKind(sel) === k ? '<i class="fa-solid fa-check"></i>' : ''}${n}</button></div>`).join('') : [['w', '寬'], ['h', '長']].map(([k, n]) => `<div><button type="button" aria-label="${n}減少" onclick="flGrow('${k}', -22)"><i class="fa-solid fa-minus"></i></button><b>場地${n} ${sz[k] / 44} 台</b><button type="button" aria-label="${n}增加" onclick="flGrow('${k}', 22)"><i class="fa-solid fa-plus"></i></button></div>`).join('')}</div>
             <div class="fl-t"><button type="button" class="w" onclick="flEdit(false)">取消</button><button type="button" class="y" ${f.busy ? 'disabled' : ''} onclick="flSave()">${f.busy ? '儲存中…' : '存好地圖'}</button></div>`
-        : `<div class="fl-fab">${items.length ? '<button type="button" onclick="flEdit(true)" aria-label="調整地圖"><i class="fa-solid fa-up-down-left-right"></i>調整</button>' : ''}<button type="button" class="y" onclick="tnOpen()" aria-label="台主名單"><i class="fa-solid fa-address-book"></i>名單</button></div>`;
+        : `<div class="fl-fab"><button type="button" onclick="flTicket()" aria-label="摸彩券"><i class="fa-solid fa-ticket"></i>摸彩</button>${items.length ? '<button type="button" onclick="flEdit(true)" aria-label="調整地圖"><i class="fa-solid fa-up-down-left-right"></i>調整</button>' : ''}<button type="button" class="y" onclick="tnOpen()" aria-label="台主名單"><i class="fa-solid fa-address-book"></i>名單</button></div>`;
     box.innerHTML = !f.d ? '<div class="fl-no">打開中…</div>' : !items.length && f.pick ? '<div class="fl-no card"><b>這間店還沒有場地圖</b></div>' : !items.length && !ed ? `<div class="fl-no card"><b>這間店還沒有場地圖</b><button type="button" class="y" onclick="flStart(true)">用我畫的那張（27 台）</button><button type="button" onclick="flStart(false)">從空的開始排</button></div>` : '';
     if (items.length || ed) flDraw(items, ed ? f.ew : (f.d.walls || []).map((o, i) => ({ ...o, id: `W${i + 1}` })), sz, ed ? f.dr : flDoors(f.d, sz)); else document.getElementById('fl-in').innerHTML = '';
     flSheet();

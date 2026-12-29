@@ -11,3 +11,16 @@
 
 /avatar.png
   Access-Control-Allow-Origin: *
+
+# 不會改的檔案：手機留著，不用每次都問
+/vendor/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/machine*.webp
+  Cache-Control: public, max-age=604800
+
+/sign-claw.png
+  Cache-Control: public, max-age=604800
+
+/bg.svg
+  Cache-Control: public, max-age=604800

@@ -22,8 +22,16 @@
 <!-- Android 的圖示與設定 -->
 <link rel="manifest" href="manifest.json">
     
-    <link rel="stylesheet" href="/vendor/fa/css/all.min.css">
-    <link rel="stylesheet" href="/vendor/fonts/fonts.css">
+    <script>
+    // 一打開就同時去拿資料，不用等整頁讀完；db.js 會接著用
+    window._pre = {}; for (const p of ['/me', '/settings/machines', '/records']) (_pre[p] = fetch('/api' + p, { headers: { 'X-Requested-With': 'claw' } })).catch(() => {});
+    // 圖表只有分析頁才用：先放替身，真的要畫時才載
+    window.loadChart = () => window._chart ??= new Promise((ok, no) => { const stub = window.Chart, s = document.createElement('script'); s.src = '/vendor/chart.umd.js'; s.onload = () => ok(window.Chart); s.onerror = () => { window._chart = null; window.Chart = stub; no(new Error('圖表載入失敗')); }; document.head.append(s); });
+    window.Chart = class { constructor(...a) { loadChart().then(C => { if (!this.off) this.real = new C(...a); }).catch(e => console.warn(e)); } destroy() { this.off = true; this.real?.destroy(); } };
+    </script>
+    <link rel="modulepreload" href="/db.js">
+    <link rel="stylesheet" href="/vendor/fa/css/all.min.css" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="/vendor/fonts/fonts.css" media="print" onload="this.media='all'">
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: "PingFang TC", "Microsoft JhengHei", sans-serif; -webkit-tap-highlight-color: transparent; }
         body { background-color: #EDF1FC; display: flex; justify-content: center; position: fixed; top: 0; left: 0; right: 0; height: var(--full, 100%); overflow: hidden; overscroll-behavior: none; color: #171A4D; }
@@ -480,6 +488,10 @@
         .more-btn { min-height: 54px; padding: 0 4px; font-size: 16px; }
         @media (max-width: 350px) { .ma-foot { font-size: 13px; } .ma-net { font-size: 24px; } .ma-chip { font-size: 13px; padding: 0 7px; } #shop-name { font-size: 19px; } .top-net b { font-size: 23px; } .hero-amount { font-size: 48px; } .mc-grid b { font-size: 19px; } .mc-net { font-size: 25px; } }
 
+        /* 上次的首頁，新資料到了就拿掉 */
+        #snap { position: fixed; inset: 0; z-index: 40000; display: flex; justify-content: center; background: #EDF1FC; } #snap .page { animation: none; } #snap [data-go]:active, #snap .avatar:active { opacity: .6; }
+        #snap > p { position: absolute; left: 50%; bottom: 142px; transform: translateX(-50%); z-index: 50; padding: 5px 14px; border-radius: 14px; background: rgba(23,26,77,.82); color: #FFF; font-size: 14px; line-height: 18px; font-weight: 700; white-space: nowrap; }
+
         /* Colors */
         .text-green  { color: #1C7358; }
         .text-red    { color: #C9285A; }
@@ -488,7 +500,6 @@
         .text-orange { color: #3A42B8; }
         .text-yellow { color: #F59E0B; }
     </style>
-<script src="/vendor/chart.umd.js"></script>
 </head>
 <body>
 
@@ -884,6 +895,25 @@
     </div>
 </div>
 
+<script>
+// 先把上次的首頁放上去，不用對著空白等。只是一張畫面不能操作；先按了什麼，資料一到就幫你打開
+{
+    let go = null, box = null;
+    window.snapOff = (forget, quiet) => {
+        if (forget) try { localStorage.removeItem('claw_snap'); } catch {}
+        if (!box) return; box.remove(); box = null;
+        const el = go && (go === '.avatar' ? document.querySelector('.avatar') : [...document.querySelectorAll('#app-container [onclick]')].find(e => e.getAttribute('onclick') === go)); if (el && !forget && !quiet) el.click();
+    };
+    try {
+        const s = JSON.parse(localStorage.getItem('claw_snap') || 'null');
+        if (s?.v === 1 && s.h) {
+            window._snapId = s.id; box = document.createElement('div'); box.id = 'snap'; box.innerHTML = `<div id="app-container" data-page="home">${s.h}</div><p role="status">更新中…</p>`;
+            box.addEventListener('click', e => { const t = e.target.closest('[data-go], .avatar'); if (!t) return; go = t.dataset.go || '.avatar'; box.querySelector('p').textContent = '馬上幫你打開…'; });
+            document.body.append(box);
+        }
+    } catch {}
+}
+</script>
 <script type="module">
 // ★ 列表用小縮圖，點大圖才載原圖；載過的會留在瀏覽器快取
 window.timg = (src, w = 256) => (typeof src === 'string' && src.startsWith('/api/images/') && w <= 300) ? `${src}?s=1` : src;
@@ -1035,13 +1065,13 @@ async function initApp() {
         }
         let last = null; try { last = localStorage.getItem('claw_store'); } catch {}
         useStore(stores.some(x => x.id === last) ? last : stores[0].id);
-    } catch(e) { console.error(e); return appAlert('機台設定讀取失敗，請檢查網路後重新整理'); }
+    } catch(e) { console.error(e); snapOff(false, true); return appAlert('機台設定讀取失敗，請檢查網路後重新整理'); }
     
     renderMachineSelector();
     updateMonthDisplay();
     renderTop();
-    if (isDev) mbLoad().catch(() => {});
-    await loadDashboard();
+    try { await loadDashboard(); } finally { snapOff(); }
+    later();
     // ★ 桌面小工具「快速巡台」：網址帶 ?patrol=1 或 ?patrol=機台id 時，開好就直接打開快速巡台
     try {
         const q = new URLSearchParams(location.search);
@@ -1053,6 +1083,29 @@ async function initApp() {
             openQuickEntry();
         }
     } catch (e) { console.warn('patrol link', e); }
+}
+
+/** 首頁出來以後才在背後慢慢拿的：待審核人數、場地圖、機台圖、圖表 */
+function later() {
+    setTimeout(async () => {
+        if (isDev) { await mbLoad().catch(() => {}); saveSnap(); }
+        if (!isStaff && !readOnly) {
+            for (const n of ['map.webp', 'big.webp?3', 'quad.webp?3', 'coin.webp?3']) new Image().src = `/machine-${n}`;
+            await getTenants().then(({ floors }) => { if (_fl.all) return; Object.values(floors).forEach(flConv); _fl.all = floors; }).catch(() => {});
+        }
+        loadChart().catch(() => {});
+    }, 400);
+}
+/** 記住現在的首頁，下次打開先放這張 */
+let snapT = 0;
+function saveSnap() {
+    clearTimeout(snapT);
+    snapT = setTimeout(() => {
+        const box = document.getElementById('app-container'); if (box.dataset.page !== 'home' || dashboardMonth !== today().slice(0, 7) || document.getElementById('snap')) return;
+        const c = box.cloneNode(true); c.querySelectorAll('.page:not(.active), .modal-overlay, select, script, input, textarea').forEach(e => e.remove());
+        c.querySelectorAll('[onclick]').forEach(e => { e.dataset.go = e.getAttribute('onclick'); e.removeAttribute('onclick'); }); c.querySelectorAll('[onchange]').forEach(e => e.removeAttribute('onchange'));
+        try { if (c.innerHTML.length < 300_000) localStorage.setItem('claw_snap', JSON.stringify({ v: 1, id: currentUser.code, h: c.innerHTML })); } catch {}
+    }, 700);
 }
 
 function renderMachineSelector() {
@@ -1353,7 +1406,7 @@ function flSt(x, m = _fl.mon, d = _fl.d) {
 }
 const flPic = x => `<i class="fl-m ${x.big ? 'huge' : x.quad ? 'quad' : ''}"></i>`;
 window.flOpen = async () => {
-    srClose(); Object.assign(_fl, { store: storeId, d: null, mon: flNow(), id: null, form: null, ed: null, only: '', tn: null, pick: null, all: null });
+    srClose(); Object.assign(_fl, { store: storeId, d: null, mon: flNow(), id: null, form: null, ed: null, only: '', tn: null, pick: null }); if (_fl.all) _fl.d = flOf(storeId);      // 背後先拿好的先畫，再去拿最新的
     if (!document.getElementById('fl-pop')) document.body.insertAdjacentHTML('beforeend', '<div id="fl-pop"><div id="fl-top"></div><div id="fl-map"><div id="fl-sc"><div id="fl-in"></div></div><div id="fl-msg"></div></div><div id="fl-bar"></div><div id="fl-dim" onclick="flPick(null)"></div><div id="fl-sheet"></div><div id="tn-pop"></div></div>');
     document.getElementById('fl-pop').style.display = 'flex'; document.getElementById('st-flash').classList.add('up'); flRender(); await flLoad();
 };
@@ -5573,7 +5626,8 @@ function renderRevenueAnalysis() {
 }
 
 
-async function loadDashboard() {
+async function loadDashboard() { await loadDash(); saveSnap(); }
+async function loadDash() {
     try {
         const snap = await getDocs(query(collection(db,'records'), orderBy('timestamp','asc')));
         let allRecords = [];

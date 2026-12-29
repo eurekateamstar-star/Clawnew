@@ -4,10 +4,11 @@
 class ApiError extends Error {}
 
 async function call(method, path, body, headers = {}) {
-  const raw = body instanceof Blob;
+  const raw = body instanceof Blob, early = method === 'GET' && window._pre?.[path];
   let r;
+  if (early) { delete window._pre[path]; r = await early.catch(() => null); if (r && !r.ok && path !== '/me') r = null; }      // 網頁一打開就先去拿的
   try {
-    r = await fetch(`/api${path}`, {
+    r ??= await fetch(`/api${path}`, {
       method, body: raw ? body : body && JSON.stringify(body),
       headers: { 'X-Requested-With': 'claw', ...(body && { 'Content-Type': raw ? 'application/octet-stream' : 'application/json' }), ...headers },
     });
@@ -26,6 +27,7 @@ const LOGIN_MSG = {
   cancelled: '你取消了 LINE 登入', expired: '登入逾時或中途換了瀏覽器，請再按一次登入', failed: 'LINE 登入沒有成功，請再試一次',
 };
 function showLogin(msg = '', retry = false) {
+  window.snapOff?.(!retry, true);
   if (document.getElementById('login-overlay')) return;
   const el = document.createElement('div');
   el.id = 'login-overlay';
@@ -51,6 +53,7 @@ function showLogin(msg = '', retry = false) {
 
 /* ── 等審核 ── */
 function showWait() {
+  window.snapOff?.(true);
   const no = me.role === 'blocked', el = document.createElement('div');
   el.id = 'wait-overlay';
   el.style.cssText = 'position:fixed; inset:0; z-index:50000; background:#EDF1FC; display:flex; align-items:center; justify-content:center; padding:24px;';
@@ -93,10 +96,13 @@ async function startLiff() {
 let me = null;
 const loginStatus = new URLSearchParams(location.search).get('login');
 if (loginStatus) history.replaceState(null, '', '/');
+// 已經登入過就不用等 LINE 元件，在背後載就好；只有從選單帶參數進來（liff.state）要先等它把網址換好
+const liffReady = inLiff ? startLiff() : Promise.resolve(); liffReady.catch(() => {});
 try {
-  if (inLiff) await startLiff();
+  if (q0.has('liff.state')) await liffReady;
   try { me = await call('GET', '/me'); }
   catch (e) {
+    if (e.status === 401) await liffReady;
     const idToken = inLiff && e.status === 401 && window.liff.getIDToken();
     if (!idToken) throw e;
     await call('POST', '/liff-login', { idToken });
@@ -112,10 +118,12 @@ if (me.role === 'pending' || me.role === 'blocked') { showWait(); await new Prom
 try {
   if (sessionStorage.getItem('claw_patrol')) { sessionStorage.removeItem('claw_patrol'); history.replaceState(null, '', '/?patrol=1'); }
 } catch {}
+if (window._snapId && window._snapId !== me.code) window.snapOff?.(true);      // 換了帳號，不要看到別人的
 export const currentUser = me;
 export const LINK = `https://liff.line.me/${LIFF_ID}?v=2`;      // v=2：讓 LINE 重抓新的預覽圖
 /** 傳小圖卡給 LINE 朋友。回傳 null＝這裡不能用（不在 LINE 裡或後台沒開），false＝使用者取消 */
 export async function shareCard() {
+  if (inLiff) await liffReady;
   if (!inLiff || !window.liff.isApiAvailable('shareTargetPicker')) return null;
   const action = { type: 'uri', label: '加入帳本', uri: LINK };
   const res = await window.liff.shareTargetPicker([{
@@ -136,7 +144,8 @@ export const getMembers = () => call('GET', '/members');
 export const setMember = (id, data) => call('PUT', `/members/${id}`, data);
 export async function logout() {
   await call('POST', '/logout');
-  if (inLiff) window.liff.closeWindow(); else location.href = '/';
+  try { localStorage.removeItem('claw_snap'); } catch {}
+  if (inLiff && window.liff) window.liff.closeWindow(); else location.href = '/';
 }
 
 // 原本的畫面有些地方沒有處理儲存失敗，統一在這裡提示，不會默默沒存到

@@ -212,12 +212,12 @@ export function createStore(db) {
       });
     },
 
-    /** 分享到 LINE 的圖：收到的人沒有登入也要看得到，所以網址是猜不到的亂碼。每間店留最近 60 張（小卡一次用兩張） */
+    /** 分享到 LINE 的圖：收到的人沒有登入也要看得到，所以網址是猜不到的亂碼。每間店留最近 200 張（小卡一次用兩張） */
     addShare(uid, store, mime, data) {
       const path = `${user(uid)}/boards/${store}-share`, id = randomUUID();
       return db.transaction(async read => {
         const ids = [id, ...parse((await read([path]))[0], [])];
-        return { result: id, writes: [db.set(`clawShares/${id}`, { mime, data }), db.set(path, { json: JSON.stringify(ids.slice(0, 60)) }), ...ids.slice(60).map(x => db.delete(`clawShares/${x}`))] };
+        return { result: id, writes: [db.set(`clawShares/${id}`, { mime, data }), db.set(path, { json: JSON.stringify(ids.slice(0, 200)) }), ...ids.slice(200).map(x => db.delete(`clawShares/${x}`))] };
       });
     },
     async share(id) {

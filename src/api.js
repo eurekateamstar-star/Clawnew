@@ -161,6 +161,12 @@ const boardEdit = {
     if ((old?.at ?? 0) !== (d.at ?? 0)) throw new HttpError(409, `${d.n} 號剛剛有人登記過了，請重新打開看看`);
     cur.hits[d.n] = { w: clean(d.w.trim()), ok: d.ok, at: old?.at ?? Date.now(), by: old?.by ?? who.by, byId: old?.byId ?? who.byId };
   },
+  /** 活動公告的小卡：照片和文字記下來，下次打開還在 */
+  post(b, d) {
+    const cur = boardNow(b, d), px = v => Number.isInteger(v) && v > 0 && v <= 4000;
+    if (!str(60)(d.t) || !str(1200)(d.x) || !(typeof d.img === 'string' && d.img.startsWith('/api/share/') && UUID.test(d.img.slice(11))) || !px(d.w) || !px(d.h)) throw bad('公告的照片或文字不正確');
+    b.post = { id: cur.id, t: clean(d.t), x: clean(d.x), img: d.img, w: d.w, h: d.h };
+  },
   drop(b, d, who) {
     const cur = boardNow(b, d), old = cur.hits[d.n];
     if (!old) return;

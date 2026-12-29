@@ -242,6 +242,9 @@ test('審核：沒通過看不到，店長只看得到指定的分店，管理�
   { const x = await post(s, 'S0', jpg(500)); assert.equal(x.status, 201); const g = await fetch(t.base + (await x.json()).url); assert.deepEqual([g.status, g.headers.get('content-type'), (await g.arrayBuffer()).byteLength], [200, 'image/jpeg', jpg(500).length]); }
   assert.equal((await post(s, 'S2', jpg(500))).status, 403); assert.equal((await post(s, 'S0', Buffer.from('<html>'.repeat(50)))).status, 400);
   for (const x of ['x', '00000000-0000-0000-0000-000000000000']) assert.equal((await fetch(`${t.base}/api/share/${x}`)).status, 404);
+  { const id = (await s.call('GET', '/boards/S0')).data.cur.id, img = (await (await post(s, 'S0', jpg(400))).json()).url, p = { id, t: '第02版', x: '內容', img, w: 1200, h: 558 };
+    const x = await bd(s, 'post', p); assert.equal(x.status, 200); assert.deepEqual(x.data.post, p);
+    for (const q of [{ img: 'https://x' }, { w: 0 }, { x: 'a'.repeat(1201) }]) assert.equal((await bd(s, 'post', { ...p, ...q })).status, 400); }
   // 貨的清單：能記帳的可以新增、改價格，改名和刪除只有管理員；照片換掉或刪掉就清掉
   const goods = (u, d, w = '') => u.call('PUT', '/goods' + w, d), gp = (await (await upload(ad, jpg(200), jpg(300))).json()).url, has = async () => (await dev.call('GET', '/settings/machines'), (await fetch(t.base + gp, { headers: { cookie: dev.sid } })).status);
   assert.equal((await goods(s, { n: ' 綠寶石 ', a: 1500, img: gp })).status, 200);

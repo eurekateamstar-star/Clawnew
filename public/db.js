@@ -153,6 +153,31 @@ export async function shareBoard(store, blob, card) {
   }], { isMultiple: true });
   return !!await window.liff.shareTargetPicker([{ type: 'image', originalContentUrl: url, previewImageUrl: url }], { isMultiple: true });
 }
+/** 圖先放上網，回傳網址 */
+export const putShare = async (store, blob) => (await call('POST', `/boards/${store}/share`, blob)).url;
+/** 活動公告：最大的小卡，上面照片、下面文字。有號碼的那幾行用粗體 */
+export async function sharePost(p, who) {
+  if (inLiff) await liffReady;
+  if (!inLiff || !window.liff.isApiAvailable('shareTargetPicker')) return null;
+  const url = location.origin + p.img, text = (t, o) => ({ type: 'text', text: t, wrap: true, ...o }), lines = [];
+  let gap = false;
+  for (const l of p.x.split('\n').map(k => k.trim())) {
+    if (!l) { gap = true; continue; }
+    lines.push(text(l, { size: 'md', margin: lines.length ? gap ? 'xl' : 'sm' : 'none', color: '#171A4D', ...(/[#＃]\d/.test(l) && { weight: 'bold', color: '#A3122B' }) })); gap = false;
+  }
+  return !!await window.liff.shareTargetPicker([{
+    type: 'flex', altText: `${who}：${p.t || '活動公告'}`.slice(0, 380),
+    contents: {
+      type: 'bubble', size: 'giga',
+      hero: { type: 'image', url, size: 'full', aspectRatio: `${p.w}:${p.h}`, aspectMode: 'cover', action: { type: 'uri', label: '看大圖', uri: url } },
+      body: { type: 'box', layout: 'vertical', backgroundColor: '#EAF3FD', paddingAll: '20px', contents: [
+        text(who, { size: 'sm', weight: 'bold', color: '#1C7358' }),
+        ...(p.t ? [text(p.t, { size: 'xl', weight: 'bold', color: '#20249A', margin: 'sm' })] : []),
+        ...(lines.length ? [{ type: 'separator', margin: 'lg', color: '#B9CDEB' }, { type: 'box', layout: 'vertical', margin: 'lg', contents: lines }] : []),
+      ] },
+    },
+  }], { isMultiple: true });
+}
 export const getGoods = () => call('GET', '/goods');
 export const setGoods = (d, drop) => (mayEdit(), call('PUT', drop ? '/goods/drop' : '/goods', d));
 export const getMembers = () => call('GET', '/members');

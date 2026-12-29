@@ -35,7 +35,7 @@ function showLogin(msg = '', retry = false) {
   el.innerHTML = `
     <div style="width:100%; max-width:360px; text-align:center;">
       <img src="icon.png" alt="" style="width:120px; height:120px; object-fit:cover; border-radius:35px; border:4px solid white; box-shadow:0 8px 0 #CBD4F3;">
-      <h1 style="font-size:28px; font-weight:900; color:#171A4D; margin:24px 0 6px;">在夾5分鐘記帳系統</h1>
+      <h1 style="font-size:28px; font-weight:900; color:#171A4D; margin:24px 0 6px;">再夾5分鐘記帳系統</h1>
       <p style="font-size:15px; font-weight:800; color:#20249A;">巡台記帳，收幣、洞數、均出一次算好</p>
       <p role="alert" style="margin-top:18px; padding:12px; border-radius:15px; background:#FEF2F2; color:#B91C1C; font-weight:900; font-size:14px;"></p>
       <a style="display:block; margin-top:22px; padding:17px; border-radius:20px; background:#06C755; box-shadow:0 5px 0 #048F3D; color:#04210F; font-size:18px; font-weight:900; text-decoration:none;"></a>
@@ -127,10 +127,10 @@ export async function shareCard() {
   if (!inLiff || !window.liff.isApiAvailable('shareTargetPicker')) return null;
   const action = { type: 'uri', label: '加入帳本', uri: LINK };
   const res = await window.liff.shareTargetPicker([{
-    type: 'flex', altText: '在夾5分鐘記帳系統：點一下加入帳本',
+    type: 'flex', altText: '再夾5分鐘記帳系統：點一下加入帳本',
     contents: {
       type: 'bubble', size: 'mega',
-      hero: { type: 'image', url: `${location.origin}/card2.png`, size: 'full', aspectRatio: '300:216', aspectMode: 'cover', action },
+      hero: { type: 'image', url: `${location.origin}/card3.png`, size: 'full', aspectRatio: '300:216', aspectMode: 'cover', action },
     },
   }], { isMultiple: true });
   return !!res;

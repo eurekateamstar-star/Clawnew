@@ -1,6 +1,6 @@
 {
-  "name": "在夾5分鐘記帳系統",
-  "short_name": "在夾5分鐘",
+  "name": "再夾5分鐘記帳系統",
+  "short_name": "再夾5分鐘",
   "start_url": "index.html",
   "display": "standalone",
   "background_color": "#FFFFFF",

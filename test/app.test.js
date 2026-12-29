@@ -171,7 +171,7 @@ test('審核：沒通過看不到，店長只看得到指定的分店，管理�
   const s = await t.login('U-new', '小華'), ad = await t.login('U-adm', '阿管');
   const M = (id, store) => ({ id, name: id, icon: 'x', status: 'active', store }), stores = [{ id: 'S0', name: '四維' }, { id: 'S1', name: '亞東' }, { id: 'S2', name: '華興' }];
   const dev = await t.login('U-out', '老闆');
-  await dev.call('PUT', '/settings/machines', { list: [M('A', 'S0'), M('B', 'S1'), M('C', 'S2')], shop: { name: '在夾', branch: '四維' }, stores });
+  await dev.call('PUT', '/settings/machines', { list: [M('A', 'S0'), M('B', 'S1'), M('C', 'S2')], shop: { name: '再夾', branch: '四維' }, stores });
   const ids = (await batch(dev, ...['A', 'B', 'C', 'SHOP', 'SHOP_S1', 'OLD'].map(machineId => add(rec({ machineId }))))).data.ids;
   const seen = async u => (await all(u)).map(r => r.data.machineId).sort();
   // 還沒審核：只能知道自己在等

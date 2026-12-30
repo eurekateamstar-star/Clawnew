@@ -5,7 +5,7 @@ import { mimeOf, readBody } from './api.js';
 import { LIFF_URL, bot, boundTo } from './tenant.js';
 
 /* ── 每一台的狀況：台主報修、放圖面和回補圖。回補圖大家都看得到，圖面和報修內容只有自己和場主 ── */
-const KIND = ['face', 'fill', 'fix'], KEEP = 6, HOUR = 3_600_000, ID = /^[0-9a-f-]{36}$/;
+const KIND = ['face', 'fill'], KEEP = 6, HOUR = 3_600_000, ID = /^[0-9a-f-]{36}$/;
 const text = (v, n) => typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, n) : '';
 
 /** 這台是不是他租的 */
@@ -16,12 +16,40 @@ async function mine(c) {
   const s = await st.machines(idx.owner), at = s?.stores?.find(x => x.id === store) ?? (store === 'S0' ? { name: s?.shop?.branch ?? '' } : null); if (!at) throw new HttpError(404, '找不到這間店');
   const { men, floors } = await st.tenants(idx.owner, [store]), man = boundTo(men, u.id), x = floors[store]?.items.find(q => q.id === id);
   if (!man || !x || x.name !== man.name) throw new HttpError(403, '這台不是你租的');
-  return { owner: idx.owner, store, id, by: u.id, n: u.name, at, no: x.no ?? Number(id.slice(1)) };
+  return { owner: idx.owner, store, id, by: u.id, n: u.name, p: u.picture, at, no: x.no ?? Number(id.slice(1)) };
 }
-async function tell(c, m, why, note) {
-  if (!c.var.bot.token) return;
-  const r = await bot(c, '/v2/bot/message/push', { method: 'POST', body: JSON.stringify({ to: m.owner, messages: [{ type: 'text', text: `【報修】${m.at.name || ''} ${m.no} 號台\n${m.n}：${why}${note ? `\n${note}` : ''}\n\n打開「地圖」看：${LIFF_URL}` }] }) });
+const CARD = {
+  open: { img: '/fix-card.png', alt: '報修', ink: '#A81E48', bg: '#FCE1E9' },
+  cancel: { img: '/fix-cancel.png', alt: '取消報修', ink: '#4A4F85', bg: '#EDF1FC' },
+  done: { img: '/fix-done.png', alt: '修好了', ink: '#155C46', bg: '#DDF1E9' },
+};
+/** 報修的圖卡。open 報修、cancel 取消，傳給場主，點下去直接打開那一台；done 修好了，傳給報修的台主。回傳有沒有傳到 */
+export async function tell(c, kind, to, m, why, note, pic) {
+  if (!c.var.bot.token || !to) return false; const K = CARD[kind];
+  const at = p => new URL(p, c.req.url).href.replace(/^http:/, 'https:'), T = (text, o) => ({ type: 'text', text, wrap: true, ...o }), where = `${(m.at.name || '').replace(/^.*?(?=..店$)/, '')} ${m.no} 號`.trim(), action = kind === 'done' ? { type: 'uri', label: '看我的台', uri: `${LIFF_URL}?t=1` } : { type: 'uri', label: '打開這一台', uri: `${LIFF_URL}?fix=${m.store}.${m.id}` };
+  const photo = pic && at(`/api/share/${await c.var.store.addShare(m.owner, 'fix', pic.mime, pic.full)}`), when = new Date(Date.now() + 8 * HOUR), two = n => String(n).padStart(2, '0');
+  const face = /^https:\/\//.test(m.p ?? '') ? [{ type: 'box', layout: 'vertical', width: '30px', height: '30px', cornerRadius: '15px', flex: 0, contents: [{ type: 'image', url: m.p, size: 'full', aspectMode: 'cover' }] }] : [];
+  const contents = { type: 'bubble', size: 'mega', body: { type: 'box', layout: 'vertical', paddingAll: '0px', action, contents: [
+    { type: 'image', url: at(K.img), size: 'full', aspectRatio: '1000:360', aspectMode: 'cover' },
+    ...(photo ? [{ type: 'image', url: photo, size: 'full', aspectRatio: '4:3', aspectMode: 'cover' }] : []),
+    { type: 'box', layout: 'vertical', spacing: 'md', paddingAll: '18px', paddingBottom: '8px', contents: [
+      T(where, { size: 'xxl', weight: 'bold', color: '#171A4D' }),
+      { type: 'box', layout: 'vertical', backgroundColor: K.bg, cornerRadius: '12px', paddingAll: '11px', contents: [T(why, { size: 'xl', weight: 'bold', color: K.ink })] },
+      ...(note ? [T(note, { size: 'md', color: '#171A4D' })] : []),
+      { type: 'box', layout: 'horizontal', spacing: 'md', alignItems: 'center', contents: [...face, T(m.n || '台主', { size: 'sm', color: '#4A4F85', wrap: false, flex: 1 }), T(`${when.getUTCMonth() + 1}/${when.getUTCDate()} ${two(when.getUTCHours())}:${two(when.getUTCMinutes())}`, { size: 'sm', color: '#4A4F85', wrap: false, flex: 0 })] },
+    ] },
+  ] }, footer: { type: 'box', layout: 'vertical', paddingAll: '14px', contents: [{ type: 'button', style: 'primary', color: '#1C7358', action }] } };
+  const alt = `${K.alt}：${where} ${why}`, push = msg => bot(c, '/v2/bot/message/push', { method: 'POST', body: JSON.stringify({ to, messages: [msg] }) });
+  let r = await push({ type: 'flex', altText: alt, contents });
+  if (r.status === 400) { console.error('報修圖卡沒收下', (await r.text()).slice(0, 300)); r = await push({ type: 'text', text: `【${K.alt}】${where}\n${m.n}：${why}${note ? `\n${note}` : ''}\n${action.uri}` }); }      // 圖卡有問題就改傳文字，不要漏掉
   if (!r.ok) console.error('報修通知沒傳到', r.status);
+  return r.ok;
+}
+/** 縮圖接著大圖，X-Thumb-Size 是縮圖的長度 */
+async function readPic(c) {
+  const cut = Number(c.req.header('X-Thumb-Size')), b = await readBody(c, 900_000); if (!Number.isInteger(cut) || cut <= 0 || cut >= b.length) throw new HttpError(400, '照片格式不正確');
+  const thumb = b.subarray(0, cut), full = b.subarray(cut), mime = mimeOf(full); if (!mime || mimeOf(thumb) !== mime) throw new HttpError(400, '照片格式不支援，請改用 JPG 或 PNG');
+  return { id: randomUUID(), mime, thumb, full };
 }
 
 export function careRoutes(my) {
@@ -33,15 +61,12 @@ export function careRoutes(my) {
     return c.body(d.data, 200, { 'Content-Type': d.mime, 'Cache-Control': 'private, max-age=31536000, immutable' });
   });
   my.post('/care/:store/:id/photo', async c => {
-    const kind = c.req.query('kind'), cut = Number(c.req.header('X-Thumb-Size')), m = await mine(c), b = await readBody(c, 900_000);
-    if (!KIND.includes(kind) || !Number.isInteger(cut) || cut <= 0 || cut >= b.length) throw new HttpError(400, '照片格式不正確');
-    const thumb = b.subarray(0, cut), full = b.subarray(cut), mime = mimeOf(full); if (!mime || mimeOf(thumb) !== mime) throw new HttpError(400, '照片格式不支援，請改用 JPG 或 PNG');
-    const pic = { id: randomUUID(), at: Date.now(), by: m.by, n: m.n };
+    const kind = c.req.query('kind'), m = await mine(c); if (!KIND.includes(kind)) throw new HttpError(400, '照片格式不正確');
+    const { id, mime, thumb, full } = await readPic(c), pic = { id, at: Date.now(), by: m.by, n: m.n };
     await c.var.store.editCare(m.owner, m.store, d => {
       const q = d[m.id] ??= {}, del = [];
       if (kind === 'fill') { q.fill = [pic, ...q.fill ?? []]; del.push(...q.fill.splice(KEEP)); }
-      else if (kind === 'face') { if (q.face) del.push(q.face); q.face = pic; }
-      else { if (!q.fix) throw new HttpError(409, '這台沒有在報修'); if (q.fix.pic) del.push({ id: q.fix.pic }); q.fix.pic = pic.id; }
+      else { if (q.face) del.push(q.face); q.face = pic; }
       return { add: { id: pic.id, mime, thumb, full, kind, by: m.by }, del: del.map(x => x.id) };
     });
     return c.body(null, 204);
@@ -55,15 +80,19 @@ export function careRoutes(my) {
     });
     return c.body(null, 204);
   });
-  /** 報修：同一台一小時內只通知場主一次 */
+  /** 報修：有照片就跟著一起傳，文字放在 X-Fix。同一台一小時內最多通知場主 5 次 */
   my.post('/care/:store/:id/fix', async c => {
-    const m = await mine(c), b = await c.req.json().catch(() => ({})), why = text(b?.why, 20), note = text(b?.note, 200); if (!why) throw new HttpError(400, '請選哪裡壞了');
+    const m = await mine(c), head = c.req.header('X-Fix'); let b = {}; try { b = head ? JSON.parse(decodeURIComponent(head)) : await c.req.json(); } catch {}
+    const why = text(b?.why, 20), note = text(b?.note, 200); if (!why) throw new HttpError(400, '請選哪裡壞了');
+    const pic = head ? await readPic(c) : null;
     let ring = false;
-    await c.var.store.editCare(m.owner, m.store, d => { const q = d[m.id] ??= {}; ring = !q.fix && !(Date.now() - q.rang < HOUR); if (ring) q.rang = Date.now(); q.fix = { ...q.fix, why, note, at: q.fix?.at ?? Date.now(), by: m.by, n: m.n }; return {}; });
-    if (ring) c.executionCtx.waitUntil(tell(c, m, why, note).catch(e => console.error(e.message)));
+    await c.var.store.editCare(m.owner, m.store, d => { const q = d[m.id] ??= {}; const rang = [q.rang ?? []].flat().filter(x => Date.now() - x < HOUR); ring = !q.fix && rang.length < 5; q.rang = ring ? [...rang, Date.now()] : rang; const was = q.fix?.pic; q.fix = { ...q.fix, why, note, at: q.fix?.at ?? Date.now(), by: m.by, n: m.n, told: ring || !!q.fix?.told, ...(pic && { pic: pic.id }) }; return pic ? { add: { ...pic, kind: 'fix', by: m.by }, del: was ? [was] : [] } : {}; });
+    if (ring) c.executionCtx.waitUntil(tell(c, 'open', m.owner, m, why, note, pic).catch(e => console.error(e.message)));
     return c.body(null, 204);
   });
-  my.delete('/care/:store/:id/fix', async c => { const m = await mine(c); await c.var.store.editCare(m.owner, m.store, d => fixed(d, m.id)); return c.body(null, 204); });
+  my.delete('/care/:store/:id/fix', async c => { const m = await mine(c); let was; await c.var.store.editCare(m.owner, m.store, d => { was = d[m.id]?.fix; return fixed(d, m.id); });
+    if (was.told !== false) c.executionCtx.waitUntil(tell(c, 'cancel', m.owner, m, was.why, '他說好了，不用修了').catch(e => console.error(e.message)));
+    return c.body(null, 204); });
   return my;
 }
 /** 修好了（或不報了）：記下時間，照片刪掉 */

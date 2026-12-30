@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import { DEV, hash, requireMember } from './auth.js';
 import { HttpError } from './firestore.js';
-import { fixed } from './care.js';
+import { fixed, tell } from './care.js';
 import { syncLater } from './menu.js';
 import { botState, careFor, feeOf, newToken, sendBill } from './tenant.js';
 
@@ -446,7 +446,11 @@ export function createApi() {
   });
   api.post('/tenants/fixed', floorOk, async c => {
     const d = await readJson(c), ids = await storeIds(c); if (!ids.includes(d?.store) || !/^F\d{1,6}$/.test(d.id)) throw bad('資料格式不正確');
-    await c.var.store.editCare(c.var.user.ledger, d.store, q => fixed(q, d.id)); return hidden(c, await tenantsAll(c));
+    let was; await c.var.store.editCare(c.var.user.ledger, d.store, q => { was = q[d.id]?.fix; return fixed(q, d.id); });
+    // 修好了，傳圖卡給報修的那個人
+    const [all, s] = await Promise.all([tenantsAll(c), c.var.store.machines(c.var.user.ledger)]), x = all.floors[d.store]?.items.find(q => q.id === d.id), at = s?.stores?.find(q => q.id === d.store) ?? { name: s?.shop?.branch ?? '' };
+    const told = await tell(c, 'done', was.by, { store: d.store, id: d.id, at, no: x?.no ?? Number(d.id.slice(1)), n: (s?.shop?.name || '再夾5分鐘').replace(/^在夾/, '再夾') }, was.why, '修好了，現在可以正常使用').catch(e => { console.error(e.message); return false; });
+    return hidden(c, { ...all, told });
   });
   api.post('/tenants/send', floorOk, async c => {
     const d = await readJson(c), u = c.var.user, name = person(d?.name);

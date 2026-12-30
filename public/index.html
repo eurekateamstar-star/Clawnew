@@ -695,7 +695,7 @@
     window.introOff = off;
     let begin = null; const still = v => { for (const q of ['.arm', '.name']) $(q).style.visibility = v; };
     const start = () => { play(); setTimeout(() => { if (ready) fly(); else held = true; }, 1290); };
-    if (_as || _zone || /patrol/.test(location.search) || matchMedia('(prefers-reduced-motion: reduce)').matches) off();
+    if (_as || _zone || /patrol|fix=|fix%3D/.test(location.search) || matchMedia('(prefers-reduced-motion: reduce)').matches) off();
     else {
         el.addEventListener('click', off);
         // 從分享的小卡進來，LINE 會先開一次中轉頁再重開：中轉頁停在第一格，重開後才從這一格播下去
@@ -1180,6 +1180,8 @@ async function initApp() {
             history.replaceState(null, '', location.pathname);
             openQuickEntry();
         }
+        // 報修圖卡：?fix=店.機台，直接打開那一台
+        const fx = /^([\w-]+)\.(F\d+)$/.exec(q.get('fix') || ''); if (fx && isDev) { history.replaceState(null, '', location.pathname); await flOpen(); if (stores.some(s => s.id === fx[1])) careGo(fx[1], fx[2]); }
     } catch (e) { console.warn('patrol link', e); }
 }
 
@@ -1757,7 +1759,7 @@ const careHtml = (x, busy) => {
 window.careBig = id => { const e = document.createElement('div'); e.className = 'cr-big'; e.innerHTML = `<img src="/api/my/care/photo/${id}" alt="照片"><button type="button">關閉</button>`; e.onclick = () => e.remove(); document.body.append(e); };
 window.careDone = async () => {
     const f = _fl, id = f.id; if (f.busy) return; f.busy = true; flSheet();
-    try { const d = await fixedCare(f.store, id); f.care = d.care; tnBadge(d.asks); toast(`✓ ${flNo(flItem(id))} 號台修好了`); } catch (e) { appAlert(escAttr(e.message)); }
+    try { const d = await fixedCare(f.store, id); f.care = d.care; tnBadge(d.asks); toast(`✓ 修好了，${d.told ? '圖卡傳給他了' : '但圖卡沒傳到他的 LINE'}`); } catch (e) { appAlert(escAttr(e.message)); }
     f.busy = false; flRender();
 };
 const tnNos = q => q.shops.map(p => `${escAttr(tnShort(p.s.name))} ${p.xs.map(z => flNo(z.x)).join('、')} 號`).join('・');

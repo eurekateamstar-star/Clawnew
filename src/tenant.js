@@ -18,7 +18,7 @@ export function careFor({ men, floors }, care) {
   const out = {};
   for (const [s, f] of Object.entries(floors)) for (const x of f?.items ?? []) {
     const q = care?.[s]?.[x.id]; if (!q) continue; const own = new Set((men.find(m => m.name === x.name)?.links ?? []).map(l => l.id)), pic = p => ({ id: p.id, at: p.at, n: p.n }), o = {};
-    if (q.fix) { const { by, ...fix } = q.fix; o.fix = fix; }
+    if (q.fix) { const { by, told, ...fix } = q.fix; o.fix = fix; }
     if (q.face && own.has(q.face.by)) o.face = pic(q.face);
     const fill = (q.fill ?? []).filter(p => own.has(p.by)).map(pic); if (fill.length) o.fill = fill;
     if (q.done) o.done = q.done;

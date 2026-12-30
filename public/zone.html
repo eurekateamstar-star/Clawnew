@@ -133,15 +133,15 @@ function sheet() {
     on('[data-big]', 'onclick', e => big(e.dataset.big, e.dataset.del && (() => act(() => api('DELETE', `${path}/photo/${e.dataset.big}`), '✓ 刪掉了'))));
     on('[data-up]', 'onchange', e => { const file = e.files[0]; if (file) act(() => up(`${path}/photo?kind=${e.dataset.up}`, file), e.dataset.up === 'face' ? '✓ 圖面放好了' : '✓ 回補圖放好了'); });
     on('[data-unfix]', 'onclick', () => act(() => api('DELETE', `${path}/fix`), '✓ 取消報修了'));
-    on('[data-send]', 'onclick', () => { if (!f.why) return toast('先選哪裡壞了'); act(async () => { await api('POST', `${path}/fix`, { why: f.why, note: f.note }); S.form = null; if (f.file) await up(`${path}/photo?kind=fix`, f.file); }, '✓ 報修送出了'); });
+    on('[data-send]', 'onclick', () => { if (!f.why) return toast('先選哪裡壞了'); act(async () => { const q = { why: f.why, note: f.note }; if (f.file) await up(`${path}/fix`, f.file, { 'X-Fix': encodeURIComponent(JSON.stringify(q)) }); else await api('POST', `${path}/fix`, q); S.form = null; }, '✓ 報修送出了'); });
 }
 async function act(run, ok) { if (!S || S.busy) return; S.busy = true; sheet(); try { await run(); toast(ok); } catch (e) { toast(e.message); } if (S) S.busy = false; try { draw(await api('GET', '/my/home')); } catch { sheet(); } }
 /** 縮圖＋大圖一起傳；大圖最長邊 1280 */
-async function up(path, file) {
+async function up(path, file, more) {
     const url = URL.createObjectURL(file), im = new Image(); im.src = url; try { await im.decode(); } catch { throw new Error('這張照片打不開，換一張試試'); }
     const shrink = (max, q) => { const k = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k)); const g = c.getContext('2d'); g.fillStyle = '#FFF'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height); return new Promise((y, n) => c.toBlob(b => b ? y(b) : n(new Error('照片處理失敗，換一張試試')), 'image/jpeg', q)); };
     const t = await shrink(320, .75); let b = await shrink(1280, .8); if (b.size > 800_000) b = await shrink(1000, .65); URL.revokeObjectURL(url);
-    await api('POST', path, new Blob([t, b]), { 'X-Thumb-Size': String(t.size) });
+    await api('POST', path, new Blob([t, b]), { 'X-Thumb-Size': String(t.size), ...more });
 }
 function big(id, del) {
     const e = document.createElement('div'); e.className = 'vw'; e.innerHTML = `<img src="${src(id)}" alt="照片"><div>${del ? '<button type="button" class="d">刪除</button>' : ''}<button type="button" class="k">關閉</button></div>`; document.body.append(e);

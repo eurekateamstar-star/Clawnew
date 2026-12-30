@@ -59,7 +59,7 @@ function shopRow(q, m) {
 }
 function draw(d) {
     if (!d.name) {
-        $.innerHTML = head('台主專區', '再夾5分鐘', d.member) + (d.ask ? `<div class="card c"><p class="hu">已經送出了</p><p class="mut" style="margin-top:8px">場主確認你是哪一位台主以後，這裡就看得到你的台和繳費紀錄。</p><button type="button" class="go" id="re">看看好了沒</button></div>` : `<form class="card" id="ask"><p class="hu">你是哪一位台主？</p><p class="mut" style="margin-top:6px">寫場主認得的名字，場主確認後就能看。場主有傳綁定連結給你的話，直接點那個最快。</p><input id="say" maxlength="40" autocomplete="off" aria-label="你的名字" placeholder="例：小陳，四維 08 號" value="${esc(d.line || '')}"><p class="msg" role="alert">${esc(warn)}</p><button class="go">送出</button></form>`) + `<button type="button" class="out" id="out">登出</button>`;
+        $.innerHTML = head('台主專區', '再夾5分鐘', d.member) + (d.ask ? `<div class="card c"><p class="hu">送出了，等場主審核</p><p class="mut" style="margin-top:8px">通過以後，這裡就看得到你的台和繳費紀錄。</p>${d.friend === false ? '<p class="mut" style="margin-top:8px">等的時候先加官方帳號好友，才收得到帳單。</p><a class="go" style="background:#20249A" href="https://line.me/R/ti/p/%40711ltobq">加官方帳號</a>' : ''}<button type="button" class="go" id="re">看看好了沒</button></div>` : `<form class="card" id="ask"><p class="hu">加入台主專區</p><p class="mut" style="margin-top:6px">場主審核通過後，就能看你的台和繳費紀錄。</p><input id="say" required maxlength="14" autocomplete="off" aria-label="你的名字" placeholder="場主認得的名字" value="${esc((d.line || '').slice(0, 14))}"><input id="at" maxlength="24" autocomplete="off" aria-label="你租哪幾台" placeholder="租哪幾台，例：四維 10 號"><p class="msg" role="alert">${esc(warn)}</p><button class="go">我要加入</button></form>`) + `<button type="button" class="out" id="out">登出</button>`;
     } else {
         const cur = d.months.find(q => q.m === d.now), old = d.months.filter(q => q.m !== d.now), sum = (l, k) => l.reduce((t, q) => t + tot(q[k]), 0), owe = cur ? sum(cur.list, 'owe') : 0, ok = cur ? sum(cur.list, 'ok') : 0, late = old.reduce((t, q) => t + sum(q.list, 'owe'), 0), mm = mon(d.now, d.now);
         const due = cur?.list.filter(q => q.owe).map(q => span(d.now, q.day)).sort((a, b) => a.at - b.at)[0];
@@ -75,7 +75,7 @@ function draw(d) {
     }
     const on = (id, f) => { const e = document.getElementById(id); if (e) e.onclick = f; };
     on('sw', () => location.href = '/'); on('re', () => load()); on('out', async () => { try { await api('POST', '/logout'); } catch {} location.replace('/?t=1'); });
-    const form = document.getElementById('ask'); if (form) form.onsubmit = async e => { e.preventDefault(); const b = form.querySelector('.go'); b.disabled = true; try { await api('POST', '/my/ask', { say: document.getElementById('say').value.trim() }); warn = ''; await load(); } catch (x) { b.disabled = false; form.querySelector('.msg').textContent = x.message; } };
+    const form = document.getElementById('ask'); if (form) form.onsubmit = async e => { e.preventDefault(); const b = form.querySelector('.go'); b.disabled = true; try { await api('POST', '/my/ask', { say: ['say', 'at'].map(i => document.getElementById(i).value.trim()).filter(Boolean).join('，') }); warn = ''; await load(); } catch (x) { b.disabled = false; form.querySelector('.msg').textContent = x.message; } };
 }
 async function load() {
     try {

@@ -42,7 +42,7 @@ export function createMine() {
       return c.json({ shop, member: false, ...tenantView(name, all, stores) });
     }
     const [idx, m] = await Promise.all([st.tenantIndex(u.id), st.member(u.id)]), member = dev || OPEN.includes(m?.role);
-    if (!idx?.owner) return c.json({ name: null, ask: !!idx?.ask, member, line: u.name });
+    if (!idx?.owner) return c.json({ name: null, ask: !!idx?.ask, member, line: u.name, ...(idx?.ask && { friend: await isFriend(c, u.id) }) });
     const { shop, stores } = await shopsOf(st, idx.owner), all = await st.tenants(idx.owner, stores.map(s => s.id)), man = boundTo(all.men, u.id);
     if (!man) return c.json({ name: null, ask: false, member, line: u.name });
     return c.json({ shop, member, friend: await isFriend(c, u.id), ...tenantView(man.name, all, stores) });

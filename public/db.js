@@ -153,6 +153,17 @@ export const matchTenant = (id, name) => call('POST', '/tenants/match', { id, na
 export const getBot = () => call('GET', '/tenants/bot');
 /** 用官方帳號直接傳帳單給綁定的台主。回傳 [{n, why}]，why 是空的就是傳到了 */
 export const sendBill = data => call('POST', '/tenants/send', data);
+/** 台主加入小卡：每個人都能點，點了要審核。回傳 {url, sent}，sent 是 null＝這裡不能選人傳 */
+export async function shareZone() {
+  const url = `https://liff.line.me/${LIFF_ID}?t=1`;
+  if (inLiff) await liffReady;
+  if (!inLiff || !window.liff.isApiAvailable('shareTargetPicker')) return { url, sent: null };
+  const text = (t, o) => ({ type: 'text', text: t, wrap: true, align: 'center', ...o }), action = { type: 'uri', label: '我要加入', uri: url };
+  const res = await window.liff.shareTargetPicker([{ type: 'flex', altText: '再夾5分鐘 台主專區，點一下加入', contents: { type: 'bubble', size: 'kilo',
+    body: { type: 'box', layout: 'vertical', spacing: 'md', alignItems: 'center', action, contents: [{ type: 'image', url: `${location.origin}/icon.png`, size: 'sm', aspectMode: 'cover' }, text('台主專區', { weight: 'bold', size: 'xl', color: '#20249A' }), text('看你的台、每個月的台租和活動費繳了沒，帳單也會直接傳給你', { size: 'sm', color: '#171A4D' }), text('加入後等場主審核', { size: 'xs', color: '#4A4F85' })] },
+    footer: { type: 'box', layout: 'vertical', contents: [{ type: 'button', style: 'primary', color: '#1C7358', action }] } } }]);
+  return { url, sent: !!res };
+}
 /** 綁定連結：回傳 null＝這裡不能選人傳，要自己複製 url */
 export async function shareBind(name) {
   const { token } = await call('POST', '/tenants/invite', { name }), url = `https://liff.line.me/${LIFF_ID}?t=1&bind=${token}`;

@@ -55,7 +55,7 @@ async function readPic(c) {
 
 export function careRoutes(my) {
   my.get('/care/photo/:id', async c => {
-    const id = c.req.param('id'), u = c.var.login, m = await c.var.store.member(u.id), boss = c.var.owners.includes(hash(u.id)) ? u.id : m?.role === 'admin' ? m.owner : null, owner = boss ?? (await c.var.store.tenantIndex(u.id))?.owner;
+    const id = c.req.param('id'), u = c.var.login, m = await c.var.store.member(u.id), boss = c.var.owners.includes(hash(u.id)) ? u.id : m?.role === 'admin' ? m.owner : null, owner = boss ?? (m?.role === 'staff' ? m.owner : null) ?? (await c.var.store.tenantIndex(u.id))?.owner;      // 店長只看得到回補圖
     if (!ID.test(id) || !owner) throw new HttpError(404, '找不到照片');
     const d = await c.var.store.carePic(owner, id, !!c.req.query('s'));
     if (d.kind !== 'fill' && d.by !== u.id && !boss) throw new HttpError(404, '找不到照片');

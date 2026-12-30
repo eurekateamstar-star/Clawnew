@@ -18,9 +18,15 @@ const MENUS = { zone: PAGES.zone(0), book: PAGES.book(0), staff: PAGES.staff(0),
 
 async function call(c, method, path, body, data) {
   const r = await bot(c, path, { method, data, ...(body && { body: body instanceof ArrayBuffer ? body : JSON.stringify(body) }), ...(body instanceof ArrayBuffer && { headers: { 'Content-Type': 'image/jpeg' } }) });
-  if (!r.ok) { const t = (await r.text()).slice(0, 300); console.error('LINE 選單失敗', method, path.replace(/U[0-9a-f]{32}/, 'U…'), r.status, t); throw Object.assign(new HttpError(502, r.status === 401 || r.status === 403 ? '官方帳號的金鑰不對' : `LINE 沒有收下選單（${r.status}）`), { code: r.status }); }
+  if (!r.ok) {
+    const t = (await r.text()).slice(0, 400), step = path.replace(/U[0-9a-f]{32}/, 'U…').replace(/richmenu-[0-9a-f]+/, '…').replace('/v2/bot/', ''); console.error('LINE 選單失敗', method, step, r.status, t);
+    let why = t; try { const j = JSON.parse(t); why = [j.message, ...(j.details ?? []).map(d => `${d.property ?? ''} ${d.message ?? ''}`)].join(' '); } catch {}
+    throw Object.assign(new HttpError(502, r.status === 401 || r.status === 403 ? '官方帳號的金鑰不對' : `LINE 沒有收下選單（${r.status}，${method} ${step}：${why.slice(0, 200)}）`), { code: r.status });
+  }
   return r.json().catch(() => ({}));
 }
+/** 圖剛傳完，LINE 那邊有時還沒準備好就會說不收：隔一下再試 */
+async function again(run, n = 3) { for (let i = 1; ; i++) try { return await run(); } catch (e) { if (i >= n || ![400, 404, 409, 429, 500].includes(e.code)) throw e; await new Promise(r => setTimeout(r, 700 * i)); } }
 
 const OPEN = ['dev', 'admin', 'staff'];
 /** 這個人該看哪一種 */
@@ -52,9 +58,9 @@ export async function makeMenus(c, me) {
     }));
     await all(['book', 'zone', 'staff', 'zone2'].map(async k => {      // 頁籤用的代號：第一次是新增，之後是改指到新的
       const id = ids[`${k}-tab`], a = `claw-${k}`;
-      try { await call(c, 'POST', `/v2/bot/richmenu/alias/${a}`, { richMenuId: id }); } catch (e) { if (![400, 404].includes(e.code)) throw e; await call(c, 'POST', '/v2/bot/richmenu/alias', { richMenuAliasId: a, richMenuId: id }); }
+await again(async () => { try { await call(c, 'POST', `/v2/bot/richmenu/alias/${a}`, { richMenuId: id }); } catch (e) { if (e.code !== 404) throw e; await call(c, 'POST', '/v2/bot/richmenu/alias', { richMenuAliasId: a, richMenuId: id }); } });
     }));
-    await call(c, 'POST', `/v2/bot/user/all/richmenu/${ids.zone}`);
+    await again(() => call(c, 'POST', `/v2/bot/user/all/richmenu/${ids.zone}`));
   } catch (e) { for (const id of Object.values(ids)) await call(c, 'DELETE', `/v2/bot/richmenu/${id}`).catch(() => {}); throw e; }
   await st.setMenus({ ver: VER, ids });
   const bound = new Set(await st.tenantIds()), to = { book: [], 'book-tab': [], staff: [], 'staff-tab': [] };
@@ -70,5 +76,5 @@ export async function myMenu(c, hash) {
   if (job) c.executionCtx.waitUntil(job.then(made => made && syncMenu(c, id, hash)).catch(() => {}));      // 做到一半把畫面關掉，也要做完
   const made = await job;
   if (dev && await isFriend(c, id) === false) return { ok: false, made, why: '選單做好了，但官方帳號找不到你的 LINE。先確認你有加官方帳號好友；有加的話，就是 Messaging API 的 Provider 和 LINE 登入的不是同一個。' };
-  try { return { ok: true, made, kind: await syncMenu(c, id, hash) }; } catch (e) { if (dev) throw e; return { ok: false }; }
+  try { return { ok: true, made, kind: await again(() => syncMenu(c, id, hash)) }; } catch (e) { if (dev) throw e; return { ok: false }; }
 }

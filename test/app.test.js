@@ -176,7 +176,7 @@ test('審核：沒通過看不到，店長只看得到指定的分店，管理�
   const seen = async u => (await all(u)).map(r => r.data.machineId).sort();
   // 還沒審核：只能知道自己在等
   const { code, ...mine } = (await s.call('GET', '/me')).data;
-  assert.deepEqual(mine, { name: '小華', picture: null, role: 'pending', edit: false });
+  assert.deepEqual(mine, { name: '小華', picture: null, role: 'pending', edit: false, tenant: false });
   for (const [m, p, b] of [['GET', '/records'], ['GET', '/settings/machines'], ['GET', '/members'], ['PUT', '/members/U-new', { role: 'admin', stores: [], edit: true }], ['POST', '/records/batch', { ops: [add(rec())] }], ['PUT', '/settings/machines', {}], ['POST', '/images', {}], ['GET', '/images/00000000-0000-4000-8000-000000000000']])
     assert.equal((await s.call(m, p, b)).status, 403, `${m} ${p}`);
   await ad.call('GET', '/me');
@@ -392,4 +392,62 @@ test('開發者的名字和大頭貼不會出現在紀錄裡，以前登記的�
     if (u === o) assert.equal((await u.call('GET', '/floor/S0')).data.paid[now].F1.by, '');
     for (const x of ['/records', '/floor/S0', '/tenants', '/settings/machines', '/me']) assert.ok(!JSON.stringify((await u.call('GET', x)).data).includes('老闆'), x);
   }
+});
+
+test('台主專區：連結綁定、自己申請、只看得到自己的、帳單用官方帳號傳', async () => {
+  const o = await t.login('U-zone', '場主'), put = (w, d, u = o) => u.call('PUT', `/tenants/${w}`, d), post = (w, d, u = o) => u.call('POST', `/tenants/${w}`, d), at = (id, x) => ({ id, x, y: 20, r: 0 });
+  assert.equal((await o.call('PUT', '/settings/machines', { list: [{ id: 'M1', name: '1', icon: '🎰', status: 'active', store: 'S0', totalHoles: 80 }], shop: { name: '再夾', branch: '四維店' }, stores: [{ id: 'S0', name: '四維店' }, { id: 'S1', name: '亞東店' }] })).status, 204);
+  for (const s of ['S0', 'S1']) assert.equal((await o.call('PUT', `/floor/${s}/layout`, { items: [at('F1', 30), at('F2', 80), at('F3', 130)] })).status, 200);
+  for (const [name, rent, on] of [['奕昕', 3500, { S0: ['F1', 'F2'], S1: ['F3'] }], ['小美', 9999, { S0: ['F3'] }]]) { await put('add', { name, rent }); assert.equal((await put('assign', { name, rent, on, off: {} })).status, 200); }
+  assert.equal((await put('cfg', { fee: { S0: 500, S1: 300 }, ver: { S0: ' 第02版<' }, day: { S0: 13 } })).data.cfg.ver.S0, '第02版＜');
+  for (const d of [{ fee: { S9: 1 } }, { fee: { S0: -1 } }, { day: { S0: 32 } }, { ver: { S0: 'x'.repeat(11) } }, { fee: 5 }]) assert.equal((await put('cfg', d)).status, 400);
+
+  // 用連結綁定：一次就沒了，按兩次不會錯，別人拿去沒有用
+  const inv = await post('invite', { name: '奕昕' }), y = await t.login('U-yi', '奕昕LINE'), z = await t.login('U-zz', '路人'), home = u => u.call('GET', '/my/home');
+  assert.equal(inv.status, 201); assert.equal((await post('invite', { name: '沒這個人' })).status, 404); assert.deepEqual((await home(y)).data, { name: null, ask: false, member: false, line: '奕昕LINE' });
+  assert.equal((await y.call('POST', '/my/bind', { token: 'x'.repeat(32) })).status, 410); assert.equal((await y.call('POST', '/my/bind', {})).status, 400);
+  assert.deepEqual((await y.call('POST', '/my/bind', { token: inv.data.token })).data, { name: '奕昕' }); assert.equal((await y.call('POST', '/my/bind', { token: inv.data.token })).status, 200);
+  assert.equal((await z.call('POST', '/my/bind', { token: inv.data.token })).status, 410);
+  { const i2 = await post('invite', { name: '小美' }); assert.equal((await y.call('POST', '/my/bind', { token: i2.data.token })).status, 409); }
+
+  // 只有自己的台和金額；活動費照台數算
+  const h = (await home(y)).data, mm = h.now; assert.deepEqual([h.name, h.shop, h.member, h.friend, h.shops], ['奕昕', '再夾', false, true, [{ store: '四維店', nos: ['01', '02'] }, { store: '亞東店', nos: ['03'] }]]);
+  assert.deepEqual(h.months[0].list.map(q => [q.store, q.owe, q.ok, q.day, q.ver]), [['四維店', { nos: ['01', '02'], rent: 7000, fee: 1000 }, null, 13, '第02版＜'], ['亞東店', { nos: ['03'], rent: 3500, fee: 300 }, null, 15, '']]);
+  assert.ok(!/小美|9999|U-|場主/.test(JSON.stringify(h)));
+  assert.equal((await put('paid', { name: '奕昕', month: mm, paid: true, at: { S0: ['F1', 'F2'] } })).data.floors.S0.paid[mm].F1.f, 500);
+  assert.equal((await o.call('PUT', '/floor/S1/paid', { ids: ['F3'], month: mm, paid: true })).data.paid[mm].F3.f, 300);
+  await put('cfg', { fee: { S0: 800 } });      // 之後改活動費，繳過的不會跟著變
+  assert.deepEqual((await home(y)).data.months[0].list.map(q => [q.owe, q.ok.rent, q.ok.fee]), [[null, 7000, 1000], [null, 3500, 300]]);
+
+  // 台主進不去帳本，也不會變成等審核的人；想申請記帳要自己按
+  assert.deepEqual((({ role, tenant }) => [role, tenant])((await y.call('GET', '/me')).data), ['tenant', true]);
+  for (const p of ['/records', '/settings/machines', '/tenants', '/floor/S0', '/members', '/boards/S0']) assert.equal((await y.call('GET', p)).status, 403, p);
+  for (const w of ['invite', 'match', 'send']) assert.equal((await post(w, {}, y)).status, 403, w);
+  assert.equal((await fetch(`${t.base}/api/my/home`)).status, 401); assert.equal((await y.call('GET', '/my/home', undefined, { 'X-View-Tenant': encodeURIComponent('小美') })).data.name, '奕昕');
+  assert.equal((await o.call('GET', '/my/home', undefined, { 'X-View-Tenant': encodeURIComponent('小美') })).data.months[0].list[0].owe.rent, 9999);
+  assert.ok(!(await o.call('GET', '/members')).data.some(x => x.id === 'U-yi'));
+
+  // 自己申請，場主配對
+  assert.equal((await z.call('POST', '/my/ask', { say: '' })).status, 400); assert.equal((await z.call('POST', '/my/ask', { say: '我是小美<b>' })).status, 204); assert.equal((await home(z)).data.ask, true);
+  const ask = (await o.call('GET', '/tenants')).data.asks.find(x => x.id === 'U-zz'); assert.deepEqual([ask.name, ask.say], ['路人', '我是小美b']);
+  assert.equal((await post('match', { id: 'U-zz', name: '不存在' })).status, 404); assert.ok(!(await post('match', { id: 'U-zz', name: '小美' })).data.asks.some(x => x.id === 'U-zz')); assert.equal((await home(z)).data.name, '小美');
+  assert.equal((await post('match', { id: 'U-zz', name: '奕昕' })).status, 404); assert.equal((await z.call('POST', '/my/ask', { say: 'x' })).status, 409);
+
+  // 傳帳單：網址只能是自己的分享圖；沒加好友、則數用完要講清楚
+  const url = `/api/share/${crypto.randomUUID()}`, bill = { name: '奕昕', month: mm, url, w: 1080, h: 1400, alt: '帳單' };
+  assert.deepEqual((await post('send', bill)).data, [{ n: '奕昕LINE', why: '' }]); { const p = t.line.pushed.at(-1); assert.deepEqual([p.to, p.messages[0].altText, p.messages[0].contents.hero.url], ['U-yi', '帳單', t.base + url]); }
+  assert.ok((await o.call('GET', '/tenants')).data.cfg.sent[mm]['奕昕'] > 0);
+  for (const q of [{ url: 'https://evil.com/a' }, { url: '//evil.com' }, { w: 0 }, { alt: '' }, { month: 'x' }]) assert.equal((await post('send', { ...bill, ...q })).status, 400);
+  t.line.strangers = ['U-yi']; assert.equal((await post('send', bill)).data[0].why, '沒有加官方帳號好友'); assert.equal((await home(y)).data.friend, false); t.line.strangers = [];
+  t.line.pushStatus = 429; assert.equal((await post('send', bill)).data[0].why, '這個月的則數用完了'); t.line.pushStatus = 200;
+  assert.deepEqual((await o.call('GET', '/tenants/bot')).data, { ok: true, max: 200, used: 3 });
+
+  // 改名字綁定跟著走；取消綁定、刪除台主就馬上看不到
+  await put('day', { name: '奕昕', day: { S1: 20 } }); assert.equal((await put('edit', { name: '奕昕', to: '阿昕' })).status, 200);
+  { const q = (await home(y)).data; assert.deepEqual([q.name, q.months[0].list[1].day], ['阿昕', 20]); }
+  assert.equal((await put('unlink', { name: '阿昕', id: 'U-yi' })).status, 200); assert.equal((await home(y)).data.name, null); assert.equal((await put('drop', { name: '小美' })).status, 200); assert.equal((await home(z)).data.name, null);
+  // 台主也可以是店長：兩邊都進得去
+  { const i3 = await post('invite', { name: '阿昕' }); await y.call('POST', '/my/bind', { token: i3.data.token }); assert.equal((await y.call('POST', '/join')).status, 204); assert.equal((await y.call('GET', '/me')).data.role, 'pending');
+    assert.equal((await o.call('PUT', '/members/U-yi', { role: 'staff', stores: ['S0'], edit: false })).status, 204); const me = (await y.call('GET', '/me')).data; assert.deepEqual([me.role, me.tenant, (await home(y)).data.member], ['staff', true, true]); assert.equal((await y.call('GET', '/records')).status, 200); }
+  assert.equal((await post('send', { ...bill, name: '阿昕' })).status, 200);
 });

@@ -6,6 +6,16 @@ const LIMIT = { records: 20_000, images: 1000, packRecords: 300, packBytes: 400_
 const BOOKED = ['income', 'scratch_normal', 'expense', 'rent', 'sell_income'];    // 人登記的帳；獎品和結算由程式更新
 const NEW_META = { pack: 1, count: 0, images: {} };
 
+/** 把一個 LINE 綁到名單上的人；一個 LINE 只能是一個台主 */
+function linkTo(men, name, link) {
+  const man = men.find(x => x.name === name), other = men.find(x => x.links?.some(l => l.id === link.id));
+  if (!man) throw new HttpError(404, '名單上找不到這個台主，請跟場主再要一次連結');
+  if (other && other !== man) throw new HttpError(409, `你已經綁定成「${other.name}」了，要換請找場主`);
+  if (other) return;
+  if ((man.links?.length ?? 0) >= 5) throw new HttpError(409, '這個台主綁定太多人了，請找場主');
+  (man.links ??= []).push({ ...link, at: Date.now() });
+}
+
 /*
   Firestore 的資料位置（名稱都以 claw 開頭，不會碰到舊版的 records、settings）
     clawSessions/{雜湊}              登入狀態
@@ -14,7 +24,10 @@ const NEW_META = { pack: 1, count: 0, images: {} };
       settings/machines              機台設定、分店
       settings/meta                  目前包號、總筆數、每張照片被幾筆紀錄使用
       floors/{分店}                  場地圖：每台的位置、方向、租客、每個月繳了沒
-      settings/tenants               台主名單：名字、一台的月租
+      settings/tenants               台主名單：名字、一台的月租、綁定的 LINE（links）
+      settings/rent                  活動費、第幾版、幾號開始算、帳單傳過了沒
+    clawTenants/{LINE 使用者 ID}     這個人是哪一本帳的台主；還沒配對的是申請
+    clawInvites/{雜湊}               綁定連結，用一次就刪
       images/{id}、photos/{id}       縮圖、大圖
     clawMembers/{LINE 使用者 ID}     審核狀態：身分、可以看哪幾間、能不能記帳、帳本是誰的
 
@@ -242,22 +255,64 @@ export function createStore(db) {
 
     /* ── 台主名單：同一個人在每一間店的台一起處理，全部成功或全部不寫 ── */
     async tenants(uid, stores) {
-      const [men, ...docs] = await Promise.all([`settings/tenants`, ...stores.map(s => `floors/${s}`)].map(p => db.get(`${user(uid)}/${p}`)));
-      return { men: parse(men, []), floors: Object.fromEntries(stores.map((s, i) => [s, parse(docs[i], null)])) };
+      const [men, cfg, ...docs] = await Promise.all([`settings/tenants`, `settings/rent`, ...stores.map(s => `floors/${s}`)].map(p => db.get(`${user(uid)}/${p}`)));
+      return { men: parse(men, []), cfg: parse(cfg, {}), floors: Object.fromEntries(stores.map((s, i) => [s, parse(docs[i], null)])) };
     },
     editTenants(uid, stores, make) {
-      const paths = [`settings/tenants`, ...stores.map(s => `floors/${s}`)].map(p => `${user(uid)}/${p}`);
+      const paths = [`settings/tenants`, `settings/rent`, ...stores.map(s => `floors/${s}`)].map(p => `${user(uid)}/${p}`);
       return db.transaction(async read => {
-        const old = (await read(paths)).map(d => d?.json ?? null), [men, ...docs] = old.map((j, i) => j ? JSON.parse(j) : i ? null : []);
-        const all = { men, floors: Object.fromEntries(stores.map((s, i) => [s, docs[i]])) };
+        const old = (await read(paths)).map(d => d?.json ?? null), [men, cfg, ...docs] = old.map((j, i) => j ? JSON.parse(j) : [[], {}][i] ?? null);
+        const all = { men, cfg, gone: [], floors: Object.fromEntries(stores.map((s, i) => [s, docs[i]])) };
         make(all);
         const writes = [];
-        [all.men, ...stores.map(s => all.floors[s])].forEach((d, i) => {
-          const json = d && JSON.stringify(d); if (!json || json === old[i]) return;
+        for (const id of all.gone) writes.push(db.delete(`clawTenants/${id}`));      // 刪掉台主，綁定一起取消
+        delete all.gone;
+        [all.men, all.cfg, ...stores.map(s => all.floors[s])].forEach((d, i) => {
+          const json = d && JSON.stringify(d); if (!json || json === old[i] || (!old[i] && json === '{}')) return;
           if (Buffer.byteLength(json) > LIMIT.packMax) throw new HttpError(409, '資料太大，存不進去');
           writes.push(db.set(paths[i], { json }));
         });
         return { writes, result: all };
+      });
+    },
+
+    /* ── 台主綁定 ── */
+    tenantIndex: async id => parse(await db.get(`clawTenants/${id}`), null),
+    rentCfg: async uid => parse(await db.get(`${user(uid)}/settings/rent`), {}),
+    async tenantAsks() { return (await db.list('clawTenants')).map(d => ({ id: d.id, ...JSON.parse(d.data.json) })).filter(x => x.ask).map(({ id, ask }) => ({ id, ...ask })); },
+    askTenant(id, ask) {
+      const path = `clawTenants/${id}`;
+      return db.transaction(async read => {
+        if (parse((await read([path]))[0], null)?.owner) throw new HttpError(409, '你已經綁定好了，請重新打開');
+        return { writes: [db.set(path, { json: JSON.stringify({ ask: { ...ask, at: Date.now() } }) })] };
+      });
+    },
+    async invite(owner, name, tokenHash) {
+      const old = await db.before('clawInvites', 'expiresAt', 50);
+      await db.commit([...old.map(db.delete), db.set(`clawInvites/${tokenHash}`, { owner, name, expiresAt: new Date(Date.now() + 14 * 86_400_000) })]);
+    },
+    /** 用連結綁定：連結用一次就沒了，按兩次不會出錯 */
+    async bindTenant(tokenHash, link) {
+      return db.transaction(async read => {
+        const inv = `clawInvites/${tokenHash}`, idx = `clawTenants/${link.id}`, [i, x] = await read([inv, idx]);
+        const was = parse(x, null);
+        if (!i || !(i.expiresAt > new Date())) {
+          if (was?.owner) return { writes: [], result: null };
+          throw new HttpError(410, '這個綁定連結已經用過或過期了，請跟場主再要一次');
+        }
+        const path = `${user(i.owner)}/settings/tenants`, men = parse((await read([path]))[0], []);
+        linkTo(men, i.name, link);
+        return { writes: [db.delete(inv), db.set(path, { json: JSON.stringify(men) }), db.set(idx, { json: JSON.stringify({ owner: i.owner }) })], result: i.name };
+      });
+    },
+    /** 場主替申請的人配對（name），或不要這個申請（name 是 null） */
+    matchTenant(owner, id, name) {
+      return db.transaction(async read => {
+        const idx = `clawTenants/${id}`, path = `${user(owner)}/settings/tenants`, [x, m] = await read([idx, path]), ask = parse(x, null)?.ask;
+        if (!ask) throw new HttpError(404, '這個申請已經處理過了');
+        if (name === null) return { writes: [db.delete(idx)] };
+        const men = parse(m, []); linkTo(men, name, { id, n: ask.name, p: ask.picture });
+        return { writes: [db.set(path, { json: JSON.stringify(men) }), db.set(idx, { json: JSON.stringify({ owner }) })] };
       });
     },
 

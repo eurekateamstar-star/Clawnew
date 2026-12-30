@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import { DEV, hash, requireMember } from './auth.js';
 import { HttpError } from './firestore.js';
+import { botState, feeOf, newToken, sendBill } from './tenant.js';
 
 const bad = msg => new HttpError(400, msg);
 
@@ -225,12 +226,12 @@ const floorEdit = {
       if (n) Object.assign(x, { name: n, rent }); else { delete x.name; delete x.rent; delete x.since; }
     }
   },
-  paid(d, { ids, month, paid }, by) {
+  paid(d, { ids, month, paid }, by, fee) {
     if (!MONTH(month) || typeof paid !== 'boolean') throw bad('月份不正確');
     const m = d.paid[month] ??= {};
     for (const x of pick(d, ids)) {
       if (!paid) delete m[x.id];
-      else if (x.name && x.rent) m[x.id] = { n: x.name, a: x.rent, by, at: Date.now() };
+      else if (x.name && x.rent) m[x.id] = { n: x.name, a: x.rent, ...(fee && { f: fee }), by, at: Date.now() };
     }
     if (!Object.keys(m).length) delete d.paid[month];
     for (const k of Object.keys(d.paid).sort().slice(0, -36)) delete d.paid[k];      // 留三年
@@ -273,11 +274,11 @@ const tenantEdit = {
     }
     listed(men, name, d.rent);
   },
-  paid({ floors }, d, by) {
+  paid({ floors, cfg }, d, by) {
     const name = person(d.name), all = places(floors, d.at, true);
     if (all.some(({ x }) => x.name !== name)) throw changed();
     if (!d.paid && all.some(({ d: f, x }) => { const p = f.paid[d.month]?.[x.id]; return p && p.n !== name; })) throw changed();
-    for (const f of new Set(all.map(q => q.d))) floorEdit.paid(f, { ids: all.filter(q => q.d === f).map(q => q.x.id), month: d.month, paid: d.paid }, by);
+    for (const f of new Set(all.map(q => q.d))) floorEdit.paid(f, { ids: all.filter(q => q.d === f).map(q => q.x.id), month: d.month, paid: d.paid }, by, feeOf(cfg, Object.keys(floors).find(s => floors[s] === f)));
   },
   /** 改名字或租金：每一間店一起改，繳過的紀錄也跟著改名字；租金沒帶就不動 */
   edit(all, d) {
@@ -288,19 +289,40 @@ const tenantEdit = {
       if (to !== name) for (const m of Object.values(f.paid)) for (const p of Object.values(m)) if (p.n === name) p.n = to;
     }
     if (rent === undefined && d.rent === undefined) throw new HttpError(404, '找不到這個台主');
+    const was = all.men.find(x => x.name === name);
     if (to !== name) all.men = all.men.filter(x => x.name !== name);
     listed(all.men, to, d.rent ?? rent);
+    // 綁定的 LINE 和計費日跟著人走
+    if (to !== name && was) { const now = all.men.find(x => x.name === to); if (was.links) now.links = [...(now.links ?? []), ...was.links]; if (was.day) now.day = { ...was.day, ...now.day }; }
   },
   drop(all, d) {
-    const name = person(d.name); all.men = all.men.filter(x => x.name !== name);
+    const name = person(d.name); all.gone.push(...(all.men.find(x => x.name === name)?.links ?? []).map(l => l.id)); all.men = all.men.filter(x => x.name !== name);
     for (const f of Object.values(all.floors)) for (const x of f?.items ?? []) if (x.name === name) { delete x.name; delete x.rent; delete x.since; }
+  },
+  /** 每間店的活動費（每台）、第幾版、幾號開始算 */
+  cfg({ cfg, floors }, d) {
+    for (const [k, ok] of [['fee', int(0, 1_000_000)], ['ver', str(10)], ['day', int(1, 31)]]) if (d[k] !== undefined) {
+      if (!d[k] || typeof d[k] !== 'object' || !Object.entries(d[k]).every(([s, v]) => Object.hasOwn(floors, s) && ok(v))) throw bad('收費設定不正確');
+      cfg[k] = { ...cfg[k], ...Object.fromEntries(Object.entries(d[k]).map(([s, v]) => [s, typeof v === 'string' ? clean(v.trim()) : v])) };
+    }
+  },
+  /** 某個人在某間店的計費日和大家不一樣 */
+  day({ men, floors }, d) {
+    const m = men.find(x => x.name === d.name); if (!m) throw new HttpError(404, '找不到這個台主');
+    if (!d.day || typeof d.day !== 'object' || !Object.entries(d.day).every(([s, v]) => Object.hasOwn(floors, s) && int(1, 31)(v))) throw bad('日期不正確');
+    m.day = { ...m.day, ...d.day };
+  },
+  unlink(all, d) {
+    const m = all.men.find(x => x.name === d.name), l = m?.links?.find(x => x.id === d.id); if (!l) throw new HttpError(404, '這個 LINE 已經取消綁定了');
+    m.links = m.links.filter(x => x !== l); if (!m.links.length) delete m.links; all.gone.push(l.id);
   },
 };
 
 export function createApi() {
   const api = new Hono();
 
-  api.get('/me', c => c.json((({ name, picture, role, edit, code }) => ({ name, picture, role, edit, code }))(c.var.user)));
+  api.get('/me', async c => { const { id, name, picture, role, edit, code } = c.var.user; return c.json({ name, picture, role, edit, code, tenant: !!(await c.var.store.tenantIndex(id))?.owner }); });
+  api.post('/join', c => c.body(null, 204));      // 台主要申請記帳：走到這裡就已經變成等審核了
   api.post('/reapply', async c => { await c.var.store.reapply(c.var.user.id); return c.body(null, 204); });
   api.use('*', requireMember);
 
@@ -397,15 +419,42 @@ export function createApi() {
   api.put('/floor/:store/:what', floorOk, async c => {
     const what = c.req.param('what'), d = await readJson(c), id = await floorStore(c);
     if (!Object.hasOwn(floorEdit, what) || !d || typeof d !== 'object') throw bad('資料格式不正確');
-    return hidden(c, await c.var.store.editFloor(c.var.user.ledger, id, f => floorEdit[what](f, d, signer(c.var.user))));
+    const fee = what === 'paid' ? feeOf(await c.var.store.rentCfg(c.var.user.ledger), id) : 0;
+    return hidden(c, await c.var.store.editFloor(c.var.user.ledger, id, f => floorEdit[what](f, d, signer(c.var.user), fee)));
   });
 
   const storeIds = async c => { const s = await c.var.store.machines(c.var.user.ledger); return s?.stores?.length ? s.stores.map(x => x.id) : ['S0']; };
-  api.get('/tenants', floorOk, async c => hidden(c, await c.var.store.tenants(c.var.user.ledger, await storeIds(c))));
+  const tenantsAll = async c => { const [all, asks] = await Promise.all([storeIds(c).then(s => c.var.store.tenants(c.var.user.ledger, s)), c.var.store.tenantAsks()]); return { ...all, asks }; };
+  api.get('/tenants', floorOk, async c => hidden(c, await tenantsAll(c)));
+  api.get('/tenants/bot', floorOk, async c => c.json(await botState(c)));
+  /** 綁定連結：14 天內有效，用一次就沒了 */
+  api.post('/tenants/invite', floorOk, async c => {
+    const name = person((await readJson(c))?.name), u = c.var.user, ids = await storeIds(c), all = await c.var.store.tenants(u.ledger, ids);
+    if (!all.men.some(x => x.name === name)) {      // 只在地圖上有名字的，先補進名單
+      const x = Object.values(all.floors).flatMap(f => f?.items ?? []).find(q => q.name === name); if (!x) throw new HttpError(404, '找不到這個台主');
+      await c.var.store.editTenants(u.ledger, ids, q => { if (!q.men.some(y => y.name === name)) listed(q.men, name, x.rent ?? 0); });
+    }
+    const token = newToken(); await c.var.store.invite(u.ledger, name, hash(token));
+    return c.json({ token }, 201);
+  });
+  api.post('/tenants/match', floorOk, async c => {
+    const d = await readJson(c), u = c.var.user; if (!d || !/^[\w-]{1,64}$/.test(d.id)) throw bad('資料格式不正確');
+    await c.var.store.matchTenant(u.ledger, d.id, d.name === null ? null : person(d.name));
+    return hidden(c, await tenantsAll(c));
+  });
+  api.post('/tenants/send', floorOk, async c => {
+    const d = await readJson(c), u = c.var.user, name = person(d?.name);
+    if (!MONTH(d.month) || !/^\/api\/share\/[0-9a-f-]{36}$/.test(d.url) || !int(1, 4000)(d.w) || !int(1, 6000)(d.h) || !str(380)(d.alt) || !d.alt) throw bad('帳單資料不正確');
+    const ids = await storeIds(c), man = (await c.var.store.tenants(u.ledger, ids)).men.find(x => x.name === name);
+    if (!man?.links?.length) throw new HttpError(409, `${name} 還沒綁定`);
+    const out = await sendBill(c, man.links, d);
+    if (out.some(x => !x.why)) await c.var.store.editTenants(u.ledger, ids, ({ cfg }) => { const s = cfg.sent ??= {}; (s[d.month] ??= {})[name] = Date.now(); for (const k of Object.keys(s).sort().slice(0, -6)) delete s[k]; });
+    return c.json(out);
+  });
   api.put('/tenants/:what', floorOk, async c => {
     const what = c.req.param('what'), d = await readJson(c);
     if (!Object.hasOwn(tenantEdit, what) || !d || typeof d !== 'object') throw bad('資料格式不正確');
-    return hidden(c, await c.var.store.editTenants(c.var.user.ledger, await storeIds(c), all => tenantEdit[what](all, d, signer(c.var.user))));
+    return hidden(c, await c.var.store.editTenants(c.var.user.ledger, await storeIds(c), all => { tenantEdit[what](all, d, signer(c.var.user)); }));
   });
 
   /** 內容＝縮圖接著大圖，X-Thumb-Size 是縮圖的長度。Firestore 單筆上限 1 MB */

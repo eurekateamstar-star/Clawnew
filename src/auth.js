@@ -87,6 +87,14 @@ export async function liffLogin(c) {
   return c.body(null, 204);
 }
 
+/** 只確認登入，不管身分，也不會變成等審核的人 */
+export async function requireLogin(c, next) {
+  const sid = getCookie(c, site(c).sid), user = sid && await c.var.store.session(hash(sid));
+  if (!user) throw new HttpError(401, '請先登入');
+  c.set('login', user);
+  await next();
+}
+
 export async function requireUser(c, next) {
   const sid = getCookie(c, site(c).sid);
   const user = sid && await c.var.store.session(hash(sid));
@@ -115,6 +123,8 @@ async function withRole(c, user) {
   const code = hash(user.id);
   if (c.var.owners.includes(code)) return { ...user, name: DEV, picture: null, lineName: user.name, role: 'dev', edit: true, ledger: user.id, code: code.slice(0, 6) };
   let m = await c.var.store.member(user.id);
+  // 台主不是來記帳的，不用排審核；他要申請記帳會另外按（/join）
+  if (!m && !c.req.path.endsWith('/join') && (await c.var.store.tenantIndex(user.id))) return { ...user, role: 'tenant', edit: false, stores: [], ledger: null, code: code.slice(0, 6) };
   if (!m || m.name !== user.name || m.picture !== user.picture) m = await c.var.store.askJoin(user);
   return { ...user, role: m.role, edit: m.role === 'admin' || (m.role === 'staff' && m.edit), stores: m.stores, ledger: m.owner, code: code.slice(0, 6) };
 }

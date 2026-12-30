@@ -29,6 +29,8 @@ const LOGIN_MSG = {
   cancelled: '你取消了 LINE 登入', expired: '登入逾時或中途換了瀏覽器，請再按一次登入', failed: 'LINE 登入沒有成功，請再試一次',
 };
 function showLogin(msg = '', retry = false) {
+  const zone = window._zone;
+  if (zone) try { sessionStorage.setItem('claw_zone', zone.bind || '1'); } catch {}      // 登入完會回到首頁，記住他是要去台主專區
   window.snapOff?.(!retry, true);
   if (document.getElementById('login-overlay')) return;
   const el = document.createElement('div');
@@ -37,11 +39,11 @@ function showLogin(msg = '', retry = false) {
   el.innerHTML = `
     <div style="width:100%; max-width:360px; text-align:center;">
       <img src="icon.png" alt="" style="width:120px; height:120px; object-fit:cover; border-radius:35px; border:4px solid white; box-shadow:0 8px 0 #CBD4F3;">
-      <h1 style="font-size:28px; font-weight:900; color:#171A4D; margin:24px 0 6px;">再夾5分鐘記帳系統</h1>
-      <p style="font-size:15px; font-weight:800; color:#20249A;">巡台記帳，收幣、洞數、均出一次算好</p>
+      <h1 style="font-size:28px; font-weight:900; color:#171A4D; margin:24px 0 6px;">再夾5分鐘${zone ? ' 台主專區' : '記帳系統'}</h1>
+      <p style="font-size:15px; font-weight:800; color:#20249A;">${zone ? '看你的台、每個月的台租和活動費' : '巡台記帳，收幣、洞數、均出一次算好'}</p>
       <p role="alert" style="margin-top:18px; padding:12px; border-radius:15px; background:#FEF2F2; color:#B91C1C; font-weight:900; font-size:14px;"></p>
       <a style="display:block; margin-top:22px; padding:17px; border-radius:20px; background:#06C755; box-shadow:0 5px 0 #048F3D; color:#04210F; font-size:18px; font-weight:900; text-decoration:none;"></a>
-      <p style="margin-top:22px; font-size:12px; line-height:1.7; color:#4A4F85; font-weight:700;">第一次登入要等開發者審核，通過後才看得到帳本。我們只取得 LINE 名稱、大頭貼和使用者識別碼。</p>
+      <p style="margin-top:22px; font-size:12px; line-height:1.7; color:#4A4F85; font-weight:700;">${zone ? '' : '第一次登入要等開發者審核，通過後才看得到帳本。'}我們只取得 LINE 名稱、大頭貼和使用者識別碼。</p>
     </div>`;
   const alertEl = el.querySelector('[role=alert]'), a = el.querySelector('a');
   alertEl.textContent = msg;
@@ -67,6 +69,7 @@ function showWait() {
       <button style="width:100%; margin-top:22px; height:56px; border:0; border-radius:20px; background:#20249A; color:#FFF; font-size:18px; font-weight:900;">看看通過了沒</button>
       <button style="margin-top:10px; height:44px; padding:0 20px; border:0; background:none; color:#20249A; font-size:16px; font-weight:800;">登出</button>
       <p style="margin-top:14px; font-size:14px; font-weight:700; color:#4A4F85;"></p>
+      <a href="/zone" style="display:inline-block; margin-top:14px; padding:12px 18px; border-radius:16px; background:#FFF; color:#20249A; font-size:16px; font-weight:800; text-decoration:none;">我是台主，要看台租</a>
     </div>`;
   const [go, out] = el.querySelectorAll('button'), [msg, code] = el.querySelectorAll('p');
   el.querySelector('img').src = me.picture || 'icon.png';
@@ -96,19 +99,21 @@ async function startLiff() {
 }
 
 let me = null;
+const zone = window._zone, ME = zone ? '/my/home' : '/me';      // 要去台主專區的只確認登入，不會變成等審核的人
 const loginStatus = new URLSearchParams(location.search).get('login');
 if (loginStatus) history.replaceState(null, '', '/');
 // 已經登入過就不用等 LINE 元件，在背後載就好；只有從選單帶參數進來（liff.state）要先等它把網址換好
 const liffReady = inLiff ? startLiff() : Promise.resolve(); liffReady.catch(() => {});
 try {
   if (q0.has('liff.state')) await liffReady;
-  try { me = await call('GET', '/me'); }
+  if (zone) await liffReady;
+  try { me = await call('GET', ME); }
   catch (e) {
     if (e.status === 401) await liffReady;
     const idToken = inLiff && e.status === 401 && window.liff.getIDToken();
     if (!idToken) throw e;
     await call('POST', '/liff-login', { idToken });
-    me = await call('GET', '/me');
+    me = await call('GET', ME);
   }
 }
 catch (e) {
@@ -116,13 +121,16 @@ catch (e) {
   if (e.status === 401 && !(inLiff && window.liff?.isInClient?.())) showLogin(LOGIN_MSG[loginStatus]); else showLogin(e.message, true);
   await new Promise(() => {});                 // 停在登入畫面
 }
+if (zone) { try { sessionStorage.removeItem('claw_zone'); } catch {} location.replace(`/zone${zone.bind ? `#bind=${zone.bind}` : ''}`); await new Promise(() => {}); }
+// 台主從「打開帳本」進來：帶他去台主專區；拿到「加入帳本」連結的才申請記帳
+if (me.role === 'tenant' || (me.role === 'pending' && me.tenant && !/[?&]join=1/.test(location.search + decodeURIComponent(q0.get('liff.state') || '')))) { if (/[?&]join=1/.test(location.search + decodeURIComponent(q0.get('liff.state') || ''))) { await call('POST', '/join'); location.replace('/'); } else location.replace('/zone'); await new Promise(() => {}); }
 if (me.role === 'pending' || me.role === 'blocked') { showWait(); await new Promise(() => {}); }
 try {
   if (sessionStorage.getItem('claw_patrol')) { sessionStorage.removeItem('claw_patrol'); history.replaceState(null, '', '/?patrol=1'); }
 } catch {}
 if (window._snapId && window._snapId !== me.code) window.snapOff?.(true);      // 換了帳號，不要看到別人的
 export const currentUser = me;
-export const LINK = `https://liff.line.me/${LIFF_ID}?v=2`;      // v=2：讓 LINE 重抓新的預覽圖
+export const LINK = `https://liff.line.me/${LIFF_ID}?v=2&join=1`;      // v=2：讓 LINE 重抓新的預覽圖
 /** 傳小圖卡給 LINE 朋友。回傳 null＝這裡不能用（不在 LINE 裡或後台沒開），false＝使用者取消 */
 export async function shareCard() {
   if (inLiff) await liffReady;
@@ -141,6 +149,21 @@ export const saveLook = items => (mayEdit(), call('PUT', '/machines/look', items
 export const getFloor = store => call('GET', `/floor/${store}`);
 export const getTenants = () => call('GET', '/tenants');
 export const setTenants = (what, data) => call('PUT', `/tenants/${what}`, data);
+export const matchTenant = (id, name) => call('POST', '/tenants/match', { id, name });
+export const getBot = () => call('GET', '/tenants/bot');
+/** 用官方帳號直接傳帳單給綁定的台主。回傳 [{n, why}]，why 是空的就是傳到了 */
+export const sendBill = data => call('POST', '/tenants/send', data);
+/** 綁定連結：回傳 null＝這裡不能選人傳，要自己複製 url */
+export async function shareBind(name) {
+  const { token } = await call('POST', '/tenants/invite', { name }), url = `https://liff.line.me/${LIFF_ID}?t=1&bind=${token}`;
+  if (inLiff) await liffReady;
+  if (!inLiff || !window.liff.isApiAvailable('shareTargetPicker')) return { url, sent: null };
+  const text = (t, o) => ({ type: 'text', text: t, wrap: true, ...o });
+  const res = await window.liff.shareTargetPicker([{ type: 'flex', altText: `${name}，再夾5分鐘台主專區的綁定連結`, contents: { type: 'bubble', size: 'kilo',
+    body: { type: 'box', layout: 'vertical', spacing: 'md', contents: [text('再夾5分鐘 台主專區', { weight: 'bold', size: 'lg', color: '#20249A' }), text(`${name}，點下面的按鈕，就能看你的台、每個月的台租和活動費繳了沒。`, { size: 'md', color: '#171A4D' }), text('這個連結只給你，用一次就失效', { size: 'xs', color: '#4A4F85' })] },
+    footer: { type: 'box', layout: 'vertical', contents: [{ type: 'button', style: 'primary', color: '#1C7358', action: { type: 'uri', label: '打開台主專區', uri: url } }] } } }]);
+  return { url, sent: !!res };
+}
 export const setFloor = (store, what, data) => call('PUT', `/floor/${store}/${what}`, data);
 export const getBoard = store => call('GET', `/boards/${store}`);
 export const setBoard = (store, what, data) => (mayEdit(), call('PUT', `/boards/${store}/${what}`, data));

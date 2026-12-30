@@ -6,13 +6,13 @@ import net from 'node:net';
 import { Firestore } from '@google-cloud/firestore';
 
 // 測試裡的「開發者」，各自有一本帳；其他人登入都要審核
-const OWNERS = ['a', 'b', 'r', 'tx', 'img', 'many', 'race', 'exp', 'mp', 'out', 'ui', 'floor', 'ten', 'hide'].map(x => `U-${x}`);
+const OWNERS = ['a', 'b', 'r', 'tx', 'img', 'many', 'race', 'exp', 'mp', 'out', 'ui', 'floor', 'ten', 'hide', 'zone'].map(x => `U-${x}`);
 
 /** 假的 LINE 伺服器：檢查 client_secret、PKCE，並回傳指定的使用者 */
 export function fakeLine() {
   const codes = new Map(), tokens = new Map();
   let count = 0;
-  const s = { nextUser: { sub: 'U1', name: '阿明' }, tamperNonce: false };
+  const s = { nextUser: { sub: 'U1', name: '阿明' }, tamperNonce: false, strangers: [], pushed: [], pushStatus: 200 };
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://x');
     if (url.pathname === '/authorize') {
@@ -22,6 +22,15 @@ export function fakeLine() {
     }
     let body = '';
     for await (const c of req) body += c;
+    if (url.pathname.startsWith('/v2/bot/')) {              // 官方帳號
+      const out = (st, o) => res.writeHead(st, { 'content-type': 'application/json' }).end(JSON.stringify(o));
+      if (req.headers.authorization !== 'Bearer bot-token') return out(401, {});
+      if (url.pathname.includes('/profile/')) return s.strangers.includes(url.pathname.split('/').pop()) ? out(404, {}) : out(200, { displayName: 'x' });
+      if (url.pathname.endsWith('/quota')) return out(200, { type: 'limited', value: 200 });
+      if (url.pathname.endsWith('/consumption')) return out(200, { totalUsage: 3 });
+      if (s.pushStatus !== 200) return out(s.pushStatus, {});
+      s.pushed.push(JSON.parse(body)); return out(200, {});
+    }
     const b = new URLSearchParams(body), json = (st, o) => res.writeHead(st, { 'content-type': 'application/json' }).end(JSON.stringify(o));
     if (url.pathname === '/token') {
       const c = codes.get(b.get('code'));
@@ -64,7 +73,7 @@ export async function start() {
   // 用 Cloudflare 的執行環境（workerd）跑，和正式環境相同
   const port = 40000 + process.pid % 20000;
   const root = fileURLToPath(new URL('..', import.meta.url));
-  const vars = { TEST_LINE: L, TEST_FIRESTORE: process.env.FIRESTORE_EMULATOR_HOST, LINE_CHANNEL_ID: 'chan', LINE_CHANNEL_SECRET: 'secret',
+  const vars = { TEST_LINE: L, TEST_FIRESTORE: process.env.FIRESTORE_EMULATOR_HOST, LINE_CHANNEL_ID: 'chan', LINE_CHANNEL_SECRET: 'secret', LINE_BOT_TOKEN: 'bot-token',
     OWNER_HASH: OWNERS.map(u => createHash('sha256').update(u).digest('hex')).join(',') };
   const worker = spawn(process.execPath, [`${root}node_modules/wrangler/bin/wrangler.js`, 'dev', 'test/worker.js', '--config', 'wrangler.jsonc',
     '--port', String(port), '--ip', '127.0.0.1', '--inspector-port', '0', '--env-file', '/dev/null', ...Object.entries(vars).flatMap(([k, v]) => ['--var', `${k}:${v}`])],

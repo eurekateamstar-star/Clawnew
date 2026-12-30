@@ -1,8 +1,9 @@
 import { Hono } from 'hono';
 import { createApi, sharedImage } from './api.js';
-import { LINE, lineCallback, liffLogin, lineLogin, logout, requireUser } from './auth.js';
+import { LINE, lineCallback, liffLogin, lineLogin, logout, requireLogin, requireUser } from './auth.js';
 import { connect, HttpError } from './firestore.js';
 import { createStore } from './store.js';
+import { createMine } from './tenant.js';
 
 const NEED = ['FIREBASE_SERVICE_ACCOUNT', 'LINE_CHANNEL_ID', 'LINE_CHANNEL_SECRET'];
 
@@ -23,6 +24,7 @@ export function createApp(overrides = () => ({})) {
     c.set('store', store);
     c.set('line', o.line ?? LINE);
     c.set('boards', !!o.boards);              // 中獎登記要開放給大家時改成 true
+    c.set('bot', { token: env.LINE_BOT_TOKEN?.trim() || '', api: o.bot ?? 'https://api.line.me' });      // 官方帳號傳帳單用，沒填就只是不能傳
     c.set('channelId', env.LINE_CHANNEL_ID.trim());
     c.set('channelSecret', env.LINE_CHANNEL_SECRET.trim());
     c.set('owners', (env.OWNER_HASH ?? '').split(',').filter(Boolean));
@@ -43,6 +45,8 @@ export function createApp(overrides = () => ({})) {
   app.post('/api/logout', logout);
   app.post('/api/liff-login', liffLogin);
   app.get('/api/share/:id', sharedImage);
+  app.use('/api/my/*', requireLogin);           // 台主專區：有登入就好，不用記帳的權限
+  app.route('/api/my', createMine());
   app.use('/api/*', requireUser);
   app.route('/api', createApi());
 

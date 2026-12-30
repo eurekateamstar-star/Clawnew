@@ -1655,7 +1655,7 @@ function flSheet() {
     const card = {
         ok: `<p>${mm}繳了</p><b>${qeFmt(s.got)}</b><small>${careDay(s.p?.at ?? Date.now())}${s.p?.by ? ` ${escAttr(s.p.by)} 登記` : ''}</small>`, own: '<p>公司台，不用繳租金</p>', zero: '<p>還沒設租金</p><small>設好才會算他要繳</small>', e: `<p>${x.name ? `${+x.since.slice(5)} 月開始租` : '空台，還沒租出去'}</p>` }[kind];
     const pay = B('g1', 'hand-holding-dollar', f.busy ? '儲存中…' : '全部繳了', 'flPay(true)'), fix = careOf(x.id)?.fix ? B('g2', 'wrench', '看報修', "flTog('more', false)") : B('g2', 'wrench', '報修', 'careNew()'), who = B('g3', 'user-pen', kind === 'zero' ? '設租金' : x.name && x.name !== FL_MINE ? '換租客' : '有人租', 'flEditMan()');
-    const more = [s.k === 'b' && owe.length > 1 ? L(`${owe.length} 台一起繳`, 'flPay(true, true)') : '', s.got && s.n === x.name && !many ? L('改回沒繳', 'flPay(false)') : '', x.rent && stores.length > 1 ? L('他每一場的台', 'tnOpen(true)') : '', L('改號碼', 'flNum()'), x.name === FL_MINE ? '' : L('變公司台', 'flAs(true)'), x.name ? L('變空台', 'flAs(false)') : ''].filter(Boolean);
+    const more = [s.k === 'b' && owe.length > 1 ? L(`${owe.length} 台一起繳`, 'flPay(true, true)') : '', s.got && s.n === x.name && !many ? L('改回沒繳', 'flPay(false)') : '', x.rent && stores.length > 1 ? L('他每一場的台', 'tnOpen(true)') : '', x.rent && x.name && x.name !== FL_MINE ? L('新進來，算多幾天', "flNewIn('new')") : '', L('改號碼', 'flNum()'), x.name === FL_MINE ? '' : L('變公司台', 'flAs(true)'), x.name ? L('變空台', 'flAs(false)') : ''].filter(Boolean);
     el.innerHTML = `<div class="fl-p">${flPic(x)}<div><h3>${escAttr(man?.links?.[0]?.n ?? (x.name || '空台'))}</h3><p>${escAttr(tnShort(st?.name || ''))} ${flNo(x)} 號台${x.rent && mine.length > 1 ? `・共租 ${mine.length} 台` : ''}</p></div><button type="button" class="set-x" aria-label="關閉" onclick="flPick(null)"><i class="fa-solid fa-xmark"></i></button></div>
         ${rows || `<div class="fl-v ${kind}">${card}</div>`}${n2 > 1 ? `<div class="fl-sm">一共還沒繳<b>${qeFmt(s.due)}</b></div>` : ''}<div class="fl-g3 ${n2 > 1 ? '' : 'two'}">${n2 > 1 ? pay + fix + who : who + fix}</div>
         ${photo ? `<button type="button" class="fl-ph" onclick="careBig('${photo.id}')" aria-label="回補圖，看大圖"><img src="/api/my/care/photo/${photo.id}" alt=""><span>回補圖 ${careDay(photo.at)}</span></button>` : ''}
@@ -1697,13 +1697,20 @@ function flForm(x) {
 }
 window.flMan = i => { const [n, a] = flMen()[i]; _fl.form = { n, a: String(a) }; flForm(flItem(_fl.id)); };
 window.flManSave = async more => {
-    const f = _fl, x = flItem(f.id), n = f.form.n.trim(), a = f.form.a;
+    const f = _fl, x = flItem(f.id), n = f.form.n.trim(), a = f.form.a, fresh = !more && n !== x.name && n !== FL_MINE && Number(a) > 0;
     if (!n) return appAlert('請寫租客的名字');
     if (a === '') return appAlert('請寫一個月租金，不用繳就寫 0');
     if (await flPut('rent', { ids: [x.id], name: n, rent: Number(a) }, () => {
         const nx = more && f.d.items.find(y => !y.name && !flCoin(y)); f.id = nx ? nx.id : null; f.form = nx ? { n: '', a: String(FL_RENT) } : null;
-    })) toast(`✓ ${flNo(x)} 號台：${n}`);
+    })) { toast(`✓ ${flNo(x)} 號台：${n}`); if (fresh) { f.id = x.id; await flNewIn(''); } }
 };
+/** 地圖上點一台直接問哪天進來、多幾天；存好或關掉都回到那一台 */
+window.flNewIn = async kind => {
+    const s = _fl.store, id = _fl.id, x = flItem(id); if (!x?.name || _fl.busy) return; await tnOpen(true); const tn = _fl.tn; if (!tn?.men) return;
+    tnJoinAsk(x.name, { [s]: [id] }); const j = tn.join; if (!j) return; j.back = id; j.kind = kind; if (x.from) j.from = x.from; tnJoinFix(true);
+    const act = tn.floors[s].act || {}, q = j.shops[0]; q.vs = q.vs.filter(v => { const o = (act[v.v]?.[id] || []).find(e => e.n === x.name); if (o) v.on = v.had = true; return !o?.at; }); tnRender();
+};
+const tnJoinEnd = () => { const b = _fl.tn.join?.back; _fl.tn.join = null; if (b) { tnClose(); flPick(b); } else tnRender(); };
 /** 不用打字直接換：true 公司台（不用繳租金）、false 空台 */
 window.flAs = async own => {
     const x = flItem(_fl.id), to = own ? FL_MINE : '空台'; if (!x || _fl.busy) return;
@@ -1806,10 +1813,10 @@ function tnJoinFix(vs) {
 const tnJoinSum = () => { const j = _fl.tn.join; return j.shops.reduce((t, q) => t + q.nos.length * (j.rent + (q.days ? Number(q.a) || 0 : 0) + q.vs.reduce((a, v) => a + (v.on ? v.fee : 0), 0)), 0); };
 window.tnJoinSet = (k, v) => { const j = _fl.tn.join; if (_fl.busy || (k === 'from' && !v)) return; j[k] = v; if (k === 'from') tnJoinFix(); tnRender(); };
 window.tnJoinAmt = (i, v) => { _fl.tn.join.shops[i].a = v; document.getElementById('jn-sum').textContent = qeFmt(tnJoinSum()); };
-window.tnJoinVer = (i, n) => { const v = _fl.tn.join.shops[i].vs[n]; v.on = !v.on; tnRender(); };
+window.tnJoinVer = (i, n) => { const v = _fl.tn.join.shops[i].vs[n]; if (v.had) return toast('這一版已經收他了'); v.on = !v.on; tnRender(); };
 window.tnJoinGo = async () => {
-    const j = _fl.tn.join; if (!j.kind) { _fl.tn.join = null; return tnRender(); } const sum = tnJoinSum();
-    if (await tnPut('join', { name: j.name, at: j.at, from: j.from, extra: Object.fromEntries(j.shops.map(q => [q.id, q.days ? Number(q.a) || 0 : 0])), acts: Object.fromEntries(j.shops.map(q => [q.id, q.vs.filter(v => v.on).map(v => v.v)])) }, () => { _fl.tn.join = null; })) toast(`✓ 第一次要繳 ${qeFmt(sum)}`);
+    const j = _fl.tn.join; if (!j.kind) return tnJoinEnd(); const sum = tnJoinSum();
+    if (await tnPut('join', { name: j.name, at: j.at, from: j.from, extra: Object.fromEntries(j.shops.map(q => [q.id, q.days ? Number(q.a) || 0 : 0])), acts: Object.fromEntries(j.shops.map(q => [q.id, q.vs.filter(v => v.on).map(v => v.v)])) }, () => { if (!j.back) _fl.tn.join = null; })) { if (j.back) tnJoinEnd(); toast(`✓ 第一次要繳 ${qeFmt(sum)}`); }
 };
 window.tnCfg = v => { if (_fl.busy) return; const c = _fl.cfg || {}; _fl.tn.set = v ? Object.fromEntries(stores.map(s => [s.id, { fee: String(flFee(s.id)), day: String(c.day?.[s.id] ?? 15) }])) : null; tnRender(); };
 window.tnCfgSave = async () => {

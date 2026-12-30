@@ -3,7 +3,7 @@ import { LIFF_URL, bot, isFriend } from './tenant.js';
 
 /* ── 官方帳號下面的選單，依身份不同 ──
    每個人預設看到台主專區；開發者、管理員、店長看到記帳系統；兩個身份都有的，上面有兩個頁籤可以左右切 */
-const VER = 3;                                            // 圖或連結有改就加一，開發者下次打開會重新做
+const VER = 4;                                            // 圖或連結有改就加一，開發者下次打開會重新做
 const uri = (label, q = '') => ({ type: 'uri', label, uri: LIFF_URL + q }), swap = to => ({ type: 'richmenuswitch', richMenuAliasId: `claw-${to}`, data: `menu=${to}` });
 const box = (x, y, width, height, action) => ({ bounds: { x, y, width, height }, action });
 const TAB = 270, H = 1416;

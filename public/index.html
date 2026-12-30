@@ -1029,7 +1029,7 @@
         const s = JSON.parse((localStorage.getItem('claw_snap') || 'null').replace('在夾', '再夾'));
         if (s?.v === 1 && s.h && !_zone && !_fix) {
             window._snapId = s.id; box = document.createElement('div'); box.id = 'snap'; box.innerHTML = `<div id="app-container" data-page="home">${s.h}</div><p role="status">更新中…</p>`;
-            if (!s.d) box.querySelectorAll('[data-go^="flOpen"], [onclick^="flOpen"], [data-go^="pzOpen"], [onclick^="pzOpen"]').forEach(b => b.remove());      // 場地圖和中獎還沒開放
+            if (!s.d) box.querySelectorAll('[data-go^="flOpen"], [onclick^="flOpen"]').forEach(b => b.remove());      // 有錢的場地圖，店長看不到
             box.addEventListener('click', e => { const t = e.target.closest('[data-go], .avatar'); if (!t) return; go = t.dataset.go || '.avatar'; box.querySelector('p').textContent = '馬上幫你打開…'; });
             document.body.append(box); introGo();
         }
@@ -1091,8 +1091,7 @@ async function saveShop() {
     allMachines = list; machineList = list.filter(m => m.store === storeId);
 }
 const isDev = currentUser.role === 'dev', isStaff = currentUser.role === 'staff', readOnly = !currentUser.edit;
-const canCheck = isDev || currentUser.role === 'admin';      // 開發者和管理員：場地圖、台主名單、中獎、人員審核都能用，店長不行
-const pzOn = canCheck;
+const canCheck = isDev || currentUser.role === 'admin';      // 開發者和管理員：有錢的場地圖、台主名單、人員審核都能用；店長的地圖是 /ver，看不到錢
 document.body.classList.toggle('r-staff', isStaff); document.body.classList.toggle('r-ro', readOnly);
 // 誰登記的；店長只能刪自己登記的
 const canDel = r => !readOnly && (!isStaff || r.byId === currentUser.code);
@@ -1215,9 +1214,8 @@ async function initApp() {
 
 /** 首頁那條「有人要換幣」：店長看自己的店，管理員和場主看全部。還沒回的是紅的，切回來會重新看 */
 async function swBar() {
-    if (window._as) return;
     try {
-        const r = await fetch('/api/swaps', { headers: { 'X-Requested-With': 'claw' } }); if (!r.ok) return;
+        const r = await fetch('/api/swaps', { headers: { 'X-Requested-With': 'claw', ...(window._as && { 'X-View-As': _as }) } }); if (!r.ok) return;
         const l = (await r.json()).swaps.filter(q => !q.end), wait = l.filter(q => !q.says.some(s => !s.me)), el = document.getElementById('sw-bar'), q = (wait.length ? wait : l);
         el.hidden = !l.length; el.classList.toggle('red', !!wait.length); if (l.length) el.querySelector('span').textContent = `${q.length > 1 ? `${q.length} 個人` : '有人'}要換幣 $${q.reduce((n, x) => n + x.a, 0).toLocaleString()}`; saveSnap();
     } catch {}
@@ -2583,7 +2581,7 @@ window.renderCompTable = () => {
             <div class="hs-b" style="color:${pn(all)};">${all >= 0 ? '賺' : '虧'}<b${Math.abs(all) > 99999 ? ' style="font-size:32px;"' : Math.abs(all) > 9999 ? ' style="font-size:38px;"' : ''}>${qeFmt(Math.abs(all))}</b></div>
             <div class="hs-r"><div role="button" onclick="showDetail('income')"><span>收幣</span><b>${fmt(t.inc)}</b></div><div><span>− 獎</span><b>${fmt(prizes)}</b></div><div role="button" onclick="exOpen()"><span>− 支出</span><b>${fmt(spend)}</b></div></div>
         </div>
-        <div class="hs-c"><span>每台預估損益</span><small>✓ ${isStaff ? '今天' : ''}巡過</small>${!canCheck ? (_as ? '' : `<button type="button" onclick="location.href = '/ver'">地圖</button>`) : `<button type="button" data-asks="${(_fl.nAsk || 0) + careFix().length || ''}" onclick="flOpen()">地圖</button>`}${pzOn ? '<button type="button" onclick="pzOpen()">中獎</button>' : ''}<button type="button" onclick="tbOpen()">${isStaff ? '<i class="fa-solid fa-table-list"></i>' : ''}總表</button></div>
+        <div class="hs-c"><span>每台預估損益</span><small>✓ 巡過</small>${!canCheck ? `<button type="button" onclick="location.href = '/ver'">地圖</button>` : `<button type="button" data-asks="${(_fl.nAsk || 0) + careFix().length || ''}" onclick="flOpen()">地圖</button>`}<button type="button" onclick="pzOpen()">中獎</button><button type="button" onclick="tbOpen()">總表</button></div>
         <div class="hs-g">${tiles}</div>`;
     // 數據表：一台一列，點上面的欄位可以排序。預估和上面的照片同一套算法
     const cs = window.compSort, num = v => (v < 0 ? '−' : '') + Math.abs(v).toLocaleString(), wait = r => !(r.curInc > 0) && r.cur < 0;
@@ -2773,7 +2771,6 @@ window.stGoods = id => {
 window._pz = { d: null, v: 'no', n: null, f: null, e: null, saving: false };
 const pzNo = n => String(n).padStart(2, '0'), pzG = (b, n) => b.groups.find(g => n >= g.a && n <= g.b), pzP = g => `${g.p}${g.v ? ` ${g.v.toLocaleString()} 元` : ''}`, pzDay = t => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()}`; };
 window.pzOpen = async () => {
-    if (!pzOn) return;
     const x = window._pz = { d: null, v: 'no', n: null, f: null, e: null, saving: false, store: storeId };
     if (!document.getElementById('pz-pop')) document.body.insertAdjacentHTML('beforeend', '<div id="pz-pop" onclick="if (event.target === this && !_pz.f && !_pz.e) pzClose()"><div class="qpanel" id="pz-panel"></div></div>');
     document.getElementById('pz-pop').style.display = 'flex'; pzRender();

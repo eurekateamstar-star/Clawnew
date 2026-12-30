@@ -25,9 +25,10 @@ header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; } h
 // 店長回覆台主的換幣
 import { headHtml, talkHtml, esc } from '/swap.js';
 const $ = document.getElementById('m'), SAY = ['好，現在可以', '30 分鐘後到', '今天晚上', '明天再換'], draft = {};
+const AS = (() => { try { return parent !== window && parent._viewAs ? { 'X-View-As': parent._viewAs } : {}; } catch { return {}; } })();      // 場主、管理員在「看他的畫面」裡打開：照那個人的權限看，只能看
 let D, busy = '', sure = '';
 async function api(method, path, body) {
-    let r; try { r = await fetch(`/api/swaps${path}`, { method, headers: { 'X-Requested-With': 'claw', ...(body && { 'Content-Type': 'application/json' }) }, body: body && JSON.stringify(body) }); } catch { throw new Error('連不上，請檢查網路後再試一次'); }
+    let r; try { r = await fetch(`/api/swaps${path}`, { method, headers: { 'X-Requested-With': 'claw', ...AS, ...(body && { 'Content-Type': 'application/json' }) }, body: body && JSON.stringify(body) }); } catch { throw new Error('連不上，請檢查網路後再試一次'); }
     if (r.status === 401) { location.replace('/?go=swap'); await new Promise(() => {}); }
     const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || '系統發生錯誤，請稍後再試'); return d;
 }

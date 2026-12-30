@@ -26,7 +26,6 @@ export function createApp(overrides = () => ({})) {
     c.set('store', store);
     c.set('line', o.line ?? LINE);
     c.set('swapLine', !!o.swapLine);          // 換幣要傳 LINE 時改成 true；現在只在系統裡看
-    c.set('boards', !!o.boards);              // 中獎登記要開放給大家時改成 true
     c.set('bot', { token: env.LINE_BOT_TOKEN?.trim() || '', api: o.bot ?? 'https://api.line.me', data: o.bot ?? 'https://api-data.line.me' });      // 官方帳號傳帳單用，沒填就只是不能傳
     c.set('channelId', env.LINE_CHANNEL_ID.trim());
     c.set('channelSecret', env.LINE_CHANNEL_SECRET.trim());

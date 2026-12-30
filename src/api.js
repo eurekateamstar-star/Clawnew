@@ -134,8 +134,6 @@ const canEdit = async (c, next) => { if (!c.var.user.edit) throw new HttpError(4
 const boss = async (c, next) => { if (c.var.user.role === 'staff') throw new HttpError(403, '只有管理員可以改設定'); await next(); };
 /** 場地圖、台主名單、收費：開發者和管理員，店長看不到 */
 const floorOk = async (c, next) => { if (!['dev', 'admin'].includes(c.var.user.role)) throw new HttpError(403, '只有管理員可以看場地圖'); await next(); };
-/** 中獎登記：開發者和管理員，店長還沒開放；要開放就改 app.js 的 boards，和網頁的 pzOn */
-const boardOk = async (c, next) => { if (!c.var.boards && !['dev', 'admin'].includes(c.var.user.role)) throw new HttpError(403, '中獎登記還沒開放'); await next(); };
 const checker = async (c, next) => { if (!['dev', 'admin'].includes(c.var.user.role)) throw new HttpError(403, '只有管理員可以審核'); await next(); };
 /* 中獎登記的板：groups 是獎項 [{a 從幾號, b 到幾號, p 獎品, v 價值}]，hits 是中獎的號碼 → {w 誰, ok 領了沒, at, by, byId} */
 function boardData(d) {
@@ -441,7 +439,7 @@ export function createApi() {
     if (role === 'staff' && !stores.includes(id)) throw new HttpError(403, '你不能看這間店');
     return id;
   };
-  api.use('/boards/*', boardOk);
+  /* 中獎登記：店長只能用自己的店，可以登記中獎；開新的板、改獎項要管理員 */
   api.get('/boards/:store', async c => c.json(await c.var.store.board(c.var.user.ledger, await boardStore(c))));
   api.post('/boards/:store/share', canEdit, async c => {
     const store = await boardStore(c), b = await readBody(c, 900_000);

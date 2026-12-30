@@ -240,12 +240,10 @@ test('審核：沒通過看不到，店長只看得到指定的分店，管理�
   assert.equal((await bd(ad, 'new', { id: 'old', name: 'y', groups: gs })).status, 409); assert.equal((await bd(dev, 'new', { id: B.id, name: 'y', groups: gs, hits: [2] })).status, 200);
   { const x = (await s.call('GET', '/boards/S0')).data; assert.deepEqual([x.cur.name, x.cur.hits[2].by, x.past.length, x.past[0].name], ['y', '', 1, '403刮']); }
   assert.equal((await bd(ad, 'hit', { id: B.id, n: 3, w: '', ok: true, at: 0 })).status, 409);
-  // 正式版還沒開放：只有開發者和管理員能用
-  for (const [u, w] of [[ad, 200], [s, 403], [dev, 200]]) assert.equal((await u.call('GET', '/boards/S0', undefined, { 'X-Closed': '1' })).status, w);
-  assert.equal((await s.call('PUT', '/boards/S0/hit', { id: B.id, n: 3, w: '', ok: true, at: 0 }, { 'X-Closed': '1' })).status, 403);
+  for (const u of [ad, s, dev]) assert.equal((await u.call('GET', '/boards/S0')).status, 200);
   // 開發者看別人的畫面：看到的跟本人一樣，什麼都不能改；別人帶這個標頭沒有用
   { const as = id => ({ 'X-View-As': id }), G = (p, id) => dev.call('GET', p, undefined, as(id));
-    for (const [u, id] of [[s, 'U-new'], [ad, 'U-adm']]) for (const p of ['/me', '/records', '/settings/machines', '/goods', '/members', '/tenants', '/boards/S2']) { const [x, y] = [await G(p, id), await u.call('GET', p)]; assert.deepEqual([x.status, x.data], [y.status, y.data], id + p); }
+    for (const [u, id] of [[s, 'U-new'], [ad, 'U-adm']]) for (const p of ['/me', '/records', '/settings/machines', '/goods', '/members', '/tenants', '/boards/S2', '/boards/S0', '/vers', '/swaps']) { const [x, y] = [await G(p, id), await u.call('GET', p)]; assert.deepEqual([x.status, x.data], [y.status, y.data], id + p); }
     for (const [m, p, d] of [['POST', '/records/batch', { ops: [add(rec({ machineId: 'A' }))] }], ['PUT', '/settings/machines', {}], ['PUT', '/goods', {}], ['PUT', '/members/U-new', { role: 'blocked', stores: [], edit: false }], ['PUT', '/boards/S0/new', {}], ['POST', '/images', {}], ['POST', '/reapply', {}]]) assert.equal((await dev.call(m, p, d, as('U-adm'))).status, 403, p);
     for (const id of ['U-nobody', 'U-out', '../x']) assert.equal((await G('/me', id)).status, 404, id);
     assert.equal((await s.call('GET', '/me', undefined, as('U-adm'))).data.role, 'staff'); assert.equal((await ad.call('GET', '/me', undefined, as('U-out'))).status, 404); assert.equal((await ad.call('GET', '/me', undefined, as('U-new'))).data.role, 'staff'); assert.equal((await ad.call('PUT', '/goods', {}, as('U-new'))).status, 403); assert.equal((await dev.call('GET', '/me')).data.role, 'dev'); }

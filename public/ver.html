@@ -33,30 +33,30 @@ ol { margin-top: 14px; list-style: none; } li { display: flex; gap: 12px; paddin
 <main id="m"><p class="card c" role="status">打開中…</p></main>
 <div id="box"></div>
 <script type="module">
+import { AS, leave, relogin, X } from '/pop.js';
 // 店長的地圖：報修、記每一台這個月做了幾版。租金和繳費只有管理員看得到，這裡伺服器根本不給
 import { mapHtml } from '/map.js';
 import { pack, WHY } from '/pic.js';
 const $ = document.getElementById('m'), box = document.getElementById('box'), esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), HOUR = 3_600_000;
 const month = t => new Date(t + 8 * HOUR).toISOString().slice(0, 7), when = t => { const d = new Date(t + 8 * HOUR), z = n => String(n).padStart(2, '0'); return `${d.getUTCMonth() + 1}/${d.getUTCDate()} ${z(d.getUTCHours())}:${z(d.getUTCMinutes())}`; }, no = x => x.no ?? x.id.slice(1), short = s => s.replace(/^.*?(?=..店$)/, '');
-const AS = (() => { try { return parent !== window && parent._viewAs ? { 'X-View-As': parent._viewAs } : {}; } catch { return {}; } })();      // 場主、管理員在「看他的畫面」裡打開：照那個人的權限看，只能看
 let D, at = 0, open = null, form = null, busy = false, sure = false;
 async function api(method, path, body, more) {
     let r; try { r = await fetch(`/api/vers${path}`, { method, headers: { 'X-Requested-With': 'claw', ...AS, ...(body && { 'Content-Type': 'application/octet-stream' }), ...more }, body }); } catch { throw new Error('連不上，請檢查網路後再試一次'); }
-    if (r.status === 401) { location.replace('/?go=ver'); await new Promise(() => {}); }
+    if (r.status === 401) await relogin('ver');
     const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || '系統發生錯誤，請稍後再試'); return d;
 }
 const toast = t => { document.querySelector('.toast')?.remove(); const e = Object.assign(document.createElement('div'), { className: 'toast', textContent: t }); e.setAttribute('role', 'status'); document.body.append(e); setTimeout(() => e.remove(), 2400); };
 const cnt = x => x.vers?.filter(v => month(v.at) === D.now).length || 0;
 function draw() {
-    const l = D.shops.filter(q => q.map), q = l[at = Math.min(at, l.length - 1)], head = `<header><h1>地圖</h1><button type="button" id="sp" ${wait ? 'style="background:#C42552"' : ''}>換幣${wait ? ` ${wait}` : ''}</button><button type="button" id="hm">記帳系統</button></header>`;
+    const l = D.shops.filter(q => q.map), q = l[at = Math.min(at, l.length - 1)], head = `<header><h1>地圖</h1><button type="button" id="sp" ${wait ? 'style="background:#C42552"' : ''}>換幣${wait ? ` ${wait}` : ''}</button>${X}</header>`;
     if (!q) { $.innerHTML = `${head}<p class="card c">場地圖還沒排好，請場主先排</p>`; home(); return; }
     const items = q.map.items.map(x => { const k = cnt(x); return { ...x, c: x.t ? k ? 'ok' : 'own' : undefined, vers: x.t ? k : undefined }; });
     $.innerHTML = `${head}<div class="card">${l.length > 1 ? `<div class="chs">${l.map((s, i) => `<button type="button" class="${i === at ? 'on' : ''}" aria-pressed="${i === at}" data-i="${i}">${esc(short(s.name) || '分店')}</button>`).join('')}</div>` : ''}<div>${mapHtml({ store: q.name, coin: true, map: { ...q.map, items } }, `${q.name}場地圖`)}</div><p class="tip">${D.edit ? '點一台，報修或記做了幾版' : '點一台，報修或看做了幾版'}</p></div>`;
     home(); $.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { at = +b.dataset.i; draw(); });
-    $.querySelectorAll('[data-m]').forEach(e => { const go = () => { const x = q.map.items.find(y => y.id === e.dataset.m); if (x.id[0] === 'C') { location.href = `/coin#${q.id}.${x.id}`; return; } open = { s: q.id, id: x.id }; form = null; sure = false; sheet(); }; e.onclick = go; e.onkeydown = v => { if (v.key === 'Enter') go(); }; });
+    $.querySelectorAll('[data-m]').forEach(e => { const go = () => { const x = q.map.items.find(y => y.id === e.dataset.m); if (x.id[0] === 'C') { location.replace(`/coin?b=ver#${q.id}.${x.id}`); return; } open = { s: q.id, id: x.id }; form = null; sure = false; sheet(); }; e.onclick = go; e.onkeydown = v => { if (v.key === 'Enter') go(); }; });
     fit();
 }
-const home = () => { document.getElementById('sp').onclick = () => { location.href = '/swap'; }; document.getElementById('hm').onclick = () => { location.href = '/'; }; };
+const home = () => { document.getElementById('sp').onclick = () => { location.replace('/swap?b=ver'); }; document.getElementById('hm').onclick = leave; };
 function fit() { const b = document.querySelector('.mb'); if (!b) return; const k = Math.min(1.25, b.parentElement.clientWidth / b.dataset.w, Math.max(.62, (innerHeight - b.getBoundingClientRect().top - $.scrollTop - 72) / b.dataset.h)); b.style.width = `${b.dataset.w * k}px`; b.style.height = `${b.dataset.h * k}px`; b.firstElementChild.style.transform = `translate(${7 * k}px, 0) scale(${k})`; }
 addEventListener('resize', fit);
 function sheet() {

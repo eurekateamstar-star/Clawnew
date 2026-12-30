@@ -22,21 +22,21 @@ header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; } h
 <body>
 <main id="m"><p class="card c" role="status">打開中…</p></main>
 <script type="module">
+import { AS, leave, relogin, X } from '/pop.js';
 // 店長回覆台主的換幣
 import { headHtml, talkHtml, esc } from '/swap.js';
 const $ = document.getElementById('m'), SAY = ['好，現在可以', '30 分鐘後到', '今天晚上', '明天再換'], draft = {};
-const AS = (() => { try { return parent !== window && parent._viewAs ? { 'X-View-As': parent._viewAs } : {}; } catch { return {}; } })();      // 場主、管理員在「看他的畫面」裡打開：照那個人的權限看，只能看
 let D, busy = '', sure = '';
 async function api(method, path, body) {
     let r; try { r = await fetch(`/api/swaps${path}`, { method, headers: { 'X-Requested-With': 'claw', ...AS, ...(body && { 'Content-Type': 'application/json' }) }, body: body && JSON.stringify(body) }); } catch { throw new Error('連不上，請檢查網路後再試一次'); }
-    if (r.status === 401) { location.replace('/?go=swap'); await new Promise(() => {}); }
+    if (r.status === 401) await relogin('swap');
     const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || '系統發生錯誤，請稍後再試'); return d;
 }
 const toast = t => { document.querySelector('.toast')?.remove(); const e = Object.assign(document.createElement('div'), { className: 'toast', textContent: t }); e.setAttribute('role', 'status'); document.body.append(e); setTimeout(() => e.remove(), 2600); };
 function draw() {
     const on = D.swaps.filter(q => !q.end), old = D.swaps.filter(q => q.end), who = q => `<div class="sw-w">${q.p ? `<img src="${esc(q.p)}" alt="">` : ''}<b>${esc(q.n)}</b><span>${esc(q.where)}${q.nos.length ? ` ${q.nos.join('、')} 號` : ''}</span></div>`;
-    $.innerHTML = `<header><h1>換幣</h1><button type="button" id="hm">記帳系統</button></header>${on.length ? on.map(q => { const dis = busy ? 'disabled' : ''; return `<section class="card" data-q="${q.id}" data-s="${esc(q.store)}">${who(q)}${headHtml(q)}${talkHtml(q, false)}<div class="sw-c">${SAY.map(t => `<button type="button" data-t="${t}" class="${draft[q.id] === t ? 'on' : ''}" ${dis}>${t}</button>`).join('')}</div><div class="sw-i"><input maxlength="100" aria-label="回覆他" placeholder="或自己打字" value="${esc(draft[q.id] || '')}"><button type="button" data-say ${dis}>${busy === q.id ? '傳送中…' : '回覆'}</button></div><button type="button" class="sw-d ${sure === q.id ? 'y' : ''}" data-done ${dis}>${sure === q.id ? '確定換好了？再按一次' : '換好了'}</button></section>`; }).join('') : '<p class="card c">現在沒有人要換幣</p>'}${old.length ? `<h2>最近 7 天</h2>${old.map(q => `<section class="card">${who(q)}${headHtml(q)}${talkHtml(q, false)}</section>`).join('')}` : ''}`;
-    document.getElementById('hm').onclick = () => { location.href = '/'; };
+    $.innerHTML = `<header><h1>換幣</h1>${X}</header>${on.length ? on.map(q => { const dis = busy ? 'disabled' : ''; return `<section class="card" data-q="${q.id}" data-s="${esc(q.store)}">${who(q)}${headHtml(q)}${talkHtml(q, false)}<div class="sw-c">${SAY.map(t => `<button type="button" data-t="${t}" class="${draft[q.id] === t ? 'on' : ''}" ${dis}>${t}</button>`).join('')}</div><div class="sw-i"><input maxlength="100" aria-label="回覆他" placeholder="或自己打字" value="${esc(draft[q.id] || '')}"><button type="button" data-say ${dis}>${busy === q.id ? '傳送中…' : '回覆'}</button></div><button type="button" class="sw-d ${sure === q.id ? 'y' : ''}" data-done ${dis}>${sure === q.id ? '確定換好了？再按一次' : '換好了'}</button></section>`; }).join('') : '<p class="card c">現在沒有人要換幣</p>'}${old.length ? `<h2>最近 7 天</h2>${old.map(q => `<section class="card">${who(q)}${headHtml(q)}${talkHtml(q, false)}</section>`).join('')}` : ''}`;
+    document.getElementById('hm').onclick = leave;
     $.querySelectorAll('[data-q]').forEach(e => {
         const id = e.dataset.q, path = `/${e.dataset.s}/${id}`, i = e.querySelector('input'), run = async (p, b, ok) => { if (busy) return; busy = id; sure = ''; draw(); try { D = await api('POST', path + p, b); delete draft[id]; toast(ok(D)); } catch (x) { toast(x.message); } busy = ''; draw(); };
         i.oninput = () => { draft[id] = i.value; }; i.onkeydown = v => { if (v.key === 'Enter' && !v.isComposing) e.querySelector('[data-say]').click(); };

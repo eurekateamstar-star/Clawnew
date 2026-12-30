@@ -228,6 +228,7 @@
         .qp-f input { flex: 1; min-width: 0; width: 0; border: 0; outline: 0; background: transparent; text-align: right; font: 800 32px RoundNum, sans-serif; color: #171A4D; pointer-events: none; padding: 0; }
         .qp-f input::placeholder { color: #8A90BC; }
         .qp-f.warn { border-color: #D97706; }
+        #pop { position: fixed; inset: 0; z-index: 45000; width: 100%; height: 100%; border: 0; background: #C6E0F8 url(/bg.svg) center top / cover; animation: popIn .16s ease-out; } @keyframes popIn { from { opacity: 0; transform: translateY(24px); } }
         .qp-row { display: flex; gap: 8px; } .cn-b { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; } .cn-b .qp-f { position: relative; flex-direction: column; justify-content: center; gap: 0; min-width: 0; min-height: 60px; padding: 3px 6px; } .cn-b label { font-size: 15px; line-height: 20px; } .cn-b input { flex: none; width: 100%; height: 30px; text-align: center; font-size: 25px; } .cn-b small { position: absolute; right: 8px; bottom: 7px; font: 700 13px/18px sans-serif; color: #5B6390; pointer-events: none; }
         .qp-row .qp-f { flex: 1; min-width: 0; }
         .qpanel .qp-step { flex: 0 0 56px; border-radius: 16px; background: #DFE5FB; color: #20249A; font-size: 28px; font-weight: 900; }
@@ -806,7 +807,7 @@
         <div id="page-home" class="page active">
             <!-- ★ 新增：首頁緊急待辦警報區 -->
             <button type="button" id="mb-bar" hidden onclick="mbOpen()"><span></span><i class="fa-solid fa-chevron-right"></i></button>
-            <button type="button" id="sw-bar" hidden onclick="location.href = '/swap'"><span></span><i class="fa-solid fa-chevron-right"></i></button>
+            <button type="button" id="sw-bar" hidden onclick="popOpen('/swap')"><span></span><i class="fa-solid fa-chevron-right"></i></button>
             <div id="home-grid"></div>
             <div class="home-more" role="button" onclick="document.getElementById('all-machine-comparison').scrollIntoView({ behavior: 'smooth' })">↓ 每台數據、每日紀錄</div>
             <div id="dashboard-alerts" style="padding: 0 14px;"></div>
@@ -1217,6 +1218,9 @@ async function initApp() {
     } catch (e) { console.warn('patrol link', e); }
 }
 
+/** 地圖、換幣、兌幣機的頁面疊在現在的畫面上，按 ✕ 關掉就回到原本的地方，不用重新打開 */
+window.popOpen = url => { document.getElementById('pop')?.remove(); const e = document.createElement('iframe'); e.id = 'pop'; e.src = url; e.title = '小視窗'; document.body.append(e); };
+window.popClose = () => { document.getElementById('pop')?.remove(); swBar(); if (!readOnly) cnLoad().then(() => { if (window._cn.id) cnRender(); }); };
 /** 首頁那條「有人要換幣」：店長看自己的店，管理員和場主看全部。還沒回的是紅的，切回來會重新看 */
 async function swBar() {
     try {
@@ -2142,8 +2146,8 @@ window.flSave = async () => { if (await flPut('layout', flLay(), () => { _fl.ed 
     ['pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, stop)); addEventListener('blur', stop);
     document.addEventListener('click', e => { const b = e.detail === 0 && e.target.closest?.('[data-mv]'); if (b) { nudge(b.dataset.mv); } });
     document.addEventListener('click', e => { if (_fl.ed && _fl.sel && !at(e) && e.target.closest?.('#fl-map')) { _fl.sel = null; flRender(); } });
-    document.addEventListener('click', e => { const el = _fl.ed || !_fl.d ? null : at(e); if (el?.matches('.fl-i.coin') && !_fl.pick) location.href = `/coin#${_fl.store}.${el.dataset.id}`; else if (el?.matches('.fl-i:not(.coin)')) (_fl.pick ? tnTap : flPick)(el.dataset.id); });
-    document.addEventListener('keydown', e => { const el = (e.key === 'Enter' || e.key === ' ') && at(e); if (!el) return; e.preventDefault(); if (_fl.ed) { _fl.sel = el.dataset.id; flRender(); } else if (el.matches('.fl-i.coin') && !_fl.pick) location.href = `/coin#${_fl.store}.${el.dataset.id}`; else if (el.matches('.fl-i:not(.coin)')) (_fl.pick ? tnTap : flPick)(el.dataset.id); });
+    document.addEventListener('click', e => { const el = _fl.ed || !_fl.d ? null : at(e); if (el?.matches('.fl-i.coin') && !_fl.pick) popOpen(`/coin#${_fl.store}.${el.dataset.id}`); else if (el?.matches('.fl-i:not(.coin)')) (_fl.pick ? tnTap : flPick)(el.dataset.id); });
+    document.addEventListener('keydown', e => { const el = (e.key === 'Enter' || e.key === ' ') && at(e); if (!el) return; e.preventDefault(); if (_fl.ed) { _fl.sel = el.dataset.id; flRender(); } else if (el.matches('.fl-i.coin') && !_fl.pick) popOpen(`/coin#${_fl.store}.${el.dataset.id}`); else if (el.matches('.fl-i:not(.coin)')) (_fl.pick ? tnTap : flPick)(el.dataset.id); });
 }
 {   // 左右滑換下一間店；地圖本身還能往那邊捲的時候先捲地圖
     let g = null; const sc = () => document.getElementById('fl-sc'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -2591,7 +2595,7 @@ window.renderCompTable = () => {
             <div class="hs-b" style="color:${pn(all)};">${all >= 0 ? '賺' : '虧'}<b${Math.abs(all) > 99999 ? ' style="font-size:32px;"' : Math.abs(all) > 9999 ? ' style="font-size:38px;"' : ''}>${qeFmt(Math.abs(all))}</b></div>
             <div class="hs-r"><div role="button" onclick="showDetail('income')"><span>收幣</span><b>${fmt(t.inc)}</b></div><div><span>− 獎</span><b>${fmt(prizes)}</b></div><div role="button" onclick="exOpen()"><span>− 支出</span><b>${fmt(spend)}</b></div></div>
         </div>
-        <div class="hs-c"><span>每台預估損益</span><small>✓ 巡過</small>${!canCheck ? `<button type="button" onclick="location.href = '/ver'">地圖</button>` : `<button type="button" data-asks="${(_fl.nAsk || 0) + careFix().length || ''}" onclick="flOpen()">地圖</button>`}<button type="button" onclick="pzOpen()">中獎</button><button type="button" onclick="tbOpen()">總表</button></div>
+        <div class="hs-c"><span>每台預估損益</span><small>✓ 巡過</small>${!canCheck ? `<button type="button" onclick="popOpen('/ver')">地圖</button>` : `<button type="button" data-asks="${(_fl.nAsk || 0) + careFix().length || ''}" onclick="flOpen()">地圖</button>`}<button type="button" onclick="pzOpen()">中獎</button><button type="button" onclick="tbOpen()">總表</button></div>
         <div class="hs-g">${tiles}</div>`;
     // 數據表：一台一列，點上面的欄位可以排序。預估和上面的照片同一套算法
     const cs = window.compSort, num = v => (v < 0 ? '−' : '') + Math.abs(v).toLocaleString(), wait = r => !(r.curInc > 0) && r.cur < 0;
@@ -7897,7 +7901,7 @@ function cnRender() {
     document.getElementById('cn-panel').innerHTML = `<div class="qp-head">${cnPic}<div class="qp-name">${m.n}<small>${first ? '先寫機器裡有多少錢' : `現在有 ${qeFmt(m.left)}${m.today ? '・今天點過了' : ''}`}</small></div><button type="button" class="set-x" onclick="cnClose()" aria-label="關閉"><i class="fa-solid fa-xmark"></i></button></div>
         ${first ? fld('a', '硬幣加鈔票') : `${fld('out', '拿出來的鈔票')}<div class="cn-b" role="group" aria-label="用張數算">${CN_BILL.map(b => `<div class="qp-f ${c.f === `b${b}` ? 'on' : ''}" onclick="cnField('b${b}')"><label>${b} 元</label><input readonly tabindex="-1" aria-label="${b} 元幾張" placeholder="0" value="${c.v[`b${b}`] || ''}"><small>張</small></div>`).join('')}</div>${fld('in', '補了多少幣')}<button type="button" class="qp-add" style="flex:none;" onclick="cnSame()">補幣跟鈔票一樣多</button><div class="qp-hint">${low ? `機器裡只有 ${qeFmt(m.left)}，拿不出這麼多` : `拿走剩 ${qeFmt(m.left - n('out'))}，補完有 ${qeFmt(m.left - n('out') + n('in'))}`}</div>`}
         <button type="button" class="qp-go" style="background:#1C7358; box-shadow:0 5px 0 #12503D; ${ok ? '' : 'opacity:.5;'}" onclick="cnSave()">${c.saving ? '儲存中…' : first ? '開始記' : '存好'}</button>
-        ${first ? '' : `<button type="button" class="mb-t" onclick="location.href = '/coin#${storeId}.${m.id}'">看紀錄、每天換多少</button>`}`;
+        ${first ? '' : `<button type="button" class="mb-t" onclick="popOpen('/coin#${storeId}.${m.id}')">看紀錄、每天換多少</button>`}`;
     const key = k => `<button type="button" onclick="cnKey('${k}')">${k}</button>`, pad = document.getElementById('cn-pad'); pad.classList.toggle('show', !!c.f);
     pad.innerHTML = `${key(1)}${key(2)}${key(3)}<button type="button" class="fn" onclick="cnKey('del')" aria-label="刪除一個數字"><i class="fa-solid fa-delete-left"></i></button>${key(4)}${key(5)}${key(6)}<button type="button" class="fn" onclick="cnKey('clear')">清除</button>${key(7)}${key(8)}${key(9)}${first ? key('000') : `<button type="button" class="fn" onclick="cnKey('next')">${{ out: '換補幣', in: '換鈔票', b100: '換補幣' }[c.f] || '下一格'}</button>`}${key(0)}${key('00')}<button type="button" class="ok" onclick="cnField(null)">完成</button>`;
 }

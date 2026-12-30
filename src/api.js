@@ -230,9 +230,9 @@ const floorEdit = {
       if (n) Object.assign(x, { name: n, rent });
     }
   },
-  /** what：all 全部、rent 只有台租、act 只有活動費。活動費只有看這個月的時候能記 */
-  paid(d, { ids, month, paid, what = 'all' }, by) {
-    if (!MONTH(month) || typeof paid !== 'boolean' || !['all', 'rent', 'act'].includes(what)) throw bad('月份不正確');
+  /** what：all 全部、rent 只有台租、act 只有活動費（v 是哪一版，沒寫就每一版）。活動費只有看這個月的時候能記 */
+  paid(d, { ids, month, paid, what = 'all', v }, by) {
+    if (!MONTH(month) || typeof paid !== 'boolean' || !['all', 'rent', 'act'].includes(what) || (v !== undefined && !VER(v))) throw bad('月份不正確');
     const at = Date.now(), now = monthNow();
     for (const x of pick(d, ids)) {
       if (what !== 'act') {
@@ -240,7 +240,7 @@ const floorEdit = {
         if (!paid) delete m[x.id]; else if (x.name && x.rent && m[x.id]?.n !== x.name) m[x.id] = { n: x.name, a: x.rent, ...(x.extra?.a && e === x.since && { e: x.extra.a }), by, at };
         if (!Object.keys(m).length) delete d.paid[e];
       }
-      if (what !== 'rent' && month === now) for (const o of Object.values(d.act ?? {})) for (const q of o[x.id] ?? []) if (q.n === x.name) { if (paid && !q.at) Object.assign(q, { at, by }); else if (!paid && q.at && monthOf(q.at) === now) { delete q.at; delete q.by; } }
+      if (what !== 'rent' && month === now) for (const [k, o] of Object.entries(d.act ?? {})) if (v === undefined || k === v) for (const q of o[x.id] ?? []) if (q.n === x.name) { if (paid && !q.at) Object.assign(q, { at, by }); else if (!paid && q.at && monthOf(q.at) === now) { delete q.at; delete q.by; } }
     }
     for (const k of Object.keys(d.paid).sort().slice(0, -36)) delete d.paid[k];      // 留三年
   },

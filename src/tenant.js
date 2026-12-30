@@ -40,13 +40,13 @@ export function createMine() {
     const u = c.var.login, st = c.var.store, dev = c.var.owners.includes(hash(u.id)), as = dev && c.req.header('X-View-Tenant');
     if (as) {      // 開發者看某個台主的畫面
       const { shop, stores } = await shopsOf(st, u.id), all = await st.tenants(u.id, stores.map(s => s.id)), name = decodeURIComponent(as);
-      return c.json({ shop, member: false, ...tenantView(name, all, stores) });
+      { const l = all.men.find(x => x.name === name)?.links?.[0]; return c.json({ shop, member: false, ...(l && { line: l.n, pic: l.p }), ...tenantView(name, all, stores) }); }
     }
     const [idx, m] = await Promise.all([st.tenantIndex(u.id), st.member(u.id)]), member = dev || OPEN.includes(m?.role);
     if (!idx?.owner) return c.json({ name: null, ask: !!idx?.ask, member, line: u.name, pic: u.picture, ...(idx?.ask && { friend: await isFriend(c, u.id) }) });
     const { shop, stores } = await shopsOf(st, idx.owner), all = await st.tenants(idx.owner, stores.map(s => s.id)), man = boundTo(all.men, u.id);
     if (!man) return c.json({ name: null, ask: false, member, line: u.name, pic: u.picture });
-    return c.json({ shop, member, friend: await isFriend(c, u.id), ...tenantView(man.name, all, stores) });
+    return c.json({ shop, member, line: u.name, pic: u.picture, friend: await isFriend(c, u.id), ...tenantView(man.name, all, stores) });
   });
   my.post('/bind', async c => {
     const { token } = await c.req.json().catch(() => ({}));

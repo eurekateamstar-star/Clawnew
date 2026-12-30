@@ -64,7 +64,7 @@ function draw(d) {
     } else {
         const cur = d.months.find(q => q.m === d.now), old = d.months.filter(q => q.m !== d.now), sum = (l, k) => l.reduce((t, q) => t + tot(q[k]), 0), owe = cur ? sum(cur.list, 'owe') : 0, ok = cur ? sum(cur.list, 'ok') : 0, late = old.reduce((t, q) => t + sum(q.list, 'owe'), 0), mm = mon(d.now, d.now);
         const due = cur?.list.filter(q => q.owe).map(q => span(d.now, q.day)).sort((a, b) => a.at - b.at)[0];
-        $.innerHTML = head(`${esc(d.name)}，你好`, `${esc(d.shop)} 台主專區`, d.member)
+        $.innerHTML = head(`${esc(d.line || d.name)}，你好`, `${esc(d.shop)} 台主專區`, d.member)
             + (d.friend === false ? `<div class="card y"><p>還沒加官方帳號好友，加了才收得到每個月的帳單。</p><a href="https://line.me/R/ti/p/%40711ltobq">加官方帳號</a></div>` : '')
             + (warn ? `<div class="card y" role="alert">${esc(warn)}</div>` : '')
             + `<div class="card top ${owe ? 'owe' : ok ? 'ok' : 'no'}"><p>${owe ? `${mm}還沒繳` : ok ? `${mm}都繳了` : `${mm}不用繳`}</p>${owe || ok ? `<b class="num">${money(owe || ok)}</b>` : ''}${owe ? `<small>請在 ${due.due} 前繳費${ok ? `，已經繳了 ${money(ok)}` : ''}</small>` : ''}${late ? `<small>以前的月份還有 ${money(late)} 沒繳</small>` : ''}</div>`

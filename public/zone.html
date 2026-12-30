@@ -85,6 +85,7 @@ async function load() {
     } catch (e) { $.innerHTML = `<div class="card c"><p>${esc(e.message)}</p><button type="button" class="go" id="again">再試一次</button></div>`; document.getElementById('again').onclick = load; }
 }
 await load();
+if (!as) try { const d = new Date().toDateString(); if (localStorage.getItem('claw_zmenu') !== d) api('POST', '/my/menu').then(() => localStorage.setItem('claw_zmenu', d)).catch(() => {}); } catch {}
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !document.getElementById('ask')) load(); });
 </script>
 </body>

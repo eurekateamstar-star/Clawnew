@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import { DEV, hash, requireMember } from './auth.js';
 import { HttpError } from './firestore.js';
+import { syncLater } from './menu.js';
 import { botState, feeOf, newToken, sendBill } from './tenant.js';
 
 const bad = msg => new HttpError(400, msg);
@@ -333,7 +334,7 @@ export function createApi() {
     if (!/^[\w-]{1,64}$/.test(id)) throw new HttpError(404, '找不到這個人');
     const d = memberData(await readJson(c), s?.stores?.length ? s.stores.map(x => x.id) : ['S0']);
     if (role !== 'dev' && d.role === 'admin') throw new HttpError(403, '只有開發者可以設定管理員');
-    await c.var.store.setMember(ledger, id, d, role === 'dev');
+    await c.var.store.setMember(ledger, id, d, role === 'dev'); syncLater(c, [id], hash);
     return c.body(null, 204);
   });
 
@@ -439,7 +440,7 @@ export function createApi() {
   });
   api.post('/tenants/match', floorOk, async c => {
     const d = await readJson(c), u = c.var.user; if (!d || !/^[\w-]{1,64}$/.test(d.id)) throw bad('資料格式不正確');
-    await c.var.store.matchTenant(u.ledger, d.id, d.name === null ? null : person(d.name));
+    await c.var.store.matchTenant(u.ledger, d.id, d.name === null ? null : person(d.name)); syncLater(c, [d.id], hash);
     return hidden(c, await tenantsAll(c));
   });
   api.post('/tenants/send', floorOk, async c => {
@@ -454,7 +455,10 @@ export function createApi() {
   api.put('/tenants/:what', floorOk, async c => {
     const what = c.req.param('what'), d = await readJson(c);
     if (!Object.hasOwn(tenantEdit, what) || !d || typeof d !== 'object') throw bad('資料格式不正確');
-    return hidden(c, await c.var.store.editTenants(c.var.user.ledger, await storeIds(c), all => { tenantEdit[what](all, d, signer(c.var.user)); }));
+    let gone = [];
+    const now = await c.var.store.editTenants(c.var.user.ledger, await storeIds(c), all => { tenantEdit[what](all, d, signer(c.var.user)); gone = [...all.gone]; });
+    if (gone.length) syncLater(c, gone, hash);
+    return hidden(c, now);
   });
 
   /** 內容＝縮圖接著大圖，X-Thumb-Size 是縮圖的長度。Firestore 單筆上限 1 MB */

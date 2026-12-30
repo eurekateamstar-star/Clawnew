@@ -4,7 +4,7 @@
   "main": "src/worker.js",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
-  "assets": { "directory": "public", "run_worker_first": ["/api/*", "/auth/*"] },
+  "assets": { "directory": "public", "binding": "ASSETS", "run_worker_first": ["/api/*", "/auth/*"] },
   // 重新部署時保留在 Cloudflare 後台填的設定
   "keep_vars": true,
   // 開發者的 LINE 使用者 ID，只放 SHA-256（不能反推）。這個人不用審核，也只有他能審核別人

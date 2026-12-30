@@ -6,13 +6,13 @@ import net from 'node:net';
 import { Firestore } from '@google-cloud/firestore';
 
 // 測試裡的「開發者」，各自有一本帳；其他人登入都要審核
-const OWNERS = ['a', 'b', 'r', 'tx', 'img', 'many', 'race', 'exp', 'mp', 'out', 'ui', 'floor', 'ten', 'hide', 'zone'].map(x => `U-${x}`);
+const OWNERS = ['a', 'b', 'r', 'tx', 'img', 'many', 'race', 'exp', 'mp', 'out', 'ui', 'floor', 'ten', 'hide', 'zone', 'menu'].map(x => `U-${x}`);
 
 /** 假的 LINE 伺服器：檢查 client_secret、PKCE，並回傳指定的使用者 */
 export function fakeLine() {
   const codes = new Map(), tokens = new Map();
   let count = 0;
-  const s = { nextUser: { sub: 'U1', name: '阿明' }, tamperNonce: false, strangers: [], pushed: [], pushStatus: 200 };
+  const s = { nextUser: { sub: 'U1', name: '阿明' }, tamperNonce: false, strangers: [], pushed: [], pushStatus: 200, menus: {}, alias: {}, mine: {}, all: null, menuN: 0 };
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://x');
     if (url.pathname === '/authorize') {
@@ -20,12 +20,21 @@ export function fakeLine() {
       codes.set(code, { user: s.nextUser, nonce: q.get('nonce'), challenge: q.get('code_challenge') });
       return res.writeHead(302, { location: `${q.get('redirect_uri')}?code=${code}&state=${q.get('state')}` }).end();
     }
-    let body = '';
-    for await (const c of req) body += c;
+    const raw = []; for await (const c of req) raw.push(c);
+    const body = Buffer.concat(raw).toString();
     if (url.pathname.startsWith('/v2/bot/')) {              // 官方帳號
       const out = (st, o) => res.writeHead(st, { 'content-type': 'application/json' }).end(JSON.stringify(o));
       if (req.headers.authorization !== 'Bearer bot-token') return out(401, {});
       if (url.pathname.includes('/profile/')) return s.strangers.includes(url.pathname.split('/').pop()) ? out(404, {}) : out(200, { displayName: 'x' });
+      const P = url.pathname.slice(8), M = req.method; let m;
+      if (P === 'richmenu' && M === 'POST') { const id = `menu${++s.menuN}`; s.menus[id] = JSON.parse(body); return out(200, { richMenuId: id }); }
+      if ((m = /^richmenu\/(menu\d+)\/content$/.exec(P))) { s.menus[m[1]].img = Buffer.concat(raw).subarray(1, 4).toString(); return out(200, {}); }
+      if ((m = /^richmenu\/(menu\d+)$/.exec(P)) && M === 'DELETE') { delete s.menus[m[1]]; return out(200, {}); }
+      if (P === 'richmenu/alias') { const q = JSON.parse(body); s.alias[q.richMenuAliasId] = q.richMenuId; return out(200, {}); }
+      if ((m = /^richmenu\/alias\/(.+)$/.exec(P))) { if (!s.alias[m[1]]) return out(404, {}); s.alias[m[1]] = JSON.parse(body).richMenuId; return out(200, {}); }
+      if ((m = /^user\/all\/richmenu\/(.+)$/.exec(P))) { s.all = m[1]; return out(200, {}); }
+      if (P === 'richmenu/bulk/link') { const q = JSON.parse(body); for (const u of q.userIds) s.mine[u] = q.richMenuId; return out(202, {}); }
+      if ((m = /^user\/([^/]+)\/richmenu(?:\/(.+))?$/.exec(P))) { if (M === 'DELETE') delete s.mine[m[1]]; else s.mine[m[1]] = m[2]; return out(200, {}); }
       if (url.pathname.endsWith('/quota')) return out(200, { type: 'limited', value: 200 });
       if (url.pathname.endsWith('/consumption')) return out(200, { totalUsage: 3 });
       if (s.pushStatus !== 200) return out(s.pushStatus, {});

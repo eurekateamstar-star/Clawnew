@@ -276,6 +276,11 @@ export function createStore(db) {
       });
     },
 
+    /* ── 官方帳號選單 ── */
+    menus: async () => parse(await db.get('clawMenus/now'), null),
+    setMenus: m => db.commit([db.set('clawMenus/now', { json: JSON.stringify(m) })]),
+    async tenantIds() { return (await db.list('clawTenants')).filter(d => JSON.parse(d.data.json).owner).map(d => d.id); },
+
     /* ── 台主綁定 ── */
     tenantIndex: async id => parse(await db.get(`clawTenants/${id}`), null),
     rentCfg: async uid => parse(await db.get(`${user(uid)}/settings/rent`), {}),

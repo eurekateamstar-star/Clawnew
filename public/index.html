@@ -1018,7 +1018,7 @@ window.compressImage = (file, max = 800, q = 0.78) => new Promise((resolve, reje
     } catch (e) { reject(e); }
 });
 
-import { collection, addDoc, getDocs, query, orderBy, deleteDoc, doc, updateDoc, getDoc, setDoc, writeBatch, uploadImage, currentUser, logout, getMembers, setMember, getGoods, setGoods, getBoard, setBoard, putShare, sharePics, saveLook, getFloor, setFloor, getTenants, setTenants, matchTenant, getBot, sendBill, shareBind, shareZone, LINK, shareCard } from "/db.js";
+import { collection, addDoc, getDocs, query, orderBy, deleteDoc, doc, updateDoc, getDoc, setDoc, writeBatch, uploadImage, currentUser, logout, getMembers, setMember, getGoods, setGoods, getBoard, setBoard, putShare, sharePics, saveLook, getFloor, setFloor, getTenants, setTenants, matchTenant, getBot, sendBill, shareBind, shareZone, syncMenu, LINK, shareCard } from "/db.js";
 const db = null;   // 資料庫在伺服器端，這裡只是保留原本的函式寫法
 
 // 用手機當地日期（原本用 UTC，台灣早上 8 點前會記成前一天）
@@ -1180,6 +1180,8 @@ function later() {
             for (const n of ['map.webp', 'big.webp?3', 'quad.webp?3', 'coin.webp?3']) new Image().src = `/machine-${n}`;
             await getTenants().then(({ floors, cfg, asks }) => { tnBadge(asks); if (_fl.all) return; _fl.cfg = cfg; Object.values(floors).forEach(flConv); _fl.all = floors; }).catch(() => {});
         }
+        // 官方帳號下面的選單依身份換：開發者打開就確認，其他人一天確認一次
+        if (parent === window && !window._as) { const k = localStorage.getItem('claw_menu'); if (isDev || k !== today()) syncMenu().then(r => { localStorage.setItem('claw_menu', today()); if (r.made) toast('✓ 官方帳號的選單換好了'); if (isDev && r.why && k !== today()) appAlert(escAttr(r.why)); }).catch(e => { if (isDev) toast(`官方帳號的選單沒換成：${e.message}`); }); }
         gdLoad().catch(() => {});
         loadChart().catch(() => {});
     }, 400);

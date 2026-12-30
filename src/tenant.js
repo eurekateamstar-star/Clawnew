@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { Hono } from 'hono';
 import { hash } from './auth.js';
 import { HttpError } from './firestore.js';
+import { myMenu, syncLater } from './menu.js';
 
 /* ── 台主專區：租客自己登入看自己的台、每個月繳了沒。這裡的人不一定有記帳權限，只給他自己的資料 ── */
 export const FEE = 500;                                   // 活動費沒設定過時，每台一個月
@@ -51,8 +52,10 @@ export function createMine() {
     const { token } = await c.req.json().catch(() => ({}));
     if (typeof token !== 'string' || !/^[\w-]{20,60}$/.test(token)) throw new HttpError(400, '綁定連結不正確');
     const { id, name, picture } = c.var.login;
-    return c.json({ name: await c.var.store.bindTenant(hash(token), { id, n: name, p: picture }) });
+    const to = await c.var.store.bindTenant(hash(token), { id, n: name, p: picture }); syncLater(c, [id], hash);
+    return c.json({ name: to });
   });
+  my.post('/menu', async c => c.json(await myMenu(c, hash)));
   /** 自己申請：等場主選他是名單上的誰 */
   my.post('/ask', async c => {
     const { id, name, picture } = c.var.login;
@@ -63,9 +66,9 @@ export function createMine() {
 }
 
 /* ── 官方帳號傳訊息（Messaging API）。金鑰只放在 Cloudflare 的 LINE_BOT_TOKEN ── */
-const bot = (c, path, init = {}) => fetch(`${c.var.bot.api}${path}`, { ...init, signal: AbortSignal.timeout(10_000), headers: { Authorization: `Bearer ${c.var.bot.token}`, ...(init.body && { 'Content-Type': 'application/json' }), ...init.headers } });
+export const bot = (c, path, { data, ...init } = {}) => fetch(`${data ? c.var.bot.data : c.var.bot.api}${path}`, { ...init, signal: AbortSignal.timeout(10_000), headers: { Authorization: `Bearer ${c.var.bot.token}`, ...(init.body && { 'Content-Type': 'application/json' }), ...init.headers } });
 /** true 有加好友、false 沒有、null 不知道 */
-async function isFriend(c, id) {
+export async function isFriend(c, id) {
   if (!c.var.bot.token) return null;
   try { const r = await bot(c, `/v2/bot/profile/${id}`); return r.ok ? true : r.status === 404 ? false : null; } catch { return null; }
 }

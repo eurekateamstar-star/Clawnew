@@ -541,3 +541,22 @@ test('新台主進來：日期、活動費、開下一版不重複收預繳的�
   const g = (await o.call('GET', '/tenants')).data.floors[st]; assert.ok(g.paid[x.since].F901.at && g.act['22'].F901[0].at); assert.equal((await J({})).status, 409);
   await put('act', { store: st, v: '24' }); const e = (await put('drop', { name: '新來的' })).data.floors[st]; assert.equal(e.act['24']?.F901, undefined); assert.equal(e.act['22'].F901.length, 1); assert.equal(e.items.find(q => q.id === 'F901').from, undefined);
 });
+
+test('做了幾版：管理員和店長在地圖上記，看不到錢；換人租從頭算，上個月的不動', async () => {
+  const o = await t.login('U-ver', '場主'), at = (id, x) => ({ id, x, y: 20, r: 0 }), v = (u, m = 'GET', p = '') => u.call(m, `/vers${p}`), cnt = (r, s, id) => r.data.shops.find(q => q.id === s)?.map.items.find(x => x.id === id).vers?.length ?? 0;
+await o.call('PUT', '/settings/machines', { list: [{ id: 'A', name: '台', icon: 'x', status: 'active', store: 'S0' }], shop: { name: '再夾', branch: '四維店' }, stores: [{ id: 'S0', name: '四維店' }, { id: 'S1', name: '亞東店' }] });
+  for (const s of ['S0', 'S1']) await o.call('PUT', `/floor/${s}/layout`, { items: [at('F1', 30), at('F2', 80), at('F3', 130)] });
+  await o.call('PUT', '/tenants/add', { name: '甲', rent: 3210 }); await o.call('PUT', '/tenants/assign', { name: '甲', rent: 3210, on: { S0: ['F1'], S1: ['F1'] }, off: {} }); await o.call('PUT', '/floor/S0/rent', { ids: ['F2'], name: '公司台', rent: 0 });
+  const w = await t.login('U-verw', '等的人'), ad = await t.login('U-vera', '管理'), st = await t.login('U-vers', '店長'), ro = await t.login('U-verr', '只能看');
+  for (const u of [w, ad, st, ro]) await u.call('GET', '/me'); const set = (id, d) => o.call('PUT', `/members/${id}`, d).then(r => assert.equal(r.status, 204));
+  await set('U-vera', { role: 'admin', stores: [], edit: true }); await set('U-vers', { role: 'staff', stores: ['S0'], edit: true }); await set('U-verr', { role: 'staff', stores: ['S0'], edit: false });
+  assert.equal((await v(w)).status, 403);
+  let r = await v(ad, 'POST', '/S0/F1'); assert.equal(r.status, 200); r = await v(st, 'POST', '/S0/F1'); assert.equal(cnt(r, 'S0', 'F1'), 2); assert.deepEqual(r.data.shops.map(q => q.id), ['S0']);
+  r = await v(ad); assert.equal(cnt(r, 'S0', 'F1'), 2); assert.equal(cnt(r, 'S1', 'F1'), 0); assert.deepEqual(r.data.shops[0].map.items[0].vers.map(x => x.by), ['管理', '店長']);
+  assert.ok(!/3210|rent|paid|fee/.test(JSON.stringify(r.data)));      // 看不到錢
+  for (const [u, p, k] of [[st, '/S1/F1', 403], [ro, '/S0/F1', 403], [ad, '/S0/F2', 409], [ad, '/S0/F3', 409], [ad, '/S0/F9', 404], [ad, '/S9/F1', 400]]) assert.equal((await v(u, 'POST', p)).status, k, p);
+  assert.equal((await v(ro)).data.edit, false);
+  assert.equal((await o.call('PUT', '/tenants/edit', { name: '甲', to: '甲甲', rent: 3210 })).status, 200); assert.equal(cnt(await v(ad), 'S0', 'F1'), 2);      // 改名字，次數還在
+  r = await v(ad, 'DELETE', '/S0/F1'); assert.equal(cnt(r, 'S0', 'F1'), 1); await v(ad, 'DELETE', '/S0/F1'); assert.equal((await v(ad, 'DELETE', '/S0/F1')).status, 409);
+  await v(ad, 'POST', '/S0/F1'); await o.call('PUT', '/floor/S0/rent', { ids: ['F1'], name: '乙', rent: 100 }); assert.equal(cnt(await v(ad), 'S0', 'F1'), 0);
+});

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>再夾5分鐘 做幾版</title>
+<link rel="icon" href="/icon.png">
+<link rel="stylesheet" href="/vendor/fonts/fonts.css">
+<link rel="stylesheet" href="/map.css">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html { height: 100%; overflow: hidden; } body { position: fixed; inset: 0; overflow: hidden; background: #C6E0F8 url(/bg.svg) center top / cover; color: #171A4D; font: 700 16px/1.5 "PingFang TC", "Microsoft JhengHei", sans-serif; }
+main { position: absolute; inset: 0; max-width: 480px; margin: 0 auto; padding: 14px 14px calc(18px + env(safe-area-inset-bottom)); overflow: hidden auto; overscroll-behavior: none; touch-action: pan-y; }
+button { font: 400 20px Huninn, "PingFang TC", sans-serif; border: 0; cursor: pointer; } button:disabled { opacity: .55; } .c { text-align: center; } .mut { color: #4A4F85; font-size: 15px; }
+header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; } h1 { flex: 1; font: 400 27px/1.3 Huninn, "PingFang TC", sans-serif; } header button { height: 46px; padding: 0 16px; border-radius: 16px; background: #20249A; color: #FFF; font-size: 18px; }
+.card { padding: 14px 12px; border-radius: 22px; background: #FFF; } .tip { margin-top: 10px; text-align: center; font-size: 17px; }
+.chs { display: flex; gap: 7px; margin-bottom: 12px; } .chs button { flex: 1; min-width: 0; height: 44px; border-radius: 14px; background: #EDF1FC; color: #20249A; font-size: 19px; } .chs .on { background: #20249A; color: #FFF; }
+.fl-i .vt { z-index: 1; right: -6px; top: -8px; min-width: 19px; height: 19px; padding: 0 5px; box-sizing: border-box; border-radius: 10px; background: #FFB81C; color: #171A4D; font: 800 13px/19px RoundNum, sans-serif; text-align: center; box-shadow: 0 0 0 1.5px #FFF; }
+.dim { position: fixed; inset: 0; z-index: 5000; background: rgba(20, 24, 80, .5); } .sheet { position: fixed; z-index: 5001; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); max-width: 460px; max-height: calc(100% - 24px); margin: 0 auto; padding: 18px; border-radius: 28px; background: #FFF; overflow: auto; }
+.t { display: flex; align-items: center; gap: 14px; } .t div { flex: 1; min-width: 0; } .t b { display: block; font: 400 27px/1.25 Huninn, "PingFang TC", sans-serif; overflow-wrap: anywhere; } .t small { font-size: 17px; color: #4A4F85; } .xx { flex: none; align-self: flex-start; width: 46px; height: 46px; border-radius: 16px; background: #DFE5FA; color: #20249A; }
+.vn { margin: 14px 0; padding: 14px; border-radius: 22px; background: #EDF1FC; color: #20249A; text-align: center; font: 400 20px/1.3 Huninn, "PingFang TC", sans-serif; } .vn.ok { background: #DDF1E9; color: #155C46; } .vn b { font: 800 58px/1.1 RoundNum, sans-serif; margin: 0 8px; }
+.go { width: 100%; height: 64px; border-radius: 20px; background: #1C7358; color: #FFF; font-size: 24px; } .sub { width: 100%; height: 48px; margin-top: 10px; border-radius: 16px; background: #EDF1FC; color: #20249A; font-size: 18px; } .sub.y { background: #C42552; color: #FFF; }
+ol { margin-top: 14px; list-style: none; } li { display: flex; gap: 12px; padding: 9px 4px; border-top: 1px solid #E3E7F6; font-size: 17px; } li b { flex: none; } li span { margin-left: auto; color: #4A4F85; text-align: right; } .old { margin-top: 10px; color: #4A4F85; font-size: 16px; }
+.toast { position: fixed; z-index: 6000; left: 14px; right: 14px; top: 14px; max-width: 452px; margin: 0 auto; padding: 14px; border-radius: 18px; background: #1C7358; color: #FFF; text-align: center; font: 400 20px/1.3 Huninn, "PingFang TC", sans-serif; }
+:focus-visible { outline: 3px solid #FFC24A; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main id="m"><p class="card c" role="status">打開中…</p></main>
+<div id="box"></div>
+<script type="module">
+// 管理員、店長記每一台這個月做了幾版。只給名字和次數，沒有租金和繳費
+import { mapHtml } from '/map.js';
+const $ = document.getElementById('m'), box = document.getElementById('box'), esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), HOUR = 3_600_000;
+const month = t => new Date(t + 8 * HOUR).toISOString().slice(0, 7), when = t => { const d = new Date(t + 8 * HOUR), z = n => String(n).padStart(2, '0'); return `${d.getUTCMonth() + 1}/${d.getUTCDate()} ${z(d.getUTCHours())}:${z(d.getUTCMinutes())}`; }, no = x => x.no ?? x.id.slice(1), short = s => s.replace(/^.*?(?=..店$)/, '');
+let D, at = 0, open = null, busy = false, sure = false;
+async function api(method, path) {
+    let r; try { r = await fetch(`/api/vers${path}`, { method, headers: { 'X-Requested-With': 'claw' } }); } catch { throw new Error('連不上，請檢查網路後再試一次'); }
+    if (r.status === 401) { location.replace('/?go=ver'); await new Promise(() => {}); }
+    const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || '系統發生錯誤，請稍後再試'); return d;
+}
+const toast = t => { document.querySelector('.toast')?.remove(); const e = Object.assign(document.createElement('div'), { className: 'toast', textContent: t }); e.setAttribute('role', 'status'); document.body.append(e); setTimeout(() => e.remove(), 2400); };
+const cnt = x => x.vers?.filter(v => month(v.at) === D.now).length || 0;
+function draw() {
+    const l = D.shops.filter(q => q.map), q = l[at = Math.min(at, l.length - 1)], mm = Number(D.now.slice(5)), head = `<header><h1>${mm} 月做幾版</h1><button type="button" id="hm">記帳系統</button></header>`;
+    if (!q) { $.innerHTML = `${head}<p class="card c">場地圖還沒排好，請場主先排</p>`; home(); return; }
+    const own = q.map.items.filter(x => x.t), items = q.map.items.map(x => { const k = cnt(x); return { ...x, c: x.t ? k ? 'ok' : 'own' : undefined, tag: k || undefined }; });
+    $.innerHTML = `${head}<div class="card">${l.length > 1 ? `<div class="chs">${l.map((s, i) => `<button type="button" class="${i === at ? 'on' : ''}" aria-pressed="${i === at}" data-i="${i}">${esc(short(s.name) || '分店')}</button>`).join('')}</div>` : ''}<div>${mapHtml({ store: q.name, map: { ...q.map, items } }, `${q.name}場地圖`)}</div><p class="tip">${own.length ? `${D.edit ? '他換一版，就點他那台記一次' : '點一台看做了幾版'}` : '這間店還沒有台主'}</p></div>`;
+    home(); $.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { at = +b.dataset.i; draw(); });
+    $.querySelectorAll('[data-m]').forEach(e => { const go = () => { const x = q.map.items.find(y => y.id === e.dataset.m); if (!x.t) return toast(x.n ? `${no(x)} 號是公司台，在「結算」記` : `${no(x)} 號還沒有人租`); open = { s: q.id, id: x.id }; sure = false; sheet(); }; e.onclick = go; e.onkeydown = v => { if (v.key === 'Enter') go(); }; });
+    fit();
+}
+const home = () => { document.getElementById('hm').onclick = () => { location.href = '/'; }; };
+function fit() { const b = document.querySelector('.mb'); if (!b) return; const k = Math.min(1.25, b.parentElement.clientWidth / b.dataset.w, Math.max(.62, (innerHeight - b.getBoundingClientRect().top - $.scrollTop - 72) / b.dataset.h)); b.style.width = `${b.dataset.w * k}px`; b.style.height = `${b.dataset.h * k}px`; b.firstElementChild.style.transform = `translate(${7 * k}px, 0) scale(${k})`; }
+addEventListener('resize', fit);
+function sheet() {
+    const q = open && D.shops.find(s => s.id === open.s), x = q?.map.items.find(y => y.id === open.id); if (!x) { open = null; box.innerHTML = ''; return; }
+    const all = x.vers || [], now = all.filter(v => month(v.at) === D.now), old = new Map(); for (const v of all) if (month(v.at) !== D.now) old.set(month(v.at), (old.get(month(v.at)) || 0) + 1); const dis = busy ? 'disabled' : '';
+    box.innerHTML = `<div class="dim" data-x></div><section class="sheet" role="dialog" aria-label="${esc(no(x))} 號台"><div class="t"><div><b>${esc(x.n)}</b><small>${esc(short(q.name))} ${esc(no(x))} 號</small></div><button type="button" class="xx" data-x aria-label="關閉">✕</button></div>
+        <div class="vn ${now.length ? 'ok' : ''}">${Number(D.now.slice(5))} 月做了<b>${now.length}</b>版</div>
+        ${D.edit ? `<button type="button" class="go" data-add ${dis}>${busy ? '儲存中…' : `換一版，記第 ${now.length + 1} 次`}</button>${now.length ? `<button type="button" class="sub ${sure ? 'y' : ''}" data-del ${dis}>${sure ? '確定？再按一次就減掉' : '記錯了，減一次'}</button>` : ''}` : ''}
+        ${now.length ? `<ol>${now.map((v, i) => `<li><b>第 ${i + 1} 次</b><span>${when(v.at)}${v.by ? ` ${esc(v.by)}` : ''}</span></li>`).reverse().join('')}</ol>` : ''}${old.size ? `<p class="old">以前：${[...old].reverse().slice(0, 6).map(([m, n]) => `${m.slice(0, 4) === D.now.slice(0, 4) ? '' : `${m.slice(0, 4)} 年 `}${Number(m.slice(5))} 月 ${n} 版`).join('、')}</p>` : ''}</section>`;
+    const save = async (m, ok) => { if (busy) return; busy = true; sure = false; sheet(); try { D = await api(m, `/${open.s}/${open.id}`); toast(ok(cnt(D.shops.find(s => s.id === open.s).map.items.find(y => y.id === open.id)))); } catch (e) { toast(e.message); } busy = false; draw(); sheet(); };
+    box.querySelectorAll('[data-x]').forEach(e => e.onclick = () => { if (!busy) { open = null; sheet(); } });
+    const add = box.querySelector('[data-add]'), del = box.querySelector('[data-del]'); if (add) add.onclick = () => save('POST', n => `✓ ${no(x)} 號，這個月第 ${n} 版`); if (del) del.onclick = () => { if (!sure) { sure = true; return sheet(); } save('DELETE', n => `✓ 減掉了，剩 ${n} 版`); };
+}
+async function load() { try { D = await api('GET', ''); draw(); } catch (e) { $.innerHTML = `<div class="card c"><p>${esc(e.message)}</p><button type="button" class="sub" id="again">再試一次</button></div>`; document.getElementById('again').onclick = load; } }
+await load();
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !open && !busy) load(); });
+</script>
+</body>
+</html>

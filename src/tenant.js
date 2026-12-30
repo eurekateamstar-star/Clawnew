@@ -4,7 +4,7 @@ import { hash } from './auth.js';
 import { HttpError } from './firestore.js';
 import { LIFF_URL } from './liff.js';
 import { myMenu, syncLater } from './menu.js';
-import { billsOf, stateOf } from '../public/bill.js';
+import { billsOf, monthOf, stateOf } from '../public/bill.js';
 
 /* ── 台主專區：租客自己登入看自己的台、每個月繳了沒。這裡的人不一定有記帳權限，只給他自己的資料 ── */
 export const FEE = 500;                                   // 活動費沒設定過時，每台一個月
@@ -23,6 +23,7 @@ export function careFor({ men, floors }, care) {
     if (q.face && own.has(q.face.by)) o.face = pic(q.face);
     const fill = (q.fill ?? []).filter(p => own.has(p.by)).map(pic); if (fill.length) o.fill = fill;
     if (q.done) o.done = q.done;
+    const vers = x.name ? (q.vers ?? []).filter(v => v.n === x.name).map(({ at, by }) => ({ at, by })) : []; if (vers.length) o.vers = vers;      // 做了幾版：換人租就從頭算
     if (Object.keys(o).length) (out[s] ??= {})[x.id] = o;
   }
   return out;
@@ -39,7 +40,7 @@ export function tenantView(name, { men, floors, cfg }, stores, raw) {
     if (list.length) months.push({ m, list });
   }
   /** 場地圖：每台寫誰租的、有沒有在修、回補圖；別人的錢、圖面和報修內容不給 */
-  const map = ({ s, d, xs }) => ({ v: d.v, w: d.w, h: d.h, walls: d.walls, doors: d.doors, items: d.items.map(x => { const q = care[s.id]?.[x.id] ?? {}, me = xs.includes(x); return { n: x.name ? shown(x.name) : undefined, fix: q.fix ? me ? q.fix : true : undefined, fill: q.fill?.map(({ id, at }) => ({ id, at })), face: me ? q.face : undefined, done: q.done, id: x.id, no: x.no, x: x.x, y: x.y, r: x.r, big: x.big || undefined, quad: x.quad || undefined, me: !me ? undefined : { b: 'b', ok: 'ok' }[stateOf(x, d, now, now).k] ?? 'own' }; }) });
+  const map = ({ s, d, xs }) => ({ v: d.v, w: d.w, h: d.h, walls: d.walls, doors: d.doors, items: d.items.map(x => { const q = care[s.id]?.[x.id] ?? {}, me = xs.includes(x); return { n: x.name ? shown(x.name) : undefined, fix: q.fix ? me ? q.fix : true : undefined, fill: q.fill?.map(({ id, at }) => ({ id, at })), face: me ? q.face : undefined, vers: me ? q.vers?.filter(v => monthOf(v.at) === now).length : undefined, done: q.done, id: x.id, no: x.no, x: x.x, y: x.y, r: x.r, big: x.big || undefined, quad: x.quad || undefined, me: !me ? undefined : { b: 'b', ok: 'ok' }[stateOf(x, d, now, now).k] ?? 'own' }; }) });
   return { name, now, shops: own.filter(q => q.xs.length).map(q => [q, q.s, q.xs]).map(([q, s, xs]) => ({ id: s.id, store: s.name, nos: xs.map(numOf).sort(byNo), map: map(q) })), months };
 }
 

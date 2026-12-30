@@ -6,7 +6,7 @@ import net from 'node:net';
 import { Firestore } from '@google-cloud/firestore';
 
 // 測試裡的「開發者」，各自有一本帳；其他人登入都要審核
-const OWNERS = ['a', 'b', 'r', 'tx', 'img', 'many', 'race', 'exp', 'mp', 'out', 'ui', 'floor', 'ten', 'hide', 'zone', 'menu', 'care'].map(x => `U-${x}`);
+const OWNERS = ['a', 'b', 'r', 'tx', 'img', 'many', 'race', 'exp', 'mp', 'out', 'ui', 'floor', 'ten', 'hide', 'zone', 'menu', 'care', 'ver'].map(x => `U-${x}`);
 
 /** 假的 LINE 伺服器：檢查 client_secret、PKCE，並回傳指定的使用者 */
 export function fakeLine() {

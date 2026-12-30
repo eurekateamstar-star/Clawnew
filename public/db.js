@@ -155,6 +155,8 @@ export const matchTenant = (id, name) => call('POST', '/tenants/match', { id, na
 export const syncMenu = () => call('POST', '/my/menu');
 export const reportCare = (store, id, body, head) => call('POST', `/tenants/fix/${store}/${id}`, body, head);
 export const fixedCare = (store, id) => call('POST', '/tenants/fixed', { store, id });
+/** 這台換了一版：add 記一次，不然減一次。回傳大家的次數 */
+export const setVers = (store, id, add) => call(add ? 'POST' : 'DELETE', `/vers/${store}/${id}`);
 export const getBot = () => call('GET', '/tenants/bot');
 /** 用官方帳號直接傳帳單給綁定的台主。回傳 [{n, why}]，why 是空的就是傳到了 */
 export const sendBill = data => call('POST', '/tenants/send', data);

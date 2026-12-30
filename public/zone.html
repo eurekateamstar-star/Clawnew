@@ -32,6 +32,7 @@ h2 { font-size: 20px; color: #20249A; margin: 18px 4px 8px; }
 dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin-top: 12px; font-size: 16px; } dt { color: #4A4F85; } dd { text-align: right; } dd.t { font-size: 21px; } dl .ln { grid-column: 1 / -1; height: 1px; background: #E3E7F6; margin: 4px 0; }
 details { background: #FFF; border-radius: 18px; margin-bottom: 8px; } summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 54px; padding: 8px 16px; list-style: none; cursor: pointer; } summary::-webkit-details-marker { display: none; } summary .hu { font-size: 20px; } details > div { padding: 0 16px 14px; } details > div + div { border-top: 1px solid #E3E7F6; padding-top: 12px; }
 .y { background: #FFF1CC; } .y a, .go { display: block; width: 100%; margin-top: 12px; padding: 14px; border-radius: 16px; background: #1C7358; color: #FFF; text-align: center; text-decoration: none; font: 400 20px/26px Huninn, "PingFang TC", sans-serif; } .go:disabled { opacity: .6; }
+.vs { margin-top: 12px; padding: 10px 14px; border-radius: 16px; background: #FFF1CC; font: 400 19px/1.4 Huninn, "PingFang TC", sans-serif; } .vs b { font-size: 25px; }
 .me { margin-bottom: 8px; } .me img { display: block; width: 96px; height: 96px; margin: 4px auto 10px; border-radius: 50%; object-fit: cover; }
 .msg { margin-top: 10px; color: #A81E48; } .c { text-align: center; } .mut { color: #4A4F85; font-size: 15px; }
 .out { display: block; margin: 18px auto 0; padding: 12px 20px; background: none; color: #33386F; }
@@ -92,6 +93,7 @@ function sheet() {
         : !x.n ? '<p class="mut c" style="margin-top:14px">這台還沒有人租</p>'
         : (x.fix && x.me ? `<div class="fixc"><b>${esc(x.fix.why)}</b><p>${x.fix.note ? `${esc(x.fix.note)}<br>` : ''}<span class="mut">${day(x.fix.at)} 報修，場主看得到，修好這裡會變正常</span></p>${x.fix.pic ? `<div class="pics">${pic({ id: x.fix.pic }, 0, 1)}</div>` : ''}</div>` : '')
         + (mine ? x.fix ? `<button type="button" class="go w" data-unfix ${busy}>好了，不用修</button>` : `<button type="button" class="go r" data-fix ${busy}>報修</button>` : '')
+        + (x.me && x.vers != null ? `<p class="vs">${Number(D.now.slice(5))} 月做了 <b class="num">${x.vers}</b> 版</p>` : '')
         + `<h3>回補圖${x.me ? '<small>其他台主也看得到</small>' : ''}</h3>${fill.length || mine ? `<div class="pics">${add('fill', '放回補圖')}${fill.map((p, i) => pic(p, 1, !i)).join('')}</div>` : '<p class="mut">還沒放回補圖</p>'}`
         + (S.busy ? '<p class="mut c" role="status" style="margin-top:12px">上傳中…</p>' : '')) + '</section>';
     const on = (s, ev, fn) => box.querySelectorAll(s).forEach(e => e[ev] = () => fn(e)), path = `/my/care/${S.s}/${S.id}`;

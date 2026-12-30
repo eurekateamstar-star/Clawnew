@@ -469,6 +469,26 @@ export function createApi() {
 
   const storeIds = async c => { const s = await c.var.store.machines(c.var.user.ledger); return s?.stores?.length ? s.stores.map(x => x.id) : ['S0']; };
   const tenantsAll = async c => { const s = await storeIds(c), [all, asks, care] = await Promise.all([c.var.store.tenants(c.var.user.ledger, s), c.var.store.tenantAsks(), c.var.store.care(c.var.user.ledger, s)]); return { ...all, asks, care: careFor(all, care) }; };
+  /* ── 每一台這個月做了幾版：管理員、店長（只有自己的店）在地圖上點一台記。只給名字和次數，不給租金和繳費 ── */
+  const COMPANY = '公司台';
+  const versAll = async c => {
+    const u = c.var.user, s = await c.var.store.machines(u.ledger), list = (s?.stores?.length ? s.stores : [{ id: 'S0', name: s?.shop?.branch ?? '' }]).filter(x => u.role !== 'staff' || u.stores.includes(x.id)), ids = list.map(x => x.id);
+    const [all, raw] = await Promise.all([c.var.store.tenants(u.ledger, ids), c.var.store.care(u.ledger, ids)]), care = careFor(all, raw), shown = n => all.men.find(m => m.name === n)?.links?.[0]?.n ?? n;
+    return { now: monthNow(), edit: u.role === 'dev' || !!u.edit, shops: list.map(x => { const f = all.floors[x.id]; return { id: x.id, name: x.name || '', ...(f?.v >= 4 && { map: { v: f.v, w: f.w, h: f.h, walls: f.walls, doors: f.doors, items: f.items.map(q => ({ id: q.id, no: q.no, x: q.x, y: q.y, r: q.r, big: q.big || undefined, quad: q.quad || undefined, n: q.name ? shown(q.name) : undefined, t: (q.name && q.name !== COMPANY) || undefined, vers: care[x.id]?.[q.id]?.vers })) } }) }; }) };
+  };
+  const versEdit = make => async c => {
+    const { store, id } = c.req.param(), u = c.var.user; if (!(await storeIds(c)).includes(store) || !/^F\d{1,6}$/.test(id)) throw bad('資料格式不正確');
+    if (u.role === 'staff' && !u.stores.includes(store)) throw new HttpError(403, '你不能看這間店');
+    const x = (await c.var.store.tenants(u.ledger, [store])).floors[store]?.items.find(q => q.id === id); if (!x) throw new HttpError(404, '找不到這台');
+    if (!x.name || x.name === COMPANY) throw new HttpError(409, x.name ? '公司台在「結算」記' : '這台還沒有人租');
+    await c.var.store.editCare(u.ledger, store, d => { const q = d[id] ??= {}; q.vers = make(q.vers ?? [], x.name, signer(u)); return {}; });
+    return hidden(c, await versAll(c));
+  };
+  api.get('/vers', async c => hidden(c, await versAll(c)));
+  api.post('/vers/:store/:id', canEdit, versEdit((l, n, by) => [...l, { at: Date.now(), n, by }].slice(-60)));
+  /** 記錯了：拿掉這個月最後一次，以前的月份不動 */
+  api.delete('/vers/:store/:id', canEdit, versEdit((l, n) => { const i = l.findLastIndex(v => v.n === n && monthOf(v.at) === monthNow()); if (i < 0) throw new HttpError(409, '這個月沒有可以減的'); return l.filter((_, k) => k !== i); }));
+
   api.get('/tenants', floorOk, async c => hidden(c, await tenantsAll(c)));
   api.get('/tenants/bot', floorOk, async c => c.json(await botState(c)));
   /** 綁定連結：14 天內有效，用一次就沒了 */
@@ -516,6 +536,7 @@ export function createApi() {
     if (!Object.hasOwn(tenantEdit, what) || !d || typeof d !== 'object') throw bad('資料格式不正確');
     let gone = [];
     const now = await c.var.store.editTenants(c.var.user.ledger, await storeIds(c), all => { tenantEdit[what](all, d, signer(c.var.user)); gone = [...all.gone]; });
+    if (what === 'edit') { const from = person(d.name), to = person(d.to); if (from !== to) for (const s of await storeIds(c)) if (Object.values((await c.var.store.care(c.var.user.ledger, [s]))[s] ?? {}).some(q => q.vers?.some(v => v.n === from))) await c.var.store.editCare(c.var.user.ledger, s, q => { for (const x of Object.values(q)) for (const v of x.vers ?? []) if (v.n === from) v.n = to; return {}; }); }      // 做了幾版也跟著改名字
     if (gone.length) syncLater(c, gone, hash);
     return hidden(c, now);
   });

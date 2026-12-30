@@ -37,6 +37,11 @@
     // 報修圖卡：直接去那一台的頁面（fix.html），不進記帳，也不用等 LINE 登入
     window._fix = (() => { try { const q = new URLSearchParams(location.search), s = new URLSearchParams((q.get('liff.state') || '').replace(/^[^?]*\?/, '')); return /^([\w-]+\.F\d+)(?:\.([0-9a-f-]{36}))?$/.exec(q.get('fix') || s.get('fix') || ''); } catch { return null; } })();
     if (_fix) { document.documentElement.classList.add('zn'); document.title = '再夾5分鐘 報修的台'; location.replace(`/fix?k=${_fix[2] || _fix[1]}`); }
+    // 管理員選單的「地圖」：登入過的直接去記做幾版的頁面，還沒登入才留在這裡登入
+    if (/go=ver/.test(decodeURIComponent(location.search))) {
+        const h = document.documentElement, back = () => h.classList.remove('zn'); h.classList.add('zn');
+        fetch('/api/vers', { headers: { 'X-Requested-With': 'claw' } }).then(r => r.ok ? location.replace('/ver') : back(), back);
+    }
     // 一打開就同時去拿資料，不用等整頁讀完；db.js 會接著用
     window._pre = {}; for (const p of _zone || _fix ? [] : ['/me', '/settings/machines', '/records']) (_pre[p] = fetch('/api' + p, { headers: { 'X-Requested-With': 'claw', ...(_as && { 'X-View-As': _as }) } })).catch(() => {});
     // 圖表只有分析頁才用：先放替身，真的要畫時才載
@@ -328,6 +333,7 @@
         .fl-sm { display: flex; align-items: baseline; justify-content: space-between; margin: 11px 4px 0; font: 400 19px/28px Huninn, "PingFang TC", sans-serif; color: #171A4D; } .fl-sm b { font: 800 26px/30px RoundNum, sans-serif; }
         .fl-g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-top: 11px; } .fl-g3.two { grid-template-columns: 1fr 1fr; } #fl-pop .fl-g3 button { height: 88px; border-radius: 20px; font-size: 20px; } .fl-g3 i { display: block; margin-bottom: 8px; font-size: 26px; } #fl-pop .fl-g3 .g1 { background: #1C7358; color: #FFF; } #fl-pop .fl-g3 .g2 { background: #C42552; color: #FFF; } #fl-pop .fl-g3 .g3 { background: #DFE5FB; }
         #fl-pop .fl-ph { position: relative; display: block; width: 100%; height: 170px; margin-top: 11px; padding: 0; overflow: hidden; border-radius: 20px; background: #EDF1FC; } .fl-ph img { display: block; width: 100%; height: 100%; object-fit: cover; } .fl-ph span { position: absolute; left: 9px; bottom: 9px; padding: 2px 11px; border-radius: 10px; background: rgba(23,26,77,.82); color: #FFF; font: 700 14px/22px sans-serif; }
+        .fl-vr { display: flex; align-items: center; gap: 8px; margin-top: 11px; padding: 8px 8px 8px 16px; border-radius: 18px; background: #FFF1CC; color: #171A4D; font: 400 20px/1.3 Huninn, "PingFang TC", sans-serif; } .fl-vr span { flex: 1; } .fl-vr b { font: 800 28px/1 RoundNum, sans-serif; } #fl-pop .fl-vr button { height: 48px; padding: 0 18px; border-radius: 14px; background: #20249A; color: #FFF; font-size: 19px; } #fl-pop .fl-vr .m { width: 48px; padding: 0; background: #FFF; color: #20249A; font-size: 26px; }
         #fl-pop .fl-mo2 { width: 100%; height: 46px; margin-top: 11px; border-radius: 15px; background: #EDF1FC; font-size: 18px; } .fl-mo2 i { margin-left: 8px; font-size: 13px; } .fl-m2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 11px; } #fl-pop .fl-m2 button { min-height: 48px; border-radius: 15px; background: #EDF1FC; font-size: 18px; }
         .fl-hs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 12px 0 0; } .fl-hs span { min-width: 0; padding: 5px 2px; border-radius: 13px; background: #EDF1FC; text-align: center; font: 700 14px/19px sans-serif; color: #4A4F85; } .fl-hs b { display: block; font: 400 16px/21px Huninn, "PingFang TC", sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .fl-hs .ok { background: #DDF1E9; color: #155C46; } .fl-hs .b { background: #FBD5DF; color: #A81E48; }
         #fl-pop .fl-go { display: block; width: 100%; height: 58px; margin: 13px 0 12px; border-radius: 18px; background: #1C7358; box-shadow: 0 5px 0 #12503D; color: #FFF; font-size: 23px; } #fl-pop .fl-go.y { box-shadow: 0 5px 0 #C98A12; } .fl-hs + .fl-t, .fl-p + .fl-t { margin-top: 13px; }
@@ -1043,7 +1049,7 @@ window.compressImage = (file, max = 800, q = 0.78) => new Promise((resolve, reje
     } catch (e) { reject(e); }
 });
 
-import { collection, addDoc, getDocs, query, orderBy, deleteDoc, doc, updateDoc, getDoc, setDoc, writeBatch, uploadImage, currentUser, logout, getMembers, setMember, getGoods, setGoods, getBoard, setBoard, putShare, sharePics, saveLook, getFloor, setFloor, getTenants, setTenants, matchTenant, getBot, fixedCare, reportCare, sendBill, shareBind, shareZone, syncMenu, LINK, shareCard } from "/db.js";
+import { collection, addDoc, getDocs, query, orderBy, deleteDoc, doc, updateDoc, getDoc, setDoc, writeBatch, uploadImage, currentUser, logout, getMembers, setMember, getGoods, setGoods, getBoard, setBoard, putShare, sharePics, saveLook, getFloor, setFloor, getTenants, setTenants, matchTenant, getBot, fixedCare, setVers, reportCare, sendBill, shareBind, shareZone, syncMenu, LINK, shareCard } from "/db.js";
 import { billsOf, extraOf, joinOf, stateOf } from "/bill.js";
 const db = null;   // 資料庫在伺服器端，這裡只是保留原本的函式寫法
 
@@ -1197,7 +1203,7 @@ async function initApp() {
         }
         // 官方帳號選單的「地圖」「結算」
         const go = q.get('go'); if (go) history.replaceState(null, '', location.pathname);
-        if (go === 'map' && isDev) flOpen(); else if (go === 'settle') switchPage('scratch', document.getElementById('nav-scratch'));
+        if (go === 'ver' || go === 'map' && !isDev) location.replace('/ver'); else if (go === 'map') flOpen(); else if (go === 'settle') switchPage('scratch', document.getElementById('nav-scratch'));
     } catch (e) { console.warn('patrol link', e); }
 }
 
@@ -1663,6 +1669,7 @@ function flSheet() {
     el.innerHTML = `<div class="fl-p">${flPic(x)}<div><h3>${escAttr(man?.links?.[0]?.n ?? (x.name || '空台'))}</h3><p>${escAttr(tnShort(st?.name || ''))} ${flNo(x)} 號台${x.rent && mine.length > 1 ? `・共租 ${mine.length} 台` : ''}</p></div><button type="button" class="set-x" aria-label="關閉" onclick="flPick(null)"><i class="fa-solid fa-xmark"></i></button></div>
         ${rows || `<div class="fl-v ${kind}">${card}</div>`}${n2 > 1 ? `<div class="fl-sm">一共還沒繳<b>${qeFmt(s.due)}</b></div>` : ''}<div class="fl-g3 ${n2 > 1 ? '' : 'two'}">${n2 > 1 ? pay + fix + who : who + fix}</div>
         ${photo ? `<button type="button" class="fl-ph" onclick="careBig('${photo.id}')" aria-label="回補圖，看大圖"><img src="/api/my/care/photo/${photo.id}" alt=""><span>回補圖 ${careDay(photo.at)}</span></button>` : ''}
+        ${x.name && x.name !== FL_MINE ? `<div class="fl-vr"><span>${new Date().getMonth() + 1} 月做了 <b>${versOf(x.id)}</b> 版</span>${versOf(x.id) ? `<button type="button" ${busy} class="m" aria-label="記錯了，減一次" onclick="flVer(false)">−</button>` : ''}<button type="button" ${busy} onclick="flVer(true)">換一版</button></div>` : ''}
         ${f.ext ? `${x.name && x.rent ? `<div class="fl-hs">${hist}</div>` : ''}<div class="fl-m2">${more.join('')}</div>` : `<button type="button" class="fl-mo2" onclick="flTog('ext', true)">更多<i class="fa-solid fa-chevron-down"></i></button>`}`;
 }
 async function flPut(what, data, done) {
@@ -1833,6 +1840,15 @@ const tnBadge = a => { _fl.nAsk = a?.length || ''; const all = (a?.length || 0) 
 const careOf = (id, s = _fl.store) => _fl.care?.[s]?.[id], careFix = () => stores.flatMap(s => Object.entries(_fl.care?.[s.id] || {}).filter(([, q]) => q.fix).map(([id, q]) => ({ s, id, fix: q.fix }))).sort((a, b) => a.fix.at - b.fix.at);
 const careNo = q => { const x = (_fl.all?.[q.s.id]?.items || []).find(y => y.id === q.id); return x ? flNo(x) : q.id.slice(1); }, careDay = t => new Date(t).toLocaleDateString('zh-TW', { month: 'numeric', day: 'numeric' });
 const careBar = () => { const l = careFix(); return l.length ? `<div class="fl-ch cr-b">${l.map(q => `<button type="button" onclick="careGo('${q.s.id}', '${q.id}')">${escAttr(tnShort(q.s.name))} ${careNo(q)} 號報修</button>`).join('')}</div>` : ''; };
+/** 這台這個月做了幾版 */
+const versOf = id => (careOf(id)?.vers || []).filter(v => verMon(v.at) === verMon(Date.now())).length, verMon = t => new Date(t + 288e5).toISOString().slice(0, 7);
+window.flVer = async add => {
+    const f = _fl, s = f.store, x = flItem(f.id); if (f.busy || !x) return; if (!add && !await appConfirm(`${flNo(x)} 號這個月減掉一次？`)) return;
+    f.busy = true; flSheet();
+    try { const d = await setVers(s, x.id, add); for (const q of d.shops) for (const y of q.map?.items || []) { const o = ((f.care ??= {})[q.id] ??= {}); if (y.vers) (o[y.id] ??= {}).vers = y.vers; else if (o[y.id]) delete o[y.id].vers; } toast(`✓ ${flNo(x)} 號這個月 ${versOf(x.id)} 版`); }
+    catch (e) { toast(e.message); }
+    f.busy = false; flSheet();
+};
 window.careGo = (s, id) => { if (_fl.busy) return; if (s !== _fl.store) flShop(s); flPick(id); };
 const careHtml = (x, busy) => {
     const q = careOf(x.id); if (!q || !(q.fix || q.fill)) return ''; const pic = (p, n) => `<button type="button" onclick="careBig('${p.id}')" aria-label="${n}，看大圖"><img src="/api/my/care/photo/${p.id}" alt=""><span>${n}</span></button>`;
@@ -2530,7 +2546,7 @@ window.renderCompTable = () => {
             <div class="hs-b" style="color:${pn(all)};">${all >= 0 ? '賺' : '虧'}<b${Math.abs(all) > 99999 ? ' style="font-size:32px;"' : Math.abs(all) > 9999 ? ' style="font-size:38px;"' : ''}>${qeFmt(Math.abs(all))}</b></div>
             <div class="hs-r"><div role="button" onclick="showDetail('income')"><span>收幣</span><b>${fmt(t.inc)}</b></div><div><span>− 獎</span><b>${fmt(prizes)}</b></div><div role="button" onclick="exOpen()"><span>− 支出</span><b>${fmt(spend)}</b></div></div>
         </div>
-        <div class="hs-c"><span>每台預估損益</span><small>✓ ${isStaff ? '今天' : ''}巡過</small>${!isDev ? '' : `<button type="button" data-asks="${(_fl.nAsk || 0) + careFix().length || ''}" onclick="flOpen()">地圖</button>`}${pzOn ? '<button type="button" onclick="pzOpen()">中獎</button>' : ''}<button type="button" onclick="tbOpen()">${isStaff ? '<i class="fa-solid fa-table-list"></i>' : ''}總表</button></div>
+        <div class="hs-c"><span>每台預估損益</span><small>✓ ${isStaff ? '今天' : ''}巡過</small>${!isDev ? (_as ? '' : `<button type="button" onclick="location.href = '/ver'">地圖</button>`) : `<button type="button" data-asks="${(_fl.nAsk || 0) + careFix().length || ''}" onclick="flOpen()">地圖</button>`}${pzOn ? '<button type="button" onclick="pzOpen()">中獎</button>' : ''}<button type="button" onclick="tbOpen()">${isStaff ? '<i class="fa-solid fa-table-list"></i>' : ''}總表</button></div>
         <div class="hs-g">${tiles}</div>`;
     // 數據表：一台一列，點上面的欄位可以排序。預估和上面的照片同一套算法
     const cs = window.compSort, num = v => (v < 0 ? '−' : '') + Math.abs(v).toLocaleString(), wait = r => !(r.curInc > 0) && r.cur < 0;

@@ -42,9 +42,9 @@ export function createMine() {
       return c.json({ shop, member: false, ...tenantView(name, all, stores) });
     }
     const [idx, m] = await Promise.all([st.tenantIndex(u.id), st.member(u.id)]), member = dev || OPEN.includes(m?.role);
-    if (!idx?.owner) return c.json({ name: null, ask: !!idx?.ask, member, line: u.name, ...(idx?.ask && { friend: await isFriend(c, u.id) }) });
+    if (!idx?.owner) return c.json({ name: null, ask: !!idx?.ask, member, line: u.name, pic: u.picture, ...(idx?.ask && { friend: await isFriend(c, u.id) }) });
     const { shop, stores } = await shopsOf(st, idx.owner), all = await st.tenants(idx.owner, stores.map(s => s.id)), man = boundTo(all.men, u.id);
-    if (!man) return c.json({ name: null, ask: false, member, line: u.name });
+    if (!man) return c.json({ name: null, ask: false, member, line: u.name, pic: u.picture });
     return c.json({ shop, member, friend: await isFriend(c, u.id), ...tenantView(man.name, all, stores) });
   });
   my.post('/bind', async c => {
@@ -55,10 +55,8 @@ export function createMine() {
   });
   /** 自己申請：等場主選他是名單上的誰 */
   my.post('/ask', async c => {
-    const { say } = await c.req.json().catch(() => ({})), t = typeof say === 'string' ? say.trim().slice(0, 40).replace(/[<>&"'`]/g, '') : '';
-    if (!t) throw new HttpError(400, '請寫你的名字');
     const { id, name, picture } = c.var.login;
-    await c.var.store.askTenant(id, { name, picture, say: t });
+    await c.var.store.askTenant(id, { name, picture });
     return c.body(null, 204);
   });
   return my;

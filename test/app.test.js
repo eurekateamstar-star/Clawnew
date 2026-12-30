@@ -404,7 +404,7 @@ test('台主專區：連結綁定、自己申請、只看得到自己的、帳�
 
   // 用連結綁定：一次就沒了，按兩次不會錯，別人拿去沒有用
   const inv = await post('invite', { name: '奕昕' }), y = await t.login('U-yi', '奕昕LINE'), z = await t.login('U-zz', '路人'), home = u => u.call('GET', '/my/home');
-  assert.equal(inv.status, 201); assert.equal((await post('invite', { name: '沒這個人' })).status, 404); assert.deepEqual((await home(y)).data, { name: null, ask: false, member: false, line: '奕昕LINE' });
+  assert.equal(inv.status, 201); assert.equal((await post('invite', { name: '沒這個人' })).status, 404); assert.deepEqual((await home(y)).data, { name: null, ask: false, member: false, line: '奕昕LINE', pic: null });
   assert.equal((await y.call('POST', '/my/bind', { token: 'x'.repeat(32) })).status, 410); assert.equal((await y.call('POST', '/my/bind', {})).status, 400);
   assert.deepEqual((await y.call('POST', '/my/bind', { token: inv.data.token })).data, { name: '奕昕' }); assert.equal((await y.call('POST', '/my/bind', { token: inv.data.token })).status, 200);
   assert.equal((await z.call('POST', '/my/bind', { token: inv.data.token })).status, 410);
@@ -428,10 +428,10 @@ test('台主專區：連結綁定、自己申請、只看得到自己的、帳�
   assert.ok(!(await o.call('GET', '/members')).data.some(x => x.id === 'U-yi'));
 
   // 自己申請，場主配對
-  assert.equal((await z.call('POST', '/my/ask', { say: '' })).status, 400); assert.equal((await z.call('POST', '/my/ask', { say: '我是小美<b>' })).status, 204); assert.equal((await home(z)).data.ask, true);
-  const ask = (await o.call('GET', '/tenants')).data.asks.find(x => x.id === 'U-zz'); assert.deepEqual([ask.name, ask.say], ['路人', '我是小美b']);
+  assert.equal((await z.call('POST', '/my/ask', {})).status, 204); assert.equal((await home(z)).data.ask, true);
+  const ask = (await o.call('GET', '/tenants')).data.asks.find(x => x.id === 'U-zz'); assert.equal(ask.name, '路人');
   assert.equal((await post('match', { id: 'U-zz', name: '不存在' })).status, 404); assert.ok(!(await post('match', { id: 'U-zz', name: '小美' })).data.asks.some(x => x.id === 'U-zz')); assert.equal((await home(z)).data.name, '小美');
-  assert.equal((await post('match', { id: 'U-zz', name: '奕昕' })).status, 404); assert.equal((await z.call('POST', '/my/ask', { say: 'x' })).status, 409);
+  assert.equal((await post('match', { id: 'U-zz', name: '奕昕' })).status, 404); assert.equal((await z.call('POST', '/my/ask', {})).status, 409);
 
   // 傳帳單：網址只能是自己的分享圖；沒加好友、則數用完要講清楚
   const url = `/api/share/${crypto.randomUUID()}`, bill = { name: '奕昕', month: mm, url, w: 1080, h: 1400, alt: '帳單' };

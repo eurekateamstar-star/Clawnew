@@ -1628,6 +1628,7 @@ window.flRender = () => {
 };
 /* ── 點一台：看租客、記繳錢、改租客 ── */
 window.flPick = id => { if (_fl.busy) return; _fl.id = id; _fl.more = false; _fl.fx = null; _fl.form = null; flSheet(); };
+window.flTog = (k, v) => { _fl[k] = v; flSheet(); };
 function flSheet() {
     const f = _fl, x = f.d && f.id && flItem(f.id), el = document.getElementById('fl-sheet'), on = !!x && !f.ed;
     document.getElementById('fl-dim').style.display = el.style.display = on ? 'block' : 'none'; if (!on) return;
@@ -1635,7 +1636,7 @@ function flSheet() {
     if (f.fx) return careForm(x);
     if (careOf(x.id)?.fix && !f.more) {      // 報修中的台：先只看這台、哪裡壞、照片，租金和繳費收起來
         const man = (f.men || []).find(q => q.name === x.name), st = stores.find(q => q.id === f.store), busy = f.busy ? 'disabled' : '';
-        el.innerHTML = `<div class="fl-p">${flPic(x)}<div><h3>${escAttr(man?.links?.[0]?.n ?? x.name ?? '空台')}</h3><p>${escAttr(tnShort(st?.name || ''))} ${flNo(x)} 號台</p></div><button type="button" class="set-x" aria-label="關閉" onclick="flPick(null)"><i class="fa-solid fa-xmark"></i></button></div>${careHtml(x, busy)}<div class="fl-t"><button type="button" ${busy} onclick="_fl.more = true; flSheet()">看租金、繳費</button></div>`; return;
+        el.innerHTML = `<div class="fl-p">${flPic(x)}<div><h3>${escAttr(man?.links?.[0]?.n ?? x.name ?? '空台')}</h3><p>${escAttr(tnShort(st?.name || ''))} ${flNo(x)} 號台</p></div><button type="button" class="set-x" aria-label="關閉" onclick="flPick(null)"><i class="fa-solid fa-xmark"></i></button></div>${careHtml(x, busy)}<div class="fl-t"><button type="button" ${busy} onclick="flTog('more', true)">看租金、繳費</button></div>`; return;
     }
     const s = flSt(x), mine = f.d.items.filter(y => x.name && y.name === x.name), owe = mine.filter(y => flSt(y).k === 'b'), mm = +f.mon.slice(5) + ' 月', busy = f.busy ? 'disabled' : '';
     const hist = [-3, -2, -1, 0].map(d => { const m = flMon(f.mon, d), h = flSt(x, m); return `<span class="${h.k}">${+m.slice(5)} 月<b>${{ ok: h.n === x.name ? '繳了' : escAttr(h.n), b: '沒繳', own: '免繳', e: '–' }[h.k]}</b></span>`; }).join('');
@@ -1824,7 +1825,7 @@ function careForm(x) {
         <div class="cr-w">${CARE_WHY.map(w => `<button type="button" class="${q.why === w ? 'on' : ''}" aria-pressed="${q.why === w}" ${busy} onclick="careSet('why', '${w}')">${w}</button>`).join('')}</div>
         <textarea class="cr-t" maxlength="200" aria-label="補充說明" placeholder="再說清楚一點（可以不寫）" oninput="careSet('note', this.value)">${escAttr(q.note)}</textarea>
         <label class="cr-c ${q.url ? 'has' : ''}">${q.url ? `<img src="${q.url}" alt="維修圖"><span>點一下換一張</span>` : '<b>＋ 維修圖</b>拍壞掉的地方，一定要放'}<input type="file" accept="image/*" ${busy} onchange="careSet('file', this.files[0])"></label>
-        <button type="button" class="fl-go cr-r" ${busy} onclick="careSend()">${f.busy ? '送出中…' : '送出報修'}</button><div class="fl-t"><button type="button" ${busy} onclick="_fl.fx = null; flSheet()">取消</button></div>`;
+        <button type="button" class="fl-go cr-r" ${busy} onclick="careSend()">${f.busy ? '送出中…' : '送出報修'}</button><div class="fl-t"><button type="button" ${busy} onclick="flTog('fx', null)">取消</button></div>`;
 }
 window.careSend = async () => {
     const f = _fl, q = f.fx, x = flItem(f.id); if (f.busy) return; if (!q.why) return toast('先選哪裡壞了'); if (!q.file) return toast('要放維修圖才能報修');

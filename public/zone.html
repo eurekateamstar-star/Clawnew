@@ -2,14 +2,15 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>再夾5分鐘 台主專區</title>
 <link rel="icon" href="/icon.png">
 <link rel="stylesheet" href="/vendor/fonts/fonts.css">
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-body { min-height: 100vh; min-height: 100dvh; background: #C6E0F8 url(/bg.svg) center top / cover fixed; color: #171A4D; font: 700 16px/1.5 "PingFang TC", "Microsoft JhengHei", sans-serif; }
-main { max-width: 480px; margin: 0 auto; padding: 14px 14px calc(116px + env(safe-area-inset-bottom)); }
+html { height: 100%; overflow: hidden; }
+body { position: fixed; inset: 0; overflow: hidden; overscroll-behavior: none; background: #C6E0F8 url(/bg.svg) center top / cover; color: #171A4D; font: 700 16px/1.5 "PingFang TC", "Microsoft JhengHei", sans-serif; }
+main { position: absolute; inset: 0; max-width: 480px; margin: 0 auto; overflow: hidden auto; overscroll-behavior: none; touch-action: pan-y; padding: 14px 14px calc(98px + env(safe-area-inset-bottom)); }
 button, a.b { font: inherit; border: 0; cursor: pointer; }
 h1, h2, .hu { font: 400 24px/1.3 Huninn, "PingFang TC", sans-serif; }
 .num { font-family: RoundNum, sans-serif; font-weight: 800; }
@@ -33,7 +34,7 @@ details { background: #FFF; border-radius: 18px; margin-bottom: 8px; } summary {
 .me { margin-bottom: 8px; } .me img { display: block; width: 96px; height: 96px; margin: 4px auto 10px; border-radius: 50%; object-fit: cover; }
 .msg { margin-top: 10px; color: #A81E48; } .c { text-align: center; } .mut { color: #4A4F85; font-size: 15px; }
 .out { display: block; margin: 18px auto 0; padding: 12px 20px; background: none; color: #33386F; }
-.map { padding: 14px 12px 18px; } .chs { display: flex; gap: 7px; margin-bottom: 12px; overflow-x: auto; } .chs button { flex: 1 0 auto; height: 44px; padding: 0 14px; border-radius: 15px; background: #EDF1FC; color: #20249A; font: 400 18px Huninn, "PingFang TC", sans-serif; } .chs .on { background: #20249A; color: #FFF; }
+.map { padding: 14px 12px 14px; margin-bottom: 0; overflow: hidden; } .chs { display: flex; gap: 7px; margin-bottom: 12px; overflow-x: auto; overscroll-behavior: contain; touch-action: pan-x; } .chs button { flex: 1 0 auto; height: 44px; padding: 0 14px; border-radius: 15px; background: #EDF1FC; color: #20249A; font: 400 18px Huninn, "PingFang TC", sans-serif; } .chs .on { background: #20249A; color: #FFF; }
 .mb { position: relative; margin: 0 auto; } .mi { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 .fl-g { position: absolute; left: 0; right: 0; background: #F8FAFF; box-shadow: 0 0 0 6px #20249A, 0 13px 0 6px #14176B; } .fl-e { position: absolute; left: 0; top: 0; pointer-events: none; } 
 .fl-i { --c: #FFF; --t: #171A4D; position: absolute; width: 44px; height: 97px; cursor: pointer; } .fl-i em { position: absolute; left: -9px; top: -3px; width: 62px; height: 112px; background: url(/machine-map.webp) 0 0 / 400% 100% no-repeat; pointer-events: none; } .fl-i.r1 em { background-position-x: 33.333%; } .fl-i.r2 em { background-position-x: 66.667%; } .fl-i.r3 em { background-position-x: 100%; }
@@ -88,7 +89,8 @@ function mapHtml(q) {
     const boxes = items.map(x => { const k = kind(x), a = half[k], no = esc(x.no ?? x.id.slice(1)); return `<div class="fl-i r${x.r} ${k} ${k === 'coin' ? '' : x.me ? `me ${x.me}` : 'no'}" style="left:${x.x - a}px;top:${T + (x.y - a) * C - up[k]}px;z-index:${Math.round(x.y + a)}"><em></em><span>${k === 'coin' ? '<b>兌幣</b>' : x.me ? `<q>${no}</q><b class="n3">你的台</b>` : `<b>${no}</b>`}</span></div>`; });
     return `<div class="mb" data-w="${W + 14}" data-h="${H}"><div class="mi" role="img" aria-label="${esc(q.store)}場地圖，你的台是 ${q.nos.map(esc).join('、')} 號" style="width:${W}px;height:${H}px"><div class="fl-g" style="top:${T}px;height:${H0 * C}px"></div>${doors.join('')}${walls.join('')}${boxes.join('')}</div></div>`;
 }
-function fitMap() { const b = document.querySelector('.mb'); if (!b) return; const w = b.parentElement.clientWidth, k = Math.min(1.25, w / b.dataset.w); b.style.width = `${b.dataset.w * k}px`; b.style.height = `${b.dataset.h * k}px`; b.firstElementChild.style.transform = `translate(${7 * k}px, 0) scale(${k})`; }
+function fitMap() { const b = document.querySelector('.mb'); if (!b) return; const w = b.parentElement.clientWidth, top = b.getBoundingClientRect().top + $.scrollTop, room = innerHeight - top - 64 - (document.querySelector('.tabs')?.offsetHeight ?? 0), k = Math.min(1.25, w / b.dataset.w, Math.max(.62, room / b.dataset.h));      // 一個畫面剛好放得下，不用滑
+    b.style.width = `${b.dataset.w * k}px`; b.style.height = `${b.dataset.h * k}px`; b.firstElementChild.style.transform = `translate(${7 * k}px, 0) scale(${k})`; }
 function drawMap(d) {
     const el = document.getElementById('mp'), l = d.shops.filter(q => q.map.v >= 4); if (!el || !l.length) return; const q = l[shopAt = Math.min(shopAt, l.length - 1)];
     el.innerHTML = `<h2>你的台在這裡</h2><div class="card map">${l.length > 1 ? `<div class="chs">${l.map((x, i) => `<button type="button" class="${i === shopAt ? 'on' : ''}" aria-pressed="${i === shopAt}" data-i="${i}">${esc(x.store.replace(/^(..)(?=...)/, l.every(y => y.store.slice(0, 2) === l[0].store.slice(0, 2)) ? '' : '$1'))}</button>`).join('')}</div>` : ''}<div>${mapHtml(q)}</div><p class="tip">${esc(q.store)} ${q.nos.map(esc).join('、')} 號</p></div>`;
@@ -116,13 +118,14 @@ function draw(d) {
             + (tab === 'map' ? `<div id="mp"></div>${d.shops.filter(q => !(q.map.v >= 4)).map(q => `<div class="card"><span class="hu">${esc(q.store)}</span><div class="nos num">${q.nos.map(n => `<span>${esc(n)}</span>`).join('')}</div></div>`).join('')}${d.shops.length ? '' : '<p class="card c mut">現在沒有租台</p>'}` : `<div class="card top ${owe ? 'owe' : ok ? 'ok' : 'no'}"><p>${owe ? `${mm}還沒繳` : ok ? `${mm}都繳了` : `${mm}不用繳`}</p>${owe || ok ? `<b class="num">${money(owe || ok)}</b>` : ''}${owe ? `<small>請在 ${due.due} 前繳費${ok ? `，已經繳了 ${money(ok)}` : ''}</small>` : ''}${late ? `<small>以前的月份還有 ${money(late)} 沒繳</small>` : ''}</div>`
             + (cur ? `<h2>${mm}明細</h2>${cur.list.map(q => `<div class="card">${shopRow(q, cur.m)}</div>`).join('')}` : '')
             + `<h2>以前的月份</h2>${old.length ? old.map(q => { const o = sum(q.list, 'owe'), k = sum(q.list, 'ok'); return `<details><summary><span class="hu">${mon(q.m, d.now)}</span><span class="tag ${o ? 'owe' : 'ok'}">${o ? `沒繳 ${money(o)}` : `繳了 ${money(k)}`}</span></summary>${q.list.map(z => `<div>${shopRow(z, q.m)}</div>`).join('')}</details>`; }).join('') : '<p class="card c mut">從這個月開始記錄</p>'}${as ? '' : '<p class="mut c" style="margin-top:14px">繳了但這裡還沒更新，請跟場主說一聲</p>'}`)
-            + (as ? '' : '<button type="button" class="out" id="out">登出</button>')
+            + (as || tab === 'map' ? '' : '<button type="button" class="out" id="out">登出</button>')
             + `<nav class="tabs"><div>${[['map', '我的台'], ['pay', '繳費']].map(([k, n]) => `<button type="button" data-tab="${k}" class="${tab === k ? 'on' : ''}" aria-current="${tab === k ? 'page' : 'false'}">${n}${k === 'pay' && owe + late ? '<i>沒繳</i>' : ''}</button>`).join('')}</div></nav>`;
     }
     if (d.name) drawMap(d);
-    document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { if (tab === b.dataset.tab) return; tab = b.dataset.tab; history.replaceState(null, '', location.pathname + location.search + (tab === 'pay' ? '#pay' : '')); draw(d); scrollTo(0, 0); });
+    document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { if (tab === b.dataset.tab) return; tab = b.dataset.tab; history.replaceState(null, '', location.pathname + location.search + (tab === 'pay' ? '#pay' : '')); draw(d); $.scrollTo(0, 0); });
     const on = (id, f) => { const e = document.getElementById(id); if (e) e.onclick = f; };
     on('sw', () => location.href = '/'); on('re', () => load()); on('out', async () => { try { await api('POST', '/logout'); } catch {} location.replace('/?t=1'); });
+    fitMap();      // 下面的切換列畫好了，再量一次高度
     const form = document.getElementById('ask'); if (form) form.onsubmit = async e => { e.preventDefault(); const b = form.querySelector('.go'); b.disabled = true; try { await api('POST', '/my/ask', {}); warn = ''; await load(); } catch (x) { b.disabled = false; form.querySelector('.msg').textContent = x.message; } };
 }
 async function load() {

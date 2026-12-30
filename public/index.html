@@ -1185,7 +1185,7 @@ function later() {
         if (canCheck) { await mbLoad().catch(() => {}); saveSnap(); }
         if (isDev) {
             for (const n of ['map.webp', 'big.webp?3', 'quad.webp?3', 'coin.webp?3']) new Image().src = `/machine-${n}`;
-            await getTenants().then(({ floors, cfg, asks }) => { tnBadge(asks); if (_fl.all) return; _fl.cfg = cfg; Object.values(floors).forEach(flConv); _fl.all = floors; }).catch(() => {});
+            await getTenants().then(({ floors, cfg, asks, men }) => { tnBadge(asks); _fl.men = men; if (_fl.all) return; _fl.cfg = cfg; Object.values(floors).forEach(flConv); _fl.all = floors; }).catch(() => {});
         }
         // 官方帳號下面的選單依身份換：開發者打開就確認，其他人一天確認一次
         if (parent === window && !window._as) { const k = localStorage.getItem('claw_menu'); if (isDev || k !== today()) syncMenu().then(r => { localStorage.setItem('claw_menu', today()); if (r.made) toast('✓ 官方帳號的選單換好了'); if (isDev && r.why && k !== today()) appAlert(escAttr(r.why)); }).catch(e => { if (isDev) toast(`官方帳號的選單沒換成：${e.message}`); }); }
@@ -1473,7 +1473,7 @@ window.tbRender = () => {
 };
 // ★ 場地圖：每台放哪裡、誰租的、這個月繳了沒。x、y 是台子正中間，一台 44 × 44，r 是正面朝哪（0 下、1 右、2 上、3 左）。機台是四個方向的固定圖 machine-map／big／coin.webp，從斜上方看：深度壓成 FL_C 倍，高度往上畫
 window._fl = { store: '', d: null, mon: '', id: null, form: null, ed: null, sel: null, only: '', busy: false };
-const FL_W = 44, FL_R = FL_W / 2, FL_C = .814, FL_T = 74, FL_WALL = 8, FL_WH = 26, FL_MINE = '公司台';
+const FL_W = 44, FL_R = FL_W / 2, FL_C = .814, FL_T = 74, FL_WALL = 8, FL_WH = 26, FL_MINE = '公司台', FL_RENT = 3500;      // 新租客一台一個月的租金先帶這個
 // 台主手繪的第一張圖，27 台；同一排緊緊並排
 const FL_OLD = [...[0, 1, 2, 3, 4].map(i => [32, 176 + 54 * i, 1]), ...[36, 90, 212, 266, 320].flatMap(y => [[118, y, 3], [172, y, 1]]),
     ...[36, 90, 144, 266].map(y => [250, y, 3]), ...[130, 184, 238, 292].map(y => [328, y, 3]), ...[0, 1, 2, 3].map(i => [124 + 54 * i, 452, 0])].map(([x, y, r], i) => ({ id: `F${i + 1}`, x, y, r }));
@@ -1524,7 +1524,7 @@ const flConv = d => { d?.items.forEach(x => { if (x.name === '我的台' && !x.r
 /** 一次拿全部分店的地圖，左右滑換店就不用再等 */
 async function flLoad() {
     const f = _fl;
-    try { const { floors, cfg } = await getTenants(); f.cfg = cfg; if (f.ed || f.pick || f.busy) return; Object.values(floors).forEach(flConv); f.all = floors; f.d = flOf(f.store); flRender(); }
+    try { const { floors, cfg, men } = await getTenants(); f.cfg = cfg; f.men = men; if (f.ed || f.pick || f.busy) return; Object.values(floors).forEach(flConv); f.all = floors; f.d = flOf(f.store); flRender(); }
     catch (e) { if (!f.d) document.getElementById('fl-msg').innerHTML = `<div class="fl-no">${escAttr(e.message)}<button type="button" onclick="flReload()">再試一次</button></div>`; }
 }
 const flOf = id => _fl.all?.[id] || { items: [], paid: {}, next: 1 };
@@ -1618,10 +1618,10 @@ function flSheet() {
     const s = flSt(x), mine = f.d.items.filter(y => x.name && y.name === x.name), owe = mine.filter(y => flSt(y).k === 'b'), mm = +f.mon.slice(5) + ' 月', busy = f.busy ? 'disabled' : '';
     const hist = [-3, -2, -1, 0].map(d => { const m = flMon(f.mon, d), h = flSt(x, m); return `<span class="${h.k}">${+m.slice(5)} 月<b>${{ ok: h.n === x.name ? '繳了' : escAttr(h.n), b: '沒繳', own: '免繳', e: '–' }[h.k]}</b></span>`; }).join('');
     el.innerHTML = `<div class="fl-p ${s.k}">${flPic(x)}<div><h3>${escAttr(x.name || '空台')}</h3><p><button type="button" class="fl-nb" aria-label="改號碼" ${busy} onclick="flNum()">${flNo(x)} 號台<i class="fa-solid fa-pen"></i></button>${mine.length > 1 ? `一共${x.rent ? '租' : ''} ${mine.length} 台` : ''}</p>
-            <p class="s">${s.k === 'ok' ? `${mm} ${qeFmt(s.p.a + (s.p.f || 0))} 繳了<small>${new Date(s.p.at).toLocaleDateString('zh-TW', { month: 'numeric', day: 'numeric' })}${s.p.by ? ` ${escAttr(s.p.by)} 登記` : ''}</small>` : s.k === 'b' ? `${mm} ${qeFmt(x.rent + flFee(f.store))} 還沒繳${flFee(f.store) ? `<small>含活動費 ${flFee(f.store).toLocaleString()}</small>` : ''}` : s.k === 'own' ? '不用繳租金' : x.name ? `${+x.since.slice(5)} 月開始租` : '還沒租出去'}</p></div><button type="button" class="set-x" aria-label="關閉" onclick="flPick(null)"><i class="fa-solid fa-xmark"></i></button></div>
+            <p class="s">${s.k === 'ok' ? `${mm} ${qeFmt(s.p.a + (s.p.f || 0))} 繳了<small>${new Date(s.p.at).toLocaleDateString('zh-TW', { month: 'numeric', day: 'numeric' })}${s.p.by ? ` ${escAttr(s.p.by)} 登記` : ''}</small>` : s.k === 'b' ? `${mm} ${qeFmt(x.rent + flFee(f.store))} 還沒繳${flFee(f.store) ? `<small>含活動費 ${flFee(f.store).toLocaleString()}</small>` : ''}` : s.k === 'own' ? x.name === FL_MINE ? '不用繳租金' : '還沒設租金' : x.name ? `${+x.since.slice(5)} 月開始租` : '還沒租出去'}</p></div><button type="button" class="set-x" aria-label="關閉" onclick="flPick(null)"><i class="fa-solid fa-xmark"></i></button></div>
         ${x.name && x.rent ? `<div class="fl-hs">${hist}</div>` : ''}
         ${s.k === 'b' ? `<button type="button" class="fl-go" ${busy} onclick="flPay(true)">${f.busy ? '儲存中…' : '他繳錢了'}</button>` : ''}
-        <div class="fl-t">${s.k === 'b' && owe.length > 1 ? `<button type="button" ${busy} onclick="flPay(true, true)">${owe.length} 台一起繳 ${qeFmt(owe.reduce((t, y) => t + y.rent + flFee(f.store), 0))}</button>` : ''}${s.k === 'ok' && s.p.n === x.name ? `<button type="button" ${busy} onclick="flPay(false)">按錯了，改回沒繳</button>` : ''}<button type="button" class="${x.name ? '' : 'y'}" ${busy} onclick="flEditMan()">${x.rent ? '改租客、租金' : '有人租'}</button></div>
+        <div class="fl-t">${s.k === 'b' && owe.length > 1 ? `<button type="button" ${busy} onclick="flPay(true, true)">${owe.length} 台一起繳 ${qeFmt(owe.reduce((t, y) => t + y.rent + flFee(f.store), 0))}</button>` : ''}${s.k === 'ok' && s.p.n === x.name ? `<button type="button" ${busy} onclick="flPay(false)">按錯了，改回沒繳</button>` : ''}<button type="button" class="${x.name ? '' : 'y'}" ${busy} onclick="flEditMan()">${x.rent ? '改租客、租金' : x.name && x.name !== FL_MINE ? '設定租金' : '有人租'}</button></div>
         <div class="fl-t">${x.name === FL_MINE ? '' : `<button type="button" ${busy} onclick="flAs(true)">公司台，不用繳</button>`}${x.name ? `<button type="button" ${busy} onclick="flAs(false)">變空台</button>` : ''}</div>${x.rent && stores.length > 1 ? `<div class="fl-t"><button type="button" ${busy} onclick="tnOpen(true)"><i class="fa-solid fa-address-book"></i>他每一場的台、一起繳</button></div>` : ''}`;
 }
 async function flPut(what, data, done) {
@@ -1647,14 +1647,16 @@ window.flNumSave = async () => {
     if (y && !await appConfirm(`已經有 ${no} 號台了${y.name ? `（${escAttr(y.name)}）` : ''}，兩台號碼對調嗎？<br>原本的 ${no} 號會變成 ${was} 號。`)) return;
     if (await flPut('no', { id: x.id, no, swap: y?.id }, () => { f.id = null; f.form = null; })) toast(y ? `✓ ${was} 號和 ${no} 號對調了` : `✓ ${was} 號改成 ${no} 號`);
 };
-window.flEditMan = () => { const x = flItem(_fl.id); _fl.form = { n: x.name || '', a: x.rent ? String(x.rent) : '' }; if (x.name === FL_MINE) _fl.form.n = ''; flSheet(); };
-const flMen = () => { const m = new Map(); _fl.d.items.forEach(x => { if (x.name && x.rent) m.set(x.name, x.rent); }); return [...m]; };
+window.flEditMan = () => { const x = flItem(_fl.id); _fl.form = { n: x.name || '', a: String(x.rent || FL_RENT) }; if (x.name === FL_MINE) _fl.form.n = ''; flSheet(); };
+/** 可以直接點的人：名單上的每一個，加上這間店地圖上有的。綁定的顯示 LINE 名字 */
+const flMen = () => { const m = new Map((_fl.men || []).map(q => [q.name, [q.rent, q.links?.[0]?.n]])); _fl.d.items.forEach(x => { if (x.name && x.name !== FL_MINE && (x.rent || !m.has(x.name))) m.set(x.name, [x.rent, m.get(x.name)?.[1]]); }); return [...m].map(([n, [a, l]]) => [n, a || FL_RENT, l || n]); };
 function flForm(x) {
     const f = _fl, next = f.d.items.find(y => !y.name && !flCoin(y) && y.id !== x.id);
     document.getElementById('fl-sheet').innerHTML = `<div class="fl-fh"><b>${flNo(x)} 號台誰租的？</b><button type="button" class="set-x" aria-label="關閉" onclick="flPick(null)"><i class="fa-solid fa-xmark"></i></button></div>
-        <div class="fl-ch">${x.name ? '<button type="button" class="no" onclick="flAs(false)">空台</button>' : ''}${x.name === FL_MINE ? '' : `<button type="button" class="me" onclick="flAs(true)">${FL_MINE}</button>`}${flMen().map(([n], i) => `<button type="button" onclick="flMan(${i})">${escAttr(n)}</button>`).join('')}</div>
-        <div class="fl-f"><label>租客<input id="fl-n" maxlength="20" autocomplete="off" placeholder="名字" value="${escAttr(f.form.n)}" oninput="_fl.form.n = this.value"></label><label>一個月租金<input id="fl-a" inputmode="numeric" maxlength="7" autocomplete="off" placeholder="3000" value="${escAttr(f.form.a)}" oninput="this.value = this.value.replace(/\\D/g, ''); _fl.form.a = this.value"></label></div>
+        <div class="fl-ch">${x.name ? '<button type="button" class="no" onclick="flAs(false)">空台</button>' : ''}${x.name === FL_MINE ? '' : `<button type="button" onclick="flAs(true)">${FL_MINE}</button>`}${flMen().map(([n, , l], i) => `<button type="button" class="${n === f.form.n ? 'me' : ''}" aria-pressed="${n === f.form.n}" onclick="flMan(${i})">${escAttr(l)}</button>`).join('')}</div>
+        <div class="fl-f"><label>租客<input id="fl-n" maxlength="20" autocomplete="off" placeholder="名字" value="${escAttr(f.form.n)}" oninput="_fl.form.n = this.value"></label><label>一個月租金<input id="fl-a" inputmode="numeric" maxlength="7" autocomplete="off" placeholder="3500" value="${escAttr(f.form.a)}" oninput="this.value = this.value.replace(/\\D/g, ''); _fl.form.a = this.value"></label></div>
         <div class="fl-t"><button type="button" class="y" onclick="flManSave(false)">存好</button>${next ? '<button type="button" onclick="flManSave(true)">存好，寫下一台</button>' : ''}</div>`;
+    const me = document.querySelector('#fl-sheet .fl-ch .me'); if (me) me.parentElement.scrollLeft = me.offsetLeft - me.parentElement.offsetLeft - (me.parentElement.clientWidth - me.offsetWidth) / 2;      // 選到的人捲到看得見
 }
 window.flMan = i => { const [n, a] = flMen()[i]; _fl.form = { n, a: String(a) }; flForm(flItem(_fl.id)); };
 window.flManSave = async more => {
@@ -1662,7 +1664,7 @@ window.flManSave = async more => {
     if (!n) return appAlert('請寫租客的名字');
     if (a === '') return appAlert('請寫一個月租金，不用繳就寫 0');
     if (await flPut('rent', { ids: [x.id], name: n, rent: Number(a) }, () => {
-        const nx = more && f.d.items.find(y => !y.name && !flCoin(y)); f.id = nx ? nx.id : null; f.form = nx ? { n: '', a: '' } : null;
+        const nx = more && f.d.items.find(y => !y.name && !flCoin(y)); f.id = nx ? nx.id : null; f.form = nx ? { n: '', a: String(FL_RENT) } : null;
     })) toast(`✓ ${flNo(x)} 號台：${n}`);
 };
 /** 不用打字直接換：true 公司台（不用繳租金）、false 空台 */
@@ -1686,7 +1688,7 @@ function tnAll() {
     const m = new Map(_fl.tn.men.map(x => [x.name, x.rent])); tnShops().forEach(s => _fl.tn.floors[s.id].items.forEach(x => { if (tnMine(x.name) && !m.has(x.name)) m.set(x.name, x.rent); }));
     return [...m].map(([name, rent]) => ({ rent, ...tnOf(name) })).sort((a, b) => !!b.owe - !!a.owe || !!b.n - !!a.n || a.name.localeCompare(b.name, 'zh-TW'));
 }
-const tnSet = d => { Object.values(d.floors).forEach(flConv); _fl.cfg = d.cfg; _fl.tn = { ..._fl.tn, men: d.men, floors: d.floors, asks: d.asks ?? _fl.tn.asks ?? [] }; tnBadge(_fl.tn.asks); _fl.all = d.floors; if (_fl.store in d.floors) _fl.d = flOf(_fl.store); };
+const tnSet = d => { Object.values(d.floors).forEach(flConv); _fl.cfg = d.cfg; _fl.men = d.men; _fl.tn = { ..._fl.tn, men: d.men, floors: d.floors, asks: d.asks ?? _fl.tn.asks ?? [] }; tnBadge(_fl.tn.asks); _fl.all = d.floors; if (_fl.store in d.floors) _fl.d = flOf(_fl.store); };
 window.tnOpen = async one => {
     const f = _fl; if (f.busy) return; const who = one ? flItem(f.id).name : null; f.id = null; f.form = null; f.tn = { men: null, floors: {}, asks: [], who, form: null, set: null, ask: null, bot: null, err: '' }; flSheet(); tnRender(); getBot().then(b => { if (_fl.tn) { _fl.tn.bot = b; tnRender(); } }).catch(() => {}); await tnLoad();
 };
@@ -1695,14 +1697,16 @@ window.tnClose = () => { if (_fl.busy) return; _fl.tn = null; tnRender(); flRend
 window.tnWho = n => { if (_fl.busy) return; Object.assign(_fl.tn, { who: n, form: null }); tnRender(); document.getElementById('tn-pop').scrollTop = 0; };
 window.tnRow = i => tnWho(_fl.tn.rows[i]);
 window.tnStep = d => { flStep(d); tnRender(); };
-const tnPill = q => !q.n ? '<u>還沒選台</u>' : q.owe ? `<u class="b">沒繳 ${qeFmt(q.due)}</u>` : q.ok ? '<u class="ok">繳了</u>' : '<u>不用繳</u>';
+/** 有台、可是租金是 0：多半是漏設 */
+const tnZero = q => q.n > 0 && q.shops.every(p => p.xs.every(z => z.k === 'own'));
+const tnPill = q => !q.n ? '<u>還沒選台</u>' : q.owe ? `<u class="b">沒繳 ${qeFmt(q.due)}</u>` : q.ok ? '<u class="ok">繳了</u>' : tnZero(q) ? '<u class="b">沒設租金</u>' : '<u>不用繳</u>';
 function tnRender() {
     const f = _fl, tn = f.tn, el = document.getElementById('tn-pop'); if (!el) return; el.style.display = tn && !f.pick ? 'flex' : 'none'; if (!tn || f.pick) return;
     const busy = f.busy ? 'disabled' : '', head = (t, back, x = '') => `<div class="fl-h">${back ? `<button type="button" class="set-x" aria-label="回上一頁" onclick="${back}"><i class="fa-solid fa-chevron-left"></i></button>` : ''}<b>${t}</b>${x}<button type="button" class="set-x" aria-label="關閉" onclick="tnClose()"><i class="fa-solid fa-xmark"></i></button></div>`;
     const mon = `<div class="fl-mo"><button type="button" aria-label="上個月" onclick="tnStep(-1)"><i class="fa-solid fa-chevron-left"></i></button>${f.mon.startsWith(flNow().slice(0, 4)) ? '' : f.mon.slice(2, 4) + '/'}${+f.mon.slice(5)} 月<button type="button" aria-label="下個月" ${f.mon > flNow() ? 'disabled' : ''} onclick="tnStep(1)"><i class="fa-solid fa-chevron-right"></i></button></div>`;
     if (!tn.men) { el.innerHTML = head('台主名單') + `<div class="tn-b"><div class="fl-no card">${tn.err ? `${escAttr(tn.err)}<button type="button" onclick="tnLoad()">再試一次</button>` : '打開中…'}</div></div>`; return; }
     if (tn.form) {
-        const o = tn.form.old; el.innerHTML = head(o ? '改名字、租金' : '新增台主', 'tnForm(null)') + `<div class="tn-b"><div class="tn-c"><div class="fl-f"><label>台主<input id="tn-n" maxlength="20" autocomplete="off" placeholder="名字" value="${escAttr(tn.form.n)}" oninput="_fl.tn.form.n = this.value"></label><label>一台一個月租金<input id="tn-a" inputmode="numeric" maxlength="7" autocomplete="off" placeholder="3000" value="${escAttr(tn.form.a)}" oninput="this.value = this.value.replace(/\\D/g, ''); _fl.tn.form.a = this.value"></label></div>
+        const o = tn.form.old; el.innerHTML = head(o ? '改名字、租金' : '新增台主', 'tnForm(null)') + `<div class="tn-b"><div class="tn-c"><div class="fl-f"><label>台主<input id="tn-n" maxlength="20" autocomplete="off" placeholder="名字" value="${escAttr(tn.form.n)}" oninput="_fl.tn.form.n = this.value"></label><label>一台一個月租金<input id="tn-a" inputmode="numeric" maxlength="7" autocomplete="off" placeholder="3500" value="${escAttr(tn.form.a)}" oninput="this.value = this.value.replace(/\\D/g, ''); _fl.tn.form.a = this.value"></label></div>
             <button type="button" class="fl-go y" ${busy} onclick="tnSave()">${f.busy ? '儲存中…' : o ? '存好' : '下一步，選他租哪幾台'}</button>${o ? '<p>每一場的名字會一起改，繳過的紀錄也會跟著。租金有改的話，他全部的台都變成這個租金。</p>' : ''}</div></div>`; return;
     }
     if (tn.set) {
@@ -1714,9 +1718,9 @@ function tnRender() {
     if (tn.who) {
         const links = tn.men.find(x => x.name === tn.who)?.links ?? [], q = tnOf(tn.who), mm = +f.mon.slice(5) + ' 月', many = q.shops.filter(p => p.owe.length).length, all = many > 1 ? `${many} 場一起繳` : `${q.owe} 台一起繳`;
         el.innerHTML = head(escAttr(tnLine(tn.who)), 'tnWho(null)', mon) + `<div class="tn-b">
-            ${q.owe ? `<button type="button" class="fl-go" ${busy} onclick="tnPay(true)">${f.busy ? '儲存中…' : `${q.owe > 1 ? all : '他繳錢了'} ${qeFmt(q.due)}`}</button>` : `<div class="tn-ok ${q.ok ? 'ok' : ''}">${!q.n ? '還沒選他租哪幾台' : q.ok ? `<i class="fa-solid fa-check"></i>${mm}都繳了 ${qeFmt(q.got)}` : `${mm}不用繳`}</div>`}
-            ${q.owe ? `<div class="fl-t" style="margin:-4px 0 12px;"><button type="button" class="y" ${busy} onclick="bcOpen()"><i class="fa-solid fa-file-invoice-dollar" style="margin-right:8px;"></i>傳台租帳單給他${tnSent(tn.who) ? '（傳過了）' : ''}</button></div>` : ''}
-            ${q.shops.map((p, i) => `<div class="tn-c"><div class="tn-s"><b>${escAttr(p.s.name || '未命名分店')}</b><small>${p.xs.length} 台</small>${p.owe.length ? `<u class="b">沒繳 ${qeFmt(p.due)}</u>` : p.ok.length ? `<u class="ok">繳了 ${qeFmt(p.got)}</u>` : '<u>不用繳</u>'}</div><div class="tn-n">${p.xs.map(z => `<span class="${z.k}">${flNo(z.x)}</span>`).join('')}</div>${p.owe.length ? `<p style="margin-top:8px;">台租 ${qeFmt(p.rent)}${p.fee ? ` ＋ 活動費 ${qeFmt(p.fee)}` : ''}</p>` : ''}
+            ${q.owe ? `<button type="button" class="fl-go" ${busy} onclick="tnPay(true)">${f.busy ? '儲存中…' : `${q.owe > 1 ? all : '他繳錢了'} ${qeFmt(q.due)}`}</button>` : `<div class="tn-ok ${q.ok ? 'ok' : ''}">${!q.n ? '還沒選他租哪幾台' : q.ok ? `<i class="fa-solid fa-check"></i>${mm}都繳了 ${qeFmt(q.got)}` : tnZero(q) ? '還沒設租金，所以沒算他要繳' : `${mm}不用繳`}</div>`}
+            ${tnZero(q) ? `<button type="button" class="fl-go y" style="margin-bottom:12px;" ${busy} onclick="tnRent35()">租金設成一台 ${qeFmt(FL_RENT)}</button>` : ''}${q.owe ? `<div class="fl-t" style="margin:-4px 0 12px;"><button type="button" class="y" ${busy} onclick="bcOpen()"><i class="fa-solid fa-file-invoice-dollar" style="margin-right:8px;"></i>傳台租帳單給他${tnSent(tn.who) ? '（傳過了）' : ''}</button></div>` : ''}
+            ${q.shops.map((p, i) => `<div class="tn-c"><div class="tn-s"><b>${escAttr(p.s.name || '未命名分店')}</b><small>${p.xs.length} 台</small>${p.owe.length ? `<u class="b">沒繳 ${qeFmt(p.due)}</u>` : p.ok.length ? `<u class="ok">繳了 ${qeFmt(p.got)}</u>` : p.xs.every(z => z.k === 'own') ? '<u class="b">沒設租金</u>' : '<u>不用繳</u>'}</div><div class="tn-n">${p.xs.map(z => `<span class="${z.k}">${flNo(z.x)}</span>`).join('')}</div>${p.owe.length ? `<p style="margin-top:8px;">台租 ${qeFmt(p.rent)}${p.fee ? ` ＋ 活動費 ${qeFmt(p.fee)}` : ''}</p>` : ''}
                 <div class="fl-t">${p.owe.length && (q.shops.length > 1) ? `<button type="button" ${busy} onclick="tnPay(true, ${i})">只繳這場</button>` : ''}${p.ok.length ? `<button type="button" ${busy} onclick="tnPay(false, ${i})">按錯了，改回沒繳</button>` : ''}</div></div>`).join('')}
             <div class="tn-c"><div class="tn-s"><b>LINE 綁定</b>${links.length ? '<small></small><u class="ok">綁定了</u>' : '<small></small><u>還沒綁定</u>'}</div>${links.map((l, i) => `<div class="tn-l">${l.p ? `<img src="${escAttr(l.p)}" alt="">` : ''}<span>${escAttr(l.n)}</span><button type="button" ${busy} onclick="tnUnlink(${i})">取消綁定</button></div>`).join('')}<div class="fl-t"><button type="button" class="${links.length ? '' : 'y'}" ${busy} onclick="tnInvite()">${links.length ? '再綁一個' : '傳綁定連結給他'}</button><button type="button" onclick="pvTenant()">看他的畫面</button></div></div>
             <div class="fl-t"><button type="button" class="${q.n ? '' : 'y'}" ${busy} onclick="tnPick()"><i class="fa-solid fa-hand-pointer"></i>選他租哪幾台</button></div>
@@ -1742,11 +1746,12 @@ window.tnZone = () => tnDo(async () => {
     const r = await shareZone(); if (r.sent) return toast('✓ 加入小卡傳出去了'); if (r.sent === false) return;
     try { await navigator.clipboard.writeText(r.url); appAlert('加入連結複製好了，貼到台主的群組就好。'); } catch { appAlert(`把這個連結傳給台主：<br><span style="word-break:break-all; user-select:all;">${escAttr(r.url)}</span>`); }
 });
-/** 名單上沒有的人：先幫他建一個，租金帶大家最常見的 */
+/** 名單上沒有的人：先幫他建一個 */
 window.tnNew = () => {
-    const f = _fl, tn = f.tn, c = {}; if (f.busy) return; tn.men.forEach(x => { c[x.rent] = (c[x.rent] || 0) + 1; }); tn.form = { old: null, n: tn.ask.name.replace(/[<>&"'`]/g, '').trim().slice(0, 20), a: Object.keys(c).sort((a, b) => c[b] - c[a])[0] ?? '', ask: tn.ask };
-    const n = tn.form.n; if (tnAll().some(q => q.name === n)) { tn.form = null; return tnMatch(n); }
-    if (n && tn.form.a !== '') return tnSave();      // 名字就用 LINE 的，租金照大家的，直接去選台
+    const f = _fl, tn = f.tn; if (f.busy) return; const n = tn.ask.name.replace(/[<>&"'`]/g, '').trim().slice(0, 20);
+    if (tnAll().some(q => q.name === n)) return tnMatch(n);
+    tn.form = { old: null, n, a: String(FL_RENT), ask: tn.ask };
+    if (n) return tnSave();      // 名字就用 LINE 的，租金先帶預設的，直接去選台
     tnRender();
 };
 window.tnAsk = i => { if (_fl.busy) return; _fl.tn.ask = i === null ? null : _fl.tn.asks[i]; tnRender(); };
@@ -1807,13 +1812,14 @@ window.tnPay = async (paid, i) => {
     if (await tnPut('paid', { name, month: f.mon, paid, at: Object.fromEntries(ps.map(p => [p[0].id, p[1].map(z => z.x.id)])) })) toast(paid ? `✓ ${name} ${mm}繳了 ${qeFmt(sum)}` : '✓ 改回沒繳');
 };
 const tnRent = n => _fl.tn.men.find(x => x.name === n)?.rent ?? tnShops().flatMap(s => _fl.tn.floors[s.id].items).find(x => x.name === n)?.rent ?? 0;
-window.tnForm = v => { if (_fl.busy) return; const tn = _fl.tn; tn.form = v === null ? null : v ? { old: tn.who, n: tn.who, a: String(tnRent(tn.who)) } : { old: null, n: '', a: '' }; tnRender(); };
+window.tnForm = v => { if (_fl.busy) return; const tn = _fl.tn; tn.form = v === null ? null : v ? { old: tn.who, n: tn.who, a: String(tnRent(tn.who) || FL_RENT) } : { old: null, n: '', a: String(FL_RENT) }; tnRender(); };
 window.tnSave = async () => {
     const tn = _fl.tn, { old, n, a, ask } = tn.form, to = n.trim(); if (!to) return appAlert('請寫台主的名字'); if (a === '') return appAlert('請寫一台一個月的租金');
     if (!old) { if (await tnPut('add', { name: to, rent: Number(a) }, () => { tn.form = null; _fl.tn.form = null; _fl.tn.who = _fl.tn.men.at(-1).name; }) && (!ask || await tnDo(async () => { tnSet(await matchTenant(ask.id, _fl.tn.who)); _fl.tn.ask = null; toast(`✓ ${_fl.tn.who} 通過了，一台 ${qeFmt(tnRent(_fl.tn.who))}，選他的台`); return true; }))) tnPick(); return; }
     if (to !== old && tnAll().some(q => q.name === to) && !await appConfirm(`名單裡已經有 ${escAttr(to)}，要把 ${escAttr(old)} 的台併到他那邊嗎？<br>合起來以後分不開。`)) return;
     if (await tnPut('edit', { name: old, to, ...(Number(a) !== tnRent(old) && { rent: Number(a) }) }, () => { _fl.tn.form = null; _fl.tn.who = tnAll().find(q => q.name === to)?.name ?? null; })) toast('✓ 改好了');
 };
+window.tnRent35 = async () => { const n = _fl.tn.who, q = tnOf(n); if (!await appConfirm(`${escAttr(tnLine(n))} 的 ${q.n} 台，一台一個月 ${qeFmt(FL_RENT)}？<br>活動費另外算。`)) return; if (await tnPut('edit', { name: n, to: n, rent: FL_RENT })) toast('✓ 租金設好了'); };
 window.tnDrop = async () => {
     const name = _fl.tn.who, q = tnOf(name); if (!await appConfirm(`從名單刪除 ${escAttr(name)}？${q.n ? `<br>他租的 ${q.n} 台會變成空台。` : ''}<br>以前繳錢的紀錄會留著。`)) return;
     if (await tnPut('drop', { name }, () => { _fl.tn.who = null; })) toast(`✓ ${name} 刪掉了`);
@@ -1821,7 +1827,7 @@ window.tnDrop = async () => {
 /* 選台：直接在地圖上點，換店不會不見，最後一起存 */
 window.tnPick = () => {
     const f = _fl, name = f.tn.who, on = {}; stores.forEach(s => { on[s.id] = new Set((f.tn.floors[s.id]?.items || []).filter(x => x.name === name).map(x => x.id)); });
-    f.pick = { name, rent: tnRent(name), on, was: structuredClone(on), home: f.store }; f.only = ''; if (!f.d?.items.length && tnShops().length) return tnShop(tnShops()[0].id); tnRender(); flRender();
+    f.pick = { name, rent: tnRent(name) || FL_RENT, on, was: structuredClone(on), home: f.store }; f.only = ''; if (!f.d?.items.length && tnShops().length) return tnShop(tnShops()[0].id); tnRender(); flRender();
 };
 const tnShop = id => { const f = _fl; f.store = id; f.d = f.tn.floors[id] || { items: [], paid: {}, next: 1 }; tnRender(); flRender(); };
 const tnSt = x => { const f = _fl; return f.pick.on[f.store].has(x.id) ? { k: 'pk', n: f.pick.name } : !x.name || x.name === f.pick.name ? { k: 'e', n: '' } : { k: 'no', n: x.name }; };

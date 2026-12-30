@@ -27,7 +27,7 @@ const CARD = {
 /** 報修的圖卡。open 報修、cancel 取消，傳給場主，點下去直接打開那一台；done 修好了，傳給報修的台主。回傳有沒有傳到 */
 export async function tell(c, kind, to, m, why, note, pic) {
   if (!c.var.bot.token || !to) return false; const K = CARD[kind];
-  const at = p => new URL(p, c.req.url).href.replace(/^http:/, 'https:'), T = (text, o) => ({ type: 'text', text, wrap: true, ...o }), where = `${(m.at.name || '').replace(/^.*?(?=..店$)/, '')} ${m.no} 號`.trim(), action = kind === 'cancel' ? null : kind === 'done' ? { type: 'uri', label: '看我的台', uri: `${LIFF_URL}?t=1` } : { type: 'uri', label: '打開這一台', uri: `${LIFF_URL}?fix=${m.store}.${m.id}${m.key ? `.${m.key}` : ''}` };
+  const at = p => new URL(p, c.req.url).href.replace(/^http:/, 'https:'), T = (text, o) => ({ type: 'text', text, wrap: true, ...o }), where = `${(m.at.name || '').replace(/^.*?(?=..店$)/, '')} ${m.no} 號`.trim(), action = kind === 'cancel' ? null : kind === 'done' ? { type: 'uri', label: '看我的台', uri: `${LIFF_URL}?t=1` } : { type: 'uri', label: '看是哪一台', uri: `${LIFF_URL}?fix=${m.store}.${m.id}${m.key ? `.${m.key}` : ''}` };
   const photo = pic && at(`/api/share/${await c.var.store.addShare(m.owner, 'fix', pic.mime, pic.full)}`), when = new Date(Date.now() + 8 * HOUR), two = n => String(n).padStart(2, '0');
   const face = /^https:\/\//.test(m.p ?? '') ? [{ type: 'box', layout: 'vertical', width: '30px', height: '30px', cornerRadius: '15px', flex: 0, contents: [{ type: 'image', url: m.p, size: 'full', aspectMode: 'cover' }] }] : [];
   const contents = { type: 'bubble', size: 'mega', body: { type: 'box', layout: 'vertical', paddingAll: '0px', ...(action && { action }), contents: [
@@ -110,12 +110,14 @@ async function byKey(c) {
   const key = c.req.param('key'), st = c.var.store, u = await loginOf(c), dev = !!u && c.var.owners.includes(hash(u.id)), old = dev && /^([\w-]{1,40})\.(F\d{1,6})$/.exec(key);      // 舊的圖卡沒有亂碼，只有場主打得開
   const d = old ? { owner: u.id, store: old[1], id: old[2] } : ID.test(key) && await st.fixLink(key); if (!d) throw new HttpError(404, '這台已經修好了，或報修取消了');
   const [s, all, care] = await Promise.all([st.machines(d.owner), st.tenants(d.owner, [d.store]), st.care(d.owner, [d.store])]), x = all.floors[d.store]?.items.find(q => q.id === d.id); if (!x) throw new HttpError(404, '這台已經不在了');
-  const now = careFor(all, care)[d.store]?.[d.id] ?? {}; if (!now.fix) throw new HttpError(404, '這台已經修好了，或報修取消了');
-  return { ...d, x, now, mine: dev && u.id === d.owner, name: (s?.stores?.find(q => q.id === d.store)?.name ?? s?.shop?.branch ?? '').replace(/^.*?(?=..店$)/, ''), n: all.men.find(m => m.name === x.name)?.links?.[0]?.n ?? x.name ?? '空台', fill: now.fill ?? [] };
+  const cares = careFor(all, care)[d.store] ?? {}, now = cares[d.id] ?? {}; if (!now.fix) throw new HttpError(404, '這台已經修好了，或報修取消了');
+  return { ...d, x, now, cares, all, f: all.floors[d.store], mine: dev && u.id === d.owner, name: (s?.stores?.find(q => q.id === d.store)?.name ?? s?.shop?.branch ?? '').replace(/^.*?(?=..店$)/, ''), n: all.men.find(m => m.name === x.name)?.links?.[0]?.n ?? x.name ?? '空台', fill: now.fill ?? [] };
 }
 export async function fixCard(c) {
-  const d = await byKey(c), { why, note, at, n, pic } = d.now.fix;
-  return c.json({ ...(d.mine && { owner: { store: d.store, id: d.id, why, note, at, n, face: d.now.face?.id } }), pic, store: d.name, no: d.x.no ?? Number(d.id.slice(1)), n: d.n, big: !!d.x.big, quad: !!d.x.quad, fill: d.fill.map(({ id, at }) => ({ id, at })) });
+  const d = await byKey(c), { why, note, at, n, pic } = d.now.fix, f = d.f, shown = q => d.all.men.find(m => m.name === q)?.links?.[0]?.n ?? q;
+  // 平面圖：場主看得到每台的名字和這間店所有在修的台；其他人只標出這一台，別台只有號碼
+  const map = f.v >= 4 && { v: f.v, w: f.w, h: f.h, walls: f.walls, doors: f.doors, items: f.items.map(x => { const bad = x.id === d.id || d.mine && !!d.cares[x.id]?.fix; return { id: x.id, no: x.no, x: x.x, y: x.y, r: x.r, big: x.big || undefined, quad: x.quad || undefined, n: bad || d.mine ? x.name ? shown(x.name) : undefined : '', ...(bad && { fix: true, me: 'b' }) }; }) };
+  return c.json({ ...(d.mine && { owner: { store: d.store, id: d.id, at, n } }), id: d.id, why, note, ...(map && { map }), pic, store: d.name, no: d.x.no ?? Number(d.id.slice(1)), n: d.n, big: !!d.x.big, quad: !!d.x.quad, fill: d.fill.map(({ id, at }) => ({ id, at })) });
 }
 export async function fixPhoto(c) {
   const d = await byKey(c), id = c.req.param('id'); if (id !== d.now.fix.pic && !d.fill.some(p => p.id === id)) throw new HttpError(404, '找不到照片');

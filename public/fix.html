@@ -7,6 +7,7 @@
 <title>再夾5分鐘 報修的台</title>
 <link rel="icon" href="/icon.png">
 <link rel="stylesheet" href="/vendor/fonts/fonts.css">
+<link rel="stylesheet" href="/map.css">
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 html { height: 100%; overflow: hidden; } body { position: fixed; inset: 0; background: #C6E0F8 url(/bg.svg) center top / cover; color: #171A4D; font: 700 16px/1.5 "PingFang TC", "Microsoft JhengHei", sans-serif; }
@@ -17,28 +18,52 @@ h1 { font: 400 31px/1.25 Huninn, "PingFang TC", sans-serif; } .t p { margin-top:
 h2 { margin: 4px 4px 9px; font: 400 21px/1.3 Huninn, "PingFang TC", sans-serif; color: #20249A; } .p { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .p button { position: relative; aspect-ratio: 1; overflow: hidden; border-radius: 20px; background: #EDF1FC; } .p button:only-child { grid-column: 1 / -1; aspect-ratio: 4 / 3; } .p img { display: block; width: 100%; height: 100%; object-fit: cover; } .p span { position: absolute; left: 8px; bottom: 8px; padding: 1px 10px; border-radius: 10px; background: rgba(23, 26, 77, .82); color: #FFF; font: 700 14px/23px sans-serif; }
   .w { background: #FFF1CC; } .w h1 { color: #A81E48; font-size: 26px; } .w p { overflow-wrap: anywhere; } .w small { font-size: 15px; color: #4A4F85; } .m { margin-bottom: 16px; }
 .go:disabled { opacity: .6; } .go { width: 100%; height: 54px; margin-top: 14px; border-radius: 16px; background: #1C7358; color: #FFF; } .v { position: fixed; inset: 0; z-index: 9; display: flex; flex-direction: column; background: #0E1030; } .v img { flex: 1; min-height: 0; width: 100%; object-fit: contain; } .v button { height: 52px; margin: 12px 16px calc(16px + env(safe-area-inset-bottom)); border-radius: 16px; background: #FFF; color: #20249A; }
+.h { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 4px 12px; } .h p { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; font: 400 21px/30px Huninn, "PingFang TC", sans-serif; color: #A81E48; } .h b { padding: 2px 11px; border-radius: 12px; background: #C42552; color: #FFF; font-weight: 400; }
+.map { padding: 14px 12px; margin-bottom: 0; overflow: hidden; } .tip { margin-top: 12px; text-align: center; font: 400 19px/26px Huninn, "PingFang TC", sans-serif; } .bk { height: 46px; margin-bottom: 12px; padding: 0 18px 0 14px; border-radius: 16px; background: #20249A; color: #FFF; } .fl-i.no { cursor: default; }
 :focus-visible { outline: 3px solid #FFC24A; outline-offset: 2px; }
 </style>
 </head>
 <body>
 <main id="m"><p class="card c" role="status">打開中…</p></main>
 <script type="module">
-// 報修圖卡點進來的頁面。不是場主：只有那一台和回補圖，不用登入。場主：多了哪裡壞、照片和「修好了」。修好了就打不開
-const $ = document.getElementById('m'), key = new URLSearchParams(location.search).get('k') || '', esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), src = (id, s) => `/api/fix/${encodeURIComponent(key)}/photo/${id}${s ? '?s=1' : ''}`;
-async function load() {
-    let r, d; try { r = await fetch(`/api/fix/${encodeURIComponent(key)}`); d = await r.json(); } catch { d = { error: '連不上，請檢查網路後再試一次' }; }
-    if (!r?.ok) { $.innerHTML = `<div class="card c"><p>${esc(d.error || '系統發生錯誤，請稍後再試')}</p>${r?.status === 404 ? '' : '<button type="button" class="go">再試一次</button>'}</div>`; const b = $.querySelector('.go'); if (b) b.onclick = load; return; }
-    const o = d.owner, day = t => new Date(t).toLocaleDateString('zh-TW', { month: 'numeric', day: 'numeric' }), url = (id, s) => o ? `/api/my/care/photo/${id}${s ? '?s=1' : ''}` : src(id, s), pic = (id, n, one) => `<button type="button" data-id="${id}" aria-label="${n}，看大圖"><img src="${url(id, !one)}" alt=""><span>${n}</span></button>`;
-    $.innerHTML = `<div class="card t"><i class="${d.big ? 'big' : d.quad ? 'quad' : ''}"></i><div><h1>${esc(d.store)}<br>${esc(d.no)} 號</h1><p>${esc(d.n)}</p><span class="tag">報修中</span></div></div>${o ? `<div class="card w"><h1>${esc(o.why)}</h1><p>${o.note ? `${esc(o.note)}<br>` : ''}<small>${day(o.at)} ${esc(o.n)} 報修</small></p><button type="button" class="go" id="ok">修好了</button></div>` : ''}<h2>維修圖</h2>${d.pic ? `<div class="p m">${pic(d.pic, '哪裡壞', 1)}</div>` : '<p class="card c">沒有放維修圖</p>'}<h2>回補圖</h2>${d.fill.length ? `<div class="p">${d.fill.map(p => pic(p.id, day(p.at), d.fill.length === 1)).join('')}</div>` : '<p class="card c">還沒放回補圖</p>'}`;
+// 報修圖卡點進來的頁面，不用登入。先看平面圖知道是哪一台，點那台看壞什麼。
+// 場主：看得到每台的名字、這間店所有在修的台，還有「修好了」。修好了就打不開
+import { mapHtml } from '/map.js';
+const $ = document.getElementById('m'), key = new URLSearchParams(location.search).get('k') || '', esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), day = t => new Date(t).toLocaleDateString('zh-TW', { month: 'numeric', day: 'numeric' });
+/** 拿一台的資料；拿不到就把原因畫出來 */
+async function get(k, again) {
+    let r, d; $.innerHTML = '<p class="card c" role="status">打開中…</p>';
+    try { r = await fetch(`/api/fix/${encodeURIComponent(k)}`); d = await r.json(); } catch { d = { error: '連不上，請檢查網路後再試一次' }; }
+    if (r?.ok) return { ...d, k };
+    $.innerHTML = `<div class="card c"><p>${esc(d.error || '系統發生錯誤，請稍後再試')}</p>${r?.status === 404 ? '' : '<button type="button" class="go">再試一次</button>'}</div>`; const b = $.querySelector('.go'); if (b) b.onclick = again; return null;
+}
+const start = async () => { const d = await get(key, start); if (d) d.map ? plan(d) : show(d); };
+/** 平面圖 */
+function plan(d) {
+    const bad = d.map.items.filter(x => x.fix), no = x => x.no ?? x.id.slice(1);
+    $.innerHTML = `<div class="h"><h1>${esc(d.store)}</h1><p>${bad.map(x => `<b>${esc(no(x))} 號</b>`).join('')}壞了</p></div><div class="card map"><div>${mapHtml({ store: d.store, map: d.map }, `${d.store}平面圖，壞掉的是 ${bad.map(no).join('、')} 號`)}</div></div><p class="tip">點紅色的那台，看壞什麼</p>`;
+    const open = async id => { if (id === d.id) return show(d); const n = await get(`${d.owner.store}.${id}`, () => open(id)); if (n) show(n); };
+    $.querySelectorAll('[data-m]').forEach(e => { if (!bad.some(x => x.id === e.dataset.m)) { e.removeAttribute('role'); e.removeAttribute('tabindex'); return; } e.onclick = () => open(e.dataset.m); e.onkeydown = v => { if (v.key === 'Enter') open(e.dataset.m); }; });
+    $.scrollTo(0, 0); fit();
+}
+function fit() { const b = document.querySelector('.mb'); if (!b) return; const k = Math.min(1.25, b.parentElement.clientWidth / b.dataset.w, Math.max(.62, (innerHeight - b.getBoundingClientRect().top - $.scrollTop - 76) / b.dataset.h)); b.style.width = `${b.dataset.w * k}px`; b.style.height = `${b.dataset.h * k}px`; b.firstElementChild.style.transform = `translate(${7 * k}px, 0) scale(${k})`; }
+addEventListener('resize', fit);
+/** 一台：壞什麼、維修圖、回補圖 */
+function show(d) {
+    const o = d.owner, url = (id, s) => `${o ? '/api/my/care' : `/api/fix/${encodeURIComponent(d.k)}`}/photo/${id}${s ? '?s=1' : ''}`, pic = (id, n, one) => `<button type="button" data-id="${id}" aria-label="${n}，看大圖"><img src="${url(id, !one)}" alt=""><span>${n}</span></button>`;
+    $.innerHTML = `${d.map ? '<button type="button" class="bk" id="bk">‹ 平面圖</button>' : ''}<div class="card t"><i class="${d.big ? 'big' : d.quad ? 'quad' : ''}"></i><div><h1>${esc(d.store)}<br>${esc(d.no)} 號</h1><p>${esc(d.n)}</p><span class="tag">報修中</span></div></div><div class="card w"><h1>${esc(d.why)}</h1>${d.note || o ? `<p>${d.note ? `${esc(d.note)}<br>` : ''}${o ? `<small>${day(o.at)} ${esc(o.n)} 報修</small>` : ''}</p>` : ''}${o ? '<button type="button" class="go" id="ok">修好了</button>' : ''}</div><h2>維修圖</h2>${d.pic ? `<div class="p m">${pic(d.pic, '哪裡壞', 1)}</div>` : '<p class="card c">沒有放維修圖</p>'}<h2>回補圖</h2>${d.fill.length ? `<div class="p">${d.fill.map(p => pic(p.id, day(p.at), d.fill.length === 1)).join('')}</div>` : '<p class="card c">還沒放回補圖</p>'}`;
+    $.scrollTo(0, 0); const bk = document.getElementById('bk'); if (bk) bk.onclick = () => plan(d);
     $.querySelectorAll('[data-id]').forEach(b => { b.onclick = () => { const e = document.createElement('div'); e.className = 'v'; e.innerHTML = `<img src="${url(b.dataset.id)}" alt="照片"><button type="button">關閉</button>`; e.onclick = () => e.remove(); document.body.append(e); }; });
     const ok = document.getElementById('ok'); if (ok) ok.onclick = async () => {
         if (!ok.dataset.y) { ok.dataset.y = 1; ok.textContent = '確定修好了？再按一次'; return; } ok.disabled = true; ok.textContent = '儲存中…';
         let x, e; try { x = await fetch('/api/tenants/fixed', { method: 'POST', headers: { 'X-Requested-With': 'claw', 'Content-Type': 'application/json' }, body: JSON.stringify({ store: o.store, id: o.id }) }); e = await x.json(); } catch { e = { error: '連不上，請檢查網路後再試一次' }; }
         if (!x?.ok) { ok.disabled = false; ok.textContent = '再試一次'; return alert(e.error || '沒有存成功，再試一次'); }
-        $.innerHTML = `<div class="card c"><h1>修好了</h1><p style="margin-top:6px">${esc(d.store)} ${esc(d.no)} 號，${e.told ? '圖卡傳給他了' : e.told === null ? '這台沒有綁定的台主，不用通知' : '但圖卡沒傳到他的 LINE'}</p></div>`;
+        const left = d.map?.items.filter(q => q.fix && q.id !== d.id) ?? [];
+        $.innerHTML = `<div class="card c"><h1>修好了</h1><p style="margin-top:6px">${esc(d.store)} ${esc(d.no)} 號，${e.told ? '圖卡傳給他了' : e.told === null ? '這台沒有綁定的台主，不用通知' : '但圖卡沒傳到他的 LINE'}</p>${left.length ? `<button type="button" class="go" id="nx">還有 ${left.length} 台在修，看平面圖</button>` : ''}</div>`;
+        const nx = document.getElementById('nx'), next = async () => { const n = await get(`${o.store}.${left[0].id}`, next); if (n) plan(n); }; if (nx) nx.onclick = next;
     };
 }
-load();
+start();
 </script>
 </body>
 </html>

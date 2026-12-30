@@ -1210,7 +1210,7 @@ function later() {
             await getTenants().then(({ floors, cfg, asks, men, care }) => { _fl.care = care; tnBadge(asks); _fl.men = men; if (_fl.all) return; _fl.cfg = cfg; Object.values(floors).forEach(flConv); _fl.all = floors; }).catch(() => {});
         }
         // 官方帳號下面的選單依身份換：開發者打開就確認，其他人一天確認一次
-        if (parent === window && !window._as) { const k = localStorage.getItem('claw_menu'); if (isDev || k !== today()) syncMenu().then(r => { localStorage.setItem('claw_menu', today()); if (r.made) toast('✓ 官方帳號的選單換好了'); if (isDev && r.why && k !== today()) appAlert(escAttr(r.why)); }).catch(e => { if (isDev) toast(`官方帳號的選單沒換成：${e.message}`); }); }
+        if (parent === window && !window._as) { const k = localStorage.getItem('claw_menu'); if (isDev || k !== today()) syncMenu().then(r => { localStorage.setItem('claw_menu', today()); if (r.made) toast('✓ 官方帳號的選單換好了'); if (isDev && r.why && k !== today()) appAlert(escAttr(r.why)); }).catch(e => { if (isDev) appAlert(`官方帳號的選單沒換成：${escAttr(e.message)}<br>把這個畫面截圖給我。`); }); }
         gdLoad().catch(() => {});
         loadChart().catch(() => {});
     }, 400);

@@ -16,6 +16,8 @@ export function myPays(raw, man, id) {
 }
 /** 場主、管理員看的：還沒處理、而且真的還欠的 */
 export const waiting = ({ men, floors }, care) => Object.entries(care).flatMap(([store, q]) => (q?.pay ?? []).filter(r => !r.end).map(r => { const name = boundTo(men, r.by)?.name, due = name ? dueOf(name, floors[store], r.m) : 0; return due ? { id: r.id, store, name, n: r.n, at: r.at, m: r.m, a: r.a, due, five: r.five, pic: r.pic } : null; })).filter(Boolean).sort((a, b) => a.at - b.at);
+/** 對過的：最近 45 天，收到了或沒收到 */
+export const checked = ({ men }, care) => Object.entries(care).flatMap(([store, q]) => (q?.pay ?? []).filter(r => r.end && Date.now() - r.endAt < 45 * DAY).map(r => ({ id: r.id, store, n: boundTo(men, r.by)?.links.find(l => l.id === r.by)?.n ?? r.n, at: r.at, m: r.m, a: r.a, five: r.five, pic: r.pic, end: r.end, endAt: r.endAt, who: r.who }))).sort((a, b) => b.endAt - a.endAt).slice(0, 120);
 /** 一台一台按「繳了」把錢收齊的，回報也跟著結束，不然同一個月開新的一版又會跑出來 */
 export async function settle(c, ledger, ids) {
   const [{ men, floors }, care] = await Promise.all([c.var.store.tenants(ledger, ids), c.var.store.care(ledger, ids)]), gone = (s, r) => !r.end && (n => n && !dueOf(n, floors[s], r.m))(boundTo(men, r.by)?.name);

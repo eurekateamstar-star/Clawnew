@@ -5,7 +5,7 @@ import { fixed, report, tell } from './care.js';
 import { effMonth, extraOf, joinOf, monthOf, stateOf } from '../public/bill.js';
 import { coinRoutes } from './coins.js';
 import { syncLater } from './menu.js';
-import { dueOf, settle, waiting } from './pay.js';
+import { checked, dueOf, settle, waiting } from './pay.js';
 import { swapStaff } from './swap.js';
 import { botState, careFor, feeOf, newToken, sendBill } from './tenant.js';
 
@@ -475,7 +475,7 @@ export function createApi() {
   });
 
   const storeIds = async c => { const s = await c.var.store.machines(c.var.user.ledger); return s?.stores?.length ? s.stores.map(x => x.id) : ['S0']; };
-  const tenantsAll = async c => { const s = await storeIds(c), [all, asks, care] = await Promise.all([c.var.store.tenants(c.var.user.ledger, s), c.var.store.tenantAsks(), c.var.store.care(c.var.user.ledger, s)]); return { ...all, asks, care: careFor(all, care), pays: waiting(all, care) }; };
+  const tenantsAll = async c => { const s = await storeIds(c), [all, asks, care] = await Promise.all([c.var.store.tenants(c.var.user.ledger, s), c.var.store.tenantAsks(), c.var.store.care(c.var.user.ledger, s)]); return { ...all, asks, care: careFor(all, care), pays: waiting(all, care), checked: checked(all, care) }; };
   /* ── 每一台這個月做了幾版：管理員、店長（只有自己的店）在地圖上點一台記。只給名字和次數，不給租金和繳費 ── */
   const COMPANY = '公司台';
   const fillOf = p => p && { id: p.id, at: p.at };
@@ -552,7 +552,7 @@ export function createApi() {
       if (r.due !== r.a) throw new HttpError(409, `他回報的時候是 ${r.a.toLocaleString('en-US')}，現在欠 ${r.due.toLocaleString('en-US')}，金額不一樣了。點地圖上他那台，一項一項按繳了`);
       await c.var.store.editTenants(u.ledger, ids, all => { const f = all.floors[store], at = f.items.filter(x => x.name === r.name && stateOf(x, f, r.m, monthNow()).k === 'b').map(x => x.id); if (!at.length || dueOf(r.name, f, r.m) !== r.a) throw new HttpError(409, '剛剛有人改過，重新打開再看一次'); tenantEdit.paid(all, { name: r.name, month: r.m, paid: true, what: 'all', at: { [store]: at } }, signer(u)); });
     }
-    await c.var.store.editCare(u.ledger, store, d => { const q = d.pay?.find(x => x.id === id); if (q) { q.end = yes ? 'ok' : 'no'; q.endAt = Date.now(); } return {}; });
+    await c.var.store.editCare(u.ledger, store, d => { const q = d.pay?.find(x => x.id === id); if (q) { q.end = yes ? 'ok' : 'no'; q.endAt = Date.now(); q.who = signer(u); } return {}; });
     return hidden(c, await tenantsAll(c));
   });
   api.post('/tenants/send', floorOk, async c => {

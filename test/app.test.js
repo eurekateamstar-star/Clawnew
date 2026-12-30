@@ -560,6 +560,13 @@ await o.call('PUT', '/settings/machines', { list: [{ id: 'A', name: '台', icon:
   let r = await v(ad, 'POST', '/S0/F1'); assert.equal(r.status, 200); r = await v(st, 'POST', '/S0/F1'); assert.equal(cnt(r, 'S0', 'F1'), 2); assert.deepEqual(r.data.shops.map(q => q.id), ['S0']);
   r = await v(ad); assert.equal(cnt(r, 'S0', 'F1'), 2); assert.equal(cnt(r, 'S1', 'F1'), 0); assert.deepEqual(r.data.shops[0].map.items[0].vers.map(x => x.by), ['管理', '店長']);
   assert.ok(!/3210|rent|paid|fee/.test(JSON.stringify(r.data)));      // 看不到錢
+  // 店長在地圖上報修：只能報自己那間，公司台和空台也可以，已經在修的不蓋掉；回來的資料還是沒有錢
+  { const p = n => Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(140, n)]), rep = (u, s, id, d = { why: '吃錢', note: '卡幣' }) => u.call('POST', `/vers/${s}/${id}/fix`, Buffer.concat([p(1), p(2)]), { 'X-Thumb-Size': '144', 'X-Fix': encodeURIComponent(JSON.stringify(d)) }), of = (d, id) => d.data.shops[0].map.items.find(q => q.id === id).fix;
+    assert.equal((await rep(w, 'S0', 'F1')).status, 403); assert.equal((await rep(st, 'S1', 'F1')).status, 403); assert.equal((await rep(st, 'S0', 'F9')).status, 404); assert.equal((await rep(st, 'S0', 'F1', { why: '' })).status, 400);
+    const d = await rep(st, 'S0', 'F1'); assert.equal(d.status, 200); assert.deepEqual([of(d, 'F1').why, of(d, 'F1').note, Object.keys(of(d, 'F1')).length], ['吃錢', '卡幣', 3]); assert.ok(!/3210|rent|paid|fee/.test(JSON.stringify(d.data)));
+    assert.equal((await rep(st, 'S0', 'F1')).status, 409); for (const id of ['F2', 'F3']) assert.equal((await rep(ro, 'S0', id)).status, 200, id);
+    assert.equal((await o.call('GET', '/tenants')).data.care.S0.F1.fix.n, '店長 店長'); for (const q of ['/tenants', '/floor/S0']) assert.equal((await st.call('GET', q)).status, 403);
+    for (const id of ['F1', 'F2', 'F3']) assert.equal((await ad.call('POST', '/tenants/fixed', { store: 'S0', id })).status, 200); }
   for (const [u, p, k] of [[st, '/S1/F1', 403], [ro, '/S0/F1', 403], [ad, '/S0/F2', 409], [ad, '/S0/F3', 409], [ad, '/S0/F9', 404], [ad, '/S9/F1', 400]]) assert.equal((await v(u, 'POST', p)).status, k, p);
   assert.equal((await v(ro)).data.edit, false);
   assert.equal((await o.call('PUT', '/tenants/edit', { name: '甲', to: '甲甲', rent: 3210 })).status, 200); assert.equal(cnt(await v(ad), 'S0', 'F1'), 2);      // 改名字，次數還在

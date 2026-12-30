@@ -472,10 +472,16 @@ export function createApi() {
   const tenantsAll = async c => { const s = await storeIds(c), [all, asks, care] = await Promise.all([c.var.store.tenants(c.var.user.ledger, s), c.var.store.tenantAsks(), c.var.store.care(c.var.user.ledger, s)]); return { ...all, asks, care: careFor(all, care) }; };
   /* ── 每一台這個月做了幾版：管理員、店長（只有自己的店）在地圖上點一台記。只給名字和次數，不給租金和繳費 ── */
   const COMPANY = '公司台';
+  const fixOf = f => f && { why: f.why, note: f.note, at: f.at };
   const versAll = async c => {
     const u = c.var.user, s = await c.var.store.machines(u.ledger), list = (s?.stores?.length ? s.stores : [{ id: 'S0', name: s?.shop?.branch ?? '' }]).filter(x => u.role !== 'staff' || u.stores.includes(x.id)), ids = list.map(x => x.id);
     const [all, raw] = await Promise.all([c.var.store.tenants(u.ledger, ids), c.var.store.care(u.ledger, ids)]), care = careFor(all, raw), shown = n => all.men.find(m => m.name === n)?.links?.[0]?.n ?? n;
-    return { now: monthNow(), edit: u.role === 'dev' || !!u.edit, shops: list.map(x => { const f = all.floors[x.id]; return { id: x.id, name: x.name || '', ...(f?.v >= 4 && { map: { v: f.v, w: f.w, h: f.h, walls: f.walls, doors: f.doors, items: f.items.map(q => ({ id: q.id, no: q.no, x: q.x, y: q.y, r: q.r, big: q.big || undefined, quad: q.quad || undefined, n: q.name ? shown(q.name) : undefined, t: (q.name && q.name !== COMPANY) || undefined, vers: care[x.id]?.[q.id]?.vers })) } }) }; }) };
+    return { now: monthNow(), edit: u.role === 'dev' || !!u.edit, shops: list.map(x => { const f = all.floors[x.id]; return { id: x.id, name: x.name || '', ...(f?.v >= 4 && { map: { v: f.v, w: f.w, h: f.h, walls: f.walls, doors: f.doors, items: f.items.map(q => ({ id: q.id, no: q.no, x: q.x, y: q.y, r: q.r, big: q.big || undefined, quad: q.quad || undefined, n: q.name ? shown(q.name) : undefined, t: (q.name && q.name !== COMPANY) || undefined, vers: care[x.id]?.[q.id]?.vers, fix: fixOf(care[x.id]?.[q.id]?.fix) })) } }) }; }) };
+  };
+  /** 不是台主自己報的：算場主這邊報的，修好了會通知租那台的人 */
+  const bossReport = async (c, store, id) => {
+    const u = c.var.user, [s, { floors }] = await Promise.all([c.var.store.machines(u.ledger), c.var.store.tenants(u.ledger, [store])]), x = floors[store]?.items.find(q => q.id === id); if (!x) throw new HttpError(404, '找不到這台');
+    await report(c, { owner: u.ledger, store, id, by: u.ledger, n: u.role === 'dev' ? '場主' : `${u.role === 'admin' ? '管理員' : '店長'} ${u.name}`, p: null, at: s?.stores?.find(q => q.id === store) ?? { name: s?.shop?.branch ?? '' }, no: x.no ?? Number(id.slice(1)) });
   };
   const versEdit = make => async c => {
     const { store, id } = c.req.param(), u = c.var.user; if (!(await storeIds(c)).includes(store) || !/^F\d{1,6}$/.test(id)) throw bad('資料格式不正確');
@@ -488,6 +494,13 @@ export function createApi() {
   swapStaff(api, hidden);
   api.get('/vers', async c => hidden(c, await versAll(c)));
   api.post('/vers/:store/:id', canEdit, versEdit((l, n, by) => [...l, { at: Date.now(), n, by }].slice(-60)));
+  /** 店長在自己店的地圖上報修，哪一台都可以；只能看的店長也能報。已經在修的不蓋掉 */
+  api.post('/vers/:store/:id/fix', async c => {
+    const { store, id } = c.req.param(), u = c.var.user; if (!(await storeIds(c)).includes(store) || !/^F\d{1,6}$/.test(id)) throw bad('資料格式不正確');
+    if (u.role === 'staff' && !u.stores.includes(store)) throw new HttpError(403, '你不能看這間店');
+    if ((await c.var.store.care(u.ledger, [store]))[store]?.[id]?.fix) throw new HttpError(409, '這台已經在報修了');
+    await bossReport(c, store, id); return hidden(c, await versAll(c));
+  });
   /** 記錯了：拿掉這個月最後一次，以前的月份不動 */
   api.delete('/vers/:store/:id', canEdit, versEdit((l, n) => { const i = l.findLastIndex(v => v.n === n && monthOf(v.at) === monthNow()); if (i < 0) throw new HttpError(409, '這個月沒有可以減的'); return l.filter((_, k) => k !== i); }));
 
@@ -510,9 +523,8 @@ export function createApi() {
   });
   /** 場主幫忙報修：任何一台都可以，圖卡傳給場主自己，再轉給維修的人 */
   api.post('/tenants/fix/:store/:id', floorOk, async c => {
-    const { store, id } = c.req.param(), u = c.var.user, ids = await storeIds(c); if (!ids.includes(store) || !/^F\d{1,6}$/.test(id)) throw bad('資料格式不正確');
-    const [s, { floors }] = await Promise.all([c.var.store.machines(u.ledger), c.var.store.tenants(u.ledger, [store])]), x = floors[store]?.items.find(q => q.id === id); if (!x) throw new HttpError(404, '找不到這台');
-    await report(c, { owner: u.ledger, store, id, by: u.ledger, n: u.role === 'dev' ? '場主' : `管理員 ${u.name}`, p: null, at: s?.stores?.find(q => q.id === store) ?? { name: s?.shop?.branch ?? '' }, no: x.no ?? Number(id.slice(1)) });
+    const { store, id } = c.req.param(); if (!(await storeIds(c)).includes(store) || !/^F\d{1,6}$/.test(id)) throw bad('資料格式不正確');
+    await bossReport(c, store, id);
     return hidden(c, await tenantsAll(c));
   });
   api.post('/tenants/fixed', floorOk, async c => {

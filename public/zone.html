@@ -59,6 +59,7 @@ details { background: #FFF; border-radius: 18px; margin-bottom: 8px; } summary {
 <main id="m"><p class="card c" role="status">打開中…</p></main>
 <script type="module">
 import { mapHtml } from '/map.js';
+import { pack, WHY } from '/pic.js';
 import { headHtml, talkHtml } from '/swap.js';
 const $ = document.getElementById('m'), esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), money = n => `$${Number(n).toLocaleString()}`;
 const as = (() => { try { return parent !== window && parent._viewTenant || ''; } catch { return ''; } })();      // 開發者在看這個台主的畫面
@@ -87,7 +88,7 @@ addEventListener('resize', fitMap);
 /* ── 點一台：狀況、報修、圖面、回補圖 ── */
 let D = null, S = null;      // S：打開的那台 { s 店, id, form 報修, busy }
 const box = Object.assign(document.createElement('div'), { id: 'box' }); document.body.append(box);
-const WHY = ['夾子壞了', '吃錢', '沒反應', '搖桿按鈕', '燈不亮', '其他'], day = t => new Date(t).toLocaleDateString('zh-TW', { month: 'numeric', day: 'numeric' }), src = (id, s) => `/api/my/care/photo/${id}${s ? '?s=1' : ''}`;
+const day = t => new Date(t).toLocaleDateString('zh-TW', { month: 'numeric', day: 'numeric' }), src = (id, s) => `/api/my/care/photo/${id}${s ? '?s=1' : ''}`;
 const toast = t => { const e = Object.assign(document.createElement('div'), { className: 'toast', textContent: t }); e.setAttribute('role', 'status'); document.body.append(e); setTimeout(() => e.remove(), 2200); };
 function open(s, id) { S = { s, id }; sheet(); }
 function sheet() {
@@ -127,13 +128,7 @@ function swap() {
     if (on) { $$('.sw-i input', 'oninput', e => { W.t = e.value; }); $$('[data-say]', 'onclick', () => { const t = W.t.trim(); if (!t) return toast('還沒寫字'); run(async () => { const r = await api('POST', `${path}/${w.id}/say`, { t }); W.t = ''; return r; }, () => '✓ 傳給店長了'); }); $$('[data-no]', 'onclick', () => { if (!W.sure) { W.sure = true; return swap(); } run(() => api('DELETE', `${path}/${w.id}`), () => '✓ 取消了'); }); }
 }
 async function act(run, ok) { if (!S || S.busy) return; S.busy = true; sheet(); try { await run(); toast(ok); } catch (e) { toast(e.message); } if (S) S.busy = false; try { draw(await api('GET', '/my/home')); } catch { sheet(); } }
-/** 縮圖＋大圖一起傳；大圖最長邊 1280 */
-async function up(path, file, more) {
-    const url = URL.createObjectURL(file), im = new Image(); im.src = url; try { await im.decode(); } catch { throw new Error('這張照片打不開，換一張試試'); }
-    const shrink = (max, q) => { const k = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k)); const g = c.getContext('2d'); g.fillStyle = '#FFF'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height); return new Promise((y, n) => c.toBlob(b => b ? y(b) : n(new Error('照片處理失敗，換一張試試')), 'image/jpeg', q)); };
-    const t = await shrink(320, .75); let b = await shrink(1280, .8); if (b.size > 800_000) b = await shrink(1000, .65); URL.revokeObjectURL(url);
-    await api('POST', path, new Blob([t, b]), { 'X-Thumb-Size': String(t.size), ...more });
-}
+async function up(path, file, more) { const { data, cut } = await pack(file); await api('POST', path, data, { 'X-Thumb-Size': cut, ...more }); }
 function big(id, del) {
     const e = document.createElement('div'); e.className = 'vw'; e.innerHTML = `<img src="${src(id)}" alt="照片"><div>${del ? '<button type="button" class="d">刪除</button>' : ''}<button type="button" class="k">關閉</button></div>`; document.body.append(e);
     e.querySelector('.k').onclick = e.querySelector('img').onclick = () => e.remove(); const d = e.querySelector('.d'); if (d) d.onclick = () => { if (d.dataset.ok) { e.remove(); del(); } else { d.dataset.ok = 1; d.textContent = '再按一次就刪掉'; } };

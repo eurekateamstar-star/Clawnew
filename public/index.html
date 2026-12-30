@@ -228,7 +228,7 @@
         .qp-f input { flex: 1; min-width: 0; width: 0; border: 0; outline: 0; background: transparent; text-align: right; font: 800 32px RoundNum, sans-serif; color: #171A4D; pointer-events: none; padding: 0; }
         .qp-f input::placeholder { color: #8A90BC; }
         .qp-f.warn { border-color: #D97706; }
-        .qp-row { display: flex; gap: 8px; }
+        .qp-row { display: flex; gap: 8px; } .cn-b { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; } .cn-b .qp-f { position: relative; flex-direction: column; justify-content: center; gap: 0; min-width: 0; min-height: 60px; padding: 3px 6px; } .cn-b label { font-size: 15px; line-height: 20px; } .cn-b input { flex: none; width: 100%; height: 30px; text-align: center; font-size: 25px; } .cn-b small { position: absolute; right: 8px; bottom: 7px; font: 700 13px/18px sans-serif; color: #5B6390; pointer-events: none; }
         .qp-row .qp-f { flex: 1; min-width: 0; }
         .qpanel .qp-step { flex: 0 0 56px; border-radius: 16px; background: #DFE5FB; color: #20249A; font-size: 28px; font-weight: 900; }
         .qp-seg { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: #EDF1FC; }
@@ -7868,6 +7868,7 @@ window.qeRenderCards = () => {
 };
 
 /* ── 巡台裡的兌幣機：點一台，記拿出來的鈔票和補了多少幣。以前的紀錄和每天的圖在 /coin ── */
+const CN_BILL = [1000, 500, 100];
 window._cn = { shops: null, id: null, f: null, v: {}, fresh: false, saving: false };
 const cnList = () => window._cn.shops?.find(q => q.id === storeId)?.ms || [], cnCall = async (method, path = '', body) => { const r = await fetch(`/api/coins${path}`, { method, headers: { 'X-Requested-With': 'claw', ...(window._as && { 'X-View-As': _as }), ...(body && { 'Content-Type': 'application/json' }) }, body: body && JSON.stringify(body) }), d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || '系統發生錯誤，請稍後再試'); window._cn.shops = d.shops; };
 async function cnLoad() { try { await cnCall('GET'); } catch { return; } if (document.getElementById('qe-cards') && !window._cn.id) qeRenderCards(); }
@@ -7884,18 +7885,21 @@ window.cnField = f => { window._cn.f = f; window._cn.fresh = true; cnRender(); }
 window.cnSame = () => { window._cn.v.in = window._cn.v.out || ''; window._cn.f = null; cnRender(); };
 window.cnKey = k => {
     const c = window._cn, f = c.f; if (c.saving || !f) return; const was = c.fresh ? '' : c.v[f] || '';
-    if (k === 'next') return cnField(f === 'out' ? 'in' : 'out');
-    const v = k === 'clear' ? '' : k === 'del' ? (c.v[f] || '').slice(0, -1) : was + k; if (v.length > 7) return; c.v[f] = v === '' ? '' : String(Number(v)); c.fresh = false; cnRender();
+    if (k === 'next') return cnField({ out: 'in', in: 'out', b1000: 'b500', b500: 'b100', b100: 'in' }[f]);
+    const v = k === 'clear' ? '' : k === 'del' ? (c.v[f] || '').slice(0, -1) : was + k; if (v.length > (f[0] === 'b' ? 4 : 7)) return; c.v[f] = v === '' ? '' : String(Number(v)); c.fresh = false;
+    // 填張數就幫他算成多少錢；直接寫金額的話，張數清掉才不會兩邊對不起來
+    if (f[0] === 'b') c.v.out = String(CN_BILL.reduce((t, b) => t + b * (Number(c.v[`b${b}`]) || 0), 0)); else if (f === 'out') CN_BILL.forEach(b => { delete c.v[`b${b}`]; });
+    cnRender();
 };
 function cnRender() {
     const pop = document.getElementById('cn-pop'), c = window._cn, m = c.id && cnList().find(q => q.id === c.id); if (!pop) return; pop.style.display = m ? 'flex' : 'none'; if (!m) return;
     const n = k => Number(c.v[k]) || 0, first = m.left === null, low = !first && n('out') > m.left, ok = first ? n('a') : (n('out') || n('in')) && !low, fld = (k, t) => `<div class="qp-f ${c.f === k ? 'on' : ''} ${k === 'out' && low ? 'warn' : ''}" onclick="cnField('${k}')"><label>${t}</label><input readonly tabindex="-1" aria-label="${t}" placeholder="0" value="${c.v[k] ? Number(c.v[k]).toLocaleString() : ''}"></div>`;
     document.getElementById('cn-panel').innerHTML = `<div class="qp-head">${cnPic}<div class="qp-name">${m.n}<small>${first ? '先寫機器裡有多少錢' : `現在有 ${qeFmt(m.left)}${m.today ? '・今天點過了' : ''}`}</small></div><button type="button" class="set-x" onclick="cnClose()" aria-label="關閉"><i class="fa-solid fa-xmark"></i></button></div>
-        ${first ? fld('a', '硬幣加鈔票') : `${fld('out', '拿出來的鈔票')}${fld('in', '補了多少幣')}<button type="button" class="qp-add" style="flex:none;" onclick="cnSame()">補幣跟鈔票一樣多</button><div class="qp-hint">${low ? `機器裡只有 ${qeFmt(m.left)}，拿不出這麼多` : `拿走剩 ${qeFmt(m.left - n('out'))}，補完有 ${qeFmt(m.left - n('out') + n('in'))}`}</div>`}
+        ${first ? fld('a', '硬幣加鈔票') : `${fld('out', '拿出來的鈔票')}<div class="cn-b" role="group" aria-label="用張數算">${CN_BILL.map(b => `<div class="qp-f ${c.f === `b${b}` ? 'on' : ''}" onclick="cnField('b${b}')"><label>${b} 元</label><input readonly tabindex="-1" aria-label="${b} 元幾張" placeholder="0" value="${c.v[`b${b}`] || ''}"><small>張</small></div>`).join('')}</div>${fld('in', '補了多少幣')}<button type="button" class="qp-add" style="flex:none;" onclick="cnSame()">補幣跟鈔票一樣多</button><div class="qp-hint">${low ? `機器裡只有 ${qeFmt(m.left)}，拿不出這麼多` : `拿走剩 ${qeFmt(m.left - n('out'))}，補完有 ${qeFmt(m.left - n('out') + n('in'))}`}</div>`}
         <button type="button" class="qp-go" style="background:#1C7358; box-shadow:0 5px 0 #12503D; ${ok ? '' : 'opacity:.5;'}" onclick="cnSave()">${c.saving ? '儲存中…' : first ? '開始記' : '存好'}</button>
         ${first ? '' : `<button type="button" class="mb-t" onclick="location.href = '/coin#${storeId}.${m.id}'">看紀錄、每天換多少</button>`}`;
     const key = k => `<button type="button" onclick="cnKey('${k}')">${k}</button>`, pad = document.getElementById('cn-pad'); pad.classList.toggle('show', !!c.f);
-    pad.innerHTML = `${key(1)}${key(2)}${key(3)}<button type="button" class="fn" onclick="cnKey('del')" aria-label="刪除一個數字"><i class="fa-solid fa-delete-left"></i></button>${key(4)}${key(5)}${key(6)}<button type="button" class="fn" onclick="cnKey('clear')">清除</button>${key(7)}${key(8)}${key(9)}${first ? key('000') : `<button type="button" class="fn" onclick="cnKey('next')">${c.f === 'out' ? '換補幣' : '換鈔票'}</button>`}${key(0)}${key('00')}<button type="button" class="ok" onclick="cnField(null)">完成</button>`;
+    pad.innerHTML = `${key(1)}${key(2)}${key(3)}<button type="button" class="fn" onclick="cnKey('del')" aria-label="刪除一個數字"><i class="fa-solid fa-delete-left"></i></button>${key(4)}${key(5)}${key(6)}<button type="button" class="fn" onclick="cnKey('clear')">清除</button>${key(7)}${key(8)}${key(9)}${first ? key('000') : `<button type="button" class="fn" onclick="cnKey('next')">${{ out: '換補幣', in: '換鈔票', b100: '換補幣' }[c.f] || '下一格'}</button>`}${key(0)}${key('00')}<button type="button" class="ok" onclick="cnField(null)">完成</button>`;
 }
 window.cnSave = async () => {
     const c = window._cn, m = cnList().find(q => q.id === c.id), n = k => Number(c.v[k]) || 0, first = m.left === null; if (c.saving) return;

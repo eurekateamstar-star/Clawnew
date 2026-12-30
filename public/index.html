@@ -362,7 +362,7 @@
         .rd-i { background: #F5F7FE; border-radius: 16px; padding: 4px 14px; } .rd-i p { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 0; margin: 0; font-size: 16px; font-weight: 700; color: #33386F; } .rd-i p + p { border-top: 1px solid #DFE5FB; } .rd-i b { font: 800 19px RoundNum, Huninn, sans-serif; color: #171A4D; text-align: right; }
         .rec-by { display: inline-flex; align-items: center; gap: 5px; margin-top: 5px; padding: 1px 10px; border-radius: 11px; background: #E9EDFB; color: #20249A; font-size: 14px; line-height: 21px; font-weight: 800; } .rec-by i { font-size: 11px; }
         .r-ro #fab, .r-ro #nav-scratch, .r-ro .ex-w, .r-ro [data-w] { display: none !important; }
-        :is(#mb-bar, #sw-bar) { display: flex; align-items: center; width: calc(100% - 154px); margin: 4px 16px 12px; min-height: 46px; padding: 0 16px; border: 0; border-radius: 16px; background: #FFE9A8; color: #5B3B00; font: 400 18px Huninn, "PingFang TC", sans-serif; text-align: left; } :is(#mb-bar, #sw-bar)[hidden] { display: none; } :is(#mb-bar, #sw-bar) span { flex: 1; }
+        :is(#mb-bar, #sw-bar) { display: flex; align-items: center; width: calc(100% - 154px); margin: 4px 16px 12px; min-height: 46px; padding: 0 16px; border: 0; border-radius: 16px; background: #FFE9A8; color: #5B3B00; font: 400 18px Huninn, "PingFang TC", sans-serif; text-align: left; } :is(#mb-bar, #sw-bar)[hidden] { display: none; } :is(#mb-bar, #sw-bar) span { flex: 1; } #sw-bar.red { background: #C42552; color: #FFF; }
         .mb-b i { margin-right: 8px; } .mb-b em { margin-left: 8px; padding: 1px 9px; border-radius: 12px; background: #C42552; color: #FFF; font: 800 15px/22px RoundNum, sans-serif; }
         .mb-l { min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 8px; } .mb-i { flex: none; border-radius: 18px; background: #F5F7FE; } .mb-i.pending { background: #FFF3D0; } .mb-i.blocked .mb-h { opacity: 0.6; } .mb-i.on { box-shadow: inset 0 0 0 3px #20249A; }
         .mb-h { display: flex; align-items: center; gap: 11px; padding: 10px 14px; cursor: pointer; } .mb-h img { flex: none; width: 46px; height: 46px; border-radius: 23px; object-fit: cover; } .mb-h span { flex: 1; min-width: 0; } .mb-h b { display: block; font: 400 19px/25px Huninn, "PingFang TC", sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .mb-h small { display: block; font-size: 14px; line-height: 19px; font-weight: 700; color: #4A4F85; } .mb-h i { color: #20249A; font-size: 14px; }
@@ -1211,10 +1211,19 @@ async function initApp() {
     } catch (e) { console.warn('patrol link', e); }
 }
 
+/** 首頁那條「有人要換幣」：店長看自己的店，管理員和場主看全部。還沒回的是紅的，切回來會重新看 */
+async function swBar() {
+    if (window._as) return;
+    try {
+        const r = await fetch('/api/swaps', { headers: { 'X-Requested-With': 'claw' } }); if (!r.ok) return;
+        const l = (await r.json()).swaps.filter(q => !q.end), wait = l.filter(q => !q.says.some(s => !s.me)), el = document.getElementById('sw-bar'), q = (wait.length ? wait : l);
+        el.hidden = !l.length; el.classList.toggle('red', !!wait.length); if (l.length) el.querySelector('span').textContent = `${q.length > 1 ? `${q.length} 個人` : '有人'}要換幣 $${q.reduce((n, x) => n + x.a, 0).toLocaleString()}`; saveSnap();
+    } catch {}
+}
 /** 首頁出來以後才在背後慢慢拿的：待審核人數、場地圖、機台圖、圖表 */
 function later() {
     setTimeout(async () => {
-        if (!window._as) fetch('/api/swaps', { headers: { 'X-Requested-With': 'claw' } }).then(async r => { if (!r.ok) return; const n = (await r.json()).swaps.filter(q => !q.end).length, el = document.getElementById('sw-bar'); el.hidden = !n; el.querySelector('span').textContent = `有 ${n} 筆要換幣`; saveSnap(); }).catch(() => {});      // LINE 通知漏看或沒傳到，打開帳本也看得到
+        swBar(); document.addEventListener('visibilitychange', () => { if (!document.hidden) swBar(); });
         if (canCheck) { await mbLoad().catch(() => {}); saveSnap(); }
         if (isDev) {
             for (const n of ['map.webp', 'big.webp?3', 'quad.webp?3', 'coin.webp?3']) new Image().src = `/machine-${n}`;

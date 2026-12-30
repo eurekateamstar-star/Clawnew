@@ -40,7 +40,7 @@ function draw() {
         const id = e.dataset.q, path = `/${e.dataset.s}/${id}`, i = e.querySelector('input'), run = async (p, b, ok) => { if (busy) return; busy = id; sure = ''; draw(); try { D = await api('POST', path + p, b); delete draft[id]; toast(ok(D)); } catch (x) { toast(x.message); } busy = ''; draw(); };
         i.oninput = () => { draft[id] = i.value; }; i.onkeydown = v => { if (v.key === 'Enter' && !v.isComposing) e.querySelector('[data-say]').click(); };
         e.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { draft[id] = b.dataset.t; draw(); });
-        e.querySelector('[data-say]').onclick = () => { const t = (draft[id] || '').trim(); if (!t) return toast('先選一句或打字'); run('/say', { t }, d => d.told ? '✓ 傳到他的 LINE 了' : '✓ 記下來了，但沒傳到他的 LINE'); };
+        e.querySelector('[data-say]').onclick = () => { const t = (draft[id] || '').trim(); if (!t) return toast('先選一句或打字'); run('/say', { t }, d => d.told ? '✓ 傳到他的 LINE 了' : '✓ 回覆了，他打開台主專區會看到'); };
         e.querySelector('[data-done]').onclick = () => { if (sure !== id) { sure = id; return draw(); } run('/done', undefined, () => '✓ 換好了'); };
     });
 }

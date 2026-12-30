@@ -18,7 +18,7 @@ export const mySwaps = (raw, id) => { const q = (raw?.swap ?? []).findLast(x => 
 
 /** 傳一張小卡。沒加好友、則數用完就回 false，不擋流程 */
 async function push(c, to, { alt, head, bg, where, rows, face, name, label, uri }) {
-  if (!c.var.bot.token || !to || await isFriend(c, to) === false) return false;
+  if (!c.var.swapLine || !c.var.bot.token || !to || await isFriend(c, to) === false) return false;
   const T = (t, o) => ({ type: 'text', text: t, wrap: true, ...o }), d = new Date(Date.now() + 8 * 3_600_000), two = n => String(n).padStart(2, '0');
   const pic = /^https:\/\//.test(face ?? '') ? [{ type: 'box', layout: 'vertical', width: '30px', height: '30px', cornerRadius: '15px', flex: 0, contents: [{ type: 'image', url: face, size: 'full', aspectMode: 'cover' }] }] : [];
   const contents = { type: 'bubble', size: 'mega', header: { type: 'box', layout: 'horizontal', backgroundColor: bg, paddingAll: '16px', alignItems: 'center', contents: [T(head, { size: 'xl', weight: 'bold', color: '#FFFFFF', flex: 1 }), T(where, { size: 'md', color: '#FFFFFF', align: 'end', flex: 0, wrap: false })] },

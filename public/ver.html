@@ -42,7 +42,7 @@ async function api(method, path) {
 const toast = t => { document.querySelector('.toast')?.remove(); const e = Object.assign(document.createElement('div'), { className: 'toast', textContent: t }); e.setAttribute('role', 'status'); document.body.append(e); setTimeout(() => e.remove(), 2400); };
 const cnt = x => x.vers?.filter(v => month(v.at) === D.now).length || 0;
 function draw() {
-    const l = D.shops.filter(q => q.map), q = l[at = Math.min(at, l.length - 1)], mm = Number(D.now.slice(5)), head = `<header><h1>${mm} 月做幾版</h1><button type="button" id="sp">換幣</button><button type="button" id="hm">記帳系統</button></header>`;
+    const l = D.shops.filter(q => q.map), q = l[at = Math.min(at, l.length - 1)], mm = Number(D.now.slice(5)), head = `<header><h1>${mm} 月做幾版</h1><button type="button" id="sp" ${wait ? 'style="background:#C42552"' : ''}>換幣${wait ? ` ${wait}` : ''}</button><button type="button" id="hm">記帳系統</button></header>`;
     if (!q) { $.innerHTML = `${head}<p class="card c">場地圖還沒排好，請場主先排</p>`; home(); return; }
     const own = q.map.items.filter(x => x.t), items = q.map.items.map(x => { const k = cnt(x); return { ...x, c: x.t ? k ? 'ok' : 'own' : undefined, vers: x.t ? k : undefined }; });
     $.innerHTML = `${head}<div class="card">${l.length > 1 ? `<div class="chs">${l.map((s, i) => `<button type="button" class="${i === at ? 'on' : ''}" aria-pressed="${i === at}" data-i="${i}">${esc(short(s.name) || '分店')}</button>`).join('')}</div>` : ''}<div>${mapHtml({ store: q.name, map: { ...q.map, items } }, `${q.name}場地圖`)}</div><p class="tip">${own.length ? `${D.edit ? '他換一版，就點他那台記一次' : '點一台看做了幾版'}` : '這間店還沒有台主'}</p></div>`;
@@ -64,7 +64,9 @@ function sheet() {
     box.querySelectorAll('[data-x]').forEach(e => e.onclick = () => { if (!busy) { open = null; sheet(); } });
     const add = box.querySelector('[data-add]'), del = box.querySelector('[data-del]'); if (add) add.onclick = () => save('POST', n => `✓ ${no(x)} 號，這個月第 ${n} 版`); if (del) del.onclick = () => { if (!sure) { sure = true; return sheet(); } save('DELETE', n => `✓ 減掉了，剩 ${n} 版`); };
 }
-async function load() { try { D = await api('GET', ''); draw(); } catch (e) { $.innerHTML = `<div class="card c"><p>${esc(e.message)}</p><button type="button" class="sub" id="again">再試一次</button></div>`; document.getElementById('again').onclick = load; } }
+let wait = 0;      // 幾筆要換幣還沒回
+const swaps = () => fetch('/api/swaps', { headers: { 'X-Requested-With': 'claw' } }).then(async r => { if (r.ok) wait = (await r.json()).swaps.filter(q => !q.end && !q.says.some(s => !s.me)).length; }).catch(() => {});
+async function load() { try { [D] = await Promise.all([api('GET', ''), swaps()]); draw(); } catch (e) { $.innerHTML = `<div class="card c"><p>${esc(e.message)}</p><button type="button" class="sub" id="again">再試一次</button></div>`; document.getElementById('again').onclick = load; } }
 await load();
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !open && !busy) load(); });
 </script>

@@ -566,11 +566,11 @@ test('換幣：通知那間店的店長，兩邊都能回，別人看不到也�
   await o.call('PUT', '/settings/machines', { list: [{ id: 'M1', name: '1', icon: '🎰', status: 'active', store: 'S0', totalHoles: 80 }], shop: { name: '再夾', branch: '板橋四維店' }, stores: [{ id: 'S0', name: '板橋四維店' }, { id: 'S1', name: '板橋亞東店' }] });
   for (const s of ['S0', 'S1']) await o.call('PUT', `/floor/${s}/layout`, { items: [at('F1', 30), at('F2', 80)] });
   for (const [u, name, id] of [[a, '甲甲', 'F1'], [b, '乙乙', 'F2']]) { await o.call('PUT', '/tenants/add', { name, rent: 4321 }); await o.call('PUT', '/tenants/assign', { name, rent: 4321, on: { S0: [id] }, off: {} }); await u.call('POST', '/my/bind', { token: (await o.call('POST', '/tenants/invite', { name })).data.token }); }
-  const since = () => L.pushed.length, got = n => L.pushed.slice(n).map(p => [p.to, p.messages[0].altText]), q = { kind: 'bill', a: 5000, note: '晚上方便' }, mine = async u => (await u.call('GET', '/my/home')).data.swaps;
+  const since = () => L.pushed.length, got = n => L.pushed.slice(n).map(p => [p.to, p.messages[0].altText]), q = { a: 5000, note: '晚上方便' }, mine = async u => (await u.call('GET', '/my/home')).data.swaps;
   let n = since(); assert.deepEqual((await a.call('POST', '/my/swap/S0', q)).data, { told: 1 }); assert.deepEqual(got(n), [['U-swap', '換幣：四維店 甲 大約 $5,000']]);      // 還沒有店長，先找場主
   await a.call('DELETE', `/my/swap/S0/${(await mine(a)).S0.id}`);
   for (const [u, id, st] of [[s0, 'U-ss', 'S0'], [s1, 'U-st', 'S1']]) { await u.call('GET', '/me'); assert.equal((await o.call('PUT', `/members/${id}`, { role: 'staff', stores: [st], edit: false })).status, 204); }
-  for (const [d, k] of [[{ ...q, a: 50 }, 400], [{ ...q, a: 1.5 }, 400], [{ ...q, kind: 'x' }, 400]]) assert.equal((await a.call('POST', '/my/swap/S0', d)).status, k);
+  for (const [d, k] of [[{ ...q, a: 50 }, 400], [{ ...q, a: 1.5 }, 400], [{ ...q, kind: 'coin' }, 400]]) assert.equal((await a.call('POST', '/my/swap/S0', d)).status, k);
   assert.equal((await a.call('POST', '/my/swap/S1', q)).status, 403); assert.equal((await s0.call('POST', '/my/swap/S0', q)).status, 403);
   n = since(); assert.equal((await a.call('POST', '/my/swap/S0', q)).status, 201); assert.deepEqual(got(n).map(x => x[0]), ['U-ss']); assert.match(JSON.stringify(L.pushed.at(-1)), /go=swap/);
   assert.equal((await a.call('POST', '/my/swap/S0', q)).status, 409);      // 一次一筆

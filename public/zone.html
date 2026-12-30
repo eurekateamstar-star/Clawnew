@@ -59,7 +59,7 @@ details { background: #FFF; border-radius: 18px; margin-bottom: 8px; } summary {
 <main id="m"><p class="card c" role="status">打開中…</p></main>
 <script type="module">
 import { mapHtml } from '/map.js';
-import { headHtml, talkHtml, KIND } from '/swap.js';
+import { headHtml, talkHtml } from '/swap.js';
 const $ = document.getElementById('m'), esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), money = n => `$${Number(n).toLocaleString()}`;
 const as = (() => { try { return parent !== window && parent._viewTenant || ''; } catch { return ''; } })();      // 開發者在看這個台主的畫面
 async function api(method, path, body, more) {
@@ -80,7 +80,7 @@ function drawMap(d) {
     const w = d.swaps?.[q.id], fresh = w && !w.end && w.says.length && !w.says.at(-1).me;
     el.innerHTML = `<div class="mh"><h2>你的台在這裡</h2>${as ? '' : `<button type="button" id="sp" class="${fresh ? 'new' : ''}">${fresh ? '換幣：店長回了' : w && !w.end ? '換幣：等回覆' : '換幣'}</button>`}</div><div class="card map">${l.length > 1 ? `<div class="chs">${l.map((x, i) => `<button type="button" class="${i === shopAt ? 'on' : ''}" aria-pressed="${i === shopAt}" data-i="${i}">${esc(x.store.replace(/^(..)(?=...)/, l.every(y => y.store.slice(0, 2) === l[0].store.slice(0, 2)) ? '' : '$1'))}</button>`).join('')}</div>` : ''}<div>${mapHtml(q)}</div><p class="tip">${esc(q.store.replace(/^.*?(?=..店$)/, ''))} 你的是 ${q.nos.map(esc).join('、')} 號，點一台看狀況</p></div>`;
     el.querySelectorAll('[data-m]').forEach(e => { e.onclick = () => open(q.id, e.dataset.m); e.onkeydown = v => { if (v.key === 'Enter') open(q.id, e.dataset.m); }; });
-    const sp = document.getElementById('sp'); if (sp) sp.onclick = () => { W = { s: q.id, name: q.store, kind: 'bill', a: '', note: '', t: '' }; swap(); };
+    const sp = document.getElementById('sp'); if (sp) sp.onclick = () => { W = { s: q.id, name: q.store, a: '', note: '', t: '' }; swap(); };
     el.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { shopAt = +b.dataset.i; drawMap(d); }); fitMap();
 }
 addEventListener('resize', fitMap);
@@ -111,19 +111,19 @@ function sheet() {
     on('[data-send]', 'onclick', () => { if (!f.why) return toast('先選哪裡壞了'); if (!f.file) return toast('要放維修圖才能報修'); act(async () => { await up(`${path}/fix`, f.file, { 'X-Fix': encodeURIComponent(JSON.stringify({ why: f.why, note: f.note })) }); S.form = null; }, '✓ 報修送出了'); });
 }
 /* ── 換幣：通知店長大約要換多少，店長回覆，也可以再回他 ── */
-let W = null;      // { s 店, name, kind, a, note, t 要回的字, busy, sure }
+let W = null;      // { s 店, name, a, note, t 要回的字, busy, sure }
 const wbox = Object.assign(document.createElement('div'), { id: 'wbox' }); document.body.append(wbox);
 function swap() {
     if (!W || !D) { wbox.innerHTML = ''; return; }
     const w = D.swaps?.[W.s], on = w && !w.end && !W.again, dis = W.busy ? 'disabled' : '', AM = [1000, 3000, 5000, 10000];
-    wbox.innerHTML = `<div class="dim" data-x></div><section class="sheet" role="dialog" aria-label="換幣"><div class="shh"><div><b>換幣</b><small>${esc(W.name)}</small></div><button type="button" class="xx" data-x aria-label="關閉">✕</button></div>`
+    wbox.innerHTML = `<div class="dim" data-x></div><section class="sheet" role="dialog" aria-label="換幣"><div class="shh"><div><b>${on ? '換幣' : '硬幣換鈔票'}</b><small>${esc(W.name)}</small></div><button type="button" class="xx" data-x aria-label="關閉">✕</button></div>`
         + (on ? `<div style="margin-top:14px">${headHtml(w)}${talkHtml(w, true)}</div><div class="sw-i" style="margin-top:14px"><input maxlength="100" aria-label="回店長" placeholder="回店長" value="${esc(W.t)}"><button type="button" data-say ${dis}>${W.busy ? '傳送中…' : '傳送'}</button></div><button type="button" class="go w" data-no ${dis}>${W.sure ? '確定不換了？再按一次' : '不換了'}</button>`
-        : `${w?.end && !W.again ? `<div style="margin-top:14px">${headHtml(w)}</div>` : ''}<h3>要換什麼</h3><div class="sw-c" style="margin-top:0">${Object.entries(KIND).map(([k, n]) => `<button type="button" data-k="${k}" class="${W.kind === k ? 'on' : ''}" aria-pressed="${W.kind === k}">${n}</button>`).join('')}</div><h3>大約多少錢</h3><div class="sw-c" style="margin-top:0;grid-template-columns:repeat(4,1fr)">${AM.map(n => `<button type="button" data-a="${n}" class="${+W.a === n ? 'on' : ''}">${n.toLocaleString()}</button>`).join('')}</div><div class="am"><input inputmode="numeric" maxlength="7" aria-label="大約多少錢" placeholder="0" value="${esc(W.a)}"></div><div class="sw-i"><input data-note maxlength="100" aria-label="補充說明" placeholder="補充，像幾點方便（可以不寫）" value="${esc(W.note)}"></div><button type="button" class="go" data-send ${dis}>${W.busy ? '通知中…' : '通知店長'}</button>`) + '</section>';
+        : `${w?.end && !W.again ? `<div style="margin-top:14px">${headHtml(w)}</div>` : ''}<h3>大約多少錢</h3><div class="sw-c" style="margin-top:0;grid-template-columns:repeat(4,1fr)">${AM.map(n => `<button type="button" data-a="${n}" class="${+W.a === n ? 'on' : ''}">${n.toLocaleString()}</button>`).join('')}</div><div class="am"><input inputmode="numeric" maxlength="7" aria-label="大約多少錢" placeholder="0" value="${esc(W.a)}"></div><div class="sw-i"><input data-note maxlength="100" aria-label="補充說明" placeholder="補充，像幾點方便（可以不寫）" value="${esc(W.note)}"></div><button type="button" class="go" data-send ${dis}>${W.busy ? '通知中…' : '通知店長'}</button>`) + '</section>';
     const $$ = (q, ev, fn) => wbox.querySelectorAll(q).forEach(e => { e[ev] = () => fn(e); }), path = `/my/swap/${W.s}`;
     const run = async (f, ok) => { if (W.busy) return; W.busy = true; swap(); let m; try { m = ok(await f()); } catch (e) { m = e.message; } if (W) { W.busy = false; W.sure = false; } toast(m); try { draw(await api('GET', '/my/home')); } catch {} swap(); };
-    $$('[data-x]', 'onclick', () => { if (!W.busy) { W = null; swap(); } }); $$('[data-k]', 'onclick', e => { W.kind = e.dataset.k; swap(); }); $$('[data-a]', 'onclick', e => { W.a = e.dataset.a; swap(); });
+    $$('[data-x]', 'onclick', () => { if (!W.busy) { W = null; swap(); } }); $$('[data-a]', 'onclick', e => { W.a = e.dataset.a; swap(); });
     $$('.am input', 'oninput', e => { W.a = e.value = e.value.replace(/\D/g, ''); wbox.querySelectorAll('[data-a]').forEach(b => b.classList.toggle('on', b.dataset.a === W.a)); }); $$('[data-note]', 'oninput', e => { W.note = e.value; });
-    $$('[data-send]', 'onclick', () => { const a = +W.a; if (!a) return toast('先填大約多少錢'); if (a < 100) return toast('至少 100 元'); run(async () => { const r = await api('POST', path, { kind: W.kind, a, note: W.note }); W.a = W.note = ''; return r; }, r => r.told ? '✓ 通知店長了' : '記下來了，但沒有人收到'); });
+    $$('[data-send]', 'onclick', () => { const a = +W.a; if (!a) return toast('先填大約多少錢'); if (a < 100) return toast('至少 100 元'); run(async () => { const r = await api('POST', path, { a, note: W.note }); W.a = W.note = ''; return r; }, r => r.told ? '✓ 通知店長了' : '記下來了，但沒有人收到'); });
     if (on) { $$('.sw-i input', 'oninput', e => { W.t = e.value; }); $$('[data-say]', 'onclick', () => { const t = W.t.trim(); if (!t) return toast('還沒寫字'); run(async () => { const r = await api('POST', `${path}/${w.id}/say`, { t }); W.t = ''; return r; }, r => r.told ? '✓ 傳給店長了' : '記下來了，但店長沒收到'); }); $$('[data-no]', 'onclick', () => { if (!W.sure) { W.sure = true; return swap(); } run(() => api('DELETE', `${path}/${w.id}`), () => '✓ 取消了'); }); }
 }
 async function act(run, ok) { if (!S || S.busy) return; S.busy = true; sheet(); try { await run(); toast(ok); } catch (e) { toast(e.message); } if (S) S.busy = false; try { draw(await api('GET', '/my/home')); } catch { sheet(); } }

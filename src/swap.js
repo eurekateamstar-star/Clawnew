@@ -6,6 +6,7 @@ import { bot, boundTo, isFriend, shopsOf } from './tenant.js';
 
 /* ── 換幣：台主說大約要換多少，通知那間店的店長；店長回覆，台主也能再回。只是聯絡用，不記帳 ──
    存在每間店的 care 裡的 swap：[{ id, at, by, n, p, kind, a, note, to 通知了誰, says: [{ at, by, n, me 台主說的, t }], end, endAt }] */
+// 只收硬幣換鈔票；coin 留著給以前填過的顯示
 export const KIND = { bill: '硬幣換鈔票', coin: '鈔票換硬幣' };
 const DAY = 86_400_000, KEEP = 40, SAYS = 20, PER_DAY = 5, money = n => `$${n.toLocaleString('en-US')}`, short = s => (s || '').replace(/^.*?(?=..店$)/, '');
 const text = (v, n) => typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, n) : '', body = async c => { const d = await c.req.json().catch(() => null); if (!d || typeof d !== 'object') throw new HttpError(400, '資料格式不正確'); return d; };
@@ -46,10 +47,10 @@ export function swapRoutes(my) {
     return { owner, store, u, where: short(at.name), nos: xs.map(x => x.no ?? Number(x.id.slice(1))).sort((a, b) => a - b).join('、') };
   };
   my.post('/swap/:store', async c => {
-    const m = await mine(c), d = await body(c), note = text(d.note, 100); if (!Object.hasOwn(KIND, d.kind)) throw new HttpError(400, '請選要換什麼'); if (!Number.isInteger(d.a) || d.a < 100 || d.a > 1_000_000) throw new HttpError(400, '金額請填 100 到 1,000,000');
-    const q = { id: randomUUID(), at: Date.now(), by: m.u.id, n: m.u.name, p: m.u.picture, kind: d.kind, a: d.a, note, to: [], says: [] };
+    const m = await mine(c), d = await body(c), note = text(d.note, 100); if ((d.kind ?? 'bill') !== 'bill') throw new HttpError(400, '只有硬幣換鈔票'); if (!Number.isInteger(d.a) || d.a < 100 || d.a > 1_000_000) throw new HttpError(400, '金額請填 100 到 1,000,000');
+    const q = { id: randomUUID(), at: Date.now(), by: m.u.id, n: m.u.name, p: m.u.picture, kind: 'bill', a: d.a, note, to: [], says: [] };
     await c.var.store.editCare(m.owner, m.store, x => { const l = x.swap ?? [], me = l.filter(s => s.by === m.u.id); if (me.some(live)) throw new HttpError(409, '你還有一筆在等，先等店長回覆或取消'); if (me.filter(s => Date.now() - s.at < DAY).length >= PER_DAY) throw new HttpError(429, '今天通知太多次了，直接打電話比較快'); x.swap = [...l, q].slice(-KEEP); return {}; });
-    const to = await notify(c, m.owner, m.store, { alt: `換幣：${m.where} ${m.u.name} 大約 ${money(d.a)}`, head: '要換幣', bg: '#20249A', where: m.where, rows: [[`大約 ${money(d.a)}`, big], [KIND[d.kind], mid], ...(note ? [[note, sub]] : [])], face: m.u.picture, name: `${m.u.name}（${m.nos} 號）`, label: '回覆他', uri: STAFF });
+    const to = await notify(c, m.owner, m.store, { alt: `換幣：${m.where} ${m.u.name} 大約 ${money(d.a)}`, head: '要換幣', bg: '#20249A', where: m.where, rows: [[`大約 ${money(d.a)}`, big], [KIND.bill, mid], ...(note ? [[note, sub]] : [])], face: m.u.picture, name: `${m.u.name}（${m.nos} 號）`, label: '回覆他', uri: STAFF });
     if (to.length) await c.var.store.editCare(m.owner, m.store, x => { const s = x.swap?.find(y => y.id === q.id); if (s) s.to = to; return {}; });
     return c.json({ told: to.length }, 201);
   });

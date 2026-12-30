@@ -369,7 +369,7 @@
         .rd-i { background: #F5F7FE; border-radius: 16px; padding: 4px 14px; } .rd-i p { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 0; margin: 0; font-size: 16px; font-weight: 700; color: #33386F; } .rd-i p + p { border-top: 1px solid #DFE5FB; } .rd-i b { font: 800 19px RoundNum, Huninn, sans-serif; color: #171A4D; text-align: right; }
         .rec-by { display: inline-flex; align-items: center; gap: 5px; margin-top: 5px; padding: 1px 10px; border-radius: 11px; background: #E9EDFB; color: #20249A; font-size: 14px; line-height: 21px; font-weight: 800; } .rec-by i { font-size: 11px; }
         .r-ro #fab, .r-ro #nav-scratch, .r-ro .ex-w, .r-ro [data-w] { display: none !important; }
-        :is(#mb-bar, #sw-bar, #cn-bar) { display: flex; align-items: center; width: calc(100% - 154px); margin: 4px 16px 12px; min-height: 46px; padding: 0 16px; border: 0; border-radius: 16px; background: #FFE9A8; color: #5B3B00; font: 400 18px Huninn, "PingFang TC", sans-serif; text-align: left; } :is(#mb-bar, #sw-bar, #cn-bar)[hidden] { display: none; } :is(#mb-bar, #sw-bar, #cn-bar) span { flex: 1; } #cn-bar.ok { background: #FFF; color: #171A4D; } #sw-bar.red { background: #C42552; color: #FFF; }
+        :is(#mb-bar, #sw-bar) { display: flex; align-items: center; width: calc(100% - 154px); margin: 4px 16px 12px; min-height: 46px; padding: 0 16px; border: 0; border-radius: 16px; background: #FFE9A8; color: #5B3B00; font: 400 18px Huninn, "PingFang TC", sans-serif; text-align: left; } :is(#mb-bar, #sw-bar)[hidden] { display: none; } :is(#mb-bar, #sw-bar) span { flex: 1; } #sw-bar.red { background: #C42552; color: #FFF; }
         .mb-b i { margin-right: 8px; } .mb-b em { margin-left: 8px; padding: 1px 9px; border-radius: 12px; background: #C42552; color: #FFF; font: 800 15px/22px RoundNum, sans-serif; }
         .mb-l { min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 8px; } .mb-i { flex: none; border-radius: 18px; background: #F5F7FE; } .mb-i.pending { background: #FFF3D0; } .mb-i.blocked .mb-h { opacity: 0.6; } .mb-i.on { box-shadow: inset 0 0 0 3px #20249A; }
         .mb-h { display: flex; align-items: center; gap: 11px; padding: 10px 14px; cursor: pointer; } .mb-h img { flex: none; width: 46px; height: 46px; border-radius: 23px; object-fit: cover; } .mb-h span { flex: 1; min-width: 0; } .mb-h b { display: block; font: 400 19px/25px Huninn, "PingFang TC", sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .mb-h small { display: block; font-size: 14px; line-height: 19px; font-weight: 700; color: #4A4F85; } .mb-h i { color: #20249A; font-size: 14px; }
@@ -807,7 +807,6 @@
             <!-- ★ 新增：首頁緊急待辦警報區 -->
             <button type="button" id="mb-bar" hidden onclick="mbOpen()"><span></span><i class="fa-solid fa-chevron-right"></i></button>
             <button type="button" id="sw-bar" hidden onclick="location.href = '/swap'"><span></span><i class="fa-solid fa-chevron-right"></i></button>
-            <button type="button" id="cn-bar" hidden onclick="location.href = '/coin'"><span></span><i class="fa-solid fa-chevron-right"></i></button>
             <div id="home-grid"></div>
             <div class="home-more" role="button" onclick="document.getElementById('all-machine-comparison').scrollIntoView({ behavior: 'smooth' })">↓ 每台數據、每日紀錄</div>
             <div id="dashboard-alerts" style="padding: 0 14px;"></div>
@@ -1226,19 +1225,10 @@ async function swBar() {
         el.hidden = !l.length; el.classList.toggle('red', !!wait.length); if (l.length) el.querySelector('span').textContent = `${q.length > 1 ? `${q.length} 個人` : '有人'}要換幣 $${q.reduce((n, x) => n + x.a, 0).toLocaleString()}`; saveSnap();
     } catch {}
 }
-/** 首頁那條兌幣機：今天還沒點是黃的，點過了寫機器裡有多少錢。還沒開始記的，只提醒可以設定的人 */
-async function cnBar() {
-    try {
-        const r = await fetch('/api/coins', { headers: { 'X-Requested-With': 'claw', ...(window._as && { 'X-View-As': _as }) } }); if (!r.ok) return;
-        const l = (await r.json()).shops.flatMap(q => q.ms), on = l.filter(m => m.left !== null), wait = on.filter(m => !m.today), el = document.getElementById('cn-bar');
-        el.hidden = !on.length && !canCheck; el.classList.toggle('ok', !!on.length && !wait.length);
-        el.querySelector('span').textContent = !on.length ? '開始記兌幣機的錢' : wait.length ? `兌幣機${on.length > 1 ? ` ${wait.length} 台` : ''}今天還沒點` : `兌幣機有 $${on.reduce((t, m) => t + m.left, 0).toLocaleString()}`; saveSnap();
-    } catch {}
-}
 /** 首頁出來以後才在背後慢慢拿的：待審核人數、場地圖、機台圖、圖表 */
 function later() {
     setTimeout(async () => {
-        swBar(); cnBar(); document.addEventListener('visibilitychange', () => { if (!document.hidden) { swBar(); cnBar(); } });
+        swBar(); if (!readOnly) cnLoad(); document.addEventListener('visibilitychange', () => { if (!document.hidden) swBar(); });
         if (canCheck) { await mbLoad().catch(() => {}); saveSnap(); }
         if (canCheck) {
             for (const n of ['map.webp', 'big.webp?3', 'quad.webp?3', 'coin.webp?3']) new Image().src = `/machine-${n}`;
@@ -7836,12 +7826,13 @@ window.openQuickEntry = () => {
                 <div id="qe-cards"></div>
             </div>
         </div>
+        <div id="cn-pop" onclick="cnOutside(event)" style="display:none; position:fixed; inset:0; z-index:40001; background:rgba(41,37,36,0.55); justify-content:center; align-items:flex-start; box-sizing:border-box;"><div id="cn-panel" class="qpanel"></div><div id="cn-pad" class="numpad"></div></div>
         <div id="qe-pop" onclick="qeOutside(event)" style="display:none; position:fixed; inset:0; z-index:40001; background:rgba(41,37,36,0.55); justify-content:center; align-items:flex-start; box-sizing:border-box;">
             <div id="qe-panel" class="qpanel"></div>
             <div id="qe-pad" class="numpad"></div>
         </div>
     </div>`);
-    qeRenderCards(); qeRenderPanel();
+    window._cn.id = null; qeRenderCards(); qeRenderPanel(); cnLoad();
 };
 
 window.qeSetDate = v => { window._qe.date = v || qeLocalDate(); qeRenderCards(); qeRenderPanel(); };
@@ -7867,13 +7858,51 @@ window.qeRenderCards = () => {
             <div class="ma-foot"><span>${n ? '+' + last.holes + ' 洞' : b.holes + ' 洞'}</span>${n > 1 ? `<span>今天 ${n} 次</span>` : ''}</div>
         </div>`;
     }).join('');
-    document.getElementById('qe-cards').innerHTML = html;
+    document.getElementById('qe-cards').innerHTML = html + cnCards();
     const fl = document.getElementById('qe-flash');
     if (fl) fl.innerHTML = window._qe.flash ? `<div style="margin-top:8px; background:#ECFDF5; color:#1C7358; font-weight:900; font-size:16px; border-radius:12px; padding:9px 12px; border:2px solid #A7F3D0;">${window._qe.flash}</div>` : '';
     if (window._qe.flash) { clearTimeout(window._qeFlashT); window._qeFlashT = setTimeout(() => { window._qe.flash = ''; const el = document.getElementById('qe-flash'); if (el) el.innerHTML = ''; }, 3000); }
     document.getElementById('qe-progress').innerHTML = `<div style="display:flex; align-items:center; gap:10px;">
         <div style="flex:1; height:10px; border-radius:5px; background:#DFE5FB; overflow:hidden;"><div style="width:${done / ms.length * 100}%; height:100%; background:#1C7358; border-radius:5px;"></div></div>
         <span style="font-size:17px; font-weight:900; color:#065F46;">已巡 ${done} / ${ms.length} 台</span></div>`;
+};
+
+/* ── 巡台裡的兌幣機：點一台，記拿出來的鈔票和補了多少幣。以前的紀錄和每天的圖在 /coin ── */
+window._cn = { shops: null, id: null, f: null, v: {}, fresh: false, saving: false };
+const cnList = () => window._cn.shops?.find(q => q.id === storeId)?.ms || [], cnCall = async (method, path = '', body) => { const r = await fetch(`/api/coins${path}`, { method, headers: { 'X-Requested-With': 'claw', ...(window._as && { 'X-View-As': _as }), ...(body && { 'Content-Type': 'application/json' }) }, body: body && JSON.stringify(body) }), d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || '系統發生錯誤，請稍後再試'); window._cn.shops = d.shops; };
+async function cnLoad() { try { await cnCall('GET'); } catch { return; } if (document.getElementById('qe-cards') && !window._cn.id) qeRenderCards(); }
+const cnPic = '<span class="ma-pic" style="background:#FFE08A; color:#7A4B00; font-size:26px;"><i class="fa-solid fa-coins"></i></span>';
+/** 補記前幾天的時候不放，兌幣機只記現在 */
+const cnCards = () => window._qe.date !== qeLocalDate() ? '' : cnList().map(m => `<div class="ma ${m.today ? 'patrolled' : ''}" role="button" onclick="cnPick('${m.id}')">
+            <div class="ma-id">${cnPic}<div><span class="ma-name">${m.n}</span><small>${m.left === null ? '還沒開始記' : '機器裡有'}</small></div></div>
+            <div class="ma-mid">${maAmt(m.left === null ? '－' : qeFmt(m.left))}<span class="ma-chip ${m.today ? 'done' : ''}">${m.today ? '已點' : '還沒點'}</span></div>
+            <div class="ma-foot"><span>${m.avg ? `一天約換 ${qeFmt(m.avg)}` : '點鈔票、補幣'}</span></div></div>`).join('');
+window.cnPick = id => { const m = cnList().find(q => q.id === id); Object.assign(window._cn, { id, v: {}, fresh: true, f: m.left === null ? 'a' : 'out' }); cnRender(); };
+window.cnClose = () => { if (window._cn.saving) return; window._cn.id = null; cnRender(); };
+window.cnOutside = e => { if (e.target.closest('.qp-f, #cn-pad, button')) return; if (window._cn.f) cnField(null); else if (e.target.id === 'cn-pop') cnClose(); };
+window.cnField = f => { window._cn.f = f; window._cn.fresh = true; cnRender(); };
+window.cnSame = () => { window._cn.v.in = window._cn.v.out || ''; window._cn.f = null; cnRender(); };
+window.cnKey = k => {
+    const c = window._cn, f = c.f; if (c.saving || !f) return; const was = c.fresh ? '' : c.v[f] || '';
+    if (k === 'next') return cnField(f === 'out' ? 'in' : 'out');
+    const v = k === 'clear' ? '' : k === 'del' ? (c.v[f] || '').slice(0, -1) : was + k; if (v.length > 7) return; c.v[f] = v === '' ? '' : String(Number(v)); c.fresh = false; cnRender();
+};
+function cnRender() {
+    const pop = document.getElementById('cn-pop'), c = window._cn, m = c.id && cnList().find(q => q.id === c.id); if (!pop) return; pop.style.display = m ? 'flex' : 'none'; if (!m) return;
+    const n = k => Number(c.v[k]) || 0, first = m.left === null, low = !first && n('out') > m.left, ok = first ? n('a') : (n('out') || n('in')) && !low, fld = (k, t) => `<div class="qp-f ${c.f === k ? 'on' : ''} ${k === 'out' && low ? 'warn' : ''}" onclick="cnField('${k}')"><label>${t}</label><input readonly tabindex="-1" aria-label="${t}" placeholder="0" value="${c.v[k] ? Number(c.v[k]).toLocaleString() : ''}"></div>`;
+    document.getElementById('cn-panel').innerHTML = `<div class="qp-head">${cnPic}<div class="qp-name">${m.n}<small>${first ? '先寫機器裡有多少錢' : `現在有 ${qeFmt(m.left)}${m.today ? '・今天點過了' : ''}`}</small></div><button type="button" class="set-x" onclick="cnClose()" aria-label="關閉"><i class="fa-solid fa-xmark"></i></button></div>
+        ${first ? fld('a', '硬幣加鈔票') : `${fld('out', '拿出來的鈔票')}${fld('in', '補了多少幣')}<button type="button" class="qp-add" style="flex:none;" onclick="cnSame()">補幣跟鈔票一樣多</button><div class="qp-hint">${low ? `機器裡只有 ${qeFmt(m.left)}，拿不出這麼多` : `拿走剩 ${qeFmt(m.left - n('out'))}，補完有 ${qeFmt(m.left - n('out') + n('in'))}`}</div>`}
+        <button type="button" class="qp-go" style="background:#1C7358; box-shadow:0 5px 0 #12503D; ${ok ? '' : 'opacity:.5;'}" onclick="cnSave()">${c.saving ? '儲存中…' : first ? '開始記' : '存好'}</button>
+        ${first ? '' : `<button type="button" class="mb-t" onclick="location.href = '/coin#${storeId}.${m.id}'">看紀錄、每天換多少</button>`}`;
+    const key = k => `<button type="button" onclick="cnKey('${k}')">${k}</button>`, pad = document.getElementById('cn-pad'); pad.classList.toggle('show', !!c.f);
+    pad.innerHTML = `${key(1)}${key(2)}${key(3)}<button type="button" class="fn" onclick="cnKey('del')" aria-label="刪除一個數字"><i class="fa-solid fa-delete-left"></i></button>${key(4)}${key(5)}${key(6)}<button type="button" class="fn" onclick="cnKey('clear')">清除</button>${key(7)}${key(8)}${key(9)}${first ? key('000') : `<button type="button" class="fn" onclick="cnKey('next')">${c.f === 'out' ? '換補幣' : '換鈔票'}</button>`}${key(0)}${key('00')}<button type="button" class="ok" onclick="cnField(null)">完成</button>`;
+}
+window.cnSave = async () => {
+    const c = window._cn, m = cnList().find(q => q.id === c.id), n = k => Number(c.v[k]) || 0, first = m.left === null; if (c.saving) return;
+    if (first ? !n('a') : !n('out') && !n('in')) return toast(first ? '先寫機器裡有多少錢' : '先寫拿出多少鈔票，或補了多少幣'); if (!first && n('out') > m.left) return toast('拿出來的比機器裡的還多');
+    c.saving = true; c.f = null; cnRender();
+    try { await cnCall('POST', `/${storeId}/${m.id}`, first ? { t: 'set', a: n('a') } : { t: 'day', out: n('out'), in: n('in') }); c.saving = false; const now = cnList().find(q => q.id === m.id); c.id = null; cnRender(); window._qe.flash = `✓ ${m.n}記好了，機器裡有 ${qeFmt(now.left)}`; qeRenderCards(); }
+    catch (e) { c.saving = false; cnRender(); appAlert(`沒有存成功：${escAttr(e.message)}`); }
 };
 
 window.qeRenderPanel = () => {
@@ -7947,6 +7976,11 @@ document.addEventListener('keydown', e => {
     if (window._st.id && window._st.row !== null && !e.ctrlKey && !e.metaKey) {
         const k = /^\d$/.test(e.key) ? e.key : { Backspace: 'del', Delete: 'clear' }[e.key];
         if (k) { e.preventDefault(); stKey(k); } else if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); stRow(null); }
+        return;
+    }
+    if (window._cn.id && document.getElementById('cn-panel') && document.getElementById('custom-modal-overlay').style.display !== 'flex' && !e.ctrlKey && !e.metaKey) {
+        const k = /^\d$/.test(e.key) ? e.key : { Backspace: 'del', Delete: 'clear', Tab: window._cn.f !== 'a' && 'next' }[e.key];
+        if (k) { e.preventDefault(); cnKey(k); } else if (e.key === 'Escape') { e.preventDefault(); window._cn.f ? cnField(null) : cnClose(); }
         return;
     }
     if (!window._qe.open || !document.getElementById('qe-inc') || document.getElementById('custom-modal-overlay').style.display === 'flex' || e.ctrlKey || e.metaKey) return;

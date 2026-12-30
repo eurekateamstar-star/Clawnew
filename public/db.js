@@ -103,6 +103,7 @@ const zone = window._zone, ME = zone ? '/my/home' : '/me';      // 要去台主�
 const loginStatus = new URLSearchParams(location.search).get('login');
 if (loginStatus) history.replaceState(null, '', '/');
 // 已經登入過就不用等 LINE 元件，在背後載就好；只有從選單帶參數進來（liff.state）要先等它把網址換好
+if (window._fix) await new Promise(() => {});      // 正要轉去那一台
 if (zone) await window._zoneTry;      // 登入過的話，這裡就已經轉去台主專區了
 const liffReady = inLiff ? startLiff() : Promise.resolve(); liffReady.catch(() => {});
 try {

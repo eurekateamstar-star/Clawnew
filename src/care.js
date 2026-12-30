@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
-import { hash } from './auth.js';
+import { hash, loginOf } from './auth.js';
 import { HttpError } from './firestore.js';
 import { mimeOf, readBody } from './api.js';
-import { LIFF_URL, bot, boundTo } from './tenant.js';
+import { LIFF_URL, bot, boundTo, careFor } from './tenant.js';
 
 /* ── 每一台的狀況：台主報修、放圖面和回補圖。回補圖大家都看得到，圖面和報修內容只有自己和場主 ── */
 const KIND = ['face', 'fill'], KEEP = 6, HOUR = 3_600_000, ID = /^[0-9a-f-]{36}$/;
@@ -26,7 +26,7 @@ const CARD = {
 /** 報修的圖卡。open 報修、cancel 取消，傳給場主，點下去直接打開那一台；done 修好了，傳給報修的台主。回傳有沒有傳到 */
 export async function tell(c, kind, to, m, why, note, pic) {
   if (!c.var.bot.token || !to) return false; const K = CARD[kind];
-  const at = p => new URL(p, c.req.url).href.replace(/^http:/, 'https:'), T = (text, o) => ({ type: 'text', text, wrap: true, ...o }), where = `${(m.at.name || '').replace(/^.*?(?=..店$)/, '')} ${m.no} 號`.trim(), action = kind === 'done' ? { type: 'uri', label: '看我的台', uri: `${LIFF_URL}?t=1` } : { type: 'uri', label: '打開這一台', uri: `${LIFF_URL}?fix=${m.store}.${m.id}` };
+  const at = p => new URL(p, c.req.url).href.replace(/^http:/, 'https:'), T = (text, o) => ({ type: 'text', text, wrap: true, ...o }), where = `${(m.at.name || '').replace(/^.*?(?=..店$)/, '')} ${m.no} 號`.trim(), action = kind === 'done' ? { type: 'uri', label: '看我的台', uri: `${LIFF_URL}?t=1` } : { type: 'uri', label: '打開這一台', uri: `${LIFF_URL}?fix=${m.store}.${m.id}${m.key ? `.${m.key}` : ''}` };
   const photo = pic && at(`/api/share/${await c.var.store.addShare(m.owner, 'fix', pic.mime, pic.full)}`), when = new Date(Date.now() + 8 * HOUR), two = n => String(n).padStart(2, '0');
   const face = /^https:\/\//.test(m.p ?? '') ? [{ type: 'box', layout: 'vertical', width: '30px', height: '30px', cornerRadius: '15px', flex: 0, contents: [{ type: 'image', url: m.p, size: 'full', aspectMode: 'cover' }] }] : [];
   const contents = { type: 'bubble', size: 'mega', body: { type: 'box', layout: 'vertical', paddingAll: '0px', action, contents: [
@@ -85,9 +85,10 @@ export function careRoutes(my) {
     const m = await mine(c), head = c.req.header('X-Fix'); let b = {}; try { b = head ? JSON.parse(decodeURIComponent(head)) : await c.req.json(); } catch {}
     const why = text(b?.why, 20), note = text(b?.note, 200); if (!why) throw new HttpError(400, '請選哪裡壞了');
     const pic = head ? await readPic(c) : null;
-    let ring = false;
-    await c.var.store.editCare(m.owner, m.store, d => { const q = d[m.id] ??= {}; const rang = [q.rang ?? []].flat().filter(x => Date.now() - x < HOUR); ring = !q.fix && rang.length < 5; q.rang = ring ? [...rang, Date.now()] : rang; const was = q.fix?.pic; q.fix = { ...q.fix, why, note, at: q.fix?.at ?? Date.now(), by: m.by, n: m.n, told: ring || !!q.fix?.told, ...(pic && { pic: pic.id }) }; return pic ? { add: { ...pic, kind: 'fix', by: m.by }, del: was ? [was] : [] } : {}; });
-    if (ring) c.executionCtx.waitUntil(tell(c, 'open', m.owner, m, why, note, pic).catch(e => console.error(e.message)));
+    let ring = false, key;
+    await c.var.store.editCare(m.owner, m.store, d => { const q = d[m.id] ??= {}; const rang = [q.rang ?? []].flat().filter(x => Date.now() - x < HOUR); ring = !q.fix && rang.length < 5; q.rang = ring ? [...rang, Date.now()] : rang; const was = q.fix?.pic; q.fix = { ...q.fix, why, note, at: q.fix?.at ?? Date.now(), by: m.by, n: m.n, told: ring || !!q.fix?.told, key: q.fix?.key ?? randomUUID(), ...(pic && { pic: pic.id }) }; key = q.fix.key;
+      return { open: { key, owner: m.owner, store: m.store, id: m.id }, ...(pic && { add: { ...pic, kind: 'fix', by: m.by }, del: was ? [was] : [] }) }; });
+    if (ring) c.executionCtx.waitUntil(tell(c, 'open', m.owner, { ...m, key }, why, note, pic).catch(e => console.error(e.message)));
     return c.body(null, 204);
   });
   my.delete('/care/:store/:id/fix', async c => { const m = await mine(c); let was; await c.var.store.editCare(m.owner, m.store, d => { was = d[m.id]?.fix; return fixed(d, m.id); });
@@ -98,5 +99,20 @@ export function careRoutes(my) {
 /** 修好了（或不報了）：記下時間，照片刪掉 */
 export function fixed(d, id) {
   const q = d[id]; if (!q?.fix) throw new HttpError(409, '這台已經沒有在報修了，請重新打開');
-  const pic = q.fix.pic; delete q.fix; q.done = Date.now(); return { del: pic ? [pic] : [] };
+  const { pic, key } = q.fix; delete q.fix; q.done = Date.now(); return { del: pic ? [pic] : [], shut: key };
+}
+/** 報修圖卡的連結：不用登入，憑連結裡的亂碼。只給那一台和回補圖，修好或取消就失效 */
+async function byKey(c) {
+  const key = c.req.param('key'), st = c.var.store, d = ID.test(key) && await st.fixLink(key); if (!d) throw new HttpError(404, '這台已經修好了，或報修取消了');
+  const [s, all, care] = await Promise.all([st.machines(d.owner), st.tenants(d.owner, [d.store]), st.care(d.owner, [d.store])]), x = all.floors[d.store]?.items.find(q => q.id === d.id); if (!x) throw new HttpError(404, '這台已經不在了');
+  return { ...d, x, name: (s?.stores?.find(q => q.id === d.store)?.name ?? s?.shop?.branch ?? '').replace(/^.*?(?=..店$)/, ''), n: all.men.find(m => m.name === x.name)?.links?.[0]?.n ?? x.name ?? '空台', fill: careFor(all, care)[d.store]?.[d.id]?.fill ?? [] };
+}
+export async function fixCard(c) {
+  const d = await byKey(c), u = await loginOf(c);
+  if (u && u.id === d.owner && c.var.owners.includes(hash(u.id))) return c.json({ owner: true });      // 場主自己點的，直接去地圖
+  return c.json({ store: d.name, no: d.x.no ?? Number(d.id.slice(1)), n: d.n, big: !!d.x.big, quad: !!d.x.quad, fill: d.fill.map(({ id, at }) => ({ id, at })) });
+}
+export async function fixPhoto(c) {
+  const d = await byKey(c), id = c.req.param('id'); if (!d.fill.some(p => p.id === id)) throw new HttpError(404, '找不到照片');
+  const p = await c.var.store.carePic(d.owner, id, !!c.req.query('s')); return c.body(p.data, 200, { 'Content-Type': p.mime, 'Cache-Control': 'private, max-age=3600' });
 }

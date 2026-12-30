@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>再夾5分鐘 報修的台</title>
+<link rel="icon" href="/icon.png">
+<link rel="stylesheet" href="/vendor/fonts/fonts.css">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html { height: 100%; overflow: hidden; } body { position: fixed; inset: 0; background: #C6E0F8 url(/bg.svg) center top / cover; color: #171A4D; font: 700 16px/1.5 "PingFang TC", "Microsoft JhengHei", sans-serif; }
+main { position: absolute; inset: 0; max-width: 480px; margin: 0 auto; padding: 18px 14px calc(24px + env(safe-area-inset-bottom)); overflow: hidden auto; overscroll-behavior: none; touch-action: pan-y; }
+button { font: 400 20px Huninn, "PingFang TC", sans-serif; border: 0; cursor: pointer; } .card { padding: 18px; margin-bottom: 14px; border-radius: 24px; background: #FFF; } .c { text-align: center; }
+.t { display: flex; align-items: center; gap: 16px; } .t i { flex: none; width: 92px; height: 146px; background: url(/machine.webp) 33.333% 0 / 400% 100% no-repeat; } .t .big { background: url(/machine-big.webp?3) 0 0 / 400% 100% no-repeat; } .t .quad { background: url(/machine-quad-pic.webp) center / contain no-repeat; } .t div { min-width: 0; }
+h1 { font: 400 31px/1.25 Huninn, "PingFang TC", sans-serif; } .t p { margin-top: 4px; font-size: 18px; color: #4A4F85; overflow-wrap: anywhere; } .tag { display: inline-block; margin-top: 10px; padding: 4px 12px; border-radius: 12px; background: #FCDDE6; color: #A81E48; }
+h2 { margin: 4px 4px 9px; font: 400 21px/1.3 Huninn, "PingFang TC", sans-serif; color: #20249A; } .p { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .p button { position: relative; aspect-ratio: 1; overflow: hidden; border-radius: 20px; background: #EDF1FC; } .p button:only-child { grid-column: 1 / -1; aspect-ratio: 4 / 3; } .p img { display: block; width: 100%; height: 100%; object-fit: cover; } .p span { position: absolute; left: 8px; bottom: 8px; padding: 1px 10px; border-radius: 10px; background: rgba(23, 26, 77, .82); color: #FFF; font: 700 14px/23px sans-serif; }
+.go { width: 100%; height: 54px; margin-top: 14px; border-radius: 16px; background: #1C7358; color: #FFF; } .v { position: fixed; inset: 0; z-index: 9; display: flex; flex-direction: column; background: #0E1030; } .v img { flex: 1; min-height: 0; width: 100%; object-fit: contain; } .v button { height: 52px; margin: 12px 16px calc(16px + env(safe-area-inset-bottom)); border-radius: 16px; background: #FFF; color: #20249A; }
+:focus-visible { outline: 3px solid #FFC24A; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main id="m"><p class="card c" role="status">打開中…</p></main>
+<script type="module">
+// 報修圖卡點進來、又不是場主的人看的：只有那一台和回補圖，不用登入，修好了就打不開
+const $ = document.getElementById('m'), key = new URLSearchParams(location.search).get('k') || '', esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), src = (id, s) => `/api/fix/${encodeURIComponent(key)}/photo/${id}${s ? '?s=1' : ''}`;
+async function load() {
+    let r, d; try { r = await fetch(`/api/fix/${encodeURIComponent(key)}`); d = await r.json(); } catch { d = { error: '連不上，請檢查網路後再試一次' }; }
+    if (!r?.ok) { $.innerHTML = `<div class="card c"><p>${esc(d.error || '系統發生錯誤，請稍後再試')}</p>${r?.status === 404 ? '' : '<button type="button" class="go">再試一次</button>'}</div>`; const b = $.querySelector('.go'); if (b) b.onclick = load; return; }
+    $.innerHTML = `<div class="card t"><i class="${d.big ? 'big' : d.quad ? 'quad' : ''}"></i><div><h1>${esc(d.store)}<br>${esc(d.no)} 號</h1><p>${esc(d.n)}</p><span class="tag">報修中</span></div></div><h2>回補圖</h2>${d.fill.length ? `<div class="p">${d.fill.map(p => `<button type="button" data-id="${p.id}" aria-label="看大圖"><img src="${src(p.id, 1)}" alt=""><span>${new Date(p.at).toLocaleDateString('zh-TW', { month: 'numeric', day: 'numeric' })}</span></button>`).join('')}</div>` : '<p class="card c">還沒放回補圖</p>'}`;
+    $.querySelectorAll('[data-id]').forEach(b => { b.onclick = () => { const e = document.createElement('div'); e.className = 'v'; e.innerHTML = `<img src="${src(b.dataset.id)}" alt="回補圖"><button type="button">關閉</button>`; e.onclick = () => e.remove(); document.body.append(e); }; });
+}
+load();
+</script>
+</body>
+</html>

@@ -87,6 +87,9 @@ export async function liffLogin(c) {
   return c.body(null, 204);
 }
 
+/** 有登入就給人，沒登入給 null */
+export const loginOf = async c => { const sid = getCookie(c, site(c).sid); return sid ? await c.var.store.session(hash(sid)) : null; };
+
 /** 只確認登入，不管身分，也不會變成等審核的人 */
 export async function requireLogin(c, next) {
   const sid = getCookie(c, site(c).sid), user = sid && await c.var.store.session(hash(sid));

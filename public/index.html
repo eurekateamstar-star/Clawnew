@@ -34,8 +34,11 @@
         window._zoneGo = async d => { try { sessionStorage.removeItem('claw_zone'); if (!_zone.bind) sessionStorage.setItem('claw_home', JSON.stringify(d)); } catch {} location.replace(`/zone${_zone.bind ? `#bind=${_zone.bind}` : _zone.pay ? '#pay' : ''}`); await new Promise(() => {}); };
         window._zoneTry = fetch('/api/my/home', { headers: { 'X-Requested-With': 'claw' } }).then(async r => { if (r.ok) await _zoneGo(await r.json()); }).catch(() => {});
     }
+    // 報修圖卡：場主點的去地圖那一台，其他人只看那台和回補圖（fix.html），不登入也不會變成等審核
+    window._fix = (() => { try { const q = new URLSearchParams(location.search), s = new URLSearchParams((q.get('liff.state') || '').replace(/^[^?]*\?/, '')); return /^([\w-]+\.F\d+)\.([0-9a-f-]{36})$/.exec(q.get('fix') || s.get('fix') || ''); } catch { return null; } })();
+    if (_fix) { document.documentElement.classList.add('zn'); document.title = '再夾5分鐘 報修的台'; fetch(`/api/fix/${_fix[2]}`).then(r => r.json()).catch(() => ({})).then(d => location.replace(d.owner ? `/?fix=${_fix[1]}` : `/fix?k=${_fix[2]}`)); }
     // 一打開就同時去拿資料，不用等整頁讀完；db.js 會接著用
-    window._pre = {}; for (const p of _zone ? [] : ['/me', '/settings/machines', '/records']) (_pre[p] = fetch('/api' + p, { headers: { 'X-Requested-With': 'claw', ...(_as && { 'X-View-As': _as }) } })).catch(() => {});
+    window._pre = {}; for (const p of _zone || _fix ? [] : ['/me', '/settings/machines', '/records']) (_pre[p] = fetch('/api' + p, { headers: { 'X-Requested-With': 'claw', ...(_as && { 'X-View-As': _as }) } })).catch(() => {});
     // 圖表只有分析頁才用：先放替身，真的要畫時才載
     window.loadChart = () => window._chart ??= new Promise((ok, no) => { const stub = window.Chart, s = document.createElement('script'); s.src = '/vendor/chart.umd.js'; s.onload = () => ok(window.Chart); s.onerror = () => { window._chart = null; window.Chart = stub; no(new Error('圖表載入失敗')); }; document.head.append(s); });
     window.Chart = class { constructor(...a) { loadChart().then(C => { if (!this.off) this.real = new C(...a); }).catch(e => console.warn(e)); } destroy() { this.off = true; this.real?.destroy(); } };
@@ -695,7 +698,7 @@
     window.introOff = off;
     let begin = null; const still = v => { for (const q of ['.arm', '.name']) $(q).style.visibility = v; };
     const start = () => { play(); setTimeout(() => { if (ready) fly(); else held = true; }, 1290); };
-    if (_as || _zone || /patrol|fix=|fix%3D/.test(location.search) || matchMedia('(prefers-reduced-motion: reduce)').matches) off();
+    if (_as || _zone || _fix || /patrol|fix=|fix%3D/.test(location.search) || matchMedia('(prefers-reduced-motion: reduce)').matches) off();
     else {
         el.addEventListener('click', off);
         // 從分享的小卡進來，LINE 會先開一次中轉頁再重開：中轉頁停在第一格，重開後才從這一格播下去
@@ -1001,7 +1004,7 @@
     };
     try {
         const s = JSON.parse((localStorage.getItem('claw_snap') || 'null').replace('在夾', '再夾'));
-        if (s?.v === 1 && s.h && !_zone) {
+        if (s?.v === 1 && s.h && !_zone && !_fix) {
             window._snapId = s.id; box = document.createElement('div'); box.id = 'snap'; box.innerHTML = `<div id="app-container" data-page="home">${s.h}</div><p role="status">更新中…</p>`;
             if (!s.d) box.querySelectorAll('[data-go^="flOpen"], [onclick^="flOpen"], [data-go^="pzOpen"], [onclick^="pzOpen"]').forEach(b => b.remove());      // 場地圖和中獎還沒開放
             box.addEventListener('click', e => { const t = e.target.closest('[data-go], .avatar'); if (!t) return; go = t.dataset.go || '.avatar'; box.querySelector('p').textContent = '馬上幫你打開…'; });

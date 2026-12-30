@@ -327,11 +327,12 @@ export function createStore(db) {
     editCare(uid, store, make) {
       const path = `${user(uid)}/care/${store}`, pic = (k, id) => `${user(uid)}/care${k}/${id}`;
       return db.transaction(async read => {
-        const d = parse((await read([path]))[0], {}), { add, del = [] } = make(d), json = JSON.stringify(d);
+        const d = parse((await read([path]))[0], {}), { add, del = [], open, shut } = make(d), json = JSON.stringify(d);
         if (Buffer.byteLength(json) > LIMIT.packMax) throw new HttpError(409, '資料太大，存不進去');
-        return { writes: [db.set(path, { json }), ...(add ? [db.set(pic('Thumbs', add.id), { mime: add.mime, kind: add.kind, by: add.by, data: add.thumb }), db.set(pic('Pics', add.id), { mime: add.mime, kind: add.kind, by: add.by, data: add.full })] : []), ...del.flatMap(id => [db.delete(pic('Thumbs', id)), db.delete(pic('Pics', id))])] };
+        return { writes: [db.set(path, { json }), ...(open ? [db.set(`clawFixes/${open.key}`, { json: JSON.stringify({ owner: open.owner, store: open.store, id: open.id }) })] : []), ...(shut ? [db.delete(`clawFixes/${shut}`)] : []), ...(add ? [db.set(pic('Thumbs', add.id), { mime: add.mime, kind: add.kind, by: add.by, data: add.thumb }), db.set(pic('Pics', add.id), { mime: add.mime, kind: add.kind, by: add.by, data: add.full })] : []), ...del.flatMap(id => [db.delete(pic('Thumbs', id)), db.delete(pic('Pics', id))])] };
       });
     },
+    fixLink: async key => parse(await db.get(`clawFixes/${key}`), null),
     async carePic(uid, id, small) { const d = await db.get(`${user(uid)}/care${small ? 'Thumbs' : 'Pics'}/${id}`); if (!d) throw new HttpError(404, '找不到照片'); return d; },
 
     /* ── 照片 ── */

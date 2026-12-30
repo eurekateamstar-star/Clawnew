@@ -13,7 +13,7 @@ const text = (v, n) => typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f]+
 /** 三天沒處理就當作結束，不會一直掛著 */
 const live = q => !q.end && Date.now() - q.at < 3 * DAY;
 /** 給畫面的，不給 LINE 編號 */
-const view = q => ({ id: q.id, at: q.at, kind: q.kind, a: q.a, note: q.note, told: q.to.length, says: q.says.map(({ at, n, me, t }) => ({ at, n, me, t })), ...(q.end ? { end: q.end } : live(q) ? {} : { end: 'late' }) });
+const view = q => ({ id: q.id, at: q.at, kind: q.kind, a: q.a, note: q.note, told: q.to.length, who: q.toN ?? [], says: q.says.map(({ at, n, me, t }) => ({ at, n, me, t })), ...(q.end ? { end: q.end } : live(q) ? {} : { end: 'late' }) });
 export const mySwaps = (raw, id) => { const q = (raw?.swap ?? []).findLast(x => x.by === id && Date.now() - x.at < 7 * DAY); return q && view(q); };
 
 /** 傳一張小卡。沒加好友、則數用完就回 false，不擋流程 */
@@ -29,11 +29,13 @@ async function push(c, to, { alt, head, bg, where, rows, face, name, label, uri 
 const sendAll = async (c, ids, card) => { const ok = await Promise.all(ids.map(id => push(c, id, card))); return ids.filter((_, i) => ok[i]); };
 const big = { size: 'xxl', weight: 'bold', color: '#171A4D' }, mid = { size: 'lg', weight: 'bold', color: '#171A4D' }, sub = { size: 'md', color: '#4A4F85' };
 const STAFF = `${LIFF_URL}?go=swap`, MINE = `${LIFF_URL}?t=4`;
+/** 給人看的稱呼：店長 小美、管理員 阿管；其他就是場主 */
+const called = (all, id) => { const m = all.find(x => x.id === id), r = { staff: '店長', admin: '管理員' }[m?.role]; return r ? `${r} ${m.name}` : '場主'; };
 /** 通知誰：那間店的店長；沒有店長或都沒加好友，就找管理員，再沒有就找場主 */
 async function notify(c, owner, store, card) {
   const all = await c.var.store.members(owner), staff = all.filter(m => m.role === 'staff' && m.stores?.includes(store)).map(m => m.id), admin = all.filter(m => m.role === 'admin').map(m => m.id);
-  for (const ids of [staff, admin, [owner]]) { const ok = ids.length ? await sendAll(c, ids, card) : []; if (ok.length) return ok; }
-  return [];
+  for (const ids of [staff, admin, [owner]]) { const ok = ids.length ? await sendAll(c, ids, card) : []; if (ok.length) return { to: ok, toN: ok.map(id => called(all, id)) }; }
+  return { to: [], toN: [] };
 }
 const find = (d, id) => { const q = (d.swap ?? []).find(x => x.id === id); if (!q) throw new HttpError(404, '找不到這一筆換幣'); if (!live(q)) throw new HttpError(409, '這一筆已經結束了'); return q; };
 const add = (q, s) => { if (q.says.length >= SAYS) throw new HttpError(409, '這一筆講太多了，直接打電話比較快'); q.says.push({ at: Date.now(), ...s }); };
@@ -50,9 +52,9 @@ export function swapRoutes(my) {
     const m = await mine(c), d = await body(c), note = text(d.note, 100); if ((d.kind ?? 'bill') !== 'bill') throw new HttpError(400, '只有硬幣換鈔票'); if (!Number.isInteger(d.a) || d.a < 100 || d.a > 1_000_000) throw new HttpError(400, '金額請填 100 到 1,000,000');
     const q = { id: randomUUID(), at: Date.now(), by: m.u.id, n: m.u.name, p: m.u.picture, kind: 'bill', a: d.a, note, to: [], says: [] };
     await c.var.store.editCare(m.owner, m.store, x => { const l = x.swap ?? [], me = l.filter(s => s.by === m.u.id); if (me.some(live)) throw new HttpError(409, '你還有一筆在等，先等店長回覆或取消'); if (me.filter(s => Date.now() - s.at < DAY).length >= PER_DAY) throw new HttpError(429, '今天通知太多次了，直接打電話比較快'); x.swap = [...l, q].slice(-KEEP); return {}; });
-    const to = await notify(c, m.owner, m.store, { alt: `換幣：${m.where} ${m.u.name} 大約 ${money(d.a)}`, head: '要換幣', bg: '#20249A', where: m.where, rows: [[`大約 ${money(d.a)}`, big], [KIND.bill, mid], ...(note ? [[note, sub]] : [])], face: m.u.picture, name: `${m.u.name}（${m.nos} 號）`, label: '回覆他', uri: STAFF });
-    if (to.length) await c.var.store.editCare(m.owner, m.store, x => { const s = x.swap?.find(y => y.id === q.id); if (s) s.to = to; return {}; });
-    return c.json({ told: to.length }, 201);
+    const { to, toN } = await notify(c, m.owner, m.store, { alt: `換幣：${m.where} ${m.u.name} 大約 ${money(d.a)}`, head: '要換幣', bg: '#20249A', where: m.where, rows: [[`大約 ${money(d.a)}`, big], [KIND.bill, mid], ...(note ? [[note, sub]] : [])], face: m.u.picture, name: `${m.u.name}（${m.nos} 號）`, label: '回覆他', uri: STAFF });
+    if (to.length) await c.var.store.editCare(m.owner, m.store, x => { const s = x.swap?.find(y => y.id === q.id); if (s) Object.assign(s, { to, toN }); return {}; });
+    return c.json({ told: to.length, who: toN }, 201);
   });
   my.post('/swap/:store/:id/say', async c => {
     const m = await mine(c), t = text((await body(c)).t, 100), id = c.req.param('id'); if (!t) throw new HttpError(400, '還沒寫字'); let q;
@@ -73,8 +75,8 @@ export function swapRoutes(my) {
 export function swapStaff(api, hidden) {
   const shops = async c => { const u = c.var.user; return (await shopsOf(c.var.store, u.ledger)).stores.filter(s => u.role !== 'staff' || u.stores.includes(s.id)); };
   const list = async c => {
-    const u = c.var.user, l = await shops(c), ids = l.map(s => s.id), [{ men, floors }, care] = await Promise.all([c.var.store.tenants(u.ledger, ids), c.var.store.care(u.ledger, ids)]);
-    return { me: hash(u.id).slice(0, 6), swaps: l.flatMap(s => (care[s.id]?.swap ?? []).filter(q => live(q) || Date.now() - (q.endAt ?? q.at) < 7 * DAY).map(q => ({ ...view(q), n: q.n, p: q.p, store: s.id, where: short(s.name), nos: (floors[s.id]?.items ?? []).filter(x => x.name && x.name === boundTo(men, q.by)?.name).map(x => x.no ?? Number(x.id.slice(1))).sort((a, b) => a - b) }))).sort((a, b) => !!a.end - !!b.end || b.at - a.at) };
+    const u = c.var.user, l = await shops(c), ids = l.map(s => s.id), [{ men, floors }, care, all] = await Promise.all([c.var.store.tenants(u.ledger, ids), c.var.store.care(u.ledger, ids), c.var.store.members(u.ledger)]);
+    return { me: hash(u.id).slice(0, 6), swaps: l.flatMap(s => (care[s.id]?.swap ?? []).filter(q => live(q) || Date.now() - (q.endAt ?? q.at) < 7 * DAY).map(q => ({ ...view(q), who: q.toN ?? q.to.map(id => called(all, id)), n: q.n, p: q.p, store: s.id, where: short(s.name), nos: (floors[s.id]?.items ?? []).filter(x => x.name && x.name === boundTo(men, q.by)?.name).map(x => x.no ?? Number(x.id.slice(1))).sort((a, b) => a - b) }))).sort((a, b) => !!a.end - !!b.end || b.at - a.at) };
   };
   const at = async c => { const s = (await shops(c)).find(x => x.id === c.req.param('store')); if (!s) throw new HttpError(403, '你不能看這間店'); return s; };
   api.get('/swaps', async c => hidden(c, await list(c)));

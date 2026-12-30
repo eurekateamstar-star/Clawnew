@@ -311,6 +311,10 @@
         #fl-dim { display: none; position: absolute; inset: 0; background: rgba(15,20,70,0.5); } #fl-sheet { display: none; position: absolute; left: 0; right: 0; bottom: calc(12px + env(safe-area-inset-bottom)); box-sizing: border-box; width: calc(100% - 20px); max-width: 440px; max-height: calc(100% - 24px - env(safe-area-inset-bottom)); overflow-y: auto; margin: 0 auto; padding: 15px; border-radius: 26px; background: #FFF; } .fl-p { display: flex; gap: 13px; align-items: center; } .fl-p > div { flex: 1; min-width: 0; } .fl-p .set-x, .fl-fh .set-x { flex: none; align-self: flex-start; }
         .fl-m.big { flex: none; width: 74px; height: 116px; } .fl-p h3 { margin: 0; font: 400 28px/36px Huninn, "PingFang TC", sans-serif; color: #171A4D; overflow-wrap: anywhere; } .fl-p p { margin: 0; font: 700 16px/24px sans-serif; color: #4A4F85; } .fl-p small { display: block; font-size: 14px; } .fl-p.b .s { color: #A81E48; font-size: 18px; } .fl-p.ok .s { color: #155C46; font-size: 18px; }
         #fl-pop .fl-nb { margin: 2px 8px 2px -2px; padding: 5px 11px; border-radius: 12px; background: #DFE5FB; font-size: 17px; line-height: 22px; } .fl-nb i { margin-left: 7px; font-size: 12px; }
+        .fx { position: absolute; right: -5px; top: -8px; z-index: 3; width: 19px; height: 19px; border-radius: 50%; background: #FFC24A; color: #171A4D; box-shadow: 0 0 0 2px #C42552; font: 400 12px/19px Huninn, "PingFang TC", sans-serif; text-align: center; }
+        .fl-ch.cr-b { margin: 0; padding: 0 14px 8px; } #fl-pop .cr-b button { background: #FFC24A; color: #171A4D; } .cr-f { margin-top: 12px; padding: 12px 14px 2px; border-radius: 18px; background: #FFF1CC; } .cr-f b { font: 400 21px/28px Huninn, "PingFang TC", sans-serif; color: #A81E48; } .cr-f p { font: 700 15px/22px sans-serif; color: #33386F; overflow-wrap: anywhere; }
+        .cr-p { display: flex; gap: 8px; margin: 12px -15px 0; padding: 0 15px; overflow-x: auto; } .cr-p:empty { display: none; } #fl-pop .cr-p button { position: relative; flex: none; width: 104px; height: 104px; padding: 0; overflow: hidden; border-radius: 16px; background: #EDF1FC; } .cr-p img { width: 100%; height: 100%; object-fit: cover; display: block; } .cr-p span { position: absolute; left: 5px; bottom: 5px; padding: 1px 8px; border-radius: 9px; background: rgba(23,26,77,.82); color: #FFF; font: 700 13px/20px sans-serif; }
+        .cr-big { position: fixed; inset: 0; z-index: 60000; display: flex; flex-direction: column; background: #0E1030; } .cr-big img { flex: 1; min-height: 0; width: 100%; object-fit: contain; } .cr-big button { height: 52px; margin: 12px 16px calc(16px + env(safe-area-inset-bottom)); border: 0; border-radius: 16px; background: #FFF; color: #20249A; font: 400 20px Huninn, "PingFang TC", sans-serif; }
         .fl-hs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 12px 0 0; } .fl-hs span { min-width: 0; padding: 5px 2px; border-radius: 13px; background: #EDF1FC; text-align: center; font: 700 14px/19px sans-serif; color: #4A4F85; } .fl-hs b { display: block; font: 400 16px/21px Huninn, "PingFang TC", sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .fl-hs .ok { background: #DDF1E9; color: #155C46; } .fl-hs .b { background: #FBD5DF; color: #A81E48; }
         #fl-pop .fl-go { display: block; width: 100%; height: 58px; margin: 13px 0 12px; border-radius: 18px; background: #1C7358; box-shadow: 0 5px 0 #12503D; color: #FFF; font-size: 23px; } #fl-pop .fl-go.y { box-shadow: 0 5px 0 #C98A12; } .fl-hs + .fl-t, .fl-p + .fl-t { margin-top: 13px; }
         .fl-fh { display: flex; align-items: center; gap: 8px; } .fl-fh b { flex: 1; font: 400 23px Huninn, "PingFang TC", sans-serif; color: #171A4D; } .fl-ch { display: flex; gap: 7px; margin: 10px -15px 0; padding: 0 15px 2px; overflow-x: auto; } .fl-ch button { flex: none; height: 42px; padding: 0 15px; border-radius: 21px; background: #DFE5FB; font-size: 17px; } .fl-f + .fl-t { margin-top: 12px; } .fl-f + .fl-t button { min-height: 54px; } #fl-pop .fl-f + .fl-t .y { font-size: 21px; } #fl-pop .fl-ch .no { background: #FFF; box-shadow: inset 0 0 0 2px #AEB9EC; } #fl-pop .fl-ch .me { background: #2F5FC4; color: #FFF; }
@@ -1025,7 +1029,7 @@ window.compressImage = (file, max = 800, q = 0.78) => new Promise((resolve, reje
     } catch (e) { reject(e); }
 });
 
-import { collection, addDoc, getDocs, query, orderBy, deleteDoc, doc, updateDoc, getDoc, setDoc, writeBatch, uploadImage, currentUser, logout, getMembers, setMember, getGoods, setGoods, getBoard, setBoard, putShare, sharePics, saveLook, getFloor, setFloor, getTenants, setTenants, matchTenant, getBot, sendBill, shareBind, shareZone, syncMenu, LINK, shareCard } from "/db.js";
+import { collection, addDoc, getDocs, query, orderBy, deleteDoc, doc, updateDoc, getDoc, setDoc, writeBatch, uploadImage, currentUser, logout, getMembers, setMember, getGoods, setGoods, getBoard, setBoard, putShare, sharePics, saveLook, getFloor, setFloor, getTenants, setTenants, matchTenant, getBot, fixedCare, sendBill, shareBind, shareZone, syncMenu, LINK, shareCard } from "/db.js";
 const db = null;   // 資料庫在伺服器端，這裡只是保留原本的函式寫法
 
 // 用手機當地日期（原本用 UTC，台灣早上 8 點前會記成前一天）
@@ -1185,7 +1189,7 @@ function later() {
         if (canCheck) { await mbLoad().catch(() => {}); saveSnap(); }
         if (isDev) {
             for (const n of ['map.webp', 'big.webp?3', 'quad.webp?3', 'coin.webp?3']) new Image().src = `/machine-${n}`;
-            await getTenants().then(({ floors, cfg, asks, men }) => { tnBadge(asks); _fl.men = men; if (_fl.all) return; _fl.cfg = cfg; Object.values(floors).forEach(flConv); _fl.all = floors; }).catch(() => {});
+            await getTenants().then(({ floors, cfg, asks, men, care }) => { _fl.care = care; tnBadge(asks); _fl.men = men; if (_fl.all) return; _fl.cfg = cfg; Object.values(floors).forEach(flConv); _fl.all = floors; }).catch(() => {});
         }
         // 官方帳號下面的選單依身份換：開發者打開就確認，其他人一天確認一次
         if (parent === window && !window._as) { const k = localStorage.getItem('claw_menu'); if (isDev || k !== today()) syncMenu().then(r => { localStorage.setItem('claw_menu', today()); if (r.made) toast('✓ 官方帳號的選單換好了'); if (isDev && r.why && k !== today()) appAlert(escAttr(r.why)); }).catch(e => { if (isDev) toast(`官方帳號的選單沒換成：${e.message}`); }); }
@@ -1524,7 +1528,7 @@ const flConv = d => { d?.items.forEach(x => { if (x.name === '我的台' && !x.r
 /** 一次拿全部分店的地圖，左右滑換店就不用再等 */
 async function flLoad() {
     const f = _fl;
-    try { const { floors, cfg, men } = await getTenants(); f.cfg = cfg; f.men = men; if (f.ed || f.pick || f.busy) return; Object.values(floors).forEach(flConv); f.all = floors; f.d = flOf(f.store); flRender(); }
+    try { const { floors, cfg, men, asks, care } = await getTenants(); f.cfg = cfg; f.men = men; f.care = care; tnBadge(asks); if (f.ed || f.pick || f.busy) return; Object.values(floors).forEach(flConv); f.all = floors; f.d = flOf(f.store); flRender(); }
     catch (e) { if (!f.d) document.getElementById('fl-msg').innerHTML = `<div class="fl-no">${escAttr(e.message)}<button type="button" onclick="flReload()">再試一次</button></div>`; }
 }
 const flOf = id => _fl.all?.[id] || { items: [], paid: {}, next: 1 };
@@ -1588,7 +1592,7 @@ function flDraw(items, walls, sz, doors) {
     box.className = ed ? 'ed' : ''; box.style.cssText = `width:${sz.w}px;height:${H}px;transform:scale(${k});left:${x}px;top:${y}px`;
     box.innerHTML = `<div class="fl-g" style="top:${FL_T}px;height:${sz.h * FL_C}px;background-size:44px ${44 * FL_C}px"></div><div class="fl-e" style="width:${sz.w + 12}px;height:${H}px"></div>` + doors.map(o => `<div class="fl-d s${o.s} ${f.sel === o.id ? 'on' : ''}" data-id="${o.id}" ${ed ? 'role="button" tabindex="0"' : 'role="img"'} aria-label="門口" style="${flPos(o)}"><b>門口</b></div>`).join('') + walls.map(o => `<div class="fl-w ${o.v ? 'v' : ''} ${f.sel === o.id ? 'on' : ''}" data-id="${o.id}" ${ed ? 'role="button" tabindex="0" aria-label="牆"' : ''} style="${flPos(o)}">${f.sel === o.id ? '<i data-end="-1"></i><i data-end="1"></i>' : ''}</div>`).join('') + items.map(x => {
         const coin = flCoin(x), s = ed ? { k: 'mv', n: x.name || '' } : f.pick ? tnSt(x) : flSt(x), n = coin ? '兌幣' : s.n || '空台', L = [...n].length;
-        return `<div class="fl-i r${x.r} ${s.k} ${flKind(x)} ${ed && f.sel === x.id ? 'on' : ''} ${f.only && !ed && s.k !== f.only ? 'off' : ''}" data-id="${x.id}" ${coin && !ed ? 'role="img"' : 'role="button" tabindex="0"'} aria-label="${flName(x)}${coin ? '' : `，${escAttr(n)}`}${{ b: '，沒繳', ok: '，繳了', own: '，不用繳' }[s.k] || ''}" style="${flPos(x)}"><em></em><span>${coin ? '' : `<q>${flNo(x)}</q>`}<b class="n${Math.min(5, L)}">${escAttr(n)}</b>${{ ok: '<u class="fa-solid fa-check"></u>', b: '<s>沒繳</s>' }[s.k] || ''}</span></div>`;
+        return `<div class="fl-i r${x.r} ${s.k} ${flKind(x)} ${ed && f.sel === x.id ? 'on' : ''} ${f.only && !ed && s.k !== f.only ? 'off' : ''}" data-id="${x.id}" ${coin && !ed ? 'role="img"' : 'role="button" tabindex="0"'} aria-label="${flName(x)}${coin ? '' : `，${escAttr(n)}`}${{ b: '，沒繳', ok: '，繳了', own: '，不用繳' }[s.k] || ''}" style="${flPos(x)}"><em></em><span>${coin ? '' : `<q>${flNo(x)}</q>`}<b class="n${Math.min(5, L)}">${escAttr(n)}</b>${{ ok: '<u class="fa-solid fa-check"></u>', b: '<s>沒繳</s>' }[s.k] || ''}</span>${!ed && careOf(x.id)?.fix ? '<i class="fx">修</i>' : ''}</div>`;
     }).join('');
 }
 window.flRender = () => {
@@ -1598,7 +1602,7 @@ window.flRender = () => {
     top.innerHTML = ed ? `<div class="fl-h"><b>調整地圖</b>${sel && !flCoin(sel) ? '<span>點空白處，改場地大小</span>' : flOver().length ? `<button type="button" class="fl-x y" onclick="flApart()">有 ${flOver().length} 台疊到，排開</button>` : '<button type="button" class="fl-x" onclick="flMirror()"><i class="fa-solid fa-right-left"></i>左右對調</button>'}</div>`
         : `<div class="fl-h">${stores.length > 1 ? `<select aria-label="分店" onchange="flShop(this.value)">${stores.map(s => `<option value="${s.id}" ${s.id === f.store ? 'selected' : ''}>${escAttr(s.name || '未命名分店')}</option>`).join('')}</select>` : '<b>場地圖</b>'}
             <div class="fl-mo"><button type="button" aria-label="上個月" onclick="flStep(-1)"><i class="fa-solid fa-chevron-left"></i></button>${f.mon.startsWith(flNow().slice(0, 4)) ? '' : f.mon.slice(2, 4) + '/'}${+f.mon.slice(5)} 月<button type="button" aria-label="下個月" ${f.mon > flNow() ? 'disabled' : ''} onclick="flStep(1)"><i class="fa-solid fa-chevron-right"></i></button></div><button type="button" class="set-x" aria-label="關閉" onclick="flClose()"><i class="fa-solid fa-xmark"></i></button></div>
-        ${items.length ? `<div class="fl-c ${cnt.own ? 'c4' : ''}">${[['b', '沒繳'], ['ok', '繳了'], ['e', '空台'], ...cnt.own ? [['own', '公司']] : []].map(([k, n]) => `<button type="button" class="${k} ${f.only && f.only !== k ? 'off' : ''}" aria-pressed="${f.only === k}" onclick="flOnly('${k}')">${n}<b>${cnt[k]}</b></button>`).join('')}</div>` : ''}`;
+        ${items.length ? `<div class="fl-c ${cnt.own ? 'c4' : ''}">${[['b', '沒繳'], ['ok', '繳了'], ['e', '空台'], ...cnt.own ? [['own', '公司']] : []].map(([k, n]) => `<button type="button" class="${k} ${f.only && f.only !== k ? 'off' : ''}" aria-pressed="${f.only === k}" onclick="flOnly('${k}')">${n}<b>${cnt[k]}</b></button>`).join('')}</div>` : ''}${careBar()}`;
     if (f.pick) { top.innerHTML = tnPickTop(); bar.innerHTML = tnPickBar(); }
     else bar.innerHTML = ed ? `<div class="fl-t fl-n">${[['flAdd()', '台子'], ["flAdd('big')", '巨無霸'], ["flAdd('quad')", '四人機'], ["flAdd('coin')", '兌幣機'], ['flWall()', '牆'], ['flDoor()', '門']].map(([k, n]) => `<button type="button" onclick="${k}"><i class="fa-solid fa-plus"></i>${n}</button>`).join('')}</div>
             <div class="fl-t fl-a">${[['L', '往左', 'arrow-left'], ['U', '往上', 'arrow-up'], ['D', '往下', 'arrow-down'], ['R', '往右', 'arrow-right']].map(([k, n, i]) => `<button type="button" data-mv="${k}" aria-label="${n}" ${sel ? '' : 'disabled'}><i class="fa-solid fa-${i}"></i></button>`).join('')}<button type="button" ${sel ? '' : 'disabled'} onclick="flTurn()">轉向</button><button type="button" class="r" ${sel ? '' : 'disabled'} onclick="flDrop()">拿掉</button></div>
@@ -1619,7 +1623,7 @@ function flSheet() {
     const hist = [-3, -2, -1, 0].map(d => { const m = flMon(f.mon, d), h = flSt(x, m); return `<span class="${h.k}">${+m.slice(5)} 月<b>${{ ok: h.n === x.name ? '繳了' : escAttr(h.n), b: '沒繳', own: '免繳', e: '–' }[h.k]}</b></span>`; }).join('');
     el.innerHTML = `<div class="fl-p ${s.k}">${flPic(x)}<div><h3>${escAttr(x.name || '空台')}</h3><p><button type="button" class="fl-nb" aria-label="改號碼" ${busy} onclick="flNum()">${flNo(x)} 號台<i class="fa-solid fa-pen"></i></button>${mine.length > 1 ? `一共${x.rent ? '租' : ''} ${mine.length} 台` : ''}</p>
             <p class="s">${s.k === 'ok' ? `${mm} ${qeFmt(s.p.a + (s.p.f || 0))} 繳了<small>${new Date(s.p.at).toLocaleDateString('zh-TW', { month: 'numeric', day: 'numeric' })}${s.p.by ? ` ${escAttr(s.p.by)} 登記` : ''}</small>` : s.k === 'b' ? `${mm} ${qeFmt(x.rent + flFee(f.store))} 還沒繳${flFee(f.store) ? `<small>含活動費 ${flFee(f.store).toLocaleString()}</small>` : ''}` : s.k === 'own' ? x.name === FL_MINE ? '不用繳租金' : '還沒設租金' : x.name ? `${+x.since.slice(5)} 月開始租` : '還沒租出去'}</p></div><button type="button" class="set-x" aria-label="關閉" onclick="flPick(null)"><i class="fa-solid fa-xmark"></i></button></div>
-        ${x.name && x.rent ? `<div class="fl-hs">${hist}</div>` : ''}
+        ${careHtml(x, busy)}${x.name && x.rent ? `<div class="fl-hs">${hist}</div>` : ''}
         ${s.k === 'b' ? `<button type="button" class="fl-go" ${busy} onclick="flPay(true)">${f.busy ? '儲存中…' : '他繳錢了'}</button>` : ''}
         <div class="fl-t">${s.k === 'b' && owe.length > 1 ? `<button type="button" ${busy} onclick="flPay(true, true)">${owe.length} 台一起繳 ${qeFmt(owe.reduce((t, y) => t + y.rent + flFee(f.store), 0))}</button>` : ''}${s.k === 'ok' && s.p.n === x.name ? `<button type="button" ${busy} onclick="flPay(false)">按錯了，改回沒繳</button>` : ''}<button type="button" class="${x.name ? '' : 'y'}" ${busy} onclick="flEditMan()">${x.rent ? '改租客、租金' : x.name && x.name !== FL_MINE ? '設定租金' : '有人租'}</button></div>
         <div class="fl-t">${x.name === FL_MINE ? '' : `<button type="button" ${busy} onclick="flAs(true)">公司台，不用繳</button>`}${x.name ? `<button type="button" ${busy} onclick="flAs(false)">變空台</button>` : ''}</div>${x.rent && stores.length > 1 ? `<div class="fl-t"><button type="button" ${busy} onclick="tnOpen(true)"><i class="fa-solid fa-address-book"></i>他每一場的台、一起繳</button></div>` : ''}`;
@@ -1688,7 +1692,7 @@ function tnAll() {
     const m = new Map(_fl.tn.men.map(x => [x.name, x.rent])); tnShops().forEach(s => _fl.tn.floors[s.id].items.forEach(x => { if (tnMine(x.name) && !m.has(x.name)) m.set(x.name, x.rent); }));
     return [...m].map(([name, rent]) => ({ rent, ...tnOf(name) })).sort((a, b) => !!b.owe - !!a.owe || !!b.n - !!a.n || a.name.localeCompare(b.name, 'zh-TW'));
 }
-const tnSet = d => { Object.values(d.floors).forEach(flConv); _fl.cfg = d.cfg; _fl.men = d.men; _fl.tn = { ..._fl.tn, men: d.men, floors: d.floors, asks: d.asks ?? _fl.tn.asks ?? [] }; tnBadge(_fl.tn.asks); _fl.all = d.floors; if (_fl.store in d.floors) _fl.d = flOf(_fl.store); };
+const tnSet = d => { Object.values(d.floors).forEach(flConv); _fl.cfg = d.cfg; _fl.men = d.men; if (d.care) _fl.care = d.care; _fl.tn = { ..._fl.tn, men: d.men, floors: d.floors, asks: d.asks ?? _fl.tn.asks ?? [] }; tnBadge(_fl.tn.asks); _fl.all = d.floors; if (_fl.store in d.floors) _fl.d = flOf(_fl.store); };
 window.tnOpen = async one => {
     const f = _fl; if (f.busy) return; const who = one ? flItem(f.id).name : null; f.id = null; f.form = null; f.tn = { men: null, floors: {}, asks: [], who, form: null, set: null, ask: null, bot: null, err: '' }; flSheet(); tnRender(); getBot().then(b => { if (_fl.tn) { _fl.tn.bot = b; tnRender(); } }).catch(() => {}); await tnLoad();
 };
@@ -1739,7 +1743,23 @@ window.tnCfgSave = async () => {
     if (await tnPut('cfg', { fee: g('fee'), day: g('day'), ver: g('ver') }, () => { _fl.tn.set = null; })) toast('✓ 收費設定存好了');
 };
 /** 等審核的台主有幾個：首頁的地圖、地圖裡的名單都亮紅點 */
-const tnBadge = a => { _fl.nAsk = a?.length || ''; document.querySelectorAll('[data-asks]').forEach(e => { e.dataset.asks = _fl.nAsk; }); };
+const tnBadge = a => { _fl.nAsk = a?.length || ''; const all = (a?.length || 0) + careFix().length || ''; document.querySelectorAll('[data-asks]').forEach(e => { e.dataset.asks = e.closest('.hs-c') ? all : _fl.nAsk; }); };
+/* ── 台主報修、圖面、回補圖 ── */
+const careOf = (id, s = _fl.store) => _fl.care?.[s]?.[id], careFix = () => stores.flatMap(s => Object.entries(_fl.care?.[s.id] || {}).filter(([, q]) => q.fix).map(([id, q]) => ({ s, id, fix: q.fix }))).sort((a, b) => a.fix.at - b.fix.at);
+const careNo = q => { const x = (_fl.all?.[q.s.id]?.items || []).find(y => y.id === q.id); return x ? flNo(x) : q.id.slice(1); }, careDay = t => new Date(t).toLocaleDateString('zh-TW', { month: 'numeric', day: 'numeric' });
+const careBar = () => { const l = careFix(); return l.length ? `<div class="fl-ch cr-b">${l.map(q => `<button type="button" onclick="careGo('${q.s.id}', '${q.id}')">${escAttr(tnShort(q.s.name))} ${careNo(q)} 號報修</button>`).join('')}</div>` : ''; };
+window.careGo = (s, id) => { if (_fl.busy) return; if (s !== _fl.store) flShop(s); flPick(id); };
+const careHtml = (x, busy) => {
+    const q = careOf(x.id); if (!q || !(q.fix || q.face || q.fill)) return ''; const pic = (p, n) => `<button type="button" onclick="careBig('${p.id}')" aria-label="${n}，看大圖"><img src="/api/my/care/photo/${p.id}?s=1" alt=""><span>${n}</span></button>`;
+    return `${q.fix ? `<div class="cr-f"><b>${escAttr(q.fix.why)}</b><p>${q.fix.note ? `${escAttr(q.fix.note)}<br>` : ''}${careDay(q.fix.at)} ${escAttr(q.fix.n)} 報修</p><button type="button" class="fl-go" ${busy} onclick="careDone()">修好了</button></div>` : ''}
+        <div class="cr-p">${q.fix?.pic ? pic({ id: q.fix.pic }, '報修照片') : ''}${q.face ? pic(q.face, '圖面') : ''}${(q.fill || []).map(p => pic(p, `回補 ${careDay(p.at)}`)).join('')}</div>`;
+};
+window.careBig = id => { const e = document.createElement('div'); e.className = 'cr-big'; e.innerHTML = `<img src="/api/my/care/photo/${id}" alt="照片"><button type="button">關閉</button>`; e.onclick = () => e.remove(); document.body.append(e); };
+window.careDone = async () => {
+    const f = _fl, id = f.id; if (f.busy) return; f.busy = true; flSheet();
+    try { const d = await fixedCare(f.store, id); f.care = d.care; tnBadge(d.asks); toast(`✓ ${flNo(flItem(id))} 號台修好了`); } catch (e) { appAlert(escAttr(e.message)); }
+    f.busy = false; flRender();
+};
 const tnNos = q => q.shops.map(p => `${escAttr(tnShort(p.s.name))} ${p.xs.map(z => flNo(z.x)).join('、')} 號`).join('・');
 /** 一張大家都能點的加入小卡，傳到台主的群組 */
 window.tnZone = () => tnDo(async () => {
@@ -2401,7 +2421,7 @@ window.renderCompTable = () => {
             <div class="hs-b" style="color:${pn(all)};">${all >= 0 ? '賺' : '虧'}<b${Math.abs(all) > 99999 ? ' style="font-size:32px;"' : Math.abs(all) > 9999 ? ' style="font-size:38px;"' : ''}>${qeFmt(Math.abs(all))}</b></div>
             <div class="hs-r"><div role="button" onclick="showDetail('income')"><span>收幣</span><b>${fmt(t.inc)}</b></div><div><span>− 獎</span><b>${fmt(prizes)}</b></div><div role="button" onclick="exOpen()"><span>− 支出</span><b>${fmt(spend)}</b></div></div>
         </div>
-        <div class="hs-c"><span>每台預估損益</span><small>✓ ${isStaff ? '今天' : ''}巡過</small>${!isDev ? '' : `<button type="button" data-asks="${_fl.nAsk || ''}" onclick="flOpen()">地圖</button>`}${pzOn ? '<button type="button" onclick="pzOpen()">中獎</button>' : ''}<button type="button" onclick="tbOpen()">${isStaff ? '<i class="fa-solid fa-table-list"></i>' : ''}總表</button></div>
+        <div class="hs-c"><span>每台預估損益</span><small>✓ ${isStaff ? '今天' : ''}巡過</small>${!isDev ? '' : `<button type="button" data-asks="${(_fl.nAsk || 0) + careFix().length || ''}" onclick="flOpen()">地圖</button>`}${pzOn ? '<button type="button" onclick="pzOpen()">中獎</button>' : ''}<button type="button" onclick="tbOpen()">${isStaff ? '<i class="fa-solid fa-table-list"></i>' : ''}總表</button></div>
         <div class="hs-g">${tiles}</div>`;
     // 數據表：一台一列，點上面的欄位可以排序。預估和上面的照片同一套算法
     const cs = window.compSort, num = v => (v < 0 ? '−' : '') + Math.abs(v).toLocaleString(), wait = r => !(r.curInc > 0) && r.cur < 0;

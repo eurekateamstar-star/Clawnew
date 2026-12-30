@@ -411,10 +411,10 @@ test('台主專區：連結綁定、自己申請、只看得到自己的、帳�
   { const i2 = await post('invite', { name: '小美' }); assert.equal((await y.call('POST', '/my/bind', { token: i2.data.token })).status, 409); }
 
   // 只有自己的台和金額；活動費照台數算
-  const h = (await home(y)).data, mm = h.now; assert.deepEqual([h.name, h.shop, h.member, h.friend, h.shops.map(({ map, ...q }) => q)], ['奕昕', '再夾', false, true, [{ store: '四維店', nos: ['01', '02'] }, { store: '亞東店', nos: ['03'] }]]);
-  assert.deepEqual(h.shops[0].map.items.map(x => [x.id, x.me ?? null]), [['F1', 'b'], ['F2', 'b'], ['F3', null]]); assert.ok(!JSON.stringify(h).includes('小美')); assert.deepEqual(Object.keys(h.shops[0].map.items[2]).sort(), ['id', 'r', 'x', 'y']);      // 地圖上別人的台只有位置
+  const h = (await home(y)).data, mm = h.now; assert.deepEqual([h.name, h.shop, h.member, h.friend, h.shops.map(({ map, id, ...q }) => q)], ['奕昕', '再夾', false, true, [{ store: '四維店', nos: ['01', '02'] }, { store: '亞東店', nos: ['03'] }]]);
+  assert.deepEqual(h.shops[0].map.items.map(x => [x.id, x.n, x.me ?? null]), [['F1', '奕昕LINE', 'b'], ['F2', '奕昕LINE', 'b'], ['F3', '小美', null]]); assert.deepEqual(Object.keys(h.shops[0].map.items[2]).sort(), ['id', 'n', 'r', 'x', 'y']);      // 別人的台有名字，沒有錢和繳費
   assert.deepEqual(h.months[0].list.map(q => [q.store, q.owe, q.ok, q.day, q.ver]), [['四維店', { nos: ['01', '02'], rent: 7000, fee: 1000 }, null, 13, '第02版＜'], ['亞東店', { nos: ['03'], rent: 3500, fee: 300 }, null, 15, '']]);
-  assert.ok(!/小美|9999|U-|場主/.test(JSON.stringify(h)));
+  assert.ok(!/9999|U-|場主/.test(JSON.stringify(h)));
   assert.equal((await put('paid', { name: '奕昕', month: mm, paid: true, at: { S0: ['F1', 'F2'] } })).data.floors.S0.paid[mm].F1.f, 500);
   assert.equal((await o.call('PUT', '/floor/S1/paid', { ids: ['F3'], month: mm, paid: true })).data.paid[mm].F3.f, 300);
   await put('cfg', { fee: { S0: 800 } });      // 之後改活動費，繳過的不會跟著變
@@ -472,4 +472,27 @@ test('官方帳號選單：預設台主專區、有權限的看記帳、兩個�
   await z.call('POST', '/my/ask', {}); await o.call('POST', '/tenants/match', { id: 'U-m2', name: '小店' }); assert.equal((await z.call('POST', '/my/menu')).data.kind, 'zone'); assert.equal(kind('U-m2'), null);
   await o.call('POST', '/my/bind', { token: await inv('小店') }); await until('U-menu', 'book-tab');
   L.strangers.push('U-menu'); assert.match((await o.call('POST', '/my/menu')).data.why, /好友/); L.strangers.pop();
+});
+
+test('每台的狀況：自己的台能報修放照片，別人只看得到回補圖，場主收到通知、按修好', async () => {
+  const L = t.line, o = await t.login('U-care', '場主'), a = await t.login('U-ca', '甲'), b = await t.login('U-cb', '乙'), x = await t.login('U-cx', '外人'), at = (id, p) => ({ id, x: p, y: 20, r: 0 });
+  assert.equal((await o.call('PUT', '/settings/machines', { list: [{ id: 'M1', name: '1', icon: '🎰', status: 'active', store: 'S0', totalHoles: 80 }], shop: { name: '再夾', branch: '四維店' }, stores: [{ id: 'S0', name: '四維店' }] })).status, 204);
+  await o.call('PUT', '/floor/S0/layout', { items: [at('F1', 30), at('F2', 80)] });
+  for (const [u, name, id] of [[a, '甲甲', 'F1'], [b, '乙乙', 'F2']]) { await o.call('PUT', '/tenants/add', { name, rent: 1000 }); await o.call('PUT', '/tenants/assign', { name, rent: 1000, on: { S0: [id] }, off: {} }); await u.call('POST', '/my/bind', { token: (await o.call('POST', '/tenants/invite', { name })).data.token }); }
+  const jpg = n => Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(140, n)]), up = (u, id, kind, n) => u.call('POST', `/my/care/S0/${id}/photo?kind=${kind}`, Buffer.concat([jpg(n), jpg(n + 1)]), { 'X-Thumb-Size': '144' }), of = async (u, id) => (await u.call('GET', '/my/home')).data.shops[0].map.items.find(q => q.id === id), pic = (u, id, s = '') => u.call('GET', `/my/care/photo/${id}${s}`);
+  assert.equal((await up(a, 'F1', 'fill', 1)).status, 204); assert.equal((await up(a, 'F1', 'face', 3)).status, 204);
+  for (const r of [await up(b, 'F1', 'fill', 1), await up(x, 'F1', 'fill', 1), await b.call('POST', '/my/care/S0/F1/fix', { why: '吃錢' })]) assert.equal(r.status, 403);
+  assert.equal((await up(a, 'F1', 'fix', 1)).status, 409); assert.equal((await up(a, 'F1', 'other', 1)).status, 400); assert.equal((await a.call('POST', '/my/care/S0/F1/photo?kind=fill', Buffer.alloc(290), { 'X-Thumb-Size': '144' })).status, 400);
+  const me = await of(a, 'F1'), him = await of(b, 'F1'); assert.equal(me.fill.length, 1); assert.ok(me.face); assert.equal(him.fill[0].id, me.fill[0].id); assert.equal(him.face, undefined); assert.equal(him.n, '甲'); assert.ok(!JSON.stringify(him).includes('U-ca'));
+  assert.equal((await pic(b, me.fill[0].id, '?s=1')).status, 200); assert.equal((await pic(b, me.face.id)).status, 404); assert.equal((await pic(o, me.face.id)).status, 200); assert.equal((await pic(x, me.fill[0].id)).status, 404);
+  // 報修：場主收到一則，改內容不再傳；別人只知道在修
+  const n = L.pushed.length; assert.equal((await a.call('POST', '/my/care/S0/F1/fix', { why: '' })).status, 400); for (const note of ['爪子鬆了', '真的鬆了']) assert.equal((await a.call('POST', '/my/care/S0/F1/fix', { why: '夾子壞了', note })).status, 204);
+  for (let i = 0; i < 40 && L.pushed.length === n; i++) await new Promise(r => setTimeout(r, 50)); assert.equal(L.pushed.length, n + 1); assert.equal(L.pushed[n].to, 'U-care'); assert.match(L.pushed[n].messages[0].text, /四維店 1 號台\n甲：夾子壞了/);
+  assert.equal((await up(a, 'F1', 'fix', 5)).status, 204); assert.equal((await of(b, 'F1')).fix, true); const fx = (await of(a, 'F1')).fix; assert.equal(fx.note, '真的鬆了'); assert.equal((await pic(b, fx.pic)).status, 404);
+  assert.equal((await o.call('GET', '/tenants')).data.care.S0.F1.fix.n, '甲'); assert.equal((await b.call('POST', '/tenants/fixed', { store: 'S0', id: 'F1' })).status, 403);
+  assert.equal((await o.call('POST', '/tenants/fixed', { store: 'S0', id: 'F1' })).data.care.S0.F1.fix, undefined); assert.equal((await pic(a, fx.pic)).status, 404); assert.equal((await o.call('POST', '/tenants/fixed', { store: 'S0', id: 'F1' })).status, 409);
+  // 回補圖只留最近 6 張；只能刪自己的；換人租就看不到上一個人的
+  for (let i = 0; i < 7; i++) await up(a, 'F1', 'fill', 10 + i * 2); let l = (await of(a, 'F1')).fill; assert.equal(l.length, 6); assert.equal((await pic(a, me.fill[0].id)).status, 404);
+  assert.equal((await b.call('DELETE', `/my/care/S0/F1/photo/${l[0].id}`)).status, 403); assert.equal((await a.call('DELETE', `/my/care/S0/F1/photo/${l[0].id}`)).status, 204); assert.equal((await of(a, 'F1')).fill.length, 5);
+  await o.call('PUT', '/tenants/assign', { name: '甲甲', rent: 1000, on: {}, off: { S0: ['F1'] } }); await o.call('PUT', '/tenants/assign', { name: '乙乙', rent: 1000, on: { S0: ['F1'] }, off: {} }); const now = await of(b, 'F1'); assert.equal(now.fill, undefined); assert.equal(now.face, undefined);
 });

@@ -321,6 +321,19 @@ export function createStore(db) {
       });
     },
 
+    /* ── 每一台的狀況（報修、圖面、回補圖）── */
+    async care(uid, stores) { const l = await Promise.all(stores.map(s => db.get(`${user(uid)}/care/${s}`))); return Object.fromEntries(stores.map((s, i) => [s, parse(l[i], {})])); },
+    /** make 改資料，回傳 { add 新照片, del 要刪的照片編號 } */
+    editCare(uid, store, make) {
+      const path = `${user(uid)}/care/${store}`, pic = (k, id) => `${user(uid)}/care${k}/${id}`;
+      return db.transaction(async read => {
+        const d = parse((await read([path]))[0], {}), { add, del = [] } = make(d), json = JSON.stringify(d);
+        if (Buffer.byteLength(json) > LIMIT.packMax) throw new HttpError(409, '資料太大，存不進去');
+        return { writes: [db.set(path, { json }), ...(add ? [db.set(pic('Thumbs', add.id), { mime: add.mime, kind: add.kind, by: add.by, data: add.thumb }), db.set(pic('Pics', add.id), { mime: add.mime, kind: add.kind, by: add.by, data: add.full })] : []), ...del.flatMap(id => [db.delete(pic('Thumbs', id)), db.delete(pic('Pics', id))])] };
+      });
+    },
+    async carePic(uid, id, small) { const d = await db.get(`${user(uid)}/care${small ? 'Thumbs' : 'Pics'}/${id}`); if (!d) throw new HttpError(404, '找不到照片'); return d; },
+
     /* ── 照片 ── */
     addImage(uid, mime, thumb, full) {
       const metaPath = `${user(uid)}/settings/meta`, id = randomUUID();

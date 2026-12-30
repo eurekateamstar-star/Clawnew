@@ -52,6 +52,16 @@ details { background: #FFF; border-radius: 18px; margin-bottom: 8px; } summary {
 .tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 9; padding: 26px 0 calc(12px + env(safe-area-inset-bottom)); background: url(/wave.svg) top / 100% 24px no-repeat, linear-gradient(#20249A, #20249A) 0 23px / 100% 100% no-repeat; } .tabs > div { display: flex; gap: 10px; max-width: 480px; margin: 0 auto; padding: 0 12px; }
 .tabs button { position: relative; flex: 1; height: 54px; border-radius: 18px; background: rgba(255, 255, 255, .14); color: #FFF; font: 400 21px Huninn, "PingFang TC", sans-serif; } .tabs .on { background: #FFF; color: #20249A; } .tabs i { position: absolute; top: -7px; right: -2px; padding: 0 9px; border: 2px solid #20249A; border-radius: 14px; background: #C42552; color: #FFF; font: 700 14px/24px sans-serif; }
 .tip { margin-top: 12px; text-align: center; font-size: 16px; }
+.fl-i { cursor: pointer; } .fl-i.no b { font: 400 16px/21px Huninn, "PingFang TC", sans-serif; } .fl-i.no b.n3 { font-size: 12.5px; } .fl-i.no b.n4 { font-size: 9.7px; } .fl-i.no b.n5 { font-size: 9px; line-height: 10px; } .fl-i.vac { --c: #FFF; --t: #8B91B5; }
+.fx { position: absolute; right: -5px; top: -8px; z-index: 3; width: 19px; height: 19px; border-radius: 50%; background: #FFC24A; color: #171A4D; box-shadow: 0 0 0 2px #C42552; font: 400 12px/19px Huninn, sans-serif; text-align: center; }
+.dim { position: fixed; inset: 0; z-index: 20; background: rgba(15, 20, 70, .55); } .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 21; max-width: 480px; max-height: 88%; margin: 0 auto; overflow: hidden auto; overscroll-behavior: contain; touch-action: pan-y; padding: 16px 16px calc(18px + env(safe-area-inset-bottom)); border-radius: 26px 26px 0 0; background: #FFF; }
+.shh { display: flex; align-items: center; gap: 12px; } .shh > i { flex: none; width: 56px; height: 90px; background: url(/machine.webp) 33.333% 0 / 400% 100% no-repeat; } .shh > .quad { background: url(/machine-quad-pic.webp) center / contain no-repeat; } .shh > .big { position: static; background: url(/machine-big.webp?3) 0 0 / 400% 100% no-repeat; } .shh div { flex: 1; min-width: 0; } .shh b { display: block; font: 400 25px/32px Huninn, "PingFang TC", sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .shh small { font-size: 16px; color: #4A4F85; } .shh .tag { margin-left: 8px; } .xx { flex: none; align-self: flex-start; width: 44px; height: 44px; border-radius: 15px; background: #EDF1FC; color: #20249A; font: 700 22px/44px sans-serif; }
+.sheet h3 { margin: 18px 2px 8px; font: 400 19px/26px Huninn, "PingFang TC", sans-serif; color: #20249A; } .sheet h3 small { margin-left: 8px; font: 700 14px sans-serif; color: #4A4F85; } .pics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .pics button, .pics label { position: relative; display: block; aspect-ratio: 1; width: 100%; padding: 0; overflow: hidden; border-radius: 16px; background: #EDF1FC; } .pics img { width: 100%; height: 100%; object-fit: cover; display: block; } .pics span { position: absolute; left: 6px; bottom: 6px; padding: 1px 8px; border-radius: 9px; background: rgba(23, 26, 77, .82); color: #FFF; font: 700 13px/20px sans-serif; }
+.pics label { display: flex; flex-direction: column; align-items: center; justify-content: center; border: 2px dashed #8E9ACB; color: #20249A; font: 400 17px/24px Huninn, "PingFang TC", sans-serif; cursor: pointer; } .pics label b { font: 700 30px/30px sans-serif; } .pics input, .cam input { position: absolute; opacity: 0; width: 1px; height: 1px; } .pics label:focus-within, .cam:focus-within { outline: 3px solid #FFC24A; }
+.go.r { background: #C42552; } .go.w { background: #EDF1FC; color: #20249A; } .fixc { margin-top: 14px; padding: 13px 15px; border-radius: 18px; background: #FFF1CC; } .fixc b { font: 400 20px/27px Huninn, "PingFang TC", sans-serif; } .fixc p { overflow-wrap: anywhere; } .fixc .pics { margin-top: 10px; }
+.why { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; } .why button { height: 50px; border-radius: 15px; background: #EDF1FC; color: #20249A; font: 400 18px Huninn, "PingFang TC", sans-serif; } .why .on { background: #C42552; color: #FFF; } textarea { width: 100%; height: 84px; margin-top: 10px; padding: 11px 14px; border: 2px solid #AEB8EC; border-radius: 15px; font: 700 17px/24px sans-serif; color: #171A4D; resize: none; } .cam { position: relative; display: block; margin-top: 10px; padding: 12px; border: 2px dashed #8E9ACB; border-radius: 15px; text-align: center; color: #20249A; cursor: pointer; }
+.vw { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; background: #0E1030; } .vw img { flex: 1; min-height: 0; width: 100%; object-fit: contain; } .vw div { display: flex; gap: 10px; padding: 12px 16px calc(16px + env(safe-area-inset-bottom)); } .vw button { flex: 1; height: 52px; border-radius: 16px; background: #FFF; color: #20249A; font: 400 20px Huninn, "PingFang TC", sans-serif; } .vw .d { background: #C42552; color: #FFF; }
+.toast { position: fixed; left: 50%; top: 18px; z-index: 40; transform: translateX(-50%); padding: 11px 20px; border-radius: 16px; background: #1C7358; color: #FFF; white-space: nowrap; }
 :focus-visible { outline: 3px solid #FFC24A; outline-offset: 2px; }
 </style>
 </head>
@@ -60,8 +70,9 @@ details { background: #FFF; border-radius: 18px; margin-bottom: 8px; } summary {
 <script type="module">
 const $ = document.getElementById('m'), esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), money = n => `$${Number(n).toLocaleString()}`;
 const as = (() => { try { return parent !== window && parent._viewTenant || ''; } catch { return ''; } })();      // 開發者在看這個台主的畫面
-async function api(method, path, body) {
-    let r; try { r = await fetch(`/api${path}`, { method, body: body && JSON.stringify(body), headers: { 'X-Requested-With': 'claw', ...(body && { 'Content-Type': 'application/json' }), ...(as && { 'X-View-Tenant': encodeURIComponent(as) }) } }); } catch { throw new Error('連不上，請檢查網路後再試一次'); }
+async function api(method, path, body, more) {
+    const raw = body instanceof Blob;
+    let r; try { r = await fetch(`/api${path}`, { method, body: raw ? body : body && JSON.stringify(body), headers: { 'X-Requested-With': 'claw', ...(body && { 'Content-Type': raw ? 'application/octet-stream' : 'application/json' }), ...more, ...(as && { 'X-View-Tenant': encodeURIComponent(as) }) } }); } catch { throw new Error('連不上，請檢查網路後再試一次'); }
     if (r.status === 401) { location.replace(`/?t=${tab === 'pay' ? 2 : 1}` + (bind ? `&bind=${bind}` : '')); await new Promise(() => {}); }
     if (r.status === 204) return null;
     const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || '系統發生錯誤，請稍後再試'); return d;
@@ -86,17 +97,56 @@ function mapHtml(q) {
     const kind = x => x.id[0] === 'C' ? 'coin' : x.big ? 'big' : x.quad ? 'quad' : 'n', half = { n: 22, big: 33, quad: 33, coin: 17 }, up = { n: 61, big: 62, quad: 62, coin: 61 };
     const doors = (d.doors || [{ s: 0, p: Math.round(W / 2), len: Math.min(88, W) }]).map(o => { const a = o.p - o.len / 2; return `<div class="fl-d s${o.s}" style="${o.s % 2 ? `left:${o.s === 1 ? W - 1 : -12}px;top:${T + a * C}px;width:13px;height:${o.len * C}px;z-index:0` : `left:${a}px;top:${T + (o.s ? -19 : H0 * C)}px;width:${o.len}px;height:19px;z-index:${o.s ? 0 : 2500}`}"><b>門口</b></div>`; });
     const walls = (d.walls || []).map(o => { const t = (o.t || 8) / 2, [a, b] = o.v ? [t, o.len / 2] : [o.len / 2, t]; return `<div class="fl-w" style="left:${o.x - a}px;top:${T + (o.y - b) * C - 26}px;width:${a * 2}px;height:${b * 2 * C + 26}px;z-index:${Math.round(o.y + b)};--d:${b * 2 * C}px"></div>`; });
-    const boxes = items.map(x => { const k = kind(x), a = half[k], no = esc(x.no ?? x.id.slice(1)); return `<div class="fl-i r${x.r} ${k} ${k === 'coin' ? '' : x.me ? `me ${x.me}` : 'no'}" style="left:${x.x - a}px;top:${T + (x.y - a) * C - up[k]}px;z-index:${Math.round(x.y + a)}"><em></em><span>${k === 'coin' ? '<b>兌幣</b>' : x.me ? `<q>${no}</q><b class="n3">你的台</b>` : `<b>${no}</b>`}</span></div>`; });
-    return `<div class="mb" data-w="${W + 14}" data-h="${H}"><div class="mi" role="img" aria-label="${esc(q.store)}場地圖，你的台是 ${q.nos.map(esc).join('、')} 號" style="width:${W}px;height:${H}px"><div class="fl-g" style="top:${T}px;height:${H0 * C}px"></div>${doors.join('')}${walls.join('')}${boxes.join('')}</div></div>`;
+    const boxes = items.map(x => { const k = kind(x), a = half[k], no = esc(x.no ?? x.id.slice(1)), n = x.n || '空台', coin = k === 'coin'; return `<div class="fl-i r${x.r} ${k} ${coin ? '' : x.me ? `me ${x.me}` : x.n ? 'no' : 'no vac'}" ${coin ? '' : `role="button" tabindex="0" data-m="${esc(x.id)}" aria-label="${no} 號台，${esc(n)}${x.me ? '，你的台' : ''}${x.fix ? '，報修中' : ''}"`} style="left:${x.x - a}px;top:${T + (x.y - a) * C - up[k]}px;z-index:${Math.round(x.y + a)}"><em></em><span>${coin ? '<b>兌幣</b>' : `<q>${no}</q><b class="n${Math.min(5, [...n].length)}">${esc(n)}</b>`}</span>${x.fix ? '<i class="fx">修</i>' : ''}</div>`; });
+    return `<div class="mb" data-w="${W + 14}" data-h="${H}"><div class="mi" role="group" aria-label="${esc(q.store)}場地圖，你的台是 ${q.nos.map(esc).join('、')} 號" style="width:${W}px;height:${H}px"><div class="fl-g" style="top:${T}px;height:${H0 * C}px"></div>${doors.join('')}${walls.join('')}${boxes.join('')}</div></div>`;
 }
 function fitMap() { const b = document.querySelector('.mb'); if (!b) return; const w = b.parentElement.clientWidth, top = b.getBoundingClientRect().top + $.scrollTop, room = innerHeight - top - 64 - (document.querySelector('.tabs')?.offsetHeight ?? 0), k = Math.min(1.25, w / b.dataset.w, Math.max(.62, room / b.dataset.h));      // 一個畫面剛好放得下，不用滑
     b.style.width = `${b.dataset.w * k}px`; b.style.height = `${b.dataset.h * k}px`; b.firstElementChild.style.transform = `translate(${7 * k}px, 0) scale(${k})`; }
 function drawMap(d) {
     const el = document.getElementById('mp'), l = d.shops.filter(q => q.map.v >= 4); if (!el || !l.length) return; const q = l[shopAt = Math.min(shopAt, l.length - 1)];
-    el.innerHTML = `<h2>你的台在這裡</h2><div class="card map">${l.length > 1 ? `<div class="chs">${l.map((x, i) => `<button type="button" class="${i === shopAt ? 'on' : ''}" aria-pressed="${i === shopAt}" data-i="${i}">${esc(x.store.replace(/^(..)(?=...)/, l.every(y => y.store.slice(0, 2) === l[0].store.slice(0, 2)) ? '' : '$1'))}</button>`).join('')}</div>` : ''}<div>${mapHtml(q)}</div><p class="tip">${esc(q.store)} ${q.nos.map(esc).join('、')} 號</p></div>`;
+    el.innerHTML = `<h2>你的台在這裡</h2><div class="card map">${l.length > 1 ? `<div class="chs">${l.map((x, i) => `<button type="button" class="${i === shopAt ? 'on' : ''}" aria-pressed="${i === shopAt}" data-i="${i}">${esc(x.store.replace(/^(..)(?=...)/, l.every(y => y.store.slice(0, 2) === l[0].store.slice(0, 2)) ? '' : '$1'))}</button>`).join('')}</div>` : ''}<div>${mapHtml(q)}</div><p class="tip">${esc(q.store.replace(/^.*?(?=..店$)/, ''))} 你的是 ${q.nos.map(esc).join('、')} 號，點一台看狀況</p></div>`;
+    el.querySelectorAll('[data-m]').forEach(e => { e.onclick = () => open(q.id, e.dataset.m); e.onkeydown = v => { if (v.key === 'Enter') open(q.id, e.dataset.m); }; });
     el.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { shopAt = +b.dataset.i; drawMap(d); }); fitMap();
 }
 addEventListener('resize', fitMap);
+/* ── 點一台：狀況、報修、圖面、回補圖 ── */
+let D = null, S = null;      // S：打開的那台 { s 店, id, form 報修, busy }
+const box = Object.assign(document.createElement('div'), { id: 'box' }); document.body.append(box);
+const WHY = ['夾子壞了', '吃錢', '沒反應', '搖桿按鈕', '燈不亮', '其他'], day = t => new Date(t).toLocaleDateString('zh-TW', { month: 'numeric', day: 'numeric' }), src = (id, s) => `/api/my/care/photo/${id}${s ? '?s=1' : ''}`;
+const toast = t => { const e = Object.assign(document.createElement('div'), { className: 'toast', textContent: t }); e.setAttribute('role', 'status'); document.body.append(e); setTimeout(() => e.remove(), 2200); };
+function open(s, id) { S = { s, id }; sheet(); }
+function sheet() {
+    const q = S && D?.shops.find(x => x.id === S.s), x = q?.map.items.find(y => y.id === S.id); if (!x) { S = null; box.innerHTML = ''; return; }
+    const no = esc(x.no ?? x.id.slice(1)), mine = x.me && !as, busy = S.busy ? 'disabled' : '', f = S.form, fill = x.fill || [];
+    const pic = (p, del) => `<button type="button" data-big="${p.id}" ${del && mine ? 'data-del="1"' : ''} aria-label="看大圖"><img src="${src(p.id, 1)}" alt="">${p.at ? `<span>${day(p.at)}</span>` : ''}</button>`, add = (k, n) => mine ? `<label><b>＋</b>${n}<input type="file" accept="image/*" data-up="${k}" ${busy}></label>` : '';
+    box.innerHTML = `<div class="dim" data-x></div><section class="sheet" role="dialog" aria-label="${no} 號台"><div class="shh"><i class="${x.big ? 'big' : x.quad ? 'quad' : ''}"></i><div><b>${esc(x.n || '空台')}</b><small>${esc(q.store)} ${no} 號</small>${x.n ? `<span class="tag ${x.fix ? 'owe' : 'ok'}">${x.fix ? '報修中' : '正常'}</span>` : ''}</div><button type="button" class="xx" data-x aria-label="關閉">✕</button></div>`
+        + (f ? `<div class="why">${WHY.map(w => `<button type="button" data-w="${w}" class="${f.why === w ? 'on' : ''}" aria-pressed="${f.why === w}">${w}</button>`).join('')}</div><textarea maxlength="200" aria-label="補充說明" placeholder="再說清楚一點（可以不寫）">${esc(f.note)}</textarea><label class="cam">${f.file ? '照片選好了，點一下可以換' : '＋ 拍照給場主看（可以不放）'}<input type="file" accept="image/*" data-cam></label><button type="button" class="go r" data-send ${busy}>${S.busy ? '送出中…' : '送出報修'}</button><button type="button" class="go w" data-back ${busy}>取消</button>`
+        : !x.n ? '<p class="mut c" style="margin-top:14px">這台還沒有人租</p>'
+        : (x.fix && x.me ? `<div class="fixc"><b>${esc(x.fix.why)}</b><p>${x.fix.note ? `${esc(x.fix.note)}<br>` : ''}<span class="mut">${day(x.fix.at)} 報修，場主看得到，修好這裡會變正常</span></p>${x.fix.pic ? `<div class="pics">${pic({ id: x.fix.pic })}</div>` : ''}</div>` : '')
+        + (x.me ? `<h3>圖面<small>只有你和場主看得到</small></h3><div class="pics">${x.face ? pic(x.face, 1) : ''}${add('face', x.face ? '換一張' : '放圖面') || (x.face ? '' : '<p class="mut">還沒放</p>')}</div>` : '')
+        + `<h3>回補圖${x.me ? '<small>其他台主也看得到</small>' : ''}</h3>${fill.length || mine ? `<div class="pics">${add('fill', '放回補圖')}${fill.map(p => pic(p, 1)).join('')}</div>` : '<p class="mut">還沒放回補圖</p>'}`
+        + (S.busy ? '<p class="mut c" role="status" style="margin-top:12px">上傳中…</p>' : '')
+        + (mine ? x.fix ? `<button type="button" class="go w" data-unfix ${busy}>好了，不用修</button>` : `<button type="button" class="go r" data-fix ${busy}>報修</button>` : '')) + '</section>';
+    const on = (s, ev, fn) => box.querySelectorAll(s).forEach(e => e[ev] = () => fn(e)), path = `/my/care/${S.s}/${S.id}`;
+    on('[data-x]', 'onclick', () => { if (!S.busy) { S = null; sheet(); } }); on('[data-fix]', 'onclick', () => { S.form = { why: '', note: '', file: null }; sheet(); }); on('[data-back]', 'onclick', () => { S.form = null; sheet(); });
+    on('[data-w]', 'onclick', e => { f.why = e.dataset.w; sheet(); }); on('textarea', 'oninput', e => { f.note = e.value; }); on('[data-cam]', 'onchange', e => { if (e.files[0]) { f.file = e.files[0]; sheet(); } });
+    on('[data-big]', 'onclick', e => big(e.dataset.big, e.dataset.del && (() => act(() => api('DELETE', `${path}/photo/${e.dataset.big}`), '✓ 刪掉了'))));
+    on('[data-up]', 'onchange', e => { const file = e.files[0]; if (file) act(() => up(`${path}/photo?kind=${e.dataset.up}`, file), e.dataset.up === 'face' ? '✓ 圖面放好了' : '✓ 回補圖放好了'); });
+    on('[data-unfix]', 'onclick', () => act(() => api('DELETE', `${path}/fix`), '✓ 取消報修了'));
+    on('[data-send]', 'onclick', () => { if (!f.why) return toast('先選哪裡壞了'); act(async () => { await api('POST', `${path}/fix`, { why: f.why, note: f.note }); S.form = null; if (f.file) await up(`${path}/photo?kind=fix`, f.file); }, '✓ 報修送出了'); });
+}
+async function act(run, ok) { if (!S || S.busy) return; S.busy = true; sheet(); try { await run(); toast(ok); } catch (e) { toast(e.message); } if (S) S.busy = false; try { draw(await api('GET', '/my/home')); } catch { sheet(); } }
+/** 縮圖＋大圖一起傳；大圖最長邊 1280 */
+async function up(path, file) {
+    const url = URL.createObjectURL(file), im = new Image(); im.src = url; try { await im.decode(); } catch { throw new Error('這張照片打不開，換一張試試'); }
+    const shrink = (max, q) => { const k = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k)); const g = c.getContext('2d'); g.fillStyle = '#FFF'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height); return new Promise((y, n) => c.toBlob(b => b ? y(b) : n(new Error('照片處理失敗，換一張試試')), 'image/jpeg', q)); };
+    const t = await shrink(320, .75); let b = await shrink(1280, .8); if (b.size > 800_000) b = await shrink(1000, .65); URL.revokeObjectURL(url);
+    await api('POST', path, new Blob([t, b]), { 'X-Thumb-Size': String(t.size) });
+}
+function big(id, del) {
+    const e = document.createElement('div'); e.className = 'vw'; e.innerHTML = `<img src="${src(id)}" alt="照片"><div>${del ? '<button type="button" class="d">刪除</button>' : ''}<button type="button" class="k">關閉</button></div>`; document.body.append(e);
+    e.querySelector('.k').onclick = e.querySelector('img').onclick = () => e.remove(); const d = e.querySelector('.d'); if (d) d.onclick = () => { if (d.dataset.ok) { e.remove(); del(); } else { d.dataset.ok = 1; d.textContent = '再按一次就刪掉'; } };
+}
 /** 計費期間：從 day 號到下個月的前一天；繳費期限是前一天 */
 function span(m, day) { const [y, k] = m.split('-').map(Number), last = q => new Date(y, q, 0).getDate(), a = new Date(y, k - 1, Math.min(day, last(k))), b = new Date(y, k, Math.min(day, last(k + 1))), due = new Date(a), f = d => `${d.getMonth() + 1}/${d.getDate()}`; b.setDate(b.getDate() - 1); due.setDate(due.getDate() - 1); return { t: `${f(a)}～${f(b)}`, due: f(due), at: due }; }
 const mon = (m, now) => `${m.slice(0, 4) === now.slice(0, 4) ? '' : `${m.slice(0, 4)} 年 `}${Number(m.slice(5))} 月`, tot = q => q ? q.rent + q.fee : 0;
@@ -121,7 +171,8 @@ function draw(d) {
             + (as || tab === 'map' ? '' : '<button type="button" class="out" id="out">登出</button>')
             + `<nav class="tabs"><div>${[['map', '我的台'], ['pay', '繳費']].map(([k, n]) => `<button type="button" data-tab="${k}" class="${tab === k ? 'on' : ''}" aria-current="${tab === k ? 'page' : 'false'}">${n}${k === 'pay' && owe + late ? '<i>沒繳</i>' : ''}</button>`).join('')}</div></nav>`;
     }
-    if (d.name) drawMap(d);
+    D = d.name ? d : null; if (d.name) drawMap(d);
+    if (!S?.form && !S?.busy) sheet();
     document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { if (tab === b.dataset.tab) return; tab = b.dataset.tab; history.replaceState(null, '', location.pathname + location.search + (tab === 'pay' ? '#pay' : '')); draw(d); $.scrollTo(0, 0); });
     const on = (id, f) => { const e = document.getElementById(id); if (e) e.onclick = f; };
     on('sw', () => location.href = '/'); on('re', () => load()); on('out', async () => { try { await api('POST', '/logout'); } catch {} location.replace('/?t=1'); });
@@ -137,7 +188,7 @@ async function load() {
 }
 await load();
 if (!as) try { const d = new Date().toDateString(); if (localStorage.getItem('claw_zmenu') !== d) api('POST', '/my/menu').then(() => localStorage.setItem('claw_zmenu', d)).catch(() => {}); } catch {}
-document.addEventListener('visibilitychange', () => { if (!document.hidden && !document.getElementById('ask')) load(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !document.getElementById('ask') && !S?.busy) load(); });
 </script>
 </body>
 </html>

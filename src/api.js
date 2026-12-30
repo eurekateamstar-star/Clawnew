@@ -1,8 +1,9 @@
 import { Hono } from 'hono';
 import { DEV, hash, requireMember } from './auth.js';
 import { HttpError } from './firestore.js';
+import { fixed } from './care.js';
 import { syncLater } from './menu.js';
-import { botState, feeOf, newToken, sendBill } from './tenant.js';
+import { botState, careFor, feeOf, newToken, sendBill } from './tenant.js';
 
 const bad = msg => new HttpError(400, msg);
 
@@ -53,7 +54,7 @@ function machines(d) {
   if (!ok) throw bad('機台設定不正確，至少要保留一台');
   return clean(d);
 }
-function mimeOf(b) {
+export function mimeOf(b) {
   if (b.length > 100 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return 'image/jpeg';
   if (b.length > 100 && [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a].every((x, i) => b[i] === x)) return 'image/png';
   return null;
@@ -85,7 +86,7 @@ function checkOps(ops) {
 }
 
 /** 讀取請求內容，超過上限就拒絕 */
-async function readBody(c, max) {
+export async function readBody(c, max) {
   if (Number(c.req.header('Content-Length')) > max) throw new HttpError(413, '資料太大');
   const b = new Uint8Array(await c.req.arrayBuffer());
   if (b.length > max) throw new HttpError(413, '資料太大');
@@ -425,7 +426,7 @@ export function createApi() {
   });
 
   const storeIds = async c => { const s = await c.var.store.machines(c.var.user.ledger); return s?.stores?.length ? s.stores.map(x => x.id) : ['S0']; };
-  const tenantsAll = async c => { const [all, asks] = await Promise.all([storeIds(c).then(s => c.var.store.tenants(c.var.user.ledger, s)), c.var.store.tenantAsks()]); return { ...all, asks }; };
+  const tenantsAll = async c => { const s = await storeIds(c), [all, asks, care] = await Promise.all([c.var.store.tenants(c.var.user.ledger, s), c.var.store.tenantAsks(), c.var.store.care(c.var.user.ledger, s)]); return { ...all, asks, care: careFor(all, care) }; };
   api.get('/tenants', floorOk, async c => hidden(c, await tenantsAll(c)));
   api.get('/tenants/bot', floorOk, async c => c.json(await botState(c)));
   /** 綁定連結：14 天內有效，用一次就沒了 */
@@ -442,6 +443,10 @@ export function createApi() {
     const d = await readJson(c), u = c.var.user; if (!d || !/^[\w-]{1,64}$/.test(d.id)) throw bad('資料格式不正確');
     await c.var.store.matchTenant(u.ledger, d.id, d.name === null ? null : person(d.name)); syncLater(c, [d.id], hash);
     return hidden(c, await tenantsAll(c));
+  });
+  api.post('/tenants/fixed', floorOk, async c => {
+    const d = await readJson(c), ids = await storeIds(c); if (!ids.includes(d?.store) || !/^F\d{1,6}$/.test(d.id)) throw bad('資料格式不正確');
+    await c.var.store.editCare(c.var.user.ledger, d.store, q => fixed(q, d.id)); return hidden(c, await tenantsAll(c));
   });
   api.post('/tenants/send', floorOk, async c => {
     const d = await readJson(c), u = c.var.user, name = person(d?.name);

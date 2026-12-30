@@ -3,6 +3,7 @@ import { createApi, sharedImage } from './api.js';
 import { LINE, lineCallback, liffLogin, lineLogin, logout, requireLogin, requireUser } from './auth.js';
 import { connect, HttpError } from './firestore.js';
 import { createStore } from './store.js';
+import { careRoutes } from './care.js';
 import { createMine } from './tenant.js';
 
 const NEED = ['FIREBASE_SERVICE_ACCOUNT', 'LINE_CHANNEL_ID', 'LINE_CHANNEL_SECRET'];
@@ -46,7 +47,7 @@ export function createApp(overrides = () => ({})) {
   app.post('/api/liff-login', liffLogin);
   app.get('/api/share/:id', sharedImage);
   app.use('/api/my/*', requireLogin);           // 台主專區：有登入就好，不用記帳的權限
-  app.route('/api/my', createMine());
+  app.route('/api/my', careRoutes(createMine()));
   app.use('/api/*', requireUser);
   app.route('/api', createApi());
 

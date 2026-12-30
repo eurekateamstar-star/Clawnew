@@ -13,8 +13,23 @@ const numOf = x => String(x.no ?? x.id.slice(1)).padStart(2, '0'), byNo = (a, b)
 const back = (m, n) => { const [y, k] = m.split('-').map(Number), d = new Date(Date.UTC(y, k - 1 - n, 1)); return d.toISOString().slice(0, 7); };
 export const boundTo = (men, id) => men.find(x => x.links?.some(l => l.id === id));
 
+/** 每台現在能看的狀況：只留目前租客傳的照片，換人租就看不到上一個人的。不給 LINE 編號 */
+export function careFor({ men, floors }, care) {
+  const out = {};
+  for (const [s, f] of Object.entries(floors)) for (const x of f?.items ?? []) {
+    const q = care?.[s]?.[x.id]; if (!q) continue; const own = new Set((men.find(m => m.name === x.name)?.links ?? []).map(l => l.id)), pic = p => ({ id: p.id, at: p.at, n: p.n }), o = {};
+    if (q.fix) { const { by, ...fix } = q.fix; o.fix = fix; }
+    if (q.face && own.has(q.face.by)) o.face = pic(q.face);
+    const fill = (q.fill ?? []).filter(p => own.has(p.by)).map(pic); if (fill.length) o.fill = fill;
+    if (q.done) o.done = q.done;
+    if (Object.keys(o).length) (out[s] ??= {})[x.id] = o;
+  }
+  return out;
+}
+
 /** 某個台主的台和最近 12 個月的繳費。判斷規則和畫面上的 flSt 一樣 */
-export function tenantView(name, { men, floors, cfg }, stores) {
+export function tenantView(name, { men, floors, cfg }, stores, raw) {
+  const care = careFor({ men, floors }, raw), shown = n => men.find(m => m.name === n)?.links?.[0]?.n ?? n;
   const now = monthNow(), man = men.find(x => x.name === name);
   const shops = stores.map(s => ({ s, d: floors[s.id] })).filter(q => q.d), own = shops.map(({ s, d }) => ({ s, d, xs: d.items.filter(x => x.name === name) }));
   const months = [];
@@ -29,9 +44,9 @@ export function tenantView(name, { men, floors, cfg }, stores) {
     }
     if (list.length) months.push({ m, list });
   }
-  /** 場地圖：只標出他自己的台，別人的只有號碼，不給名字和有沒有繳 */
-  const map = ({ s, d, xs }) => ({ v: d.v, w: d.w, h: d.h, walls: d.walls, doors: d.doors, items: d.items.map(x => { const p = d.paid[now]?.[x.id]; return { id: x.id, no: x.no, x: x.x, y: x.y, r: x.r, big: x.big || undefined, quad: x.quad || undefined, me: !xs.includes(x) ? undefined : p?.n === name ? 'ok' : x.rent && !(x.since && now < x.since) ? 'b' : 'own' }; }) });
-  return { name, now, shops: own.filter(q => q.xs.length).map(q => [q, q.s, q.xs]).map(([q, s, xs]) => ({ store: s.name, nos: xs.map(numOf).sort(byNo), map: map(q) })), months };
+  /** 場地圖：每台寫誰租的、有沒有在修、回補圖；別人的錢、圖面和報修內容不給 */
+  const map = ({ s, d, xs }) => ({ v: d.v, w: d.w, h: d.h, walls: d.walls, doors: d.doors, items: d.items.map(x => { const p = d.paid[now]?.[x.id], q = care[s.id]?.[x.id] ?? {}, me = xs.includes(x); return { n: x.name ? shown(x.name) : undefined, fix: q.fix ? me ? q.fix : true : undefined, fill: q.fill?.map(({ id, at }) => ({ id, at })), face: me ? q.face : undefined, done: q.done, id: x.id, no: x.no, x: x.x, y: x.y, r: x.r, big: x.big || undefined, quad: x.quad || undefined, me: !me ? undefined : p?.n === name ? 'ok' : x.rent && !(x.since && now < x.since) ? 'b' : 'own' }; }) });
+  return { name, now, shops: own.filter(q => q.xs.length).map(q => [q, q.s, q.xs]).map(([q, s, xs]) => ({ id: s.id, store: s.name, nos: xs.map(numOf).sort(byNo), map: map(q) })), months };
 }
 
 export const shopsOf = async (store, ledger) => { const s = await store.machines(ledger); return { shop: (s?.shop?.name || '再夾5分鐘').replace(/^在夾/, '再夾'), stores: s?.stores?.length ? s.stores.map(x => ({ id: x.id, name: x.name || '' })) : [{ id: 'S0', name: s?.shop?.branch ?? '' }] }; };
@@ -41,14 +56,14 @@ export function createMine() {
   my.get('/home', async c => {
     const u = c.var.login, st = c.var.store, dev = c.var.owners.includes(hash(u.id)), as = dev && c.req.header('X-View-Tenant');
     if (as) {      // 開發者看某個台主的畫面
-      const { shop, stores } = await shopsOf(st, u.id), all = await st.tenants(u.id, stores.map(s => s.id)), name = decodeURIComponent(as);
-      { const l = all.men.find(x => x.name === name)?.links?.[0]; return c.json({ shop, member: false, ...(l && { line: l.n, pic: l.p }), ...tenantView(name, all, stores) }); }
+      const { shop, stores } = await shopsOf(st, u.id), ids = stores.map(s => s.id), [all, care] = await Promise.all([st.tenants(u.id, ids), st.care(u.id, ids)]), name = decodeURIComponent(as);
+      { const l = all.men.find(x => x.name === name)?.links?.[0]; return c.json({ shop, member: false, ...(l && { line: l.n, pic: l.p }), ...tenantView(name, all, stores, care) }); }
     }
     const [idx, m] = await Promise.all([st.tenantIndex(u.id), st.member(u.id)]), member = dev || OPEN.includes(m?.role);
     if (!idx?.owner) return c.json({ name: null, ask: !!idx?.ask, member, line: u.name, pic: u.picture, ...(idx?.ask && { friend: await isFriend(c, u.id) }) });
-    const { shop, stores } = await shopsOf(st, idx.owner), all = await st.tenants(idx.owner, stores.map(s => s.id)), man = boundTo(all.men, u.id);
+    const { shop, stores } = await shopsOf(st, idx.owner), ids = stores.map(s => s.id), [all, care] = await Promise.all([st.tenants(idx.owner, ids), st.care(idx.owner, ids)]), man = boundTo(all.men, u.id);
     if (!man) return c.json({ name: null, ask: false, member, line: u.name, pic: u.picture });
-    return c.json({ shop, member, line: u.name, pic: u.picture, friend: await isFriend(c, u.id), ...tenantView(man.name, all, stores) });
+    return c.json({ shop, member, line: u.name, pic: u.picture, friend: await isFriend(c, u.id), ...tenantView(man.name, all, stores, care) });
   });
   my.post('/bind', async c => {
     const { token } = await c.req.json().catch(() => ({}));

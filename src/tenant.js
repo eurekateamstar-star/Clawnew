@@ -3,6 +3,7 @@ import { Hono } from 'hono';
 import { hash } from './auth.js';
 import { HttpError } from './firestore.js';
 import { LIFF_URL } from './liff.js';
+import { mySwaps } from './swap.js';
 import { myMenu, syncLater } from './menu.js';
 import { billsOf, monthOf, stateOf } from '../public/bill.js';
 
@@ -58,7 +59,7 @@ export function createMine() {
     if (!idx?.owner) return c.json({ name: null, ask: !!idx?.ask, member, line: u.name, pic: u.picture, ...(idx?.ask && { friend: await isFriend(c, u.id) }) });
     const { shop, stores } = await shopsOf(st, idx.owner), ids = stores.map(s => s.id), [all, care] = await Promise.all([st.tenants(idx.owner, ids), st.care(idx.owner, ids)]), man = boundTo(all.men, u.id);
     if (!man) return c.json({ name: null, ask: false, member, line: u.name, pic: u.picture });
-    return c.json({ shop, member, line: u.name, pic: u.picture, friend: await isFriend(c, u.id), ...tenantView(man.name, all, stores, care) });
+    return c.json({ shop, member, line: u.name, pic: u.picture, friend: await isFriend(c, u.id), ...tenantView(man.name, all, stores, care), swaps: Object.fromEntries(ids.map(s => [s, mySwaps(care[s], u.id)]).filter(q => q[1])) });
   });
   my.post('/bind', async c => {
     const { token } = await c.req.json().catch(() => ({}));

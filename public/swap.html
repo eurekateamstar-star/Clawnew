@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>再夾5分鐘 換幣</title>
+<link rel="icon" href="/icon.png">
+<link rel="stylesheet" href="/vendor/fonts/fonts.css">
+<link rel="stylesheet" href="/swap.css">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html { height: 100%; overflow: hidden; } body { position: fixed; inset: 0; overflow: hidden; background: #C6E0F8 url(/bg.svg) center top / cover; color: #171A4D; font: 700 16px/1.5 "PingFang TC", "Microsoft JhengHei", sans-serif; }
+main { position: absolute; inset: 0; max-width: 480px; margin: 0 auto; padding: 14px 14px calc(24px + env(safe-area-inset-bottom)); overflow: hidden auto; overscroll-behavior: none; touch-action: pan-y; }
+button { font: 400 20px Huninn, "PingFang TC", sans-serif; border: 0; cursor: pointer; } button:disabled { opacity: .55; }
+header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; } h1 { flex: 1; font: 400 27px/1.3 Huninn, "PingFang TC", sans-serif; } header button { height: 46px; padding: 0 16px; border-radius: 16px; background: #20249A; color: #FFF; font-size: 18px; } h2 { margin: 20px 4px 8px; font: 400 20px/1.3 Huninn, "PingFang TC", sans-serif; color: #20249A; }
+.card { margin-bottom: 12px; padding: 16px; border-radius: 22px; background: #FFF; } .c { text-align: center; } .again { width: 100%; height: 50px; margin-top: 12px; border-radius: 16px; background: #EDF1FC; color: #20249A; }
+.toast { position: fixed; z-index: 60; left: 14px; right: 14px; top: 14px; max-width: 452px; margin: 0 auto; padding: 14px; border-radius: 18px; background: #1C7358; color: #FFF; text-align: center; font: 400 19px/1.3 Huninn, "PingFang TC", sans-serif; }
+:focus-visible { outline: 3px solid #FFC24A; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main id="m"><p class="card c" role="status">打開中…</p></main>
+<script type="module">
+// 店長回覆台主的換幣
+import { headHtml, talkHtml, esc } from '/swap.js';
+const $ = document.getElementById('m'), SAY = ['好，現在可以', '30 分鐘後到', '今天晚上', '明天再換'], draft = {};
+let D, busy = '', sure = '';
+async function api(method, path, body) {
+    let r; try { r = await fetch(`/api/swaps${path}`, { method, headers: { 'X-Requested-With': 'claw', ...(body && { 'Content-Type': 'application/json' }) }, body: body && JSON.stringify(body) }); } catch { throw new Error('連不上，請檢查網路後再試一次'); }
+    if (r.status === 401) { location.replace('/?go=swap'); await new Promise(() => {}); }
+    const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || '系統發生錯誤，請稍後再試'); return d;
+}
+const toast = t => { document.querySelector('.toast')?.remove(); const e = Object.assign(document.createElement('div'), { className: 'toast', textContent: t }); e.setAttribute('role', 'status'); document.body.append(e); setTimeout(() => e.remove(), 2600); };
+function draw() {
+    const on = D.swaps.filter(q => !q.end), old = D.swaps.filter(q => q.end), who = q => `<div class="sw-w">${q.p ? `<img src="${esc(q.p)}" alt="">` : ''}<b>${esc(q.n)}</b><span>${esc(q.where)}${q.nos.length ? ` ${q.nos.join('、')} 號` : ''}</span></div>`;
+    $.innerHTML = `<header><h1>換幣</h1><button type="button" id="hm">記帳系統</button></header>${on.length ? on.map(q => { const dis = busy ? 'disabled' : ''; return `<section class="card" data-q="${q.id}" data-s="${esc(q.store)}">${who(q)}${headHtml(q)}${talkHtml(q, false)}<div class="sw-c">${SAY.map(t => `<button type="button" data-t="${t}" class="${draft[q.id] === t ? 'on' : ''}" ${dis}>${t}</button>`).join('')}</div><div class="sw-i"><input maxlength="100" aria-label="回覆他" placeholder="或自己打字" value="${esc(draft[q.id] || '')}"><button type="button" data-say ${dis}>${busy === q.id ? '傳送中…' : '回覆'}</button></div><button type="button" class="sw-d ${sure === q.id ? 'y' : ''}" data-done ${dis}>${sure === q.id ? '確定換好了？再按一次' : '換好了'}</button></section>`; }).join('') : '<p class="card c">現在沒有人要換幣</p>'}${old.length ? `<h2>最近 7 天</h2>${old.map(q => `<section class="card">${who(q)}${headHtml(q)}${talkHtml(q, false)}</section>`).join('')}` : ''}`;
+    document.getElementById('hm').onclick = () => { location.href = '/'; };
+    $.querySelectorAll('[data-q]').forEach(e => {
+        const id = e.dataset.q, path = `/${e.dataset.s}/${id}`, i = e.querySelector('input'), run = async (p, b, ok) => { if (busy) return; busy = id; sure = ''; draw(); try { D = await api('POST', path + p, b); delete draft[id]; toast(ok(D)); } catch (x) { toast(x.message); } busy = ''; draw(); };
+        i.oninput = () => { draft[id] = i.value; }; i.onkeydown = v => { if (v.key === 'Enter' && !v.isComposing) e.querySelector('[data-say]').click(); };
+        e.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { draft[id] = b.dataset.t; draw(); });
+        e.querySelector('[data-say]').onclick = () => { const t = (draft[id] || '').trim(); if (!t) return toast('先選一句或打字'); run('/say', { t }, d => d.told ? '✓ 傳到他的 LINE 了' : '✓ 記下來了，但沒傳到他的 LINE'); };
+        e.querySelector('[data-done]').onclick = () => { if (sure !== id) { sure = id; return draw(); } run('/done', undefined, () => '✓ 換好了'); };
+    });
+}
+async function load() { try { D = await api('GET', ''); draw(); } catch (e) { $.innerHTML = `<div class="card c"><p>${esc(e.message)}</p><button type="button" class="again">再試一次</button></div>`; $.querySelector('.again').onclick = load; } }
+await load();
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !busy && !Object.values(draft).some(Boolean)) load(); });
+</script>
+</body>
+</html>

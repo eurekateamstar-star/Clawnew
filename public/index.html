@@ -31,16 +31,17 @@
     // 登入過的直接過去，不先畫記帳的首頁；還沒登入才留在這裡登入
     if (_zone) {
         document.documentElement.classList.add('zn'); document.title = '再夾5分鐘 台主專區';
-        window._zoneGo = async d => { try { sessionStorage.removeItem('claw_zone'); if (!_zone.bind) sessionStorage.setItem('claw_home', JSON.stringify(d)); } catch {} location.replace(`/zone${_zone.bind ? `#bind=${_zone.bind}` : { 2: '#pay', 3: '#fix' }[_zone.tab] || ''}`); await new Promise(() => {}); };
+        window._zoneGo = async d => { try { sessionStorage.removeItem('claw_zone'); if (!_zone.bind) sessionStorage.setItem('claw_home', JSON.stringify(d)); } catch {} location.replace(`/zone${_zone.bind ? `#bind=${_zone.bind}` : { 2: '#pay', 3: '#fix', 4: '#swap' }[_zone.tab] || ''}`); await new Promise(() => {}); };
         window._zoneTry = fetch('/api/my/home', { headers: { 'X-Requested-With': 'claw' } }).then(async r => { if (r.ok) await _zoneGo(await r.json()); }).catch(() => {});
     }
     // 報修圖卡：直接去那一台的頁面（fix.html），不進記帳，也不用等 LINE 登入
     window._fix = (() => { try { const q = new URLSearchParams(location.search), s = new URLSearchParams((q.get('liff.state') || '').replace(/^[^?]*\?/, '')); return /^([\w-]+\.F\d+)(?:\.([0-9a-f-]{36}))?$/.exec(q.get('fix') || s.get('fix') || ''); } catch { return null; } })();
     if (_fix) { document.documentElement.classList.add('zn'); document.title = '再夾5分鐘 報修的台'; location.replace(`/fix?k=${_fix[2] || _fix[1]}`); }
-    // 管理員選單的「地圖」：登入過的直接去記做幾版的頁面，還沒登入才留在這裡登入
-    if (/go=ver/.test(decodeURIComponent(location.search))) {
+    // 管理員選單的「地圖」、換幣通知：登入過的直接去那一頁，還沒登入才留在這裡登入
+    window._go = /go=(ver|swap)/.exec(decodeURIComponent(location.search))?.[1];
+    if (_go) {
         const h = document.documentElement, back = () => h.classList.remove('zn'); h.classList.add('zn');
-        fetch('/api/vers', { headers: { 'X-Requested-With': 'claw' } }).then(r => r.ok ? location.replace('/ver') : back(), back);
+        fetch(`/api/${_go}s`, { headers: { 'X-Requested-With': 'claw' } }).then(r => r.ok ? location.replace(`/${_go}`) : back(), back);
     }
     // 一打開就同時去拿資料，不用等整頁讀完；db.js 會接著用
     window._pre = {}; for (const p of _zone || _fix ? [] : ['/me', '/settings/machines', '/records']) (_pre[p] = fetch('/api' + p, { headers: { 'X-Requested-With': 'claw', ...(_as && { 'X-View-As': _as }) } })).catch(() => {});
@@ -1205,7 +1206,7 @@ async function initApp() {
         }
         // 官方帳號選單的「地圖」「結算」
         const go = q.get('go'); if (go) history.replaceState(null, '', location.pathname);
-        if (go === 'ver' || go === 'map' && !isDev) location.replace('/ver'); else if (go === 'map') flOpen(); else if (go === 'settle') switchPage('scratch', document.getElementById('nav-scratch'));
+        if (go === 'swap') location.replace('/swap'); else if (go === 'ver' || go === 'map' && !isDev) location.replace('/ver'); else if (go === 'map') flOpen(); else if (go === 'settle') switchPage('scratch', document.getElementById('nav-scratch'));
     } catch (e) { console.warn('patrol link', e); }
 }
 

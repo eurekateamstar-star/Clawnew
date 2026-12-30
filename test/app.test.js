@@ -560,3 +560,27 @@ await o.call('PUT', '/settings/machines', { list: [{ id: 'A', name: '台', icon:
   r = await v(ad, 'DELETE', '/S0/F1'); assert.equal(cnt(r, 'S0', 'F1'), 1); await v(ad, 'DELETE', '/S0/F1'); assert.equal((await v(ad, 'DELETE', '/S0/F1')).status, 409);
   await v(ad, 'POST', '/S0/F1'); await o.call('PUT', '/floor/S0/rent', { ids: ['F1'], name: '乙', rent: 100 }); assert.equal(cnt(await v(ad), 'S0', 'F1'), 0);
 });
+
+test('換幣：通知那間店的店長，兩邊都能回，別人看不到也不能動', async () => {
+  const L = t.line, o = await t.login('U-swap', '場主'), a = await t.login('U-sa', '甲'), b = await t.login('U-sb', '乙'), s0 = await t.login('U-ss', '店長四維'), s1 = await t.login('U-st', '店長亞東'), at = (id, x) => ({ id, x, y: 20, r: 0 });
+  await o.call('PUT', '/settings/machines', { list: [{ id: 'M1', name: '1', icon: '🎰', status: 'active', store: 'S0', totalHoles: 80 }], shop: { name: '再夾', branch: '板橋四維店' }, stores: [{ id: 'S0', name: '板橋四維店' }, { id: 'S1', name: '板橋亞東店' }] });
+  for (const s of ['S0', 'S1']) await o.call('PUT', `/floor/${s}/layout`, { items: [at('F1', 30), at('F2', 80)] });
+  for (const [u, name, id] of [[a, '甲甲', 'F1'], [b, '乙乙', 'F2']]) { await o.call('PUT', '/tenants/add', { name, rent: 4321 }); await o.call('PUT', '/tenants/assign', { name, rent: 4321, on: { S0: [id] }, off: {} }); await u.call('POST', '/my/bind', { token: (await o.call('POST', '/tenants/invite', { name })).data.token }); }
+  const since = () => L.pushed.length, got = n => L.pushed.slice(n).map(p => [p.to, p.messages[0].altText]), q = { kind: 'bill', a: 5000, note: '晚上方便' }, mine = async u => (await u.call('GET', '/my/home')).data.swaps;
+  let n = since(); assert.deepEqual((await a.call('POST', '/my/swap/S0', q)).data, { told: 1 }); assert.deepEqual(got(n), [['U-swap', '換幣：四維店 甲 大約 $5,000']]);      // 還沒有店長，先找場主
+  await a.call('DELETE', `/my/swap/S0/${(await mine(a)).S0.id}`);
+  for (const [u, id, st] of [[s0, 'U-ss', 'S0'], [s1, 'U-st', 'S1']]) { await u.call('GET', '/me'); assert.equal((await o.call('PUT', `/members/${id}`, { role: 'staff', stores: [st], edit: false })).status, 204); }
+  for (const [d, k] of [[{ ...q, a: 50 }, 400], [{ ...q, a: 1.5 }, 400], [{ ...q, kind: 'x' }, 400]]) assert.equal((await a.call('POST', '/my/swap/S0', d)).status, k);
+  assert.equal((await a.call('POST', '/my/swap/S1', q)).status, 403); assert.equal((await s0.call('POST', '/my/swap/S0', q)).status, 403);
+  n = since(); assert.equal((await a.call('POST', '/my/swap/S0', q)).status, 201); assert.deepEqual(got(n).map(x => x[0]), ['U-ss']); assert.match(JSON.stringify(L.pushed.at(-1)), /go=swap/);
+  assert.equal((await a.call('POST', '/my/swap/S0', q)).status, 409);      // 一次一筆
+  assert.deepEqual(await mine(b), {}); assert.equal((await s1.call('GET', '/swaps')).data.swaps.length, 0); assert.equal((await a.call('GET', '/swaps')).status, 403);
+  const l = (await s0.call('GET', '/swaps')).data.swaps, id = l[0].id; assert.deepEqual([l.length, l[0].n, l[0].a, l[0].where, l[0].nos, l[1].end], [2, '甲', 5000, '四維店', [1], 'cancel']); assert.ok(!/U-s|4321/.test(JSON.stringify(l)));
+  assert.equal((await s1.call('POST', `/swaps/S0/${id}/say`, { t: 'x' })).status, 403); assert.equal((await b.call('POST', `/my/swap/S0/${id}/say`, { t: 'x' })).status, 404); assert.equal((await b.call('DELETE', `/my/swap/S0/${id}`)).status, 404);
+  n = since(); assert.equal((await s0.call('POST', `/swaps/S0/${id}/say`, { t: '好，現在可以' })).data.told, true); assert.deepEqual(got(n), [['U-sa', '換幣：店長四維：好，現在可以']]);
+  n = since(); assert.deepEqual((await a.call('POST', `/my/swap/S0/${id}/say`, { t: '我在店裡' })).data, { told: 1 }); assert.equal(got(n)[0][0], 'U-ss');
+  assert.deepEqual((await mine(a)).S0.says.map(x => [x.n, !!x.me, x.t]), [['店長四維', false, '好，現在可以'], ['甲', true, '我在店裡']]);
+  L.strangers.push('U-sa'); assert.equal((await s0.call('POST', `/swaps/S0/${id}/say`, { t: '到了' })).data.told, false); L.strangers.pop();
+  assert.equal((await s0.call('POST', `/swaps/S0/${id}/done`)).data.swaps[0].end, 'done'); assert.equal((await a.call('POST', `/my/swap/S0/${id}/say`, { t: 'x' })).status, 409);
+  assert.equal((await s0.call('GET', '/vers')).status, 200); assert.equal((await o.call('GET', '/tenants')).status, 200);
+});

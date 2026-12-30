@@ -42,7 +42,7 @@ async function api(method, path) {
 const toast = t => { document.querySelector('.toast')?.remove(); const e = Object.assign(document.createElement('div'), { className: 'toast', textContent: t }); e.setAttribute('role', 'status'); document.body.append(e); setTimeout(() => e.remove(), 2400); };
 const cnt = x => x.vers?.filter(v => month(v.at) === D.now).length || 0;
 function draw() {
-    const l = D.shops.filter(q => q.map), q = l[at = Math.min(at, l.length - 1)], mm = Number(D.now.slice(5)), head = `<header><h1>${mm} 月做幾版</h1><button type="button" id="hm">記帳系統</button></header>`;
+    const l = D.shops.filter(q => q.map), q = l[at = Math.min(at, l.length - 1)], mm = Number(D.now.slice(5)), head = `<header><h1>${mm} 月做幾版</h1><button type="button" id="sp">換幣</button><button type="button" id="hm">記帳系統</button></header>`;
     if (!q) { $.innerHTML = `${head}<p class="card c">場地圖還沒排好，請場主先排</p>`; home(); return; }
     const own = q.map.items.filter(x => x.t), items = q.map.items.map(x => { const k = cnt(x); return { ...x, c: x.t ? k ? 'ok' : 'own' : undefined, vers: x.t ? k : undefined }; });
     $.innerHTML = `${head}<div class="card">${l.length > 1 ? `<div class="chs">${l.map((s, i) => `<button type="button" class="${i === at ? 'on' : ''}" aria-pressed="${i === at}" data-i="${i}">${esc(short(s.name) || '分店')}</button>`).join('')}</div>` : ''}<div>${mapHtml({ store: q.name, map: { ...q.map, items } }, `${q.name}場地圖`)}</div><p class="tip">${own.length ? `${D.edit ? '他換一版，就點他那台記一次' : '點一台看做了幾版'}` : '這間店還沒有台主'}</p></div>`;
@@ -50,7 +50,7 @@ function draw() {
     $.querySelectorAll('[data-m]').forEach(e => { const go = () => { const x = q.map.items.find(y => y.id === e.dataset.m); if (!x.t) return toast(x.n ? `${no(x)} 號是公司台，在「結算」記` : `${no(x)} 號還沒有人租`); open = { s: q.id, id: x.id }; sure = false; sheet(); }; e.onclick = go; e.onkeydown = v => { if (v.key === 'Enter') go(); }; });
     fit();
 }
-const home = () => { document.getElementById('hm').onclick = () => { location.href = '/'; }; };
+const home = () => { document.getElementById('sp').onclick = () => { location.href = '/swap'; }; document.getElementById('hm').onclick = () => { location.href = '/'; }; };
 function fit() { const b = document.querySelector('.mb'); if (!b) return; const k = Math.min(1.25, b.parentElement.clientWidth / b.dataset.w, Math.max(.62, (innerHeight - b.getBoundingClientRect().top - $.scrollTop - 72) / b.dataset.h)); b.style.width = `${b.dataset.w * k}px`; b.style.height = `${b.dataset.h * k}px`; b.firstElementChild.style.transform = `translate(${7 * k}px, 0) scale(${k})`; }
 addEventListener('resize', fit);
 function sheet() {

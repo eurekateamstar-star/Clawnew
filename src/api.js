@@ -4,6 +4,7 @@ import { HttpError } from './firestore.js';
 import { fixed, report, tell } from './care.js';
 import { effMonth, extraOf, joinOf, monthOf } from '../public/bill.js';
 import { syncLater } from './menu.js';
+import { swapStaff } from './swap.js';
 import { botState, careFor, feeOf, newToken, sendBill } from './tenant.js';
 
 const bad = msg => new HttpError(400, msg);
@@ -484,6 +485,7 @@ export function createApi() {
     await c.var.store.editCare(u.ledger, store, d => { const q = d[id] ??= {}; q.vers = make(q.vers ?? [], x.name, signer(u)); return {}; });
     return hidden(c, await versAll(c));
   };
+  swapStaff(api, hidden);
   api.get('/vers', async c => hidden(c, await versAll(c)));
   api.post('/vers/:store/:id', canEdit, versEdit((l, n, by) => [...l, { at: Date.now(), n, by }].slice(-60)));
   /** 記錯了：拿掉這個月最後一次，以前的月份不動 */

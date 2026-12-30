@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import { DEV, hash, requireMember } from './auth.js';
 import { HttpError } from './firestore.js';
 import { fixed, report, tell } from './care.js';
+import { effMonth, extraOf, joinOf, monthOf } from '../public/bill.js';
 import { syncLater } from './menu.js';
 import { botState, careFor, feeOf, newToken, sendBill } from './tenant.js';
 
@@ -224,21 +225,34 @@ const floorEdit = {
     if (!str(20)(name) || !int(0, 1_000_000)(rent)) throw bad('租客或租金不正確');
     const n = clean(name.trim());
     for (const x of pick(d, ids)) {
-      if (n && x.name !== n) x.since = monthNow();       // 換人就從這個月開始算，不會欠到上一個人的
-      if (n) Object.assign(x, { name: n, rent }); else { delete x.name; delete x.rent; delete x.since; }
+      if (x.name !== n) leave(d, x);
+      if (n && !x.name) x.since = monthNow();       // 換人就從這個月開始算，不會欠到上一個人的
+      if (n) Object.assign(x, { name: n, rent });
     }
   },
-  paid(d, { ids, month, paid }, by, fee) {
-    if (!MONTH(month) || typeof paid !== 'boolean') throw bad('月份不正確');
-    const m = d.paid[month] ??= {};
+  /** what：all 全部、rent 只有台租、act 只有活動費。活動費只有看這個月的時候能記 */
+  paid(d, { ids, month, paid, what = 'all' }, by) {
+    if (!MONTH(month) || typeof paid !== 'boolean' || !['all', 'rent', 'act'].includes(what)) throw bad('月份不正確');
+    const at = Date.now(), now = monthNow();
     for (const x of pick(d, ids)) {
-      if (!paid) delete m[x.id];
-      else if (x.name && x.rent) m[x.id] = { n: x.name, a: x.rent, ...(fee && { f: fee }), by, at: Date.now() };
+      if (what !== 'act') {
+        const e = effMonth(x, month), m = d.paid[e] ??= {};
+        if (!paid) delete m[x.id]; else if (x.name && x.rent && m[x.id]?.n !== x.name) m[x.id] = { n: x.name, a: x.rent, ...(x.extra?.a && e === x.since && { e: x.extra.a }), by, at };
+        if (!Object.keys(m).length) delete d.paid[e];
+      }
+      if (what !== 'rent' && month === now) for (const o of Object.values(d.act ?? {})) for (const q of o[x.id] ?? []) if (q.n === x.name) { if (paid && !q.at) Object.assign(q, { at, by }); else if (!paid && q.at && monthOf(q.at) === now) { delete q.at; delete q.by; } }
     }
-    if (!Object.keys(m).length) delete d.paid[month];
     for (const k of Object.keys(d.paid).sort().slice(0, -36)) delete d.paid[k];      // 留三年
   },
 };
+/** 這台換人或變空台：租客、進來那天、沒繳的活動費都拿掉，繳過的留著 */
+function leave(d, x) {
+  for (const o of Object.values(d.act ?? {})) if (o[x.id]) { o[x.id] = o[x.id].filter(q => q.at || q.n !== x.name); if (!o[x.id].length) delete o[x.id]; }
+  for (const k of ['name', 'rent', 'since', 'from', 'extra']) delete x[k];
+}
+const VER = v => typeof v === 'string' && /^[1-9]\d{0,3}$/.test(v);
+/** 這台要繳第 v 版活動費；已經有了就不重複 */
+function owe(d, x, v, a, pre) { const l = ((d.act ??= {})[v] ??= {})[x.id] ??= []; if (!l.some(q => q.n === x.name)) l.push({ n: x.name, a, ...(pre && { pre: 1 }) }); }
 function pick(d, ids) {
   if (!list(FLOOR_ID, 150)(ids) || !ids.length) throw bad('沒有選到機台');
   const got = d.items.filter(x => ids.includes(x.id));
@@ -268,19 +282,47 @@ const tenantEdit = {
   /** 選他租哪幾台：on 加上去、off 拿掉；別人在租的不能直接蓋掉 */
   assign({ men, floors }, d) {
     const name = person(d.name); if (!int(0, 1_000_000)(d.rent)) throw bad('租金不正確');
-    for (const { x } of places(floors, d.off)) { if (x.name !== name) throw changed(); delete x.name; delete x.rent; delete x.since; }
-    for (const { x } of places(floors, d.on)) {
+    for (const { d: f, x } of places(floors, d.off)) { if (x.name !== name) throw changed(); leave(f, x); }
+    for (const { d: f, x } of places(floors, d.on)) {
       if (x.name === name) continue;
       if (x.name && !OWN.includes(x.name)) throw new HttpError(409, `${numOf(x)} 號台現在是 ${x.name} 在租，先把那台變空台`);
-      Object.assign(x, { name, rent: d.rent, since: monthNow() });
+      leave(f, x); Object.assign(x, { name, rent: d.rent, since: monthNow() });
     }
     listed(men, name, d.rent);
   },
-  paid({ floors, cfg }, d, by) {
+  /** 剛進來的新台主：from 哪天進來；提早的天數多收 extra[店]（沒帶就照公式）；acts[店] 要收哪幾版活動費（可以預繳還沒開的下一版） */
+  join({ men, floors, cfg }, d) {
+    const name = person(d.name), all = places(floors, d.at, true), t = Date.parse(`${d.from}T00:00:00+08:00`); if (all.some(({ x }) => x.name !== name)) throw changed();
+    if (typeof d.from !== 'string' || !/^20\d{2}-\d{2}-\d{2}$/.test(d.from) || !(Math.abs(t - Date.now()) < 92 * 86_400_000) || new Date(`${d.from}T00:00:00Z`).toISOString().slice(0, 10) !== d.from) throw bad('日期不正確，只能選前後三個月');
+    for (const { d: f, x } of all) {
+      const s = Object.keys(floors).find(k => floors[k] === f), j = joinOf(d.from, men.find(m => m.name === name)?.day?.[s] ?? cfg.day?.[s] ?? 15), a = d.extra?.[s] ?? extraOf(x.rent, j.days), vs = d.acts?.[s] ?? [], known = cfg.vers?.[s] ?? [];
+      if (!int(0, 1_000_000)(a) || !list(VER, 5)(vs)) throw bad('資料格式不正確');
+      if (f.paid[j.since]?.[x.id]?.n === name) throw new HttpError(409, `${numOf(x)} 號台已經繳過了，先改回沒繳再改日期`);
+      x.since = j.since; x.from = d.from; if (j.days && a) x.extra = { days: j.days, a }; else delete x.extra;
+      for (const v of vs) owe(f, x, v, known.find(q => q.v === v)?.fee ?? feeOf(cfg, s), !known.some(q => q.v === v));
+    }
+  },
+  /** 開新的一版活動費：有人租、要繳租金的每台都收一次，預繳過的不重複。skip：只記現在第幾版，不收錢。undo：拿掉最新那一版 */
+  act(all, d) {
+    const { floors, cfg } = all, s = d.store, f = Object.hasOwn(floors, s) && floors[s]; if (!f) throw new HttpError(404, '這間店還沒有場地圖');
+    if (!VER(d.v)) throw bad('版數要寫數字'); const l = (cfg.vers ??= {})[s] ??= [];
+    if (d.undo) {
+      if (l.at(-1)?.v !== d.v) throw new HttpError(409, '只能拿掉最新的那一版，請重新打開'); const o = f.act?.[d.v] ?? {};
+      if (Object.values(o).flat().some(q => q.at && !q.pre)) throw new HttpError(409, '這一版已經有人繳了，不能拿掉');
+      for (const id of Object.keys(o)) { o[id] = o[id].filter(q => q.pre); if (!o[id].length) delete o[id]; } if (f.act && !Object.keys(o).length) delete f.act[d.v];
+      l.pop(); return;
+    }
+    if (l.some(q => Number(q.v) >= Number(d.v))) throw new HttpError(409, `已經到第 ${l.at(-1).v} 版了，新的要比它大`);
+    const fee = d.fee ?? feeOf(cfg, s); if (!int(0, 1_000_000)(fee)) throw bad('活動費不正確');
+    l.push({ v: d.v, fee, at: Date.now() }); cfg.vers[s] = l.slice(-60);
+    if (!d.skip && fee) { for (const x of f.items) if (x.name && x.rent && !OWN.includes(x.name)) owe(f, x, d.v, fee); if (cfg.sent) delete cfg.sent[monthNow()]; }      // 多了一筆，帳單可以再傳一次
+    for (const k of Object.keys(f.act ?? {}).sort((a, b) => a - b).slice(0, -60)) delete f.act[k];
+  },
+  paid({ floors }, d, by) {
     const name = person(d.name), all = places(floors, d.at, true);
     if (all.some(({ x }) => x.name !== name)) throw changed();
-    if (!d.paid && all.some(({ d: f, x }) => { const p = f.paid[d.month]?.[x.id]; return p && p.n !== name; })) throw changed();
-    for (const f of new Set(all.map(q => q.d))) floorEdit.paid(f, { ids: all.filter(q => q.d === f).map(q => q.x.id), month: d.month, paid: d.paid }, by, feeOf(cfg, Object.keys(floors).find(s => floors[s] === f)));
+    if (!d.paid && all.some(({ d: f, x }) => { const p = f.paid[effMonth(x, d.month)]?.[x.id]; return p && p.n !== name; })) throw changed();
+    for (const f of new Set(all.map(q => q.d))) floorEdit.paid(f, { ids: all.filter(q => q.d === f).map(q => q.x.id), month: d.month, paid: d.paid, what: d.what }, by);
   },
   /** 改名字或租金：每一間店一起改，繳過的紀錄也跟著改名字；租金沒帶就不動 */
   edit(all, d) {
@@ -289,6 +331,7 @@ const tenantEdit = {
     for (const f of Object.values(all.floors)) if (f) {
       for (const x of f.items) if (x.name === name) { x.name = to; if (d.rent !== undefined) x.rent = d.rent; rent ??= x.rent; }
       if (to !== name) for (const m of Object.values(f.paid)) for (const p of Object.values(m)) if (p.n === name) p.n = to;
+      if (to !== name) for (const o of Object.values(f.act ?? {})) for (const l of Object.values(o)) for (const q of l) if (q.n === name) q.n = to;
     }
     if (rent === undefined && d.rent === undefined) throw new HttpError(404, '找不到這個台主');
     const was = all.men.find(x => x.name === name);
@@ -299,7 +342,7 @@ const tenantEdit = {
   },
   drop(all, d) {
     const name = person(d.name); all.gone.push(...(all.men.find(x => x.name === name)?.links ?? []).map(l => l.id)); all.men = all.men.filter(x => x.name !== name);
-    for (const f of Object.values(all.floors)) for (const x of f?.items ?? []) if (x.name === name) { delete x.name; delete x.rent; delete x.since; }
+    for (const f of Object.values(all.floors)) for (const x of f?.items ?? []) if (x.name === name) leave(f, x);
   },
   /** 每間店的活動費（每台）、第幾版、幾號開始算 */
   cfg({ cfg, floors }, d) {
@@ -421,8 +464,7 @@ export function createApi() {
   api.put('/floor/:store/:what', floorOk, async c => {
     const what = c.req.param('what'), d = await readJson(c), id = await floorStore(c);
     if (!Object.hasOwn(floorEdit, what) || !d || typeof d !== 'object') throw bad('資料格式不正確');
-    const fee = what === 'paid' ? feeOf(await c.var.store.rentCfg(c.var.user.ledger), id) : 0;
-    return hidden(c, await c.var.store.editFloor(c.var.user.ledger, id, f => floorEdit[what](f, d, signer(c.var.user), fee)));
+    return hidden(c, await c.var.store.editFloor(c.var.user.ledger, id, f => floorEdit[what](f, d, signer(c.var.user))));
   });
 
   const storeIds = async c => { const s = await c.var.store.machines(c.var.user.ledger); return s?.stores?.length ? s.stores.map(x => x.id) : ['S0']; };

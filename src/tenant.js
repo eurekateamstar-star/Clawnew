@@ -3,6 +3,7 @@ import { Hono } from 'hono';
 import { hash } from './auth.js';
 import { HttpError } from './firestore.js';
 import { myMenu, syncLater } from './menu.js';
+import { billsOf, stateOf } from '../public/bill.js';
 
 /* ── 台主專區：租客自己登入看自己的台、每個月繳了沒。這裡的人不一定有記帳權限，只給他自己的資料 ── */
 export const FEE = 500;                                   // 活動費沒設定過時，每台一個月
@@ -34,18 +35,11 @@ export function tenantView(name, { men, floors, cfg }, stores, raw) {
   const shops = stores.map(s => ({ s, d: floors[s.id] })).filter(q => q.d), own = shops.map(({ s, d }) => ({ s, d, xs: d.items.filter(x => x.name === name) }));
   const months = [];
   for (let i = 0; i < 12; i++) {
-    const m = back(now, i), list = [];
-    for (const { s, d, xs } of own) {
-      const p = d.paid[m] ?? {}, ok = Object.entries(p).filter(([, q]) => q.n === name).map(([id, q]) => ({ no: numOf(d.items.find(x => x.id === id) ?? { id }), a: q.a, f: q.f ?? 0, at: q.at }));
-      const owe = xs.filter(x => x.rent && !(x.since && m < x.since) && !p[x.id]).map(x => ({ no: numOf(x), a: x.rent, f: feeOf(cfg, s.id) }));
-      if (!ok.length && !owe.length) continue;
-      const sum = (l, k) => l.reduce((t, q) => t + q[k], 0), nos = l => l.map(q => q.no).sort(byNo);
-      list.push({ store: s.name, owe: owe.length ? { nos: nos(owe), rent: sum(owe, 'a'), fee: sum(owe, 'f') } : null, ok: ok.length ? { nos: nos(ok), rent: sum(ok, 'a'), fee: sum(ok, 'f'), at: Math.max(...ok.map(q => q.at)) } : null, day: man?.day?.[s.id] ?? cfg?.day?.[s.id] ?? 15, ver: cfg?.ver?.[s.id] ?? '' });
-    }
+    const m = back(now, i), list = own.flatMap(({ s, d }) => billsOf(name, d, m, now, numOf).map(g => ({ store: s.name, day: man?.day?.[s.id] ?? cfg?.day?.[s.id] ?? 15, ...g })));
     if (list.length) months.push({ m, list });
   }
   /** 場地圖：每台寫誰租的、有沒有在修、回補圖；別人的錢、圖面和報修內容不給 */
-  const map = ({ s, d, xs }) => ({ v: d.v, w: d.w, h: d.h, walls: d.walls, doors: d.doors, items: d.items.map(x => { const p = d.paid[now]?.[x.id], q = care[s.id]?.[x.id] ?? {}, me = xs.includes(x); return { n: x.name ? shown(x.name) : undefined, fix: q.fix ? me ? q.fix : true : undefined, fill: q.fill?.map(({ id, at }) => ({ id, at })), face: me ? q.face : undefined, done: q.done, id: x.id, no: x.no, x: x.x, y: x.y, r: x.r, big: x.big || undefined, quad: x.quad || undefined, me: !me ? undefined : p?.n === name ? 'ok' : x.rent && !(x.since && now < x.since) ? 'b' : 'own' }; }) });
+  const map = ({ s, d, xs }) => ({ v: d.v, w: d.w, h: d.h, walls: d.walls, doors: d.doors, items: d.items.map(x => { const q = care[s.id]?.[x.id] ?? {}, me = xs.includes(x); return { n: x.name ? shown(x.name) : undefined, fix: q.fix ? me ? q.fix : true : undefined, fill: q.fill?.map(({ id, at }) => ({ id, at })), face: me ? q.face : undefined, done: q.done, id: x.id, no: x.no, x: x.x, y: x.y, r: x.r, big: x.big || undefined, quad: x.quad || undefined, me: !me ? undefined : { b: 'b', ok: 'ok' }[stateOf(x, d, now, now).k] ?? 'own' }; }) });
   return { name, now, shops: own.filter(q => q.xs.length).map(q => [q, q.s, q.xs]).map(([q, s, xs]) => ({ id: s.id, store: s.name, nos: xs.map(numOf).sort(byNo), map: map(q) })), months };
 }
 

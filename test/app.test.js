@@ -445,6 +445,8 @@ test('台主專區：連結綁定、自己申請、只看得到自己的、帳�
   const url = `/api/share/${crypto.randomUUID()}`, bill = { name: '奕昕', month: mm, url, w: 1080, h: 1400, alt: '帳單' };
   assert.deepEqual((await post('send', bill)).data, [{ n: '奕昕LINE', why: '' }]); { const p = t.line.pushed.at(-1); assert.deepEqual([p.to, p.messages[0].altText, p.messages[0].contents.hero.url], ['U-yi', '帳單', t.base + url]); }
   assert.ok((await o.call('GET', '/tenants')).data.cfg.sent[mm]['奕昕'] > 0);
+  // 一間店一張：各自記傳過了沒，不影響別間；店名亂填不收
+  { const ids = (await o.call('GET', '/settings/machines')).data.stores.map(x => x.id), k = ids[1], had = (await o.call('GET', '/tenants')).data.cfg.sent[mm]['奕昕']; assert.equal((await post('send', { ...bill, store: k })).status, 200); const c = (await o.call('GET', '/tenants')).data.cfg; assert.ok(c.sentAt[mm][k]['奕昕'] > 0); assert.equal(c.sentAt[mm][ids[0]], undefined); assert.equal(c.sent[mm]['奕昕'], had); assert.equal((await post('send', { ...bill, store: 'S99' })).status, 404); }
   for (const q of [{ url: 'https://evil.com/a' }, { url: '//evil.com' }, { w: 0 }, { alt: '' }, { month: 'x' }]) assert.equal((await post('send', { ...bill, ...q })).status, 400);
   t.line.strangers = ['U-yi']; assert.equal((await post('send', bill)).data[0].why, '沒有加官方帳號好友'); assert.equal((await home(y)).data.friend, false); t.line.strangers = [];
   t.line.pushStatus = 429; assert.equal((await post('send', bill)).data[0].why, '這個月的則數用完了'); t.line.pushStatus = 200;

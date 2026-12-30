@@ -316,7 +316,7 @@ const tenantEdit = {
     if (l.some(q => Number(q.v) >= Number(d.v))) throw new HttpError(409, `已經到第 ${l.at(-1).v} 版了，新的要比它大`);
     const fee = d.fee ?? feeOf(cfg, s); if (!int(0, 1_000_000)(fee)) throw bad('活動費不正確');
     l.push({ v: d.v, fee, at: Date.now() }); cfg.vers[s] = l.slice(-60);
-    if (!d.skip && fee) { for (const x of f.items) if (x.name && x.rent && !OWN.includes(x.name)) owe(f, x, d.v, fee); if (cfg.sent) delete cfg.sent[monthNow()]; }      // 多了一筆，帳單可以再傳一次
+    if (!d.skip && fee) { for (const x of f.items) if (x.name && x.rent && !OWN.includes(x.name)) owe(f, x, d.v, fee); if (cfg.sent) delete cfg.sent[monthNow()]; if (cfg.sentAt?.[monthNow()]) delete cfg.sentAt[monthNow()][s]; }      // 多了一筆，帳單可以再傳一次
     for (const k of Object.keys(f.act ?? {}).sort((a, b) => a - b).slice(0, -60)) delete f.act[k];
   },
   paid({ floors }, d, by) {
@@ -539,10 +539,11 @@ export function createApi() {
   api.post('/tenants/send', floorOk, async c => {
     const d = await readJson(c), u = c.var.user, name = person(d?.name);
     if (!MONTH(d.month) || !/^\/api\/share\/[0-9a-f-]{36}$/.test(d.url) || !int(1, 4000)(d.w) || !int(1, 6000)(d.h) || !str(380)(d.alt) || !d.alt) throw bad('帳單資料不正確');
-    const ids = await storeIds(c), man = (await c.var.store.tenants(u.ledger, ids)).men.find(x => x.name === name);
+    const ids = await storeIds(c), man = (await c.var.store.tenants(u.ledger, ids)).men.find(x => x.name === name); if (d.store !== undefined && !ids.includes(d.store)) throw new HttpError(404, '找不到這間分店');
     if (!man?.links?.length) throw new HttpError(409, `${name} 還沒綁定`);
     const out = await sendBill(c, man.links, d);
-    if (out.some(x => !x.why)) await c.var.store.editTenants(u.ledger, ids, ({ cfg }) => { const s = cfg.sent ??= {}; (s[d.month] ??= {})[name] = Date.now(); for (const k of Object.keys(s).sort().slice(0, -6)) delete s[k]; });
+    if (out.some(x => !x.why)) await c.var.store.editTenants(u.ledger, ids, ({ cfg }) => { const s = cfg[d.store ? 'sentAt' : 'sent'] ??= {}, m = s[d.month] ??= {}; (d.store ? m[d.store] ??= {} : m)[name] = Date.now();      // 帳單一間店一張，各自記傳過了沒
+      for (const k of Object.keys(s).sort().slice(0, -6)) delete s[k]; });
     return c.json(out);
   });
   api.put('/tenants/:what', floorOk, async c => {

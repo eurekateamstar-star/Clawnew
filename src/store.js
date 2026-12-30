@@ -224,6 +224,16 @@ export function createStore(db) {
       });
     },
 
+    /* ── 兌幣機：每間店一份，{ C1: [紀錄] } ── */
+    coins: async (uid, store) => parse(await db.get(`${user(uid)}/coins/${store}`), {}),
+    editCoins(uid, store, make) {
+      const path = `${user(uid)}/coins/${store}`;
+      return db.transaction(async read => {
+        const d = parse((await read([path]))[0], {}); make(d); const json = JSON.stringify(d);
+        if (Buffer.byteLength(json) > LIMIT.packMax) throw new HttpError(409, '資料太大，存不進去'); return { writes: [db.set(path, { json })], result: d };
+      });
+    },
+
     /** 分享到 LINE 的圖：收到的人沒有登入也要看得到，所以網址是猜不到的亂碼。每間店留最近 200 張（小卡一次用兩張） */
     addShare(uid, store, mime, data) {
       const path = `${user(uid)}/boards/${store}-share`, id = randomUUID();

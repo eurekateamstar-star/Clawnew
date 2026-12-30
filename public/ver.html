@@ -51,9 +51,9 @@ function draw() {
     const l = D.shops.filter(q => q.map), q = l[at = Math.min(at, l.length - 1)], head = `<header><h1>地圖</h1><button type="button" id="sp" ${wait ? 'style="background:#C42552"' : ''}>換幣${wait ? ` ${wait}` : ''}</button><button type="button" id="hm">記帳系統</button></header>`;
     if (!q) { $.innerHTML = `${head}<p class="card c">場地圖還沒排好，請場主先排</p>`; home(); return; }
     const items = q.map.items.map(x => { const k = cnt(x); return { ...x, c: x.t ? k ? 'ok' : 'own' : undefined, vers: x.t ? k : undefined }; });
-    $.innerHTML = `${head}<div class="card">${l.length > 1 ? `<div class="chs">${l.map((s, i) => `<button type="button" class="${i === at ? 'on' : ''}" aria-pressed="${i === at}" data-i="${i}">${esc(short(s.name) || '分店')}</button>`).join('')}</div>` : ''}<div>${mapHtml({ store: q.name, map: { ...q.map, items } }, `${q.name}場地圖`)}</div><p class="tip">${D.edit ? '點一台，報修或記做了幾版' : '點一台，報修或看做了幾版'}</p></div>`;
+    $.innerHTML = `${head}<div class="card">${l.length > 1 ? `<div class="chs">${l.map((s, i) => `<button type="button" class="${i === at ? 'on' : ''}" aria-pressed="${i === at}" data-i="${i}">${esc(short(s.name) || '分店')}</button>`).join('')}</div>` : ''}<div>${mapHtml({ store: q.name, coin: true, map: { ...q.map, items } }, `${q.name}場地圖`)}</div><p class="tip">${D.edit ? '點一台，報修或記做了幾版' : '點一台，報修或看做了幾版'}</p></div>`;
     home(); $.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { at = +b.dataset.i; draw(); });
-    $.querySelectorAll('[data-m]').forEach(e => { const go = () => { const x = q.map.items.find(y => y.id === e.dataset.m); open = { s: q.id, id: x.id }; form = null; sure = false; sheet(); }; e.onclick = go; e.onkeydown = v => { if (v.key === 'Enter') go(); }; });
+    $.querySelectorAll('[data-m]').forEach(e => { const go = () => { const x = q.map.items.find(y => y.id === e.dataset.m); if (x.id[0] === 'C') { location.href = `/coin#${q.id}.${x.id}`; return; } open = { s: q.id, id: x.id }; form = null; sure = false; sheet(); }; e.onclick = go; e.onkeydown = v => { if (v.key === 'Enter') go(); }; });
     fit();
 }
 const home = () => { document.getElementById('sp').onclick = () => { location.href = '/swap'; }; document.getElementById('hm').onclick = () => { location.href = '/'; }; };

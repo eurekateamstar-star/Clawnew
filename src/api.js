@@ -3,6 +3,7 @@ import { DEV, hash, requireMember } from './auth.js';
 import { HttpError } from './firestore.js';
 import { fixed, report, tell } from './care.js';
 import { effMonth, extraOf, joinOf, monthOf } from '../public/bill.js';
+import { coinRoutes } from './coins.js';
 import { syncLater } from './menu.js';
 import { swapStaff } from './swap.js';
 import { botState, careFor, feeOf, newToken, sendBill } from './tenant.js';
@@ -491,6 +492,7 @@ export function createApi() {
     return hidden(c, await versAll(c));
   };
   swapStaff(api, hidden);
+  coinRoutes(api, { canEdit, signer });
   api.get('/vers', async c => hidden(c, await versAll(c)));
   api.post('/vers/:store/:id', canEdit, versEdit((l, n, by) => [...l, { at: Date.now(), n, by }].slice(-60)));
   /** 店長在自己店的地圖上報修，哪一台都可以；只能看的店長也能報。已經在修的不蓋掉 */

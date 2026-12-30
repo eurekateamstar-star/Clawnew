@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>再夾5分鐘 兌幣機</title>
+<link rel="icon" href="/icon.png">
+<link rel="stylesheet" href="/vendor/fonts/fonts.css">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html { height: 100%; overflow: hidden; } body { position: fixed; inset: 0; overflow: hidden; background: #C6E0F8 url(/bg.svg) center top / cover; color: #171A4D; font: 700 16px/1.5 "PingFang TC", "Microsoft JhengHei", sans-serif; }
+main { position: absolute; inset: 0; max-width: 480px; margin: 0 auto; padding: 14px 14px calc(24px + env(safe-area-inset-bottom)); overflow: hidden auto; overscroll-behavior: none; touch-action: pan-y; }
+button { font: 400 20px Huninn, "PingFang TC", sans-serif; border: 0; cursor: pointer; } button:disabled { opacity: .55; }
+header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; } h1 { flex: 1; font: 400 27px/1.3 Huninn, "PingFang TC", sans-serif; } header button { height: 46px; padding: 0 16px; border-radius: 16px; background: #20249A; color: #FFF; font-size: 18px; } h2 { margin: 20px 4px 8px; font: 400 20px/1.3 Huninn, "PingFang TC", sans-serif; color: #20249A; }
+.card { margin-bottom: 12px; padding: 16px; border-radius: 22px; background: #FFF; } .c { text-align: center; } .again { width: 100%; height: 50px; margin-top: 12px; border-radius: 16px; background: #EDF1FC; color: #20249A; }
+.toast { position: fixed; z-index: 60; left: 14px; right: 14px; top: 14px; max-width: 452px; margin: 0 auto; padding: 14px; border-radius: 18px; background: #1C7358; color: #FFF; text-align: center; font: 400 19px/1.3 Huninn, "PingFang TC", sans-serif; }
+:focus-visible { outline: 3px solid #FFC24A; outline-offset: 2px; }
+
+.chs { display: flex; gap: 7px; margin-bottom: 10px; } .chs button { flex: 1; min-width: 0; height: 46px; border-radius: 15px; background: #FFF; color: #20249A; font-size: 19px; white-space: nowrap; } .chs .on { background: #20249A; color: #FFF; }
+.now { text-align: center; } .now p { font: 400 19px/26px Huninn, "PingFang TC", sans-serif; color: #4A4F85; } .now > b { display: block; font: 800 54px/62px RoundNum, sans-serif; } .two { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 10px; } .two div { padding: 9px 8px 10px; border-radius: 17px; background: #EDF1FC; } .two .y { background: #FFF1CC; } .two b { display: block; font: 800 26px/33px RoundNum, sans-serif; } .two small { font: 400 17px/22px Huninn, "PingFang TC", sans-serif; color: #4A4F85; } .two i { font: 400 17px Huninn, "PingFang TC", sans-serif; margin-left: 4px; }
+.go { width: 100%; height: 62px; margin-top: 12px; border-radius: 19px; background: #1C7358; color: #FFF; font-size: 24px; } .sub { width: 100%; height: 46px; margin-top: 8px; border-radius: 15px; background: #EDF1FC; color: #20249A; font-size: 18px; } .ok { margin-top: 11px; color: #155C46; font: 400 18px/24px Huninn, "PingFang TC", sans-serif; }
+label.f { display: block; margin-top: 12px; font: 400 19px/26px Huninn, "PingFang TC", sans-serif; color: #20249A; } .in { position: relative; margin-top: 5px; } .in::before { content: "$"; position: absolute; left: 15px; top: 0; font: 800 28px/60px RoundNum, sans-serif; color: #4A4F85; } input { width: 100%; height: 60px; padding: 0 14px 0 38px; border: 2px solid #AEB8EC; border-radius: 17px; background: #F4F7FF; color: #171A4D; font: 800 28px RoundNum, sans-serif; }
+.bills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; } .bills label { text-align: center; font: 400 17px/24px Huninn, "PingFang TC", sans-serif; } .bills input { height: 52px; padding: 0; text-align: center; font-size: 24px; } .ln { display: flex; gap: 8px; margin-top: 8px; } .ln .sub { margin: 0; }
+.sum { margin-top: 12px; padding: 10px 14px; border-radius: 17px; background: #FFF1CC; font: 400 18px/27px Huninn, "PingFang TC", sans-serif; } .sum b { font: 800 22px/27px RoundNum, sans-serif; } .sum.bad { background: #FCE1E8; color: #A81E48; }
+.bar { display: flex; align-items: flex-end; gap: 4px; height: 132px; margin-top: 8px; } .bar div { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; } .bar u { width: 100%; border-radius: 6px 6px 3px 3px; background: #FFC24A; } .bar .t u { background: #20249A; } .bar .z u { height: 3px !important; background: #D5DCF0; } .bar small { font: 700 12px/18px sans-serif; color: #4A4F85; } .bar s { font: 800 10px/15px RoundNum, sans-serif; text-decoration: none; }
+h3 { font: 400 20px/27px Huninn, "PingFang TC", sans-serif; color: #20249A; } h3 small { float: right; font-size: 17px; color: #4A4F85; } li { padding: 10px 2px; border-top: 1.5px solid #E8ECF8; list-style: none; } li:first-child { border: 0; } li p { display: flex; align-items: baseline; gap: 8px; } li p b { font: 800 20px/27px RoundNum, sans-serif; margin-left: auto; } li p span { font: 400 18px/26px Huninn, "PingFang TC", sans-serif; } li small { display: flex; align-items: center; color: #4A4F85; font-size: 14px; } li small button { margin-left: auto; height: 34px; padding: 0 12px; border-radius: 11px; background: #EDF1FC; color: #20249A; font-size: 15px; } li small .y { background: #C42552; color: #FFF; }
+</style>
+</head>
+<body>
+<main id="m"><p class="card c" role="status">打開中…</p></main>
+<script type="module">
+// 兌幣機裡有多少錢：每天點拿出來的鈔票、補了多少幣。算法在 coin-calc.js，伺服器算好送過來
+const $ = document.getElementById('m'), esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), $$ = n => `$${n.toLocaleString()}`, short = s => s.replace(/^.*?(?=..店$)/, '') || '分店', pad = n => String(n).padStart(2, '0'), when = t => { const d = new Date(t + 288e5); return `${d.getUTCMonth() + 1}/${d.getUTCDate()} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`; };
+const AS = (() => { try { return parent !== window && parent._viewAs ? { 'X-View-As': parent._viewAs } : {}; } catch { return {}; } })();      // 場主、管理員在「看他的畫面」裡打開：照那個人的權限看，只能看
+let D, S = 0, M = 0, F = null, busy = false, sure = '', all = false;      // 哪間店、哪一台、正在填的
+async function api(method, path = '', body) {
+    let r; try { r = await fetch(`/api/coins${path}`, { method, headers: { 'X-Requested-With': 'claw', ...AS, ...(body && { 'Content-Type': 'application/json' }) }, body: body && JSON.stringify(body) }); } catch { throw new Error('連不上，請檢查網路後再試一次'); }
+    if (r.status === 401) { location.replace('/?go=coin'); await new Promise(() => {}); }
+    const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || '系統發生錯誤，請稍後再試'); return d;
+}
+const toast = t => { document.querySelector('.toast')?.remove(); const e = Object.assign(document.createElement('div'), { className: 'toast', textContent: t }); e.setAttribute('role', 'status'); document.body.append(e); setTimeout(() => e.remove(), 2600); };
+const num = v => +v || 0, BILL = [1000, 500, 100], shop = () => D.shops[S], mc = () => shop().ms[M];
+/** 填的時候馬上算給他看 */
+function sum() {
+    const e = document.getElementById('sum'), m = mc(); if (!e) return; const out = num(F.out), put = num(F.in), low = out > m.left;
+    e.className = `sum ${low ? 'bad' : ''}`; e.innerHTML = low ? `機器裡只有 <b>${$$(m.left)}</b>，拿不出這麼多` : `拿走鈔票剩 <b>${$$(m.left - out)}</b><br>補完機器裡有 <b>${$$(m.left - out + put)}</b>`;
+}
+function draw() {
+    const s = shop(), m = mc(), dis = busy ? 'disabled' : '', top = Math.max(1, ...m.bars.map(b => b.out || 0)), any = m.bars.some(b => b.out !== null);
+    const chips = (l, at, k) => l.length > 1 ? `<div class="chs">${l.map((n, i) => `<button type="button" class="${i === at ? 'on' : ''}" aria-pressed="${i === at}" data-${k}="${i}" ${dis}>${esc(n)}</button>`).join('')}</div>` : '';
+    const set = `<label class="f">機器裡現在總共多少（硬幣加鈔票）<div class="in"><input inputmode="numeric" maxlength="8" data-f="a" placeholder="35000" value="${esc(F?.a ?? '')}"></div></label><button type="button" class="go" data-save ${dis}>${busy ? '儲存中…' : m.left === null ? '開始記' : '改成這個金額'}</button>`;
+    const day = F?.t === 'day' ? `<label class="f">拿出來的鈔票<div class="in"><input inputmode="numeric" maxlength="8" data-f="out" placeholder="0" value="${esc(F.out)}"></div></label>${F.bills ? `<div class="bills">${BILL.map(b => `<label>${b} 元幾張<input inputmode="numeric" maxlength="4" data-b="${b}" placeholder="0" value="${esc(F.bills[b] ?? '')}"></label>`).join('')}</div>` : '<button type="button" class="sub" data-bills>用張數幫我算</button>'}<label class="f">補了多少幣<div class="in"><input inputmode="numeric" maxlength="8" data-f="in" placeholder="0" value="${esc(F.in)}"></div></label><button type="button" class="sub" data-same>跟鈔票一樣多</button><p id="sum" class="sum"></p><button type="button" class="go" data-save ${dis}>${busy ? '儲存中…' : '存好'}</button><button type="button" class="sub" data-no ${dis}>取消</button>` : '';
+    $.innerHTML = `<header><h1>兌幣機</h1><button type="button" id="hm">記帳系統</button></header>${chips(D.shops.map(q => short(q.name)), S, 's')}${chips(s.ms.map(q => q.n), M, 'm')}`
+        + (m.left === null ? `<section class="card"><h3>${esc(short(s.name))} ${esc(m.n)}</h3>${D.edit ? `<p style="margin-top:6px">先寫現在有多少錢，之後每天點鈔票、補幣，就會自己算。</p>${set}` : '<p>還沒開始記</p>'}</section>`
+        : `<section class="card now">${F?.t === 'day' ? `<p>機器裡現在有 ${$$(m.left)}</p>` : `<p>機器裡現在有</p><b>${$$(m.left)}</b><div class="two"><div class="y"><small>一天大概換</small><b>${m.avg === null ? '－' : $$(m.avg)}</b></div><div><small>硬幣大概還夠</small><b>${m.last === null ? '－' : `${m.last > 99 ? '99+' : m.last}<i>天</i>`}</b></div></div>`}${D.edit ? F?.t === 'day' ? `<div style="text-align:left">${day}</div>` : F?.t === 'set' ? `<div style="text-align:left">${set}<button type="button" class="sub" data-no ${dis}>取消</button></div>` : `${m.today ? '<p class="ok">✓ 今天點過了</p>' : ''}<button type="button" class="go" data-day>${m.today ? '再點一次' : '今天點錢'}</button><button type="button" class="sub" data-set>實際點過，金額不一樣</button>` : ''}</section>`
+        + (F ? '' : `<section class="card"><h3>每天換多少<small>這個月 ${$$(m.month)}</small></h3>${any ? `<div class="bar" role="img" aria-label="最近 14 天每天換出多少">${m.bars.map((b, i) => `<div class="${b.out === null ? 'z' : ''} ${i === 13 ? 't' : ''}"><s>${b.out ? b.out >= 1000 ? `${+(b.out / 1000).toFixed(1)}k` : b.out : ''}</s><u style="height:${Math.max(3, Math.round((b.out || 0) / top * 92))}px"></u><small>${+b.d.slice(3)}</small></div>`).join('')}</div>` : '<p style="margin-top:6px;color:#4A4F85">點過鈔票就會有圖</p>'}</section>
+        <section class="card"><h3>紀錄</h3><ul>${m.log.slice(0, all ? 60 : 8).map(e => `<li><p><span>${e.t === 'set' ? e.diff === undefined ? '開始記' : `實際點過${e.diff ? `，${e.diff > 0 ? '多' : '少'} ${$$(Math.abs(e.diff))}` : '，剛好'}` : `鈔票 ${e.out.toLocaleString()}・補幣 ${e.in.toLocaleString()}`}</span><b>${$$(e.left)}</b></p><small>${when(e.at)} ${esc(e.by)}${D.edit && e.mine ? `<button type="button" class="${sure === e.id ? 'y' : ''}" data-del="${e.id}" ${dis}>${sure === e.id ? '確定刪掉？' : '刪除'}</button>` : ''}</small></li>`).join('')}</ul>${!all && m.log.length > 8 ? '<button type="button" class="sub" data-all>看更多</button>' : ''}</section>`));
+    document.getElementById('hm').onclick = () => { location.href = '/'; };
+    const on = (q, ev, fn) => $.querySelectorAll(q).forEach(e => { e[ev] = () => fn(e); }), go = () => { F = null; sure = ''; all = false; history.replaceState(null, '', `#${shop().id}.${mc().id}`); draw(); };
+    on('[data-s]', 'onclick', e => { S = +e.dataset.s; M = 0; go(); }); on('[data-m]', 'onclick', e => { M = +e.dataset.m; go(); });
+    on('[data-day]', 'onclick', () => { F = { t: 'day', out: '', in: '', bills: null }; draw(); $.querySelector('[data-f=out]').focus(); }); on('[data-set]', 'onclick', () => { F = { t: 'set', a: '' }; draw(); $.querySelector('[data-f]').focus(); }); on('[data-no]', 'onclick', () => { F = null; draw(); }); on('[data-all]', 'onclick', () => { all = true; draw(); });
+    on('[data-bills]', 'onclick', () => { F.bills = {}; draw(); $.querySelector('[data-b]').focus(); }); on('[data-same]', 'onclick', () => { F.in = F.out; $.querySelector('[data-f=in]').value = F.in; sum(); });
+    on('[data-f]', 'oninput', e => { e.value = e.value.replace(/\D/g, ''); (F ??= { t: 'set' })[e.dataset.f] = e.value; sum(); }); on('[data-b]', 'oninput', e => { e.value = e.value.replace(/\D/g, ''); F.bills[e.dataset.b] = e.value; F.out = String(BILL.reduce((t, b) => t + b * num(F.bills[b]), 0)); $.querySelector('[data-f=out]').value = F.out; sum(); });
+    const send = async (method, path, body, ok) => { if (busy) return; busy = true; draw(); let t; try { D = await api(method, `/${shop().id}/${mc().id}${path}`, body); F = null; t = ok(); } catch (e) { t = e.message; } busy = false; sure = ''; draw(); toast(t); };
+    on('[data-save]', 'onclick', () => {
+        if (F?.t !== 'day') { if (!F?.a) return toast('先寫機器裡有多少錢'); return send('POST', '', { t: 'set', a: num(F.a) }, () => `✓ 記好了，機器裡有 ${$$(mc().left)}`); }
+        if (!num(F.out) && !num(F.in)) return toast('先寫拿出多少鈔票，或補了多少幣'); if (num(F.out) > mc().left) return toast('拿出來的比機器裡的還多'); send('POST', '', { t: 'day', out: num(F.out), in: num(F.in) }, () => `✓ 記好了，機器裡有 ${$$(mc().left)}`);
+    });
+    on('[data-del]', 'onclick', e => { const k = e.dataset.del; if (sure !== k) { sure = k; return draw(); } send('DELETE', `/${k}`, undefined, () => '✓ 刪掉了，後面的重新算好了'); }); sum();
+}
+async function load() { try { D = await api('GET'); S = Math.min(S, D.shops.length - 1); M = Math.min(M, shop().ms.length - 1); draw(); } catch (e) { $.innerHTML = `<div class="card c"><p>${esc(e.message)}</p><button type="button" class="again">再試一次</button></div>`; $.querySelector('.again').onclick = load; } }
+await load(); if (D) { const [a, b] = location.hash.slice(1).split('.'), i = D.shops.findIndex(q => q.id === a); if (i >= 0) { S = i; M = Math.max(0, shop().ms.findIndex(q => q.id === b)); draw(); } }
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !busy && !F) load(); });
+</script>
+</body>
+</html>

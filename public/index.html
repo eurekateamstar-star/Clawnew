@@ -38,7 +38,7 @@
     window._fix = (() => { try { const q = new URLSearchParams(location.search), s = new URLSearchParams((q.get('liff.state') || '').replace(/^[^?]*\?/, '')); return /^([\w-]+\.F\d+)(?:\.([0-9a-f-]{36}))?$/.exec(q.get('fix') || s.get('fix') || ''); } catch { return null; } })();
     if (_fix) { document.documentElement.classList.add('zn'); document.title = '再夾5分鐘 報修的台'; location.replace(`/fix?k=${_fix[2] || _fix[1]}`); }
     // 管理員選單的「地圖」、換幣通知：登入過的直接去那一頁，還沒登入才留在這裡登入
-    window._go = /go=(ver|swap)/.exec(decodeURIComponent(location.search))?.[1];
+    window._go = /go=(ver|swap|coin)/.exec(decodeURIComponent(location.search))?.[1];
     if (_go) {
         const h = document.documentElement, back = () => h.classList.remove('zn'); h.classList.add('zn');
         fetch(`/api/${_go}s`, { headers: { 'X-Requested-With': 'claw' } }).then(r => r.ok ? location.replace(`/${_go}`) : back(), back);
@@ -291,7 +291,7 @@
         .fl-i span { position: absolute; left: 2px; top: 2px; width: 40px; height: 32px; box-sizing: border-box; padding-top: 9px; border-radius: 6px; background: var(--c); color: var(--t); text-align: center; overflow: hidden; } .fl-i.e span { box-shadow: inset 0 0 0 1px #B9C4EC; } .fl-i q { position: absolute; left: 4px; top: 1px; font: 800 8.5px/10px RoundNum, sans-serif; quotes: none; } .fl-i b { display: block; font: 400 16px/21px Huninn, "PingFang TC", sans-serif; white-space: nowrap; } .fl-i b.n3 { font-size: 12.5px; } .fl-i b.n4 { font-size: 9.7px; } .fl-i b.n5 { font-size: 9px; line-height: 10px; white-space: normal; overflow-wrap: anywhere; max-height: 20px; overflow: hidden; }
         .fl-i.big em { left: -13px; width: 92px; height: 134px; top: -3px; background-image: url(/machine-big.webp?3); } .fl-i:is(.big, .quad) span { width: 62px; height: 48px; padding-top: 13px; border-radius: 8px; } .fl-i:is(.big, .quad) b { font-size: 24px; line-height: 30px; } .fl-i:is(.big, .quad) b.n3 { font-size: 19px; } .fl-i:is(.big, .quad) b.n4 { font-size: 14.5px; } .fl-i:is(.big, .quad) b.n5 { font-size: 12.5px; line-height: 15px; max-height: 30px; } .fl-i:is(.big, .quad) q { font-size: 12px; line-height: 14px; left: 5px; }
         .fl-i.big, .fl-i.quad { width: 66px; height: 116px; } .fl-i.quad em { left: -13px; width: 92px; height: 134px; background-image: url(/machine-quad.webp?3); }
-        .fl-i.coin { width: 34px; height: 89px; cursor: default; } .fl-i.coin em { left: -6px; width: 46px; height: 100px; top: -3px; background-image: url(/machine-coin.webp?3); } .fl-i.coin span { width: 30px; height: 23px; padding-top: 1px; border-radius: 5px; } .fl-i.coin b { font-size: 13px; } .fl-i.coin { --c: #FFE08A; --t: #171A4D; }
+        .fl-i.coin { width: 34px; height: 89px; cursor: default; } .fl-i.coin em { left: -6px; width: 46px; height: 100px; top: -3px; background-image: url(/machine-coin.webp?3); } .fl-i.coin span { width: 30px; height: 23px; padding-top: 1px; border-radius: 5px; } .fl-i.coin b { font-size: 13px; } .fl-i.coin b.n3 { font-size: 11.5px; white-space: nowrap; letter-spacing: -.4px; } #fl-in:not(.ed) .fl-i.coin { cursor: pointer; } .fl-i.coin { --c: #FFE08A; --t: #171A4D; }
         .fl-i u { position: absolute; right: 3px; top: 2px; font-size: 9px; line-height: 9px; text-decoration: none; } .fl-i s { position: absolute; right: 3px; top: 1px; font: 700 8px/10px sans-serif; text-decoration: none; }
         .fl-i .vc { position: absolute; z-index: 1; left: auto; right: 1.5px; top: 1.5px; width: auto; height: 14px; min-width: 14px; padding: 0 3px; box-sizing: border-box; border-radius: 7px; background: radial-gradient(circle at 35% 28%, #FFF0B8 0 12%, #FFCB45 45%, #E79A0C); color: #6B3E00; box-shadow: 0 0 0 1px #B8740A, inset 0 0 0 1.3px #FFE28A; font: 800 10.5px/14px RoundNum, sans-serif; text-align: center; text-decoration: none; pointer-events: none; } .fl-i .vc.z { background: linear-gradient(#E8ECF6, #C3CADF); color: #5B6390; box-shadow: 0 0 0 1px #A9B2CF; } .fl-i:is(.big, .quad) .vc { right: 4px; top: 4px; height: 20px; min-width: 20px; padding: 0 4px; border-radius: 10px; font-size: 14.5px; line-height: 20px; }
         .fl-i.hv b { position: relative; top: 2.6px; } .fl-i.hv:is(.n1, .n2, .n) b:is(.n1, .n2) { font-size: 14.5px; line-height: 18px; } .fl-i.hv:is(.big, .quad) b { top: 9px; font-size: 19px; line-height: 22px; } .fl-i.hv:is(.big, .quad) b.n4 { font-size: 14.5px; } .fl-i.hv:is(.big, .quad) b.n5 { top: 6px; font-size: 11.5px; line-height: 13px; }
@@ -369,7 +369,7 @@
         .rd-i { background: #F5F7FE; border-radius: 16px; padding: 4px 14px; } .rd-i p { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 0; margin: 0; font-size: 16px; font-weight: 700; color: #33386F; } .rd-i p + p { border-top: 1px solid #DFE5FB; } .rd-i b { font: 800 19px RoundNum, Huninn, sans-serif; color: #171A4D; text-align: right; }
         .rec-by { display: inline-flex; align-items: center; gap: 5px; margin-top: 5px; padding: 1px 10px; border-radius: 11px; background: #E9EDFB; color: #20249A; font-size: 14px; line-height: 21px; font-weight: 800; } .rec-by i { font-size: 11px; }
         .r-ro #fab, .r-ro #nav-scratch, .r-ro .ex-w, .r-ro [data-w] { display: none !important; }
-        :is(#mb-bar, #sw-bar) { display: flex; align-items: center; width: calc(100% - 154px); margin: 4px 16px 12px; min-height: 46px; padding: 0 16px; border: 0; border-radius: 16px; background: #FFE9A8; color: #5B3B00; font: 400 18px Huninn, "PingFang TC", sans-serif; text-align: left; } :is(#mb-bar, #sw-bar)[hidden] { display: none; } :is(#mb-bar, #sw-bar) span { flex: 1; } #sw-bar.red { background: #C42552; color: #FFF; }
+        :is(#mb-bar, #sw-bar, #cn-bar) { display: flex; align-items: center; width: calc(100% - 154px); margin: 4px 16px 12px; min-height: 46px; padding: 0 16px; border: 0; border-radius: 16px; background: #FFE9A8; color: #5B3B00; font: 400 18px Huninn, "PingFang TC", sans-serif; text-align: left; } :is(#mb-bar, #sw-bar, #cn-bar)[hidden] { display: none; } :is(#mb-bar, #sw-bar, #cn-bar) span { flex: 1; } #cn-bar.ok { background: #FFF; color: #171A4D; } #sw-bar.red { background: #C42552; color: #FFF; }
         .mb-b i { margin-right: 8px; } .mb-b em { margin-left: 8px; padding: 1px 9px; border-radius: 12px; background: #C42552; color: #FFF; font: 800 15px/22px RoundNum, sans-serif; }
         .mb-l { min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 8px; } .mb-i { flex: none; border-radius: 18px; background: #F5F7FE; } .mb-i.pending { background: #FFF3D0; } .mb-i.blocked .mb-h { opacity: 0.6; } .mb-i.on { box-shadow: inset 0 0 0 3px #20249A; }
         .mb-h { display: flex; align-items: center; gap: 11px; padding: 10px 14px; cursor: pointer; } .mb-h img { flex: none; width: 46px; height: 46px; border-radius: 23px; object-fit: cover; } .mb-h span { flex: 1; min-width: 0; } .mb-h b { display: block; font: 400 19px/25px Huninn, "PingFang TC", sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .mb-h small { display: block; font-size: 14px; line-height: 19px; font-weight: 700; color: #4A4F85; } .mb-h i { color: #20249A; font-size: 14px; }
@@ -807,6 +807,7 @@
             <!-- ★ 新增：首頁緊急待辦警報區 -->
             <button type="button" id="mb-bar" hidden onclick="mbOpen()"><span></span><i class="fa-solid fa-chevron-right"></i></button>
             <button type="button" id="sw-bar" hidden onclick="location.href = '/swap'"><span></span><i class="fa-solid fa-chevron-right"></i></button>
+            <button type="button" id="cn-bar" hidden onclick="location.href = '/coin'"><span></span><i class="fa-solid fa-chevron-right"></i></button>
             <div id="home-grid"></div>
             <div class="home-more" role="button" onclick="document.getElementById('all-machine-comparison').scrollIntoView({ behavior: 'smooth' })">↓ 每台數據、每日紀錄</div>
             <div id="dashboard-alerts" style="padding: 0 14px;"></div>
@@ -1213,7 +1214,7 @@ async function initApp() {
         }
         // 官方帳號選單的「地圖」「結算」
         const go = q.get('go'); if (go) history.replaceState(null, '', location.pathname);
-        if (go === 'swap') location.replace('/swap'); else if (go === 'ver' || go === 'map' && !canCheck) location.replace('/ver'); else if (go === 'map') flOpen(); else if (go === 'settle') switchPage('scratch', document.getElementById('nav-scratch'));
+        if (go === 'swap' || go === 'coin') location.replace(`/${go}`); else if (go === 'ver' || go === 'map' && !canCheck) location.replace('/ver'); else if (go === 'map') flOpen(); else if (go === 'settle') switchPage('scratch', document.getElementById('nav-scratch'));
     } catch (e) { console.warn('patrol link', e); }
 }
 
@@ -1225,10 +1226,19 @@ async function swBar() {
         el.hidden = !l.length; el.classList.toggle('red', !!wait.length); if (l.length) el.querySelector('span').textContent = `${q.length > 1 ? `${q.length} 個人` : '有人'}要換幣 $${q.reduce((n, x) => n + x.a, 0).toLocaleString()}`; saveSnap();
     } catch {}
 }
+/** 首頁那條兌幣機：今天還沒點是黃的，點過了寫機器裡有多少錢。還沒開始記的，只提醒可以設定的人 */
+async function cnBar() {
+    try {
+        const r = await fetch('/api/coins', { headers: { 'X-Requested-With': 'claw', ...(window._as && { 'X-View-As': _as }) } }); if (!r.ok) return;
+        const l = (await r.json()).shops.flatMap(q => q.ms), on = l.filter(m => m.left !== null), wait = on.filter(m => !m.today), el = document.getElementById('cn-bar');
+        el.hidden = !on.length && !canCheck; el.classList.toggle('ok', !!on.length && !wait.length);
+        el.querySelector('span').textContent = !on.length ? '開始記兌幣機的錢' : wait.length ? `兌幣機${on.length > 1 ? ` ${wait.length} 台` : ''}今天還沒點` : `兌幣機有 $${on.reduce((t, m) => t + m.left, 0).toLocaleString()}`; saveSnap();
+    } catch {}
+}
 /** 首頁出來以後才在背後慢慢拿的：待審核人數、場地圖、機台圖、圖表 */
 function later() {
     setTimeout(async () => {
-        swBar(); document.addEventListener('visibilitychange', () => { if (!document.hidden) swBar(); });
+        swBar(); cnBar(); document.addEventListener('visibilitychange', () => { if (!document.hidden) { swBar(); cnBar(); } });
         if (canCheck) { await mbLoad().catch(() => {}); saveSnap(); }
         if (canCheck) {
             for (const n of ['map.webp', 'big.webp?3', 'quad.webp?3', 'coin.webp?3']) new Image().src = `/machine-${n}`;
@@ -1638,10 +1648,11 @@ function flDraw(items, walls, sz, doors) {
     // 整張放得下就放大到剛好；太大的場地不縮到看不到字，改成可以滑
     const kx = Math.max(ed ? .55 : .7, Math.min(1.5, sc.clientWidth / W, sc.clientHeight / H)), { k, x, y } = flRoom(items, sz, kx, H, sc); f.k = k;
     box.className = ed ? 'ed' : ''; box.style.cssText = `width:${sz.w}px;height:${H}px;transform:scale(${k});left:${x}px;top:${y}px`;
+    const coins = items.filter(flCoin).map(x => x.id).sort((a, b) => a.slice(1) - b.slice(1));      // 有兩台以上就編號
     box.innerHTML = `<div class="fl-g" style="top:${FL_T}px;height:${sz.h * FL_C}px;background-size:44px ${44 * FL_C}px"></div><div class="fl-e" style="width:${sz.w + 12}px;height:${H}px"></div>` + doors.map(o => `<div class="fl-d s${o.s} ${f.sel === o.id ? 'on' : ''}" data-id="${o.id}" ${ed ? 'role="button" tabindex="0"' : 'role="img"'} aria-label="門口" style="${flPos(o)}"><b>門口</b></div>`).join('') + walls.map(o => `<div class="fl-w ${o.v ? 'v' : ''} ${f.sel === o.id ? 'on' : ''}" data-id="${o.id}" ${ed ? 'role="button" tabindex="0" aria-label="牆"' : ''} style="${flPos(o)}">${f.sel === o.id ? '<i data-end="-1"></i><i data-end="1"></i>' : ''}</div>`).join('') + items.map(x => {
-        const coin = flCoin(x), s = ed ? { k: 'mv', n: x.name || '' } : f.pick ? tnSt(x) : flSt(x), n = coin ? '兌幣' : s.n || '空台', L = [...n].length;
+        const coin = flCoin(x), s = ed ? { k: 'mv', n: x.name || '' } : f.pick ? tnSt(x) : flSt(x), n = coin ? `兌幣${coins.length > 1 && !ed ? coins.indexOf(x.id) + 1 : ''}` : s.n || '空台', L = [...n].length;
         const vc = !ed && !coin && x.name && x.name !== FL_MINE && f.mon === verMon(Date.now()) ? versOf(x.id) : null;      // 這個月做了幾版；看以前的月份時還是寫繳了沒
-        return `<div class="fl-i r${x.r} ${s.k} ${flKind(x)} ${vc == null ? '' : 'hv'} ${ed && f.sel === x.id ? 'on' : ''} ${f.only && !ed && s.k !== f.only ? 'off' : ''}" data-id="${x.id}" ${coin && !ed ? 'role="img"' : 'role="button" tabindex="0"'} aria-label="${flName(x)}${coin ? '' : `，${escAttr(n)}`}${{ b: '，沒繳', ok: '，繳了', own: '，不用繳' }[s.k] || ''}${vc == null ? '' : `，做了 ${vc} 版`}" style="${flPos(x)}"><em></em><span>${coin ? '' : `<q>${flNo(x)}</q>`}<b class="n${Math.min(5, L)}">${escAttr(n)}</b>${vc != null ? '' : { ok: '<u class="fa-solid fa-check"></u>', b: '<s>沒繳</s>' }[s.k] || ''}</span>${vc == null ? '' : `<u class="vc ${vc ? '' : 'z'}">${vc}</u>`}</div>`;
+        return `<div class="fl-i r${x.r} ${s.k} ${flKind(x)} ${vc == null ? '' : 'hv'} ${ed && f.sel === x.id ? 'on' : ''} ${f.only && !ed && s.k !== f.only ? 'off' : ''}" data-id="${x.id}" role="button" tabindex="0" aria-label="${flName(x)}${coin ? '' : `，${escAttr(n)}`}${{ b: '，沒繳', ok: '，繳了', own: '，不用繳' }[s.k] || ''}${vc == null ? '' : `，做了 ${vc} 版`}" style="${flPos(x)}"><em></em><span>${coin ? '' : `<q>${flNo(x)}</q>`}<b class="n${Math.min(5, L)}">${escAttr(n)}</b>${vc != null ? '' : { ok: '<u class="fa-solid fa-check"></u>', b: '<s>沒繳</s>' }[s.k] || ''}</span>${vc == null ? '' : `<u class="vc ${vc ? '' : 'z'}">${vc}</u>`}</div>`;
     }).join('') + (ed ? '' : fixArrows(items.map(x => { const [a] = flBox(x); return { x: x.x, t: FL_T + (x.y - a) * FL_C - FL_KIND[flKind(x)].up, a, r: x.r, fix: !!careOf(x.id)?.fix }; }), sz.w, walls.map(o => { const [a, b] = flBox(o); return [o.x - a, FL_T + (o.y - b) * FL_C - FL_WH, a * 2, b * 2 * FL_C + FL_WH]; })));
 }
 window.flRender = () => {
@@ -2141,8 +2152,8 @@ window.flSave = async () => { if (await flPut('layout', flLay(), () => { _fl.ed 
     ['pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, stop)); addEventListener('blur', stop);
     document.addEventListener('click', e => { const b = e.detail === 0 && e.target.closest?.('[data-mv]'); if (b) { nudge(b.dataset.mv); } });
     document.addEventListener('click', e => { if (_fl.ed && _fl.sel && !at(e) && e.target.closest?.('#fl-map')) { _fl.sel = null; flRender(); } });
-    document.addEventListener('click', e => { const el = _fl.ed || !_fl.d ? null : at(e); if (el?.matches('.fl-i:not(.coin)')) (_fl.pick ? tnTap : flPick)(el.dataset.id); });
-    document.addEventListener('keydown', e => { const el = (e.key === 'Enter' || e.key === ' ') && at(e); if (!el) return; e.preventDefault(); if (_fl.ed) { _fl.sel = el.dataset.id; flRender(); } else if (el.matches('.fl-i:not(.coin)')) (_fl.pick ? tnTap : flPick)(el.dataset.id); });
+    document.addEventListener('click', e => { const el = _fl.ed || !_fl.d ? null : at(e); if (el?.matches('.fl-i.coin') && !_fl.pick) location.href = `/coin#${_fl.store}.${el.dataset.id}`; else if (el?.matches('.fl-i:not(.coin)')) (_fl.pick ? tnTap : flPick)(el.dataset.id); });
+    document.addEventListener('keydown', e => { const el = (e.key === 'Enter' || e.key === ' ') && at(e); if (!el) return; e.preventDefault(); if (_fl.ed) { _fl.sel = el.dataset.id; flRender(); } else if (el.matches('.fl-i.coin') && !_fl.pick) location.href = `/coin#${_fl.store}.${el.dataset.id}`; else if (el.matches('.fl-i:not(.coin)')) (_fl.pick ? tnTap : flPick)(el.dataset.id); });
 }
 {   // 左右滑換下一間店；地圖本身還能往那邊捲的時候先捲地圖
     let g = null; const sc = () => document.getElementById('fl-sc'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;

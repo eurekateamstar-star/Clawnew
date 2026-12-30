@@ -600,3 +600,21 @@ test('換幣：先不傳 LINE，那間店的店長和管理員看得到，兩邊
   assert.deepEqual(got(n).filter(x => x[1].startsWith('換幣') || x[1].startsWith('不用換')), []);      // 一則 LINE 都沒傳
   assert.equal((await s0.call('GET', '/vers')).status, 200); assert.equal((await o.call('GET', '/tenants')).status, 200);
 });
+
+test('兌幣機：點鈔票、補幣，算得出剩多少和一天換多少；店長只能記自己的店', async () => {
+  // 算法：35000 開始，隔 2 天拿出 6000 補 6000，再隔 1 天拿出 3000 補 1000 → 剩 33000，3 天換 9000，一天 3000
+  { const { coinView } = await import('../public/coin-calc.js'), D = 86_400_000, now = Date.UTC(2026, 11, 31, 4), e = (d, x) => ({ at: now - d * D, ...x }), v = coinView([e(3, { t: 'set', a: 35000 }), e(1, { t: 'day', out: 6000, in: 6000 }), e(0, { t: 'day', out: 3000, in: 1000 })], now);
+    assert.deepEqual([v.left, v.avg, v.days, v.last, v.today, v.month], [33000, 3000, 3, 11, true, 9000]); assert.deepEqual(v.bars.slice(-3).map(b => b.out), [null, 6000, 3000]); assert.equal(v.bars.at(-1).d, '12-31');
+    assert.deepEqual(coinView([e(1, { t: 'set', a: 100 }), e(0, { t: 'set', a: 80 })], now).log[0].diff, -20); assert.equal(coinView([], now).left, null); }
+  const o = await t.login('U-coin', '場主'), s = await t.login('U-c1', '店長'), ro = await t.login('U-c2', '只能看'), x = await t.login('U-c3', '外人'), at = (id, p) => ({ id, x: p, y: 20, r: 0 });
+  await o.call('PUT', '/settings/machines', { list: [{ id: 'M1', name: '1', icon: '🎰', status: 'active', store: 'S0', totalHoles: 80 }], shop: { name: '再夾', branch: '四維店' }, stores: [{ id: 'S0', name: '四維店' }, { id: 'S1', name: '亞東店' }] });
+  assert.equal((await o.call('PUT', '/floor/S0/layout', { items: [at('F1', 30), at('C2', 80), at('C1', 130)] })).status, 200);
+  for (const u of [s, ro, x]) await u.call('GET', '/me'); for (const [id, edit] of [['U-c1', true], ['U-c2', false]]) assert.equal((await o.call('PUT', `/members/${id}`, { role: 'staff', stores: ['S0'], edit })).status, 204);
+  const add = (u, d, p = 'S0/C1') => u.call('POST', `/coins/${p}`, d), m = r => r.data.shops[0].ms[0];
+  assert.equal((await x.call('GET', '/coins')).status, 403); assert.deepEqual((await o.call('GET', '/coins')).data.shops.map(q => q.ms.map(k => k.id + k.n)), [['C1兌幣機 1', 'C2兌幣機 2'], ['C1兌幣機']]);
+  assert.equal((await add(o, { t: 'day', out: 1, in: 1 })).status, 409); assert.equal(m(await add(o, { t: 'set', a: 35000 })).left, 35000);
+  const r = await add(s, { t: 'day', out: 5000, in: 3000 }); assert.deepEqual([m(r).left, m(r).today, m(r).month, m(r).log[0].by, m(r).log[1].by, m(r).log[1].mine], [33000, true, 5000, '店長', '場主', false]);
+  for (const [u, d, p, k] of [[s, { t: 'day', out: 1, in: 1 }, 'S1/C1', 403], [ro, { t: 'day', out: 1, in: 1 }, 'S0/C1', 403], [s, { t: 'day', out: 0, in: 0 }, 'S0/C1', 400], [s, { t: 'day', out: -1, in: 0 }, 'S0/C1', 400], [s, { t: 'day', out: 99999, in: 0 }, 'S0/C1', 409], [s, { t: 'set', a: 1.5 }, 'S0/C1', 400], [s, { t: 'set', a: 5 }, 'S0/C9', 404]]) assert.equal((await add(u, d, p)).status, k);
+  const [mine, first] = m(r).log; assert.equal((await s.call('DELETE', `/coins/S0/C1/${first.id}`)).status, 403); assert.equal((await o.call('DELETE', `/coins/S0/C1/${first.id}`)).status, 409);
+  assert.equal(m(await s.call('DELETE', `/coins/S0/C1/${mine.id}`)).left, 35000); assert.equal((await ro.call('GET', '/coins')).data.edit, false); assert.equal((await o.call('GET', '/records')).data.length, 0);      // 不會變成收入支出
+});

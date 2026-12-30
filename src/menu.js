@@ -3,10 +3,10 @@ import { LIFF_URL, bot, isFriend } from './tenant.js';
 
 /* ── 官方帳號下面的選單，依身份不同 ──
    每個人預設看到台主專區；開發者、管理員、店長看到記帳系統；兩個身份都有的，上面有兩個頁籤可以左右切 */
-const VER = 1;                                            // 圖或連結有改就加一，開發者下次打開會重新做
+const VER = 2;                                            // 圖或連結有改就加一，開發者下次打開會重新做
 const uri = (label, q = '') => ({ type: 'uri', label, uri: LIFF_URL + q }), swap = to => ({ type: 'richmenuswitch', richMenuAliasId: `claw-${to}`, data: `menu=${to}` });
 const box = (x, y, width, height, action) => ({ bounds: { x, y, width, height }, action });
-const TAB = 230, H = 843, book = y => [box(0, y, 1250, H, uri('打開帳本')), box(1250, y, 1250, H, uri('巡台', '?patrol=1'))], zone = y => [box(0, y, 2500, H, uri('台主專區', '?t=1'))];
+const TAB = 230, H = 843, book = y => [box(0, y, 1250, H, uri('打開帳本')), box(1250, y, 1250, H, uri('巡台', '?patrol=1'))], zone = y => [box(0, y, 1250, H, uri('我的台', '?t=1')), box(1250, y, 1250, H, uri('繳費', '?t=2'))];
 const tabs = [box(0, 0, 1250, TAB, swap('book')), box(1250, 0, 1250, TAB, swap('zone'))];
 const MENUS = { zone: zone(0), book: book(0), 'book-tab': [tabs[1], ...book(TAB)], 'zone-tab': [tabs[0], ...zone(TAB)] };
 

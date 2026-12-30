@@ -87,7 +87,7 @@ export async function botState(c) {
 export async function sendBill(c, links, { url, w, h, alt }) {
   if (!c.var.bot.token) throw new HttpError(503, '官方帳號的金鑰還沒設定');
   const image = new URL(url, c.req.url).href, out = [];
-  const contents = { type: 'bubble', size: 'giga', hero: { type: 'image', url: image, size: 'full', aspectRatio: `${w}:${h}`, aspectMode: 'cover' }, footer: { type: 'box', layout: 'vertical', contents: [{ type: 'button', style: 'primary', color: '#20249A', height: 'sm', action: { type: 'uri', label: '看我的台和繳費紀錄', uri: `${LIFF_URL}?t=1` } }] } };
+  const contents = { type: 'bubble', size: 'giga', hero: { type: 'image', url: image, size: 'full', aspectRatio: `${w}:${h}`, aspectMode: 'cover' }, footer: { type: 'box', layout: 'vertical', contents: [{ type: 'button', style: 'primary', color: '#20249A', height: 'sm', action: { type: 'uri', label: '看我的台和繳費紀錄', uri: `${LIFF_URL}?t=2` } }] } };
   for (const l of links) {
     if (await isFriend(c, l.id) === false) { out.push({ n: l.n, why: '沒有加官方帳號好友' }); continue; }
     let r; try { r = await bot(c, '/v2/bot/message/push', { method: 'POST', headers: { 'X-Line-Retry-Key': crypto.randomUUID() }, body: JSON.stringify({ to: l.id, messages: [{ type: 'flex', altText: alt, contents }] }) }); } catch { out.push({ n: l.n, why: '連不上 LINE' }); continue; }

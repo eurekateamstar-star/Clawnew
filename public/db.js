@@ -30,7 +30,7 @@ const LOGIN_MSG = {
 };
 function showLogin(msg = '', retry = false) {
   const zone = window._zone;
-  if (zone) try { sessionStorage.setItem('claw_zone', zone.bind || '1'); } catch {}      // 登入完會回到首頁，記住他是要去台主專區
+  if (zone) try { sessionStorage.setItem('claw_zone', zone.bind || (zone.pay ? '2' : '1')); } catch {}      // 登入完會回到首頁，記住他是要去台主專區
   window.snapOff?.(!retry, true);
   if (document.getElementById('login-overlay')) return;
   const el = document.createElement('div');

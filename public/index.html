@@ -27,11 +27,11 @@
     window._as = (() => { try { return parent !== window && parent._viewAs || ''; } catch { return ''; } })();
     if (_as) for (const k of ['localStorage', 'sessionStorage']) { const m = new Map(); Object.defineProperty(window, k, { value: { getItem: q => m.get(q) ?? null, setItem: (q, v) => { m.set(q, String(v)); }, removeItem: q => { m.delete(q); } } }); }
     // 要去台主專區的（官方帳號的帳單、綁定連結）：不拿帳本，登入好就轉過去，見 db.js
-    window._zone = (() => { try { const q = new URLSearchParams(location.search), s = new URLSearchParams((q.get('liff.state') || '').replace(/^[^?]*\?/, '')), k = sessionStorage.getItem('claw_zone'), b = q.get('bind') || s.get('bind') || (k !== '1' && k) || ''; return q.has('t') || s.has('t') || k ? { bind: /^[\w-]{20,60}$/.test(b) ? b : '' } : null; } catch { return null; } })();
+    window._zone = (() => { try { const q = new URLSearchParams(location.search), s = new URLSearchParams((q.get('liff.state') || '').replace(/^[^?]*\?/, '')), k = sessionStorage.getItem('claw_zone'), b = q.get('bind') || s.get('bind') || (k?.length > 9 && k) || ''; const t = q.get('t') || s.get('t'); return t || k ? { bind: /^[\w-]{20,60}$/.test(b) ? b : '', pay: t ? t === '2' : k === '2' } : null; } catch { return null; } })();
     // 登入過的直接過去，不先畫記帳的首頁；還沒登入才留在這裡登入
     if (_zone) {
         document.documentElement.classList.add('zn'); document.title = '再夾5分鐘 台主專區';
-        window._zoneGo = async d => { try { sessionStorage.removeItem('claw_zone'); if (!_zone.bind) sessionStorage.setItem('claw_home', JSON.stringify(d)); } catch {} location.replace(`/zone${_zone.bind ? `#bind=${_zone.bind}` : ''}`); await new Promise(() => {}); };
+        window._zoneGo = async d => { try { sessionStorage.removeItem('claw_zone'); if (!_zone.bind) sessionStorage.setItem('claw_home', JSON.stringify(d)); } catch {} location.replace(`/zone${_zone.bind ? `#bind=${_zone.bind}` : _zone.pay ? '#pay' : ''}`); await new Promise(() => {}); };
         window._zoneTry = fetch('/api/my/home', { headers: { 'X-Requested-With': 'claw' } }).then(async r => { if (r.ok) await _zoneGo(await r.json()); }).catch(() => {});
     }
     // 一打開就同時去拿資料，不用等整頁讀完；db.js 會接著用

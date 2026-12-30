@@ -2,7 +2,8 @@ import { randomUUID } from 'node:crypto';
 import { hash, loginOf } from './auth.js';
 import { HttpError } from './firestore.js';
 import { mimeOf, readBody } from './api.js';
-import { LIFF_URL, bot, boundTo, careFor } from './tenant.js';
+import { LIFF_URL } from './liff.js';
+import { bot, boundTo, careFor } from './tenant.js';
 
 /* ── 每一台的狀況：台主報修、放圖面和回補圖。回補圖大家都看得到，圖面和報修內容只有自己和場主 ── */
 const KIND = ['face', 'fill'], KEEP = 6, HOUR = 3_600_000, ID = /^[0-9a-f-]{36}$/;

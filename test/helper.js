@@ -27,7 +27,7 @@ export function fakeLine() {
       if (req.headers.authorization !== 'Bearer bot-token') return out(401, {});
       if (url.pathname.includes('/profile/')) return s.strangers.includes(url.pathname.split('/').pop()) ? out(404, {}) : out(200, { displayName: 'x' });
       const P = url.pathname.slice(8), M = req.method; let m;
-      if (P === 'richmenu' && M === 'POST') { const id = `menu${++s.menuN}`; s.menus[id] = JSON.parse(body); return out(200, { richMenuId: id }); }
+      if (P === 'richmenu' && M === 'POST') { if (JSON.parse(body).areas.some(a => a.action.type === 'uri' && !/^https:\/\/liff\.line\.me\/\d+-\w+(\?[\w=&]+)?$/.test(a.action.uri))) return out(400, { message: 'invalid uri scheme' }); const id = `menu${++s.menuN}`; s.menus[id] = JSON.parse(body); return out(200, { richMenuId: id }); }
       if ((m = /^richmenu\/(menu\d+)\/content$/.exec(P))) { s.menus[m[1]].img = Buffer.concat(raw).subarray(6, 10).toString(); return out(200, {}); }
       if ((m = /^richmenu\/(menu\d+)$/.exec(P)) && M === 'DELETE') { delete s.menus[m[1]]; return out(200, {}); }
       if (P === 'richmenu/alias') { const q = JSON.parse(body); s.alias[q.richMenuAliasId] = q.richMenuId; return out(200, {}); }

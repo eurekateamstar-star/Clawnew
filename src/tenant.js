@@ -2,12 +2,12 @@ import { randomBytes } from 'node:crypto';
 import { Hono } from 'hono';
 import { hash } from './auth.js';
 import { HttpError } from './firestore.js';
+import { LIFF_URL } from './liff.js';
 import { myMenu, syncLater } from './menu.js';
 import { billsOf, stateOf } from '../public/bill.js';
 
 /* ── 台主專區：租客自己登入看自己的台、每個月繳了沒。這裡的人不一定有記帳權限，只給他自己的資料 ── */
 export const FEE = 500;                                   // 活動費沒設定過時，每台一個月
-export const LIFF_URL = 'https://liff.line.me/2013455279-drsY2lEu';      // 和 public/db.js 的 LIFF_ID 同一個
 export const feeOf = (cfg, s) => cfg?.fee?.[s] ?? FEE;
 export const monthNow = () => new Date(Date.now() + 8 * 3_600_000).toISOString().slice(0, 7);
 const numOf = x => String(x.no ?? x.id.slice(1)).padStart(2, '0'), byNo = (a, b) => Number(a) - Number(b);

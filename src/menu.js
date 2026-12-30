@@ -1,5 +1,6 @@
 import { HttpError } from './firestore.js';
-import { LIFF_URL, bot, isFriend } from './tenant.js';
+import { LIFF_URL } from './liff.js';
+import { bot, isFriend } from './tenant.js';
 
 /* ── 官方帳號下面的選單，依身份不同 ──
    每個人預設看到台主專區；開發者、管理員、店長看到記帳系統；兩個身份都有的，上面有兩個頁籤可以左右切 */
@@ -19,7 +20,7 @@ const MENUS = { zone: PAGES.zone(0), book: PAGES.book(0), staff: PAGES.staff(0),
 async function call(c, method, path, body, data) {
   const r = await bot(c, path, { method, data, ...(body && { body: body instanceof ArrayBuffer ? body : JSON.stringify(body) }), ...(body instanceof ArrayBuffer && { headers: { 'Content-Type': 'image/jpeg' } }) });
   if (!r.ok) {
-    const t = (await r.text()).slice(0, 400), step = path.replace(/U[0-9a-f]{32}/, 'U…').replace(/richmenu-[0-9a-f]+/, '…').replace('/v2/bot/', ''); console.error('LINE 選單失敗', method, step, r.status, t);
+    const t = await r.text(), step = path.replace(/U[0-9a-f]{32}/, 'U…').replace(/richmenu-[0-9a-f]+/, '…').replace('/v2/bot/', ''); console.error('LINE 選單失敗', method, step, r.status, t.slice(0, 600));
     let why = t; try { const j = JSON.parse(t); why = [j.message, ...(j.details ?? []).map(d => `${d.property ?? ''} ${d.message ?? ''}`)].join(' '); } catch {}
     throw Object.assign(new HttpError(502, r.status === 401 || r.status === 403 ? '官方帳號的金鑰不對' : `LINE 沒有收下選單（${r.status}，${method} ${step}：${why.slice(0, 200)}）`), { code: r.status });
   }

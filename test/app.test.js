@@ -222,8 +222,9 @@ test('審核：沒通過看不到，店長只看得到指定的分店，管理�
   assert.equal(await set('U-adm', 'admin'), 204);
   assert.equal((await seen(ad)).length, 7);
   assert.equal((await batch(ad, add(rec({ machineId: 'C' })))).status, 200);
-  // 場地圖和台主名單還沒開放，管理員和店長都看不到、改不了
-  for (const u of [ad, s]) for (const [m, p, d] of [['GET', '/floor/S0'], ['GET', '/tenants'], ['PUT', '/floor/S0/layout', { items: [] }], ['PUT', '/tenants/add', { name: 'x', rent: 1 }]]) assert.equal((await u.call(m, p, d)).status, 403, p);
+  // 場地圖和台主名單：管理員跟開發者一樣，店長看不到、改不了
+  assert.deepEqual((await ad.call('GET', '/tenants')).data, (await dev.call('GET', '/tenants')).data); assert.equal((await ad.call('GET', '/floor/S0')).status, 200);
+  for (const u of [s]) for (const [m, p, d] of [['GET', '/floor/S0'], ['GET', '/tenants'], ['PUT', '/floor/S0/layout', { items: [] }], ['PUT', '/tenants/add', { name: 'x', rent: 1 }]]) assert.equal((await u.call(m, p, d)).status, 403, p);
   // 中獎登記：管理員開板，店長登記自己那間店；同一個號碼不會互相蓋掉
   const bd = (u, w, d, st = 'S0') => u.call('PUT', `/boards/${st}/${w}`, d), gs = [{ a: 55, b: 55, p: '禮券', v: 3500 }, { a: 1, b: 50, p: '禮券', v: 200 }];
   assert.equal((await bd(s, 'new', { id: null, name: '403刮', groups: gs })).status, 403);
@@ -239,15 +240,15 @@ test('審核：沒通過看不到，店長只看得到指定的分店，管理�
   assert.equal((await bd(ad, 'new', { id: 'old', name: 'y', groups: gs })).status, 409); assert.equal((await bd(dev, 'new', { id: B.id, name: 'y', groups: gs, hits: [2] })).status, 200);
   { const x = (await s.call('GET', '/boards/S0')).data; assert.deepEqual([x.cur.name, x.cur.hits[2].by, x.past.length, x.past[0].name], ['y', '', 1, '403刮']); }
   assert.equal((await bd(ad, 'hit', { id: B.id, n: 3, w: '', ok: true, at: 0 })).status, 409);
-  // 正式版還沒開放：只有開發者能用
-  for (const [u, w] of [[ad, 403], [s, 403], [dev, 200]]) assert.equal((await u.call('GET', '/boards/S0', undefined, { 'X-Closed': '1' })).status, w);
-  assert.equal((await ad.call('PUT', '/boards/S0/hit', { id: B.id, n: 3, w: '', ok: true, at: 0 }, { 'X-Closed': '1' })).status, 403);
+  // 正式版還沒開放：只有開發者和管理員能用
+  for (const [u, w] of [[ad, 200], [s, 403], [dev, 200]]) assert.equal((await u.call('GET', '/boards/S0', undefined, { 'X-Closed': '1' })).status, w);
+  assert.equal((await s.call('PUT', '/boards/S0/hit', { id: B.id, n: 3, w: '', ok: true, at: 0 }, { 'X-Closed': '1' })).status, 403);
   // 開發者看別人的畫面：看到的跟本人一樣，什麼都不能改；別人帶這個標頭沒有用
   { const as = id => ({ 'X-View-As': id }), G = (p, id) => dev.call('GET', p, undefined, as(id));
     for (const [u, id] of [[s, 'U-new'], [ad, 'U-adm']]) for (const p of ['/me', '/records', '/settings/machines', '/goods', '/members', '/tenants', '/boards/S2']) { const [x, y] = [await G(p, id), await u.call('GET', p)]; assert.deepEqual([x.status, x.data], [y.status, y.data], id + p); }
     for (const [m, p, d] of [['POST', '/records/batch', { ops: [add(rec({ machineId: 'A' }))] }], ['PUT', '/settings/machines', {}], ['PUT', '/goods', {}], ['PUT', '/members/U-new', { role: 'blocked', stores: [], edit: false }], ['PUT', '/boards/S0/new', {}], ['POST', '/images', {}], ['POST', '/reapply', {}]]) assert.equal((await dev.call(m, p, d, as('U-adm'))).status, 403, p);
     for (const id of ['U-nobody', 'U-out', '../x']) assert.equal((await G('/me', id)).status, 404, id);
-    assert.equal((await s.call('GET', '/me', undefined, as('U-adm'))).data.role, 'staff'); assert.equal((await ad.call('GET', '/tenants', undefined, as('U-out'))).status, 403); assert.equal((await dev.call('GET', '/me')).data.role, 'dev'); }
+    assert.equal((await s.call('GET', '/me', undefined, as('U-adm'))).data.role, 'staff'); assert.equal((await ad.call('GET', '/me', undefined, as('U-out'))).status, 404); assert.equal((await ad.call('GET', '/me', undefined, as('U-new'))).data.role, 'staff'); assert.equal((await ad.call('PUT', '/goods', {}, as('U-new'))).status, 403); assert.equal((await dev.call('GET', '/me')).data.role, 'dev'); }
   // 分享圖：沒登入也看得到，網址要對；別間店的不能傳
   const post = (u, st, b) => fetch(`${t.base}/api/boards/${st}/share`, { method: 'POST', headers: { cookie: u.sid, 'X-Requested-With': 'claw', 'Content-Type': 'application/octet-stream' }, body: b });
   { const x = await post(s, 'S0', jpg(500)); assert.equal(x.status, 201); const g = await fetch(t.base + (await x.json()).url); assert.deepEqual([g.status, g.headers.get('content-type'), (await g.arrayBuffer()).byteLength], [200, 'image/jpeg', jpg(500).length]); }
@@ -267,7 +268,7 @@ test('審核：沒通過看不到，店長只看得到指定的分店，管理�
   for (const d of [null, {}, { n: ' ', a: 1, img: '' }, { n: 'x', a: -1, img: '' }, { n: 'x', a: 1, img: 'http://x' }, { n: 'x', a: 1.5, img: '' }]) assert.equal((await goods(ad, d)).status, 400);
   assert.equal((await goods(ad, { n: 'x', a: 1, img: '/api/images/00000000-0000-0000-0000-000000000000' })).status, 400);
   assert.equal((await goods(ad, { n: '紅寶石' }, '/drop')).status, 200); assert.deepEqual((await G()).filter(g => !g.off), []); assert.equal(await has(), 404);
-  // 管理員可以審核、改店長、不給進；不能設管理員，也動不到管理員（包括自己）
+  // 管理員可以審核、改店長、不給進、設管理員；不能改自己的
   const seenBy = async u => (await u.call('GET', '/members')).data.filter(x => ['U-new', 'U-adm'].includes(x.id)).map(x => x.role);
   assert.deepEqual(await seenBy(ad), await seenBy(dev));
   assert.equal(await set('U-new', 'blocked', [], false, ad), 204); assert.equal((await s.call('GET', '/records')).status, 403);
@@ -277,7 +278,7 @@ test('審核：沒通過看不到，店長只看得到指定的分店，管理�
   await ad.call('POST', '/reapply'); assert.equal((await ad.call('GET', '/me')).data.role, 'admin');
   assert.equal(await set('U-new', 'staff', ['S0', 'S1'], true, ad), 204); assert.equal((await s.call('GET', '/records')).status, 200);
   assert.equal(await set('U-new', 'staff', ['S9'], true, ad), 400);
-  assert.equal(await set('U-new', 'admin', [], true, ad), 403);
+  assert.equal(await set('U-new', 'admin', [], true, ad), 204); assert.equal((await s.call('GET', '/tenants')).status, 200); assert.equal(await set('U-new', 'staff', ['S0', 'S1'], true, ad), 204);
   for (const r of ['staff', 'blocked']) assert.equal(await set('U-adm', r, r === 'staff' ? ['S0'] : [], true, ad), 403);
   assert.equal((await s.call('GET', '/members')).status, 403); assert.equal(await set('U-new', 'staff', ['S2'], true, s), 403);
   assert.equal(await set('U-new', 'admin', [], true, a), 404);
@@ -461,6 +462,7 @@ test('台主專區：連結綁定、自己申請、只看得到自己的、帳�
 
 test('官方帳號選單：預設台主專區、有權限的看記帳、兩個身份有頁籤，身份變了跟著換', async () => {
   const L = t.line, o = await t.login('U-menu', '場主'), s = await t.login('U-m1', '店長'), z = await t.login('U-m2', '台主'), kind = id => { const m = L.menus[L.mine[id]]; return m ? m.name.split(' ')[1] : null; };
+  const adm = await t.login('U-m3', '管理'); await adm.call('GET', '/me');
   const until = async (id, k) => { for (let i = 0; i < 50 && kind(id) !== k; i++) await new Promise(r => setTimeout(r, 60)); assert.equal(kind(id), k); };
   assert.equal((await o.call('PUT', '/settings/machines', { list: [{ id: 'M1', name: '1', icon: '🎰', status: 'active', store: 'S0', totalHoles: 80 }], shop: { name: '再夾', branch: '四維店' }, stores: [{ id: 'S0', name: '四維店' }] })).status, 204);
   await s.call('GET', '/me'); assert.equal((await s.call('POST', '/my/menu')).data.kind ?? null, null); assert.equal(Object.keys(L.menus).length, 0);      // 開發者還沒做好之前，別人打開不會做
@@ -472,6 +474,7 @@ test('官方帳號選單：預設台主專區、有權限的看記帳、兩個�
   // 每張圖的按鈕要剛好鋪滿、不重疊；店長的選單沒有地圖
   for (const m of Object.values(L.menus)) { assert.equal(m.areas.reduce((s, { bounds: b }) => s + b.width * b.height, 0), 2500 * m.size.height - (m.name.includes('-tab') ? 1250 * 270 : 0)); if (m.name.includes('staff')) assert.ok(!JSON.stringify(m.areas).includes('go=map')); }
   assert.equal((await o.call('POST', '/my/menu')).data.made, false); assert.equal(Object.keys(L.menus).length, 7);
+  assert.equal((await o.call('PUT', '/members/U-m3', { role: 'admin', stores: [], edit: true })).status, 204); await until('U-m3', 'book');      // 管理員的選單跟開發者一樣
   // 店長綁定成台主 → 有頁籤；取消店長 → 回到台主專區
   const inv = async name => (await o.call('POST', '/tenants/invite', { name })).data.token; await o.call('PUT', '/tenants/add', { name: '小店', rent: 1 });
   await s.call('POST', '/my/bind', { token: await inv('小店') }); await until('U-m1', 'staff-tab');
@@ -506,6 +509,9 @@ test('每台的狀況：自己的台能報修放照片，別人只看得到回�
   assert.equal((await x.call('GET', `/fix/${key}`)).status, 404);
   { const k = L.pushed.at(-1); assert.deepEqual([k.to, k.messages[0].altText], ['U-ca', '修好了：四維店 1 號 夾子壞了']); assert.match(JSON.stringify(k), /\?t=1/); }      // 修好了通知報修的人
   { const k = L.pushed.length; await fx1(a, 'F1', { why: '吃錢' }); for (let i = 0; i < 40 && L.pushed.length < k + 1; i++) await new Promise(r => setTimeout(r, 50)); assert.equal((await a.call('DELETE', '/my/care/S0/F1/fix')).status, 204); for (let i = 0; i < 40 && L.pushed.length < k + 2; i++) await new Promise(r => setTimeout(r, 50)); assert.deepEqual([L.pushed.length, L.pushed.at(-1).to, L.pushed.at(-1).messages[0].altText], [k + 2, 'U-care', '取消報修：四維店 1 號 吃錢']); }
+  // 管理員看得到台主拍的照片，也能幫忙報修；圖卡還是傳給場主
+  { const m = await t.login('U-cm', '阿管'); await m.call('GET', '/me'); await o.call('PUT', '/members/U-cm', { role: 'admin', stores: [], edit: true }); assert.equal((await pic(m, me.face.id)).status, 200); const k = L.pushed.length, d = await m.call('POST', '/tenants/fix/S0/F1', Buffer.concat([jpg(5), jpg(6)]), { 'X-Thumb-Size': '144', 'X-Fix': encodeURIComponent(JSON.stringify({ why: '燈不亮' })) }); assert.equal(d.data.care.S0.F1.fix.n, '管理員 阿管');
+    for (let i = 0; i < 40 && L.pushed.length < k + 1; i++) await new Promise(r => setTimeout(r, 50)); assert.equal(L.pushed.at(-1).to, 'U-care'); assert.equal((await m.call('POST', '/tenants/fixed', { store: 'S0', id: 'F1' })).data.told, true); assert.equal(L.pushed.at(-1).to, 'U-ca'); }
   // 場主幫忙報修：圖卡傳給自己，修好了傳給租那台的人；沒人租的不傳
   { const k = L.pushed.length, rep = (u, id, d = { why: '燈不亮' }) => u.call('POST', `/tenants/fix/S0/${id}`, Buffer.concat([jpg(5), jpg(6)]), { 'X-Thumb-Size': '144', 'X-Fix': encodeURIComponent(JSON.stringify(d)) }), wait = async n => { for (let i = 0; i < 40 && L.pushed.length < n; i++) await new Promise(r => setTimeout(r, 50)); };
     assert.equal((await rep(a, 'F1')).status, 403); assert.equal((await rep(o, 'F9')).status, 404); const d = await rep(o, 'F1'); assert.equal(d.status, 200); assert.equal(d.data.care.S0.F1.fix.n, '場主'); await wait(k + 1); assert.equal(L.pushed.at(-1).to, 'U-care'); assert.equal((await of(a, 'F1')).fix.why, '燈不亮');

@@ -11,10 +11,10 @@ const TAB = 270, H = 1416;
 /** 左邊一大格、右邊上下兩格 */
 const three = (y, a, b, d) => [box(0, y, 1350, H, a), box(1350, y, 1150, H / 2, b), box(1350, y + H / 2, 1150, H / 2, d)];
 const book = uri('打開帳本'), patrol = uri('巡台', '?patrol=1');
-// book 開發者、staff 管理員和店長（他們的地圖看不到錢，只記做了幾版）、zone 台主專區
+// book 開發者和管理員、staff 店長（他們的地圖看不到錢，只記做了幾版）、zone 台主專區
 const PAGES = { zone: y => three(y, uri('我的台', '?t=1'), uri('報修', '?t=3'), uri('繳費', '?t=2')), book: y => three(y, book, patrol, uri('地圖', '?go=map')), staff: y => three(y, book, patrol, uri('地圖', '?go=ver')) };
 const left = to => box(0, 0, 1250, TAB, swap(to)), right = to => box(1250, 0, 1250, TAB, swap(to));
-// 兩個身份都有的：開發者在 book ⇄ zone 之間切，管理員和店長在 staff ⇄ zone2 之間切（zone2 的圖和 zone 一樣，只是切回去的地方不同）
+// 兩個身份都有的：開發者和管理員在 book ⇄ zone 之間切，店長在 staff ⇄ zone2 之間切（zone2 的圖和 zone 一樣，只是切回去的地方不同）
 const MENUS = { zone: PAGES.zone(0), book: PAGES.book(0), staff: PAGES.staff(0), 'book-tab': [right('zone'), ...PAGES.book(TAB)], 'zone-tab': [left('book'), ...PAGES.zone(TAB)], 'staff-tab': [right('zone2'), ...PAGES.staff(TAB)], 'zone2-tab': [left('staff'), ...PAGES.zone(TAB)] };
 
 async function call(c, method, path, body, data) {
@@ -31,7 +31,7 @@ async function again(run, n = 3) { for (let i = 1; ; i++) try { return await run
 
 const OPEN = ['dev', 'admin', 'staff'];
 /** 這個人該看哪一種 */
-const kindOf = (role, tenant) => OPEN.includes(role) ? (role === 'dev' ? 'book' : 'staff') + (tenant ? '-tab' : '') : 'zone';
+const kindOf = (role, tenant) => OPEN.includes(role) ? (role === 'staff' ? 'staff' : 'book') + (tenant ? '-tab' : '') : 'zone';
 const isOwner = (c, id, hash) => c.var.owners.includes(hash(id));
 
 /** 把一個人的選單換成他現在的身份該看的。沒設定金鑰或選單還沒做好就跳過 */

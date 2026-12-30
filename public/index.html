@@ -1089,8 +1089,8 @@ async function saveShop() {
     allMachines = list; machineList = list.filter(m => m.store === storeId);
 }
 const isDev = currentUser.role === 'dev', isStaff = currentUser.role === 'staff', readOnly = !currentUser.edit;
-const pzOn = isDev;      // 中獎登記還沒開放，先只有開發者看得到
-const canCheck = isDev || currentUser.role === 'admin';      // 可以審核人員；設管理員、動管理員只有開發者
+const canCheck = isDev || currentUser.role === 'admin';      // 開發者和管理員：場地圖、台主名單、中獎、人員審核都能用，店長不行
+const pzOn = canCheck;
 document.body.classList.toggle('r-staff', isStaff); document.body.classList.toggle('r-ro', readOnly);
 // 誰登記的；店長只能刪自己登記的
 const canDel = r => !readOnly && (!isStaff || r.byId === currentUser.code);
@@ -1207,7 +1207,7 @@ async function initApp() {
         }
         // 官方帳號選單的「地圖」「結算」
         const go = q.get('go'); if (go) history.replaceState(null, '', location.pathname);
-        if (go === 'swap') location.replace('/swap'); else if (go === 'ver' || go === 'map' && !isDev) location.replace('/ver'); else if (go === 'map') flOpen(); else if (go === 'settle') switchPage('scratch', document.getElementById('nav-scratch'));
+        if (go === 'swap') location.replace('/swap'); else if (go === 'ver' || go === 'map' && !canCheck) location.replace('/ver'); else if (go === 'map') flOpen(); else if (go === 'settle') switchPage('scratch', document.getElementById('nav-scratch'));
     } catch (e) { console.warn('patrol link', e); }
 }
 
@@ -1225,12 +1225,12 @@ function later() {
     setTimeout(async () => {
         swBar(); document.addEventListener('visibilitychange', () => { if (!document.hidden) swBar(); });
         if (canCheck) { await mbLoad().catch(() => {}); saveSnap(); }
-        if (isDev) {
+        if (canCheck) {
             for (const n of ['map.webp', 'big.webp?3', 'quad.webp?3', 'coin.webp?3']) new Image().src = `/machine-${n}`;
             await getTenants().then(({ floors, cfg, asks, men, care }) => { _fl.care = care; tnBadge(asks); _fl.men = men; if (_fl.all) return; _fl.cfg = cfg; Object.values(floors).forEach(flConv); _fl.all = floors; }).catch(() => {});
         }
         // 官方帳號下面的選單依身份換：開發者打開就確認，其他人一天確認一次
-        if (parent === window && !window._as) { const k = localStorage.getItem('claw_menu'); if (isDev || k !== today()) syncMenu().then(r => { localStorage.setItem('claw_menu', today()); if (r.made) toast('✓ 官方帳號的選單換好了'); if (isDev && r.why && k !== today()) appAlert(escAttr(r.why)); }).catch(e => { if (isDev) appAlert(`官方帳號的選單沒換成：${escAttr(e.message)}<br>把這個畫面截圖給我。`); }); }
+        if (parent === window && !window._as) { const k = localStorage.getItem('claw_menu2'); if (isDev || k !== today()) syncMenu().then(r => { localStorage.setItem('claw_menu2', today()); if (r.made) toast('✓ 官方帳號的選單換好了'); if (isDev && r.why && k !== today()) appAlert(escAttr(r.why)); }).catch(e => { if (isDev) appAlert(`官方帳號的選單沒換成：${escAttr(e.message)}<br>把這個畫面截圖給我。`); }); }
         gdLoad().catch(() => {});
         loadChart().catch(() => {});
     }, 400);
@@ -1243,7 +1243,7 @@ function saveSnap() {
         const box = document.getElementById('app-container'); if (box.dataset.page !== 'home' || dashboardMonth !== today().slice(0, 7) || document.getElementById('snap')) return;
         const c = box.cloneNode(true); c.querySelectorAll('.page:not(.active), .modal-overlay, select, script, input, textarea').forEach(e => e.remove());
         c.querySelectorAll('[onclick]').forEach(e => { e.dataset.go = e.getAttribute('onclick'); e.removeAttribute('onclick'); }); c.querySelectorAll('[onchange]').forEach(e => e.removeAttribute('onchange'));
-        try { if (c.innerHTML.length < 300_000) localStorage.setItem('claw_snap', JSON.stringify({ v: 1, id: currentUser.code, d: isDev, h: c.innerHTML })); } catch {}
+        try { if (c.innerHTML.length < 300_000) localStorage.setItem('claw_snap', JSON.stringify({ v: 1, id: currentUser.code, d: canCheck, h: c.innerHTML })); } catch {}
     }, 700);
 }
 
@@ -1548,7 +1548,7 @@ window.flTicket = () => {
     window.open(url, '_blank', 'noopener');
 };
 window.flOpen = async () => {
-    if (!isDev) return;      // 還沒開放
+    if (!canCheck) return;
     srClose(); Object.assign(_fl, { store: storeId, d: null, mon: flNow(), id: null, form: null, ed: null, only: '', tn: null, pick: null }); if (_fl.all) _fl.d = flOf(storeId);      // 背後先拿好的先畫，再去拿最新的
     if (!document.getElementById('fl-pop')) document.body.insertAdjacentHTML('beforeend', '<div id="fl-pop"><div id="fl-top"></div><div id="fl-map"><div id="fl-sc"><div id="fl-in"></div></div><div id="fl-msg"></div></div><div id="fl-bar"></div><div id="fl-dim" onclick="flPick(null)"></div><div id="fl-sheet"></div><div id="tn-pop"></div></div>');
     document.getElementById('fl-pop').style.display = 'flex'; document.getElementById('st-flash').classList.add('up'); flRender(); await flLoad();
@@ -2141,6 +2141,7 @@ window.flSave = async () => { if (await flPut('layout', flLay(), () => { _fl.ed 
 addEventListener('resize', () => { const p = document.getElementById('fl-pop'); if (p?.style.display === 'flex' && !_fl.form) flRender(); });
 // ★ 人員：開發者審核、指定身分和分店；其他人打開只看得到自己的帳號
 window._mb = { list: [], id: null, d: null, saving: false, view: 'one', at: 0, own: false, q: '' };
+const isMe = m => !isDev && m.role === 'admin' && m.code === currentUser.code;      // 自己的權限不能自己改
 const mbWait = () => window._mb.list.filter(m => m.role === 'pending').length;
 const mbRole = m => m.role === 'pending' ? '等你審核' : m.role === 'blocked' ? '不給進' : m.role === 'admin' ? '管理員・看全部' : `店長・${stores.length > 1 && stores.every(s => m.stores.includes(s.id)) ? '全部分店' : m.stores.map(id => stores.find(s => s.id === id)?.name).filter(Boolean).join('、') || '分店已刪除'}・${m.edit ? '可以記帳' : '只能看'}`;
 async function mbLoad() {
@@ -2210,8 +2211,8 @@ window.mbRender = () => {
     if (!canCheck) { el.innerHTML = head('我的帳號', '已綁定 LINE') + `<div class="mb-i"><div class="mb-h" style="cursor:default;">${mbPic(u)}<span><b>${escAttr(u.name)}</b><small>${mbRole({ role: u.role, stores: stores.map(s => s.id), edit: u.edit })}</small></span></div></div><button type="button" class="qp-add" onclick="clawLogout()">登出</button>`; return; }
     const seg = (k, v, t, s) => `<button type="button" class="${x.d[k] === v ? 'on' : ''}" aria-pressed="${x.d[k] === v}" onclick="mbSet('${k}', ${typeof v === 'string' ? `'${v}'` : v})">${t}<small>${s}</small></button>`;
     // 自己選身分、分店和權限
-    const form = m => `<div class="mb-e">${isDev && ['admin', 'staff'].includes(m.role) ? `<button type="button" class="pv-go" onclick="pvOpen('${m.id}')"><i class="fa-solid fa-eye"></i>看他的畫面</button>` : ''}
-                <label>身分</label><div class="mb-s">${seg('role', 'staff', '店長', '只看指定分店')}${isDev ? seg('role', 'admin', '管理員', '全部分店、可改設定') : ''}</div>
+    const form = m => `<div class="mb-e">${['admin', 'staff'].includes(m.role) ? `<button type="button" class="pv-go" onclick="pvOpen('${m.id}')"><i class="fa-solid fa-eye"></i>看他的畫面</button>` : ''}
+                <label>身分</label><div class="mb-s">${seg('role', 'staff', '店長', '只看指定分店')}${seg('role', 'admin', '管理員', '跟你一樣，全部都能用')}</div>
                 ${x.d.role === 'staff' ? `<label>可以看哪幾間（可多選）</label><div class="mb-c">${stores.map(s => { const on = x.d.stores.includes(s.id); return `<button type="button" class="${on ? 'on' : ''}" aria-pressed="${on}" onclick="mbStore('${s.id}')"><i class="fa-${on ? 'solid fa-square-check' : 'regular fa-square'}"></i>${escAttr(s.name || '未命名分店')}</button>`; }).join('')}</div>
                 <label>可以做什麼</label><div class="mb-s">${seg('edit', false, '只能看', '不能動帳目')}${seg('edit', true, '可以記帳', '巡台、結算、支出')}</div>` : ''}
                 <button type="button" class="qp-go" style="background:#1C7358; box-shadow:0 5px 0 #12503D; margin:4px 0 6px;" onclick="mbSave()">${x.saving ? '儲存中…' : m.role === 'pending' ? '通過' : '儲存'}</button>
@@ -2224,7 +2225,7 @@ window.mbRender = () => {
             <div class="mb-l"><div class="mb-1">${mbPic(m)}<b>${escAttr(m.name)}</b><small>${localDate(t) === today() ? '今天' : `${t.getMonth() + 1}/${t.getDate()}`} ${hm} 用 LINE 申請</small></div>
             ${own ? form(m) + `<button type="button" class="mb-t" onclick="mbOwn()">‹ 回到一鍵通過</button>` : `
             <div class="mb-q">${stores.map(s => `<button type="button" onclick="mbQuick('${m.id}', '${s.id}')">${escAttr(s.name || '未命名分店')}<small>店長・可以記帳</small></button>`).join('')}
-                ${stores.length > 1 ? `<button type="button" class="b" onclick="mbQuick('${m.id}', 'ALL')">全部分店<small>只能看</small></button>` : ''}${isDev ? `<button type="button" class="b" onclick="mbQuick('${m.id}', 'ADMIN')">管理員<small>看全部、可改設定</small></button>` : ''}</div>
+                ${stores.length > 1 ? `<button type="button" class="b" onclick="mbQuick('${m.id}', 'ALL')">全部分店<small>只能看</small></button>` : ''}<button type="button" class="b" onclick="mbQuick('${m.id}', 'ADMIN')">管理員<small>全部都能用</small></button></div>
             <button type="button" class="mb-t" onclick="mbOwn('${m.id}')">自己選分店和權限 ›</button>
             <button type="button" class="mb-x" onclick="mbQuick('${m.id}', 'NO')">不給進</button>`}</div>
             ${wait.length > 1 ? `<button type="button" class="mb-n" onclick="mbNext()">${mbPic(next)}<span>先跳過，看下一個：${escAttr(next.name)}</span><i class="fa-solid fa-chevron-right"></i></button>` : ''}
@@ -2236,7 +2237,7 @@ window.mbRender = () => {
         ${wait.length ? `<button type="button" class="mb-w" onclick="mbView('one')"><span>有 ${wait.length} 個人等你審核</span><i class="fa-solid fa-chevron-right"></i></button>` : ''}
         ${rest > 6 ? '<input class="qp-name-in mb-f" id="mb-q" type="search" enterkeyhint="done" placeholder="找名字" aria-label="找名字" oninput="_mb.q = this.value; if (!event.isComposing) mbRender()" oncompositionend="_mb.q = this.value; mbRender()">' : ''}
         <div class="mb-l">${show.map(m => `<div class="mb-i ${m.role} ${x.id === m.id ? 'on' : ''}">
-            <div class="mb-h" ${isDev || m.role !== 'admin' ? `role="button" aria-expanded="${x.id === m.id}" onclick="mbPick('${m.id}')"` : 'style="cursor:default;"'}>${mbPic(m)}<span><b>${escAttr(m.name)}</b><small>${escAttr(mbRole(m))}</small></span>${isDev || m.role !== 'admin' ? `<i class="fa-solid fa-chevron-${x.id === m.id ? 'up' : 'down'}"></i>` : ''}</div>
+            <div class="mb-h" ${!isMe(m) ? `role="button" aria-expanded="${x.id === m.id}" onclick="mbPick('${m.id}')"` : 'style="cursor:default;"'}>${mbPic(m)}<span><b>${escAttr(m.name)}</b><small>${escAttr(mbRole(m))}</small></span>${!isMe(m) ? `<i class="fa-solid fa-chevron-${x.id === m.id ? 'up' : 'down'}"></i>` : ''}</div>
             ${x.id === m.id ? form(m) : ''}</div>`).join('') || (rest ? '<p class="set-tip" style="text-align:center; padding:12px;">找不到這個名字</p>' : '')}</div>${share}`;
     const f = document.getElementById('mb-q'); if (f) { f.value = x.q; if (typing) { f.focus(); f.setSelectionRange(f.value.length, f.value.length); } }
     const l = el.querySelector('.mb-l'); if (l) l.scrollTop = top;
@@ -2253,7 +2254,7 @@ window.srRender = () => {
     document.getElementById('sr-panel').innerHTML = `
         <div class="qp-head"><div class="qp-name">${escAttr(shop.name || '我的店')}<small>${L.length} 間分店・${dashboardMonth === 'ALL' ? '全部' : Number(dashboardMonth.slice(5)) + ' 月'}預估損益 <b style="color:${col(all)};">${say(all)}</b></small></div>
             <button type="button" class="set-x" onclick="srClose()" aria-label="關閉"><i class="fa-solid fa-xmark"></i></button></div>
-        <button type="button" class="sr-t" onclick="tbOpen()"><i class="fa-solid fa-table-list"></i>看總表</button>${!isDev ? '' : '<button type="button" class="sr-t" onclick="flOpen()"><i class="fa-solid fa-map-location-dot"></i>場地圖</button>'}
+        <button type="button" class="sr-t" onclick="tbOpen()"><i class="fa-solid fa-table-list"></i>看總表</button>${!canCheck ? '' : '<button type="button" class="sr-t" onclick="flOpen()"><i class="fa-solid fa-map-location-dot"></i>場地圖</button>'}
         <div class="hi-l sr-l">${L.map(q => `<button type="button" class="sr-i ${q.id === storeId ? 'on' : ''}" onclick="srPick('${q.id}')"><span><b>${escAttr(q.name || '未命名分店')}</b><small>${q.n} 台・今天巡 ${q.done}/${q.n}${q.id === storeId ? '・現在這間' : ''}</small></span><em style="color:${col(q.est)};">${say(q.est)}</em></button>`).join('')}</div>
         ${x.add ? `<div class="hi-b" style="padding-bottom:12px; display:flex; flex-direction:column; gap:8px;">
             <input class="qp-name-in" id="sr-n" style="flex:none; background:#FFF;" type="text" maxlength="12" enterkeyhint="done" aria-label="分店名稱" placeholder="分店名稱，例：板橋亞東店" oninput="_sr.n = this.value" onkeydown="if (event.key === 'Enter' && !event.isComposing) this.blur()">
@@ -2561,7 +2562,7 @@ window.renderCompTable = () => {
             <div class="hs-b" style="color:${pn(all)};">${all >= 0 ? '賺' : '虧'}<b${Math.abs(all) > 99999 ? ' style="font-size:32px;"' : Math.abs(all) > 9999 ? ' style="font-size:38px;"' : ''}>${qeFmt(Math.abs(all))}</b></div>
             <div class="hs-r"><div role="button" onclick="showDetail('income')"><span>收幣</span><b>${fmt(t.inc)}</b></div><div><span>− 獎</span><b>${fmt(prizes)}</b></div><div role="button" onclick="exOpen()"><span>− 支出</span><b>${fmt(spend)}</b></div></div>
         </div>
-        <div class="hs-c"><span>每台預估損益</span><small>✓ ${isStaff ? '今天' : ''}巡過</small>${!isDev ? (_as ? '' : `<button type="button" onclick="location.href = '/ver'">地圖</button>`) : `<button type="button" data-asks="${(_fl.nAsk || 0) + careFix().length || ''}" onclick="flOpen()">地圖</button>`}${pzOn ? '<button type="button" onclick="pzOpen()">中獎</button>' : ''}<button type="button" onclick="tbOpen()">${isStaff ? '<i class="fa-solid fa-table-list"></i>' : ''}總表</button></div>
+        <div class="hs-c"><span>每台預估損益</span><small>✓ ${isStaff ? '今天' : ''}巡過</small>${!canCheck ? (_as ? '' : `<button type="button" onclick="location.href = '/ver'">地圖</button>`) : `<button type="button" data-asks="${(_fl.nAsk || 0) + careFix().length || ''}" onclick="flOpen()">地圖</button>`}${pzOn ? '<button type="button" onclick="pzOpen()">中獎</button>' : ''}<button type="button" onclick="tbOpen()">${isStaff ? '<i class="fa-solid fa-table-list"></i>' : ''}總表</button></div>
         <div class="hs-g">${tiles}</div>`;
     // 數據表：一台一列，點上面的欄位可以排序。預估和上面的照片同一套算法
     const cs = window.compSort, num = v => (v < 0 ? '−' : '') + Math.abs(v).toLocaleString(), wait = r => !(r.curInc > 0) && r.cur < 0;

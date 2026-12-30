@@ -80,12 +80,11 @@ export function createStore(db) {
     async members(owner) {
       return (await db.list('clawMembers')).map(d => ({ id: d.id, ...JSON.parse(d.data.json) })).filter(m => !m.owner || m.owner === owner);
     },
-    setMember(owner, id, { role, stores, edit }, all) {
+    setMember(owner, id, { role, stores, edit }) {
       const path = `clawMembers/${id}`;
       return db.transaction(async read => {
         const m = parse((await read([path]))[0], null);
         if (!m || (m.owner && m.owner !== owner)) throw new HttpError(404, '找不到這個人');
-        if (!all && m.role === 'admin') throw new HttpError(403, '管理員的權限只有開發者可以改');
         return { writes: [db.set(path, { json: JSON.stringify({ ...m, role, stores, edit, owner }) })] };
       });
     },

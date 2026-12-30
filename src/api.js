@@ -132,10 +132,10 @@ async function hidden(c, data) {
 }
 const canEdit = async (c, next) => { if (!c.var.user.edit) throw new HttpError(403, '你的權限只能看，不能記帳'); await next(); };
 const boss = async (c, next) => { if (c.var.user.role === 'staff') throw new HttpError(403, '只有管理員可以改設定'); await next(); };
-/** 場地圖和台主名單還沒開放，先只給開發者；要開放給管理員就把下面的 floorOk 換回 boss */
-const floorOk = async (c, next) => { if (c.var.user.role !== 'dev') throw new HttpError(403, '場地圖還沒開放'); await next(); };
-/** 中獎登記也還沒開放，先只給開發者；要開放就改 app.js 的 boards，和網頁的 pzOn */
-const boardOk = async (c, next) => { if (!c.var.boards && c.var.user.role !== 'dev') throw new HttpError(403, '中獎登記還沒開放'); await next(); };
+/** 場地圖、台主名單、收費：開發者和管理員，店長看不到 */
+const floorOk = async (c, next) => { if (!['dev', 'admin'].includes(c.var.user.role)) throw new HttpError(403, '只有管理員可以看場地圖'); await next(); };
+/** 中獎登記：開發者和管理員，店長還沒開放；要開放就改 app.js 的 boards，和網頁的 pzOn */
+const boardOk = async (c, next) => { if (!c.var.boards && !['dev', 'admin'].includes(c.var.user.role)) throw new HttpError(403, '中獎登記還沒開放'); await next(); };
 const checker = async (c, next) => { if (!['dev', 'admin'].includes(c.var.user.role)) throw new HttpError(403, '只有管理員可以審核'); await next(); };
 /* 中獎登記的板：groups 是獎項 [{a 從幾號, b 到幾號, p 獎品, v 價值}]，hits 是中獎的號碼 → {w 誰, ok 領了沒, at, by, byId} */
 function boardData(d) {
@@ -372,14 +372,14 @@ export function createApi() {
   api.post('/reapply', async c => { await c.var.store.reapply(c.var.user.id); return c.body(null, 204); });
   api.use('*', requireMember);
 
-  /* ── 人員審核：開發者和管理員。管理員只能管等審核的人和店長，不能設管理員、也動不到管理員 ── */
-  api.get('/members', checker, async c => c.json((await c.var.store.members(c.var.user.ledger)).map(({ owner, ...m }) => m)));
+  /* ── 人員審核：開發者和管理員。兩種權限一樣，只是不能改自己的；開發者不在名單裡，誰都動不到 ── */
+  api.get('/members', checker, async c => c.json((await c.var.store.members(c.var.user.ledger)).map(({ owner, ...m }) => ({ ...m, code: hash(m.id).slice(0, 6) }))));
   api.put('/members/:id', checker, async c => {
-    const { ledger, role } = c.var.user, id = c.req.param('id'), s = await c.var.store.machines(ledger);
+    const { ledger } = c.var.user, id = c.req.param('id'), s = await c.var.store.machines(ledger);
     if (!/^[\w-]{1,64}$/.test(id)) throw new HttpError(404, '找不到這個人');
     const d = memberData(await readJson(c), s?.stores?.length ? s.stores.map(x => x.id) : ['S0']);
-    if (role !== 'dev' && d.role === 'admin') throw new HttpError(403, '只有開發者可以設定管理員');
-    await c.var.store.setMember(ledger, id, d, role === 'dev'); syncLater(c, [id], hash);
+    if (id === c.var.user.id) throw new HttpError(403, '不能改自己的權限');
+    await c.var.store.setMember(ledger, id, d); syncLater(c, [id], hash);
     return c.body(null, 204);
   });
 
@@ -455,7 +455,7 @@ export function createApi() {
     return c.json(await c.var.store.editBoard(u.ledger, await boardStore(c), b => boardEdit[what](b, d, { by: signer(u), byId: u.code, staff: u.role === 'staff' })));
   });
 
-  /* ── 場地圖：誰租哪一台、繳錢了沒，還沒開放，只有開發者看得到 ── */
+  /* ── 場地圖：誰租哪一台、繳錢了沒，開發者和管理員看得到 ── */
   const floorStore = async c => {
     const id = c.req.param('store'), s = await c.var.store.machines(c.var.user.ledger);
     if (!(s?.stores?.length ? s.stores.map(x => x.id) : ['S0']).includes(id)) throw new HttpError(404, '找不到這間分店');
@@ -512,7 +512,7 @@ export function createApi() {
   api.post('/tenants/fix/:store/:id', floorOk, async c => {
     const { store, id } = c.req.param(), u = c.var.user, ids = await storeIds(c); if (!ids.includes(store) || !/^F\d{1,6}$/.test(id)) throw bad('資料格式不正確');
     const [s, { floors }] = await Promise.all([c.var.store.machines(u.ledger), c.var.store.tenants(u.ledger, [store])]), x = floors[store]?.items.find(q => q.id === id); if (!x) throw new HttpError(404, '找不到這台');
-    await report(c, { owner: u.ledger, store, id, by: u.id, n: '場主', p: null, at: s?.stores?.find(q => q.id === store) ?? { name: s?.shop?.branch ?? '' }, no: x.no ?? Number(id.slice(1)) });
+    await report(c, { owner: u.ledger, store, id, by: u.ledger, n: u.role === 'dev' ? '場主' : `管理員 ${u.name}`, p: null, at: s?.stores?.find(q => q.id === store) ?? { name: s?.shop?.branch ?? '' }, no: x.no ?? Number(id.slice(1)) });
     return hidden(c, await tenantsAll(c));
   });
   api.post('/tenants/fixed', floorOk, async c => {

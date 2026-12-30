@@ -55,10 +55,10 @@ async function readPic(c) {
 
 export function careRoutes(my) {
   my.get('/care/photo/:id', async c => {
-    const id = c.req.param('id'), u = c.var.login, dev = c.var.owners.includes(hash(u.id)), owner = (await c.var.store.tenantIndex(u.id))?.owner ?? (dev ? u.id : null);
+    const id = c.req.param('id'), u = c.var.login, m = await c.var.store.member(u.id), boss = c.var.owners.includes(hash(u.id)) ? u.id : m?.role === 'admin' ? m.owner : null, owner = boss ?? (await c.var.store.tenantIndex(u.id))?.owner;
     if (!ID.test(id) || !owner) throw new HttpError(404, '找不到照片');
     const d = await c.var.store.carePic(owner, id, !!c.req.query('s'));
-    if (d.kind !== 'fill' && d.by !== u.id && owner !== u.id) throw new HttpError(404, '找不到照片');
+    if (d.kind !== 'fill' && d.by !== u.id && !boss) throw new HttpError(404, '找不到照片');
     return c.body(d.data, 200, { 'Content-Type': d.mime, 'Cache-Control': 'private, max-age=31536000, immutable' });
   });
   my.post('/care/:store/:id/photo', async c => {

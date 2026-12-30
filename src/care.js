@@ -80,14 +80,15 @@ export function careRoutes(my) {
     });
     return c.body(null, 204);
   });
-  /** 報修：有照片就跟著一起傳，文字放在 X-Fix。同一台一小時內最多通知場主 5 次 */
+  /** 報修：一定要有維修圖，一起傳過來，文字放在 X-Fix。同一台一小時內最多通知場主 5 次 */
   my.post('/care/:store/:id/fix', async c => {
     const m = await mine(c), head = c.req.header('X-Fix'); let b = {}; try { b = head ? JSON.parse(decodeURIComponent(head)) : await c.req.json(); } catch {}
     const why = text(b?.why, 20), note = text(b?.note, 200); if (!why) throw new HttpError(400, '請選哪裡壞了');
-    const pic = head ? await readPic(c) : null;
+    if (!head) throw new HttpError(400, '要放維修圖才能報修。沒看到放圖的地方，把畫面關掉再打開一次');
+    const pic = await readPic(c);
     let ring = false, key;
-    await c.var.store.editCare(m.owner, m.store, d => { const q = d[m.id] ??= {}; const rang = [q.rang ?? []].flat().filter(x => Date.now() - x < HOUR); ring = !q.fix && rang.length < 5; q.rang = ring ? [...rang, Date.now()] : rang; const was = q.fix?.pic; q.fix = { ...q.fix, why, note, at: q.fix?.at ?? Date.now(), by: m.by, n: m.n, told: ring || !!q.fix?.told, key: q.fix?.key ?? randomUUID(), ...(pic && { pic: pic.id }) }; key = q.fix.key;
-      return { open: { key, owner: m.owner, store: m.store, id: m.id }, ...(pic && { add: { ...pic, kind: 'fix', by: m.by }, del: was ? [was] : [] }) }; });
+    await c.var.store.editCare(m.owner, m.store, d => { const q = d[m.id] ??= {}; const rang = [q.rang ?? []].flat().filter(x => Date.now() - x < HOUR); ring = !q.fix && rang.length < 5; q.rang = ring ? [...rang, Date.now()] : rang; const was = q.fix?.pic; q.fix = { ...q.fix, why, note, at: q.fix?.at ?? Date.now(), by: m.by, n: m.n, told: ring || !!q.fix?.told, key: q.fix?.key ?? randomUUID(), pic: pic.id }; key = q.fix.key;
+      return { open: { key, owner: m.owner, store: m.store, id: m.id }, add: { ...pic, kind: 'fix', by: m.by }, del: was ? [was] : [] }; });
     if (ring) c.executionCtx.waitUntil(tell(c, 'open', m.owner, { ...m, key }, why, note, pic).catch(e => console.error(e.message)));
     return c.body(null, 204);
   });
@@ -111,9 +112,9 @@ async function byKey(c) {
 }
 export async function fixCard(c) {
   const d = await byKey(c), { why, note, at, n, pic } = d.now.fix;
-  return c.json({ ...(d.mine && { owner: { store: d.store, id: d.id, why, note, at, n, pic, face: d.now.face?.id } }), store: d.name, no: d.x.no ?? Number(d.id.slice(1)), n: d.n, big: !!d.x.big, quad: !!d.x.quad, fill: d.fill.map(({ id, at }) => ({ id, at })) });
+  return c.json({ ...(d.mine && { owner: { store: d.store, id: d.id, why, note, at, n, face: d.now.face?.id } }), pic, store: d.name, no: d.x.no ?? Number(d.id.slice(1)), n: d.n, big: !!d.x.big, quad: !!d.x.quad, fill: d.fill.map(({ id, at }) => ({ id, at })) });
 }
 export async function fixPhoto(c) {
-  const d = await byKey(c), id = c.req.param('id'); if (!d.fill.some(p => p.id === id)) throw new HttpError(404, '找不到照片');
+  const d = await byKey(c), id = c.req.param('id'); if (id !== d.now.fix.pic && !d.fill.some(p => p.id === id)) throw new HttpError(404, '找不到照片');
   const p = await c.var.store.carePic(d.owner, id, !!c.req.query('s')); return c.body(p.data, 200, { 'Content-Type': p.mime, 'Cache-Control': 'private, max-age=3600' });
 }

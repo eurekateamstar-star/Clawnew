@@ -1760,7 +1760,7 @@ window.careGo = (s, id) => { if (_fl.busy) return; if (s !== _fl.store) flShop(s
 const careHtml = (x, busy) => {
     const q = careOf(x.id); if (!q || !(q.fix || q.face || q.fill)) return ''; const pic = (p, n) => `<button type="button" onclick="careBig('${p.id}')" aria-label="${n}，看大圖"><img src="/api/my/care/photo/${p.id}?s=1" alt=""><span>${n}</span></button>`;
     return `${q.fix ? `<div class="cr-f"><b>${escAttr(q.fix.why)}</b><p>${q.fix.note ? `${escAttr(q.fix.note)}<br>` : ''}${careDay(q.fix.at)} ${escAttr(q.fix.n)} 報修</p><button type="button" class="fl-go" ${busy} onclick="careDone()">修好了</button></div>` : ''}
-        <div class="cr-p">${q.fix?.pic ? pic({ id: q.fix.pic }, '報修照片') : ''}${q.face ? pic(q.face, '圖面') : ''}${(q.fill || []).map(p => pic(p, `回補 ${careDay(p.at)}`)).join('')}</div>`;
+        <div class="cr-p">${q.fix?.pic ? pic({ id: q.fix.pic }, '維修圖') : ''}${q.face ? pic(q.face, '圖面') : ''}${(q.fill || []).map(p => pic(p, `回補 ${careDay(p.at)}`)).join('')}</div>`;
 };
 window.careBig = id => { const e = document.createElement('div'); e.className = 'cr-big'; e.innerHTML = `<img src="/api/my/care/photo/${id}" alt="照片"><button type="button">關閉</button>`; e.onclick = () => e.remove(); document.body.append(e); };
 window.careDone = async () => {

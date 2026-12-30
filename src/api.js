@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import { DEV, hash, requireMember } from './auth.js';
 import { HttpError } from './firestore.js';
-import { fixed, tell } from './care.js';
+import { fixed, report, tell } from './care.js';
 import { syncLater } from './menu.js';
 import { botState, careFor, feeOf, newToken, sendBill } from './tenant.js';
 
@@ -444,12 +444,20 @@ export function createApi() {
     await c.var.store.matchTenant(u.ledger, d.id, d.name === null ? null : person(d.name)); syncLater(c, [d.id], hash);
     return hidden(c, await tenantsAll(c));
   });
+  /** 場主幫忙報修：任何一台都可以，圖卡傳給場主自己，再轉給維修的人 */
+  api.post('/tenants/fix/:store/:id', floorOk, async c => {
+    const { store, id } = c.req.param(), u = c.var.user, ids = await storeIds(c); if (!ids.includes(store) || !/^F\d{1,6}$/.test(id)) throw bad('資料格式不正確');
+    const [s, { floors }] = await Promise.all([c.var.store.machines(u.ledger), c.var.store.tenants(u.ledger, [store])]), x = floors[store]?.items.find(q => q.id === id); if (!x) throw new HttpError(404, '找不到這台');
+    await report(c, { owner: u.ledger, store, id, by: u.id, n: '場主', p: null, at: s?.stores?.find(q => q.id === store) ?? { name: s?.shop?.branch ?? '' }, no: x.no ?? Number(id.slice(1)) });
+    return hidden(c, await tenantsAll(c));
+  });
   api.post('/tenants/fixed', floorOk, async c => {
     const d = await readJson(c), ids = await storeIds(c); if (!ids.includes(d?.store) || !/^F\d{1,6}$/.test(d.id)) throw bad('資料格式不正確');
     let was; await c.var.store.editCare(c.var.user.ledger, d.store, q => { was = q[d.id]?.fix; return fixed(q, d.id); });
-    // 修好了，傳圖卡給報修的那個人
+    // 修好了，傳圖卡給報修的那個人；場主自己報的，就傳給租那台的人（沒綁定或公司台就不傳，told 是 null）
     const [all, s] = await Promise.all([tenantsAll(c), c.var.store.machines(c.var.user.ledger)]), x = all.floors[d.store]?.items.find(q => q.id === d.id), at = s?.stores?.find(q => q.id === d.store) ?? { name: s?.shop?.branch ?? '' };
-    const told = await tell(c, 'done', was.by, { store: d.store, id: d.id, at, no: x?.no ?? Number(d.id.slice(1)), n: (s?.shop?.name || '再夾5分鐘').replace(/^在夾/, '再夾') }, was.why, '修好了，現在可以正常使用').catch(e => { console.error(e.message); return false; });
+    const to = was.by === c.var.user.ledger && !all.men.some(m => m.name === x?.name && m.links?.some(l => l.id === was.by)) ? (all.men.find(m => m.name === x?.name)?.links ?? []).map(l => l.id) : [was.by];
+    const sent = await Promise.all(to.map(id => tell(c, 'done', id, { store: d.store, id: d.id, at, no: x?.no ?? Number(d.id.slice(1)), n: (s?.shop?.name || '再夾5分鐘').replace(/^在夾/, '再夾') }, was.why, '修好了，現在可以正常使用').catch(e => { console.error(e.message); return false; }))), told = to.length ? sent.some(Boolean) : null;
     return hidden(c, { ...all, told });
   });
   api.post('/tenants/send', floorOk, async c => {

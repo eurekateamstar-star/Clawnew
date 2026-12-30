@@ -81,21 +81,23 @@ export function careRoutes(my) {
     return c.body(null, 204);
   });
   /** 報修：一定要有維修圖，一起傳過來，文字放在 X-Fix。同一台一小時內最多通知場主 5 次 */
-  my.post('/care/:store/:id/fix', async c => {
-    const m = await mine(c), head = c.req.header('X-Fix'); let b = {}; try { b = head ? JSON.parse(decodeURIComponent(head)) : await c.req.json(); } catch {}
-    const why = text(b?.why, 20), note = text(b?.note, 200); if (!why) throw new HttpError(400, '請選哪裡壞了');
-    if (!head) throw new HttpError(400, '要放維修圖才能報修。沒看到放圖的地方，把畫面關掉再打開一次');
-    const pic = await readPic(c);
-    let ring = false, key;
-    await c.var.store.editCare(m.owner, m.store, d => { const q = d[m.id] ??= {}; const rang = [q.rang ?? []].flat().filter(x => Date.now() - x < HOUR); ring = !q.fix && rang.length < 5; q.rang = ring ? [...rang, Date.now()] : rang; const was = q.fix?.pic; q.fix = { ...q.fix, why, note, at: q.fix?.at ?? Date.now(), by: m.by, n: m.n, told: ring || !!q.fix?.told, key: q.fix?.key ?? randomUUID(), pic: pic.id }; key = q.fix.key;
-      return { open: { key, owner: m.owner, store: m.store, id: m.id }, add: { ...pic, kind: 'fix', by: m.by }, del: was ? [was] : [] }; });
-    if (ring) c.executionCtx.waitUntil(tell(c, 'open', m.owner, { ...m, key }, why, note, pic).catch(e => console.error(e.message)));
-    return c.body(null, 204);
-  });
+  my.post('/care/:store/:id/fix', async c => report(c, await mine(c)));
   my.delete('/care/:store/:id/fix', async c => { const m = await mine(c); let was; await c.var.store.editCare(m.owner, m.store, d => { was = d[m.id]?.fix; return fixed(d, m.id); });
     if (was.told !== false) c.executionCtx.waitUntil(tell(c, 'cancel', m.owner, m, was.why, '他說好了，不用修了').catch(e => console.error(e.message)));
     return c.body(null, 204); });
   return my;
+}
+/** 報修：台主報自己的台，或場主幫忙報任何一台 */
+export async function report(c, m) {
+  const head = c.req.header('X-Fix'); let b = {}; try { b = head ? JSON.parse(decodeURIComponent(head)) : await c.req.json(); } catch {}
+  const why = text(b?.why, 20), note = text(b?.note, 200); if (!why) throw new HttpError(400, '請選哪裡壞了');
+  if (!head) throw new HttpError(400, '要放維修圖才能報修。沒看到放圖的地方，把畫面關掉再打開一次');
+  const pic = await readPic(c);
+  let ring = false, key;
+  await c.var.store.editCare(m.owner, m.store, d => { const q = d[m.id] ??= {}; const rang = [q.rang ?? []].flat().filter(x => Date.now() - x < HOUR); ring = !q.fix && rang.length < 5; q.rang = ring ? [...rang, Date.now()] : rang; const was = q.fix?.pic; q.fix = { ...q.fix, why, note, at: q.fix?.at ?? Date.now(), by: m.by, n: m.n, told: ring || !!q.fix?.told, key: q.fix?.key ?? randomUUID(), pic: pic.id }; key = q.fix.key;
+    return { open: { key, owner: m.owner, store: m.store, id: m.id }, add: { ...pic, kind: 'fix', by: m.by }, del: was ? [was] : [] }; });
+  if (ring) c.executionCtx.waitUntil(tell(c, 'open', m.owner, { ...m, key }, why, note, pic).catch(e => console.error(e.message)));
+  return c.body(null, 204);
 }
 /** 修好了（或不報了）：記下時間，照片刪掉 */
 export function fixed(d, id) {

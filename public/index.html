@@ -316,6 +316,8 @@
         #fl-pop .fl-nb { margin: 2px 8px 2px -2px; padding: 5px 11px; border-radius: 12px; background: #DFE5FB; font-size: 17px; line-height: 22px; } .fl-nb i { margin-left: 7px; font-size: 12px; }
         .ar { position: absolute; z-index: 2600; width: 46px; height: 45px; background: center / 100% 100% no-repeat; pointer-events: none; animation: ar 1s ease-in-out infinite alternate; } .ar.d { background-image: url(/fix-d.png); } .ar.u { background-image: url(/fix-u.png); --y: 5px; } .ar.l, .ar.r { width: 44px; height: 30px; --y: 0; --x: 4px; } .ar.l { background-image: url(/fix-l.png); } .ar.r { background-image: url(/fix-r.png); --x: -4px; } @keyframes ar { to { transform: translate(var(--x, 0), var(--y, -5px)); } } @media (prefers-reduced-motion: reduce) { .ar { animation: none; } }
         .cr-p + .fl-t { margin-top: 13px; }
+        .cr-w { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; } #fl-pop .cr-w button { height: 50px; border-radius: 15px; background: #EDF1FC; font-size: 18px; } #fl-pop .cr-w .on { background: #C42552; color: #FFF; } .cr-t { display: block; width: 100%; height: 80px; margin-top: 10px; padding: 11px 14px; border: 2px solid #AEB8EC; border-radius: 15px; font: 700 17px/24px sans-serif; color: #171A4D; resize: none; user-select: text; -webkit-user-select: text; }
+        .cr-c { position: relative; display: block; margin-top: 10px; padding: 12px; border: 2px dashed #8E9ACB; border-radius: 15px; text-align: center; font: 700 16px/24px sans-serif; color: #20249A; } .cr-c b { display: block; font: 400 21px/30px Huninn, "PingFang TC", sans-serif; } .cr-c input { position: absolute; width: 1px; height: 1px; opacity: 0; } .cr-c.has { padding: 0; overflow: hidden; border-style: solid; } .cr-c img { display: block; width: 100%; height: 170px; object-fit: cover; } .cr-c span { position: absolute; left: 8px; bottom: 8px; padding: 2px 11px; border-radius: 10px; background: rgba(23,26,77,.82); color: #FFF; font-size: 15px; } #fl-pop .fl-go.cr-r { background: #C42552; box-shadow: 0 5px 0 #8A1736; }
         .fl-ch.cr-b { margin: 0; padding: 0 14px 8px; } #fl-pop .cr-b button { background: #FFC24A; color: #171A4D; } .cr-f { margin-top: 12px; padding: 12px 14px 2px; border-radius: 18px; background: #FFF1CC; } .cr-f b { font: 400 21px/28px Huninn, "PingFang TC", sans-serif; color: #A81E48; } .cr-f p { font: 700 15px/22px sans-serif; color: #33386F; overflow-wrap: anywhere; }
         .cr-p { display: flex; gap: 8px; margin: 12px -15px 0; padding: 0 15px; overflow-x: auto; } .cr-p:empty { display: none; } #fl-pop .cr-p button { position: relative; flex: none; width: 190px; height: 170px; padding: 0; overflow: hidden; border-radius: 16px; background: #EDF1FC; } .cr-p img { width: 100%; height: 100%; object-fit: cover; display: block; } .cr-p span { position: absolute; left: 5px; bottom: 5px; padding: 1px 8px; border-radius: 9px; background: rgba(23,26,77,.82); color: #FFF; font: 700 13px/20px sans-serif; }
         .cr-big { position: fixed; inset: 0; z-index: 60000; display: flex; flex-direction: column; background: #0E1030; } .cr-big img { flex: 1; min-height: 0; width: 100%; object-fit: contain; } .cr-big button { height: 52px; margin: 12px 16px calc(16px + env(safe-area-inset-bottom)); border: 0; border-radius: 16px; background: #FFF; color: #20249A; font: 400 20px Huninn, "PingFang TC", sans-serif; }
@@ -1033,7 +1035,7 @@ window.compressImage = (file, max = 800, q = 0.78) => new Promise((resolve, reje
     } catch (e) { reject(e); }
 });
 
-import { collection, addDoc, getDocs, query, orderBy, deleteDoc, doc, updateDoc, getDoc, setDoc, writeBatch, uploadImage, currentUser, logout, getMembers, setMember, getGoods, setGoods, getBoard, setBoard, putShare, sharePics, saveLook, getFloor, setFloor, getTenants, setTenants, matchTenant, getBot, fixedCare, sendBill, shareBind, shareZone, syncMenu, LINK, shareCard } from "/db.js";
+import { collection, addDoc, getDocs, query, orderBy, deleteDoc, doc, updateDoc, getDoc, setDoc, writeBatch, uploadImage, currentUser, logout, getMembers, setMember, getGoods, setGoods, getBoard, setBoard, putShare, sharePics, saveLook, getFloor, setFloor, getTenants, setTenants, matchTenant, getBot, fixedCare, reportCare, sendBill, shareBind, shareZone, syncMenu, LINK, shareCard } from "/db.js";
 const db = null;   // 資料庫在伺服器端，這裡只是保留原本的函式寫法
 
 // 用手機當地日期（原本用 UTC，台灣早上 8 點前會記成前一天）
@@ -1626,11 +1628,12 @@ window.flRender = () => {
     flSheet();
 };
 /* ── 點一台：看租客、記繳錢、改租客 ── */
-window.flPick = id => { if (_fl.busy) return; _fl.id = id; _fl.more = false; _fl.form = null; flSheet(); };
+window.flPick = id => { if (_fl.busy) return; _fl.id = id; _fl.more = false; _fl.fx = null; _fl.form = null; flSheet(); };
 function flSheet() {
     const f = _fl, x = f.d && f.id && flItem(f.id), el = document.getElementById('fl-sheet'), on = !!x && !f.ed;
     document.getElementById('fl-dim').style.display = el.style.display = on ? 'block' : 'none'; if (!on) return;
     if (f.form) return f.form.no !== undefined ? flNumForm(x) : flForm(x);
+    if (f.fx) return careForm(x);
     if (careOf(x.id)?.fix && !f.more) {      // 報修中的台：先只看這台、哪裡壞、照片，租金和繳費收起來
         const man = (f.men || []).find(q => q.name === x.name), st = stores.find(q => q.id === f.store), busy = f.busy ? 'disabled' : '';
         el.innerHTML = `<div class="fl-p">${flPic(x)}<div><h3>${escAttr(man?.links?.[0]?.n ?? x.name ?? '空台')}</h3><p>${escAttr(tnShort(st?.name || ''))} ${flNo(x)} 號台</p></div><button type="button" class="set-x" aria-label="關閉" onclick="flPick(null)"><i class="fa-solid fa-xmark"></i></button></div>${careHtml(x, busy)}<div class="fl-t"><button type="button" ${busy} onclick="_fl.more = true; flSheet()">看租金、繳費</button></div>`; return;
@@ -1642,7 +1645,7 @@ function flSheet() {
         ${careHtml(x, busy)}${x.name && x.rent ? `<div class="fl-hs">${hist}</div>` : ''}
         ${s.k === 'b' ? `<button type="button" class="fl-go" ${busy} onclick="flPay(true)">${f.busy ? '儲存中…' : '他繳錢了'}</button>` : ''}
         <div class="fl-t">${s.k === 'b' && owe.length > 1 ? `<button type="button" ${busy} onclick="flPay(true, true)">${owe.length} 台一起繳 ${qeFmt(owe.reduce((t, y) => t + y.rent + flFee(f.store), 0))}</button>` : ''}${s.k === 'ok' && s.p.n === x.name ? `<button type="button" ${busy} onclick="flPay(false)">按錯了，改回沒繳</button>` : ''}<button type="button" class="${x.name ? '' : 'y'}" ${busy} onclick="flEditMan()">${x.rent ? '改租客、租金' : x.name && x.name !== FL_MINE ? '設定租金' : '有人租'}</button></div>
-        <div class="fl-t">${x.name === FL_MINE ? '' : `<button type="button" ${busy} onclick="flAs(true)">公司台，不用繳</button>`}${x.name ? `<button type="button" ${busy} onclick="flAs(false)">變空台</button>` : ''}</div>${x.rent && stores.length > 1 ? `<div class="fl-t"><button type="button" ${busy} onclick="tnOpen(true)"><i class="fa-solid fa-address-book"></i>他每一場的台、一起繳</button></div>` : ''}`;
+        ${careOf(x.id)?.fix ? '' : `<div class="fl-t"><button type="button" class="r" ${busy} onclick="careNew()"><i class="fa-solid fa-wrench"></i>報修</button></div>`}<div class="fl-t">${x.name === FL_MINE ? '' : `<button type="button" ${busy} onclick="flAs(true)">公司台，不用繳</button>`}${x.name ? `<button type="button" ${busy} onclick="flAs(false)">變空台</button>` : ''}</div>${x.rent && stores.length > 1 ? `<div class="fl-t"><button type="button" ${busy} onclick="tnOpen(true)"><i class="fa-solid fa-address-book"></i>他每一場的台、一起繳</button></div>` : ''}`;
 }
 async function flPut(what, data, done) {
     if (_fl.busy) return false;
@@ -1771,9 +1774,33 @@ const careHtml = (x, busy) => {
         <div class="cr-p">${q.fix?.pic ? pic({ id: q.fix.pic }, '維修圖') : ''}${(q.fill || []).map(p => pic(p, `回補 ${careDay(p.at)}`)).join('')}</div>`;
 };
 window.careBig = id => { const e = document.createElement('div'); e.className = 'cr-big'; e.innerHTML = `<img src="/api/my/care/photo/${id}" alt="照片"><button type="button">關閉</button>`; e.onclick = () => e.remove(); document.body.append(e); };
+/* 場主幫忙報修：選哪裡壞、放維修圖，圖卡會傳到自己的 LINE，再轉給維修的人 */
+const CARE_WHY = ['夾子壞了', '吃錢', '沒反應', '搖桿按鈕', '燈不亮', '其他'];
+window.careNew = () => { _fl.fx = { why: '', note: '', file: null, url: '' }; flSheet(); };
+window.careSet = (k, v) => { const q = _fl.fx; if (k === 'file') { if (!v) return; if (q.url) URL.revokeObjectURL(q.url); q.url = URL.createObjectURL(v); } q[k] = v; if (k !== 'note') flSheet(); };
+function careForm(x) {
+    const f = _fl, q = f.fx, busy = f.busy ? 'disabled' : '', st = stores.find(s => s.id === f.store);
+    document.getElementById('fl-sheet').innerHTML = `<div class="fl-fh"><b>${escAttr(tnShort(st?.name || ''))} ${flNo(x)} 號報修</b><button type="button" class="set-x" aria-label="關閉" ${busy} onclick="flPick(null)"><i class="fa-solid fa-xmark"></i></button></div>
+        <div class="cr-w">${CARE_WHY.map(w => `<button type="button" class="${q.why === w ? 'on' : ''}" aria-pressed="${q.why === w}" ${busy} onclick="careSet('why', '${w}')">${w}</button>`).join('')}</div>
+        <textarea class="cr-t" maxlength="200" aria-label="補充說明" placeholder="再說清楚一點（可以不寫）" oninput="careSet('note', this.value)">${escAttr(q.note)}</textarea>
+        <label class="cr-c ${q.url ? 'has' : ''}">${q.url ? `<img src="${q.url}" alt="維修圖"><span>點一下換一張</span>` : '<b>＋ 維修圖</b>拍壞掉的地方，一定要放'}<input type="file" accept="image/*" ${busy} onchange="careSet('file', this.files[0])"></label>
+        <button type="button" class="fl-go cr-r" ${busy} onclick="careSend()">${f.busy ? '送出中…' : '送出報修'}</button><div class="fl-t"><button type="button" ${busy} onclick="_fl.fx = null; flSheet()">取消</button></div>`;
+}
+window.careSend = async () => {
+    const f = _fl, q = f.fx, x = flItem(f.id); if (f.busy) return; if (!q.why) return toast('先選哪裡壞了'); if (!q.file) return toast('要放維修圖才能報修');
+    f.busy = true; flSheet();
+    try {
+        const im = new Image(); im.src = q.url; try { await im.decode(); } catch { throw new Error('這張照片打不開，換一張試試'); }
+        const shrink = (max, k) => { const r = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.naturalWidth * r)); c.height = Math.max(1, Math.round(im.naturalHeight * r)); const g = c.getContext('2d'); g.fillStyle = '#FFF'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height); return new Promise((y, n) => c.toBlob(b => b ? y(b) : n(new Error('照片處理失敗，換一張試試')), 'image/jpeg', k)); };
+        const t = await shrink(320, .75); let b = await shrink(1280, .8); if (b.size > 800_000) b = await shrink(1000, .65);
+        const d = await reportCare(f.store, x.id, new Blob([t, b]), { 'X-Thumb-Size': String(t.size), 'X-Fix': encodeURIComponent(JSON.stringify({ why: q.why, note: q.note })) });
+        URL.revokeObjectURL(q.url); f.care = d.care; f.fx = null; tnBadge(d.asks); toast(`✓ ${flNo(x)} 號報修了，圖卡傳到你的 LINE`);
+    } catch (e) { appAlert(`沒有送出去：${escAttr(e.message)}`); }
+    f.busy = false; flRender();
+};
 window.careDone = async () => {
     const f = _fl, id = f.id; if (f.busy) return; f.busy = true; flSheet();
-    try { const d = await fixedCare(f.store, id); f.care = d.care; tnBadge(d.asks); toast(`✓ 修好了，${d.told ? '圖卡傳給他了' : '但圖卡沒傳到他的 LINE'}`); } catch (e) { appAlert(escAttr(e.message)); }
+    try { const d = await fixedCare(f.store, id); f.care = d.care; tnBadge(d.asks); toast(d.told ? '✓ 修好了，圖卡傳給他了' : d.told === null ? '✓ 修好了' : '✓ 修好了，但圖卡沒傳到他的 LINE'); } catch (e) { appAlert(escAttr(e.message)); }
     f.busy = false; flRender();
 };
 const tnNos = q => q.shops.map(p => `${escAttr(tnShort(p.s.name))} ${p.xs.map(z => flNo(z.x)).join('、')} 號`).join('・');

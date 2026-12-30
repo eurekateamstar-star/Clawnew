@@ -35,7 +35,7 @@ async function load() {
         if (!ok.dataset.y) { ok.dataset.y = 1; ok.textContent = '確定修好了？再按一次'; return; } ok.disabled = true; ok.textContent = '儲存中…';
         let x, e; try { x = await fetch('/api/tenants/fixed', { method: 'POST', headers: { 'X-Requested-With': 'claw', 'Content-Type': 'application/json' }, body: JSON.stringify({ store: o.store, id: o.id }) }); e = await x.json(); } catch { e = { error: '連不上，請檢查網路後再試一次' }; }
         if (!x?.ok) { ok.disabled = false; ok.textContent = '再試一次'; return alert(e.error || '沒有存成功，再試一次'); }
-        $.innerHTML = `<div class="card c"><h1>修好了</h1><p style="margin-top:6px">${esc(d.store)} ${esc(d.no)} 號，${e.told ? '圖卡傳給他了' : '但圖卡沒傳到他的 LINE'}</p></div>`;
+        $.innerHTML = `<div class="card c"><h1>修好了</h1><p style="margin-top:6px">${esc(d.store)} ${esc(d.no)} 號，${e.told ? '圖卡傳給他了' : e.told === null ? '這台沒有綁定的台主，不用通知' : '但圖卡沒傳到他的 LINE'}</p></div>`;
     };
 }
 load();

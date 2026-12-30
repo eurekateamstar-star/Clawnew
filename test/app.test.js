@@ -465,6 +465,7 @@ test('官方帳號選單：預設台主專區、有權限的看記帳、兩個�
   assert.equal((await o.call('PUT', '/settings/machines', { list: [{ id: 'M1', name: '1', icon: '🎰', status: 'active', store: 'S0', totalHoles: 80 }], shop: { name: '再夾', branch: '四維店' }, stores: [{ id: 'S0', name: '四維店' }] })).status, 204);
   await s.call('GET', '/me'); assert.equal((await s.call('POST', '/my/menu')).data.kind ?? null, null); assert.equal(Object.keys(L.menus).length, 0);      // 開發者還沒做好之前，別人打開不會做
   assert.equal((await o.call('PUT', '/members/U-m1', { role: 'staff', stores: ['S0'], edit: false })).status, 204);
+  L.flaky = 5;
   assert.deepEqual((await o.call('POST', '/my/menu')).data, { ok: true, made: true, kind: 'book' });
   assert.deepEqual(Object.values(L.menus).map(m => [m.img, m.size.height]), [1416, 1416, 1416, 1686, 1686, 1686, 1686].map(h => ['JFIF', h]));
   assert.equal(L.menus[L.all].name.split(' ')[1], 'zone'); assert.equal(L.menus[L.alias['claw-book']].name.split(' ')[1], 'book-tab'); assert.equal(L.menus[L.alias['claw-staff']].name.split(' ')[1], 'staff-tab'); assert.equal(kind('U-m1'), 'staff');

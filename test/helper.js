@@ -12,7 +12,7 @@ const OWNERS = ['a', 'b', 'r', 'tx', 'img', 'many', 'race', 'exp', 'mp', 'out', 
 export function fakeLine() {
   const codes = new Map(), tokens = new Map();
   let count = 0;
-  const s = { nextUser: { sub: 'U1', name: '阿明' }, tamperNonce: false, strangers: [], pushed: [], pushStatus: 200, menus: {}, alias: {}, mine: {}, all: null, menuN: 0 };
+  const s = { nextUser: { sub: 'U1', name: '阿明' }, tamperNonce: false, strangers: [], pushed: [], pushStatus: 200, menus: {}, alias: {}, mine: {}, all: null, menuN: 0, flaky: 0 };
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://x');
     if (url.pathname === '/authorize') {
@@ -31,6 +31,7 @@ export function fakeLine() {
       if ((m = /^richmenu\/(menu\d+)\/content$/.exec(P))) { s.menus[m[1]].img = Buffer.concat(raw).subarray(6, 10).toString(); return out(200, {}); }
       if ((m = /^richmenu\/(menu\d+)$/.exec(P)) && M === 'DELETE') { delete s.menus[m[1]]; return out(200, {}); }
       if (P === 'richmenu/alias') { const q = JSON.parse(body); s.alias[q.richMenuAliasId] = q.richMenuId; return out(200, {}); }
+      if ((m = /^richmenu\/alias\/(.+)$/.exec(P)) && s.flaky-- > 0) return out(400, { message: 'richmenu has no image' });
       if ((m = /^richmenu\/alias\/(.+)$/.exec(P))) { if (!s.alias[m[1]]) return out(404, {}); s.alias[m[1]] = JSON.parse(body).richMenuId; return out(200, {}); }
       if ((m = /^user\/all\/richmenu\/(.+)$/.exec(P))) { s.all = m[1]; return out(200, {}); }
       if (P === 'richmenu/bulk/link') { const q = JSON.parse(body); for (const u of q.userIds) s.mine[u] = q.richMenuId; return out(202, {}); }

@@ -54,11 +54,12 @@ export async function makeMenus(c, me) {
     await all(Object.entries(MENUS).map(async ([k, areas]) => {
       const { richMenuId } = await call(c, 'POST', '/v2/bot/richmenu', { size: { width: 2500, height: k.endsWith('tab') ? H + TAB : H }, selected: true, name: `再夾5分鐘 ${k} v${VER}`, chatBarText: '選單', areas }); ids[k] = richMenuId;
       const img = await c.env.ASSETS.fetch(new Request(new URL(`/menu-${k.replace('zone2', 'zone')}.jpg`, c.req.url))); if (!img.ok) throw new HttpError(500, '找不到選單的圖');
-      await call(c, 'POST', `/v2/bot/richmenu/${richMenuId}/content`, await img.arrayBuffer(), true);
+      const pic = await img.arrayBuffer(); await again(() => call(c, 'POST', `/v2/bot/richmenu/${richMenuId}/content`, pic, true));
     }));
     await all(['book', 'zone', 'staff', 'zone2'].map(async k => {      // 頁籤用的代號：第一次是新增，之後是改指到新的
       const id = ids[`${k}-tab`], a = `claw-${k}`;
-await again(async () => { try { await call(c, 'POST', `/v2/bot/richmenu/alias/${a}`, { richMenuId: id }); } catch (e) { if (e.code !== 404) throw e; await call(c, 'POST', '/v2/bot/richmenu/alias', { richMenuAliasId: a, richMenuId: id }); } });
+      const put = () => call(c, 'POST', `/v2/bot/richmenu/alias/${a}`, { richMenuId: id }), add = () => call(c, 'POST', '/v2/bot/richmenu/alias', { richMenuAliasId: a, richMenuId: id });
+      await again(async () => { try { await put(); } catch (e) { if (![400, 404].includes(e.code)) throw e; try { await add(); } catch (x) { throw e.code === 404 ? x : Object.assign(e, { message: `${e.message}／新增也不行：${x.message}` }); } } });
     }));
     await again(() => call(c, 'POST', `/v2/bot/user/all/richmenu/${ids.zone}`));
   } catch (e) { for (const id of Object.values(ids)) await call(c, 'DELETE', `/v2/bot/richmenu/${id}`).catch(() => {}); throw e; }

@@ -29,7 +29,9 @@ export function tenantView(name, { men, floors, cfg }, stores) {
     }
     if (list.length) months.push({ m, list });
   }
-  return { name, now, shops: own.filter(q => q.xs.length).map(({ s, xs }) => ({ store: s.name, nos: xs.map(numOf).sort(byNo) })), months };
+  /** 場地圖：只標出他自己的台，別人的只有號碼，不給名字和有沒有繳 */
+  const map = ({ s, d, xs }) => ({ v: d.v, w: d.w, h: d.h, walls: d.walls, doors: d.doors, items: d.items.map(x => { const p = d.paid[now]?.[x.id]; return { id: x.id, no: x.no, x: x.x, y: x.y, r: x.r, big: x.big || undefined, quad: x.quad || undefined, me: !xs.includes(x) ? undefined : p?.n === name ? 'ok' : x.rent && !(x.since && now < x.since) ? 'b' : 'own' }; }) });
+  return { name, now, shops: own.filter(q => q.xs.length).map(q => [q, q.s, q.xs]).map(([q, s, xs]) => ({ store: s.name, nos: xs.map(numOf).sort(byNo), map: map(q) })), months };
 }
 
 export const shopsOf = async (store, ledger) => { const s = await store.machines(ledger); return { shop: (s?.shop?.name || '再夾5分鐘').replace(/^在夾/, '再夾'), stores: s?.stores?.length ? s.stores.map(x => ({ id: x.id, name: x.name || '' })) : [{ id: 'S0', name: s?.shop?.branch ?? '' }] }; };

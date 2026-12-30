@@ -103,6 +103,7 @@ const zone = window._zone, ME = zone ? '/my/home' : '/me';      // 要去台主�
 const loginStatus = new URLSearchParams(location.search).get('login');
 if (loginStatus) history.replaceState(null, '', '/');
 // 已經登入過就不用等 LINE 元件，在背後載就好；只有從選單帶參數進來（liff.state）要先等它把網址換好
+if (zone) await window._zoneTry;      // 登入過的話，這裡就已經轉去台主專區了
 const liffReady = inLiff ? startLiff() : Promise.resolve(); liffReady.catch(() => {});
 try {
   if (q0.has('liff.state')) await liffReady;
@@ -121,7 +122,7 @@ catch (e) {
   if (e.status === 401 && !(inLiff && window.liff?.isInClient?.())) showLogin(LOGIN_MSG[loginStatus]); else showLogin(e.message, true);
   await new Promise(() => {});                 // 停在登入畫面
 }
-if (zone) { try { sessionStorage.removeItem('claw_zone'); } catch {} location.replace(`/zone${zone.bind ? `#bind=${zone.bind}` : ''}`); await new Promise(() => {}); }
+if (zone) await window._zoneGo(me);
 // 台主從「打開帳本」進來：帶他去台主專區；拿到「加入帳本」連結的才申請記帳
 if (me.role === 'tenant' || (me.role === 'pending' && me.tenant && !/[?&]join=1/.test(location.search + decodeURIComponent(q0.get('liff.state') || '')))) { if (/[?&]join=1/.test(location.search + decodeURIComponent(q0.get('liff.state') || ''))) { await call('POST', '/join'); location.replace('/'); } else location.replace('/zone'); await new Promise(() => {}); }
 if (me.role === 'pending' || me.role === 'blocked') { showWait(); await new Promise(() => {}); }

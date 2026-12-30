@@ -411,7 +411,8 @@ test('台主專區：連結綁定、自己申請、只看得到自己的、帳�
   { const i2 = await post('invite', { name: '小美' }); assert.equal((await y.call('POST', '/my/bind', { token: i2.data.token })).status, 409); }
 
   // 只有自己的台和金額；活動費照台數算
-  const h = (await home(y)).data, mm = h.now; assert.deepEqual([h.name, h.shop, h.member, h.friend, h.shops], ['奕昕', '再夾', false, true, [{ store: '四維店', nos: ['01', '02'] }, { store: '亞東店', nos: ['03'] }]]);
+  const h = (await home(y)).data, mm = h.now; assert.deepEqual([h.name, h.shop, h.member, h.friend, h.shops.map(({ map, ...q }) => q)], ['奕昕', '再夾', false, true, [{ store: '四維店', nos: ['01', '02'] }, { store: '亞東店', nos: ['03'] }]]);
+  assert.deepEqual(h.shops[0].map.items.map(x => [x.id, x.me ?? null]), [['F1', 'b'], ['F2', 'b'], ['F3', null]]); assert.ok(!JSON.stringify(h).includes('小美')); assert.deepEqual(Object.keys(h.shops[0].map.items[2]).sort(), ['id', 'r', 'x', 'y']);      // 地圖上別人的台只有位置
   assert.deepEqual(h.months[0].list.map(q => [q.store, q.owe, q.ok, q.day, q.ver]), [['四維店', { nos: ['01', '02'], rent: 7000, fee: 1000 }, null, 13, '第02版＜'], ['亞東店', { nos: ['03'], rent: 3500, fee: 300 }, null, 15, '']]);
   assert.ok(!/小美|9999|U-|場主/.test(JSON.stringify(h)));
   assert.equal((await put('paid', { name: '奕昕', month: mm, paid: true, at: { S0: ['F1', 'F2'] } })).data.floors.S0.paid[mm].F1.f, 500);

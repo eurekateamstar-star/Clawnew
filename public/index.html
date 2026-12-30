@@ -1555,7 +1555,7 @@ function flSt(x, m = _fl.mon, d = _fl.d) {
 const flPic = x => `<i class="fl-m ${x.big ? 'huge' : x.quad ? 'quad' : ''}"></i>`;
 // LINE 裡面不好存檔列印，用手機的瀏覽器打開
 window.flTicket = () => {
-    const url = location.origin + '/raffle.html';
+    const nm = q => (q?.name || '').replace(/^.*?(?=..店$)/, ''), url = `${location.origin}/raffle.html?${new URLSearchParams({ shops: stores.map(nm).filter(Boolean).join(','), at: nm(stores.find(q => q.id === _fl.store)) })}`;      // 那一頁在外面的瀏覽器開，不用登入，所以店名帶過去
     try { if (window.liff?.isInClient?.()) return liff.openWindow({ url, external: true }); } catch {}
     window.open(url, '_blank', 'noopener');
 };

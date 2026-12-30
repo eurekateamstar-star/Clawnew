@@ -412,7 +412,7 @@ test('台主專區：連結綁定、自己申請、只看得到自己的、帳�
 
   // 只有自己的台和金額；活動費照台數算
   const h = (await home(y)).data, mm = h.now; assert.deepEqual([h.name, h.shop, h.member, h.friend, h.shops.map(({ map, id, ...q }) => q)], ['奕昕', '再夾', false, true, [{ store: '四維店', nos: ['01', '02'] }, { store: '亞東店', nos: ['03'] }]]);
-  assert.deepEqual(h.shops[0].map.items.map(x => [x.id, x.n, x.me ?? null]), [['F1', '奕昕LINE', 'b'], ['F2', '奕昕LINE', 'b'], ['F3', '小美', null]]); assert.deepEqual(Object.keys(h.shops[0].map.items[2]).sort(), ['id', 'n', 'r', 'x', 'y']);      // 別人的台有名字，沒有錢和繳費
+  assert.deepEqual(h.shops[0].map.items.map(x => [x.id, x.n, x.me ?? null]), [['F1', '奕昕LINE', 'b'], ['F2', '奕昕LINE', 'b'], ['F3', '小美', null]]); assert.deepEqual(Object.keys(h.shops[0].map.items[2]).sort(), ['id', 'n', 'r', 'vers', 'x', 'y']); assert.equal(h.shops[0].map.items[2].vers, 0);      // 別人的台有名字和做了幾版（只給數字），沒有錢和繳費
   assert.deepEqual(h.months[0].list.map(q => [q.store, q.owe.nos, q.owe.rent, q.owe.fee, q.ok, q.day]), [['四維店', ['01', '02'], 7000, 0, null, 13], ['亞東店', ['03'], 3500, 0, null, 15]]);
   // 活動費照版收：開一版每台收一次；先記第幾版不收錢；版數只能往上
   assert.equal((await put('act', { store: 'S0', v: '1', skip: true })).status, 200); assert.equal((await put('act', { store: 'S0', v: '1' })).status, 409); assert.equal((await put('act', { store: 'S0', v: '2' })).status, 200); assert.equal((await put('act', { store: 'S0', v: '3' })).status, 200); assert.equal((await put('act', { store: 'S1', v: '7' })).status, 200);

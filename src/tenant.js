@@ -40,7 +40,7 @@ export function tenantView(name, { men, floors, cfg }, stores, raw) {
     if (list.length) months.push({ m, list });
   }
   /** 場地圖：每台寫誰租的、有沒有在修、回補圖；別人的錢、圖面和報修內容不給 */
-  const map = ({ s, d, xs }) => ({ v: d.v, w: d.w, h: d.h, walls: d.walls, doors: d.doors, items: d.items.map(x => { const q = care[s.id]?.[x.id] ?? {}, me = xs.includes(x); return { n: x.name ? shown(x.name) : undefined, fix: q.fix ? me ? q.fix : true : undefined, fill: q.fill?.map(({ id, at }) => ({ id, at })), face: me ? q.face : undefined, vers: me ? q.vers?.filter(v => monthOf(v.at) === now).length : undefined, done: q.done, id: x.id, no: x.no, x: x.x, y: x.y, r: x.r, big: x.big || undefined, quad: x.quad || undefined, me: !me ? undefined : { b: 'b', ok: 'ok' }[stateOf(x, d, now, now).k] ?? 'own' }; }) });
+  const map = ({ s, d, xs }) => ({ v: d.v, w: d.w, h: d.h, walls: d.walls, doors: d.doors, items: d.items.map(x => { const q = care[s.id]?.[x.id] ?? {}, me = xs.includes(x); return { n: x.name ? shown(x.name) : undefined, fix: q.fix ? me ? q.fix : true : undefined, fill: q.fill?.map(({ id, at }) => ({ id, at })), face: me ? q.face : undefined, vers: x.name && x.name !== '公司台' ? (q.vers ?? []).filter(v => monthOf(v.at) === now).length : undefined, done: q.done, id: x.id, no: x.no, x: x.x, y: x.y, r: x.r, big: x.big || undefined, quad: x.quad || undefined, me: !me ? undefined : { b: 'b', ok: 'ok' }[stateOf(x, d, now, now).k] ?? 'own' }; }) });
   return { name, now, shops: own.filter(q => q.xs.length).map(q => [q, q.s, q.xs]).map(([q, s, xs]) => ({ id: s.id, store: s.name, nos: xs.map(numOf).sort(byNo), map: map(q) })), months };
 }
 

@@ -466,13 +466,15 @@ test('官方帳號選單：預設台主專區、有權限的看記帳、兩個�
   await s.call('GET', '/me'); assert.equal((await s.call('POST', '/my/menu')).data.kind ?? null, null); assert.equal(Object.keys(L.menus).length, 0);      // 開發者還沒做好之前，別人打開不會做
   assert.equal((await o.call('PUT', '/members/U-m1', { role: 'staff', stores: ['S0'], edit: false })).status, 204);
   assert.deepEqual((await o.call('POST', '/my/menu')).data, { ok: true, made: true, kind: 'book' });
-  assert.deepEqual(Object.values(L.menus).map(m => [m.img, m.size.height]), [['PNG', 843], ['PNG', 843], ['PNG', 1073], ['PNG', 1073]]);
-  assert.equal(L.menus[L.all].name.split(' ')[1], 'zone'); assert.equal(L.menus[L.alias['claw-book']].name.split(' ')[1], 'book-tab'); assert.equal(kind('U-m1'), 'book');
-  assert.equal((await o.call('POST', '/my/menu')).data.made, false); assert.equal(Object.keys(L.menus).length, 4);
+  assert.deepEqual(Object.values(L.menus).map(m => [m.img, m.size.height]), [1416, 1416, 1416, 1686, 1686, 1686, 1686].map(h => ['JFIF', h]));
+  assert.equal(L.menus[L.all].name.split(' ')[1], 'zone'); assert.equal(L.menus[L.alias['claw-book']].name.split(' ')[1], 'book-tab'); assert.equal(L.menus[L.alias['claw-staff']].name.split(' ')[1], 'staff-tab'); assert.equal(kind('U-m1'), 'staff');
+  // 每張圖的按鈕要剛好鋪滿、不重疊；店長的選單沒有地圖
+  for (const m of Object.values(L.menus)) { assert.equal(m.areas.reduce((s, { bounds: b }) => s + b.width * b.height, 0), 2500 * m.size.height - (m.name.includes('-tab') ? 1250 * 270 : 0)); if (m.name.includes('staff')) assert.ok(!JSON.stringify(m.areas).includes('go=map')); }
+  assert.equal((await o.call('POST', '/my/menu')).data.made, false); assert.equal(Object.keys(L.menus).length, 7);
   // 店長綁定成台主 → 有頁籤；取消店長 → 回到台主專區
   const inv = async name => (await o.call('POST', '/tenants/invite', { name })).data.token; await o.call('PUT', '/tenants/add', { name: '小店', rent: 1 });
-  await s.call('POST', '/my/bind', { token: await inv('小店') }); await until('U-m1', 'book-tab');
-  assert.equal((await o.call('PUT', '/tenants/unlink', { name: '小店', id: 'U-m1' })).status, 200); await until('U-m1', 'book');
+  await s.call('POST', '/my/bind', { token: await inv('小店') }); await until('U-m1', 'staff-tab');
+  assert.equal((await o.call('PUT', '/tenants/unlink', { name: '小店', id: 'U-m1' })).status, 200); await until('U-m1', 'staff');
   assert.equal((await o.call('PUT', '/members/U-m1', { role: 'blocked', stores: [], edit: false })).status, 204); await until('U-m1', null);
   // 只是台主的看預設那張；開發者自己也是台主就有頁籤
   await z.call('POST', '/my/ask', {}); await o.call('POST', '/tenants/match', { id: 'U-m2', name: '小店' }); assert.equal((await z.call('POST', '/my/menu')).data.kind, 'zone'); assert.equal(kind('U-m2'), null);

@@ -28,7 +28,7 @@ export function fakeLine() {
       if (url.pathname.includes('/profile/')) return s.strangers.includes(url.pathname.split('/').pop()) ? out(404, {}) : out(200, { displayName: 'x' });
       const P = url.pathname.slice(8), M = req.method; let m;
       if (P === 'richmenu' && M === 'POST') { const id = `menu${++s.menuN}`; s.menus[id] = JSON.parse(body); return out(200, { richMenuId: id }); }
-      if ((m = /^richmenu\/(menu\d+)\/content$/.exec(P))) { s.menus[m[1]].img = Buffer.concat(raw).subarray(1, 4).toString(); return out(200, {}); }
+      if ((m = /^richmenu\/(menu\d+)\/content$/.exec(P))) { s.menus[m[1]].img = Buffer.concat(raw).subarray(6, 10).toString(); return out(200, {}); }
       if ((m = /^richmenu\/(menu\d+)$/.exec(P)) && M === 'DELETE') { delete s.menus[m[1]]; return out(200, {}); }
       if (P === 'richmenu/alias') { const q = JSON.parse(body); s.alias[q.richMenuAliasId] = q.richMenuId; return out(200, {}); }
       if ((m = /^richmenu\/alias\/(.+)$/.exec(P))) { if (!s.alias[m[1]]) return out(404, {}); s.alias[m[1]] = JSON.parse(body).richMenuId; return out(200, {}); }

@@ -3,22 +3,28 @@ import { LIFF_URL, bot, isFriend } from './tenant.js';
 
 /* ── 官方帳號下面的選單，依身份不同 ──
    每個人預設看到台主專區；開發者、管理員、店長看到記帳系統；兩個身份都有的，上面有兩個頁籤可以左右切 */
-const VER = 2;                                            // 圖或連結有改就加一，開發者下次打開會重新做
+const VER = 3;                                            // 圖或連結有改就加一，開發者下次打開會重新做
 const uri = (label, q = '') => ({ type: 'uri', label, uri: LIFF_URL + q }), swap = to => ({ type: 'richmenuswitch', richMenuAliasId: `claw-${to}`, data: `menu=${to}` });
 const box = (x, y, width, height, action) => ({ bounds: { x, y, width, height }, action });
-const TAB = 230, H = 843, book = y => [box(0, y, 1250, H, uri('打開帳本')), box(1250, y, 1250, H, uri('巡台', '?patrol=1'))], zone = y => [box(0, y, 1250, H, uri('我的台', '?t=1')), box(1250, y, 1250, H, uri('繳費', '?t=2'))];
-const tabs = [box(0, 0, 1250, TAB, swap('book')), box(1250, 0, 1250, TAB, swap('zone'))];
-const MENUS = { zone: zone(0), book: book(0), 'book-tab': [tabs[1], ...book(TAB)], 'zone-tab': [tabs[0], ...zone(TAB)] };
+const TAB = 270, H = 1416;
+/** 左邊一大格、右邊上下兩格 */
+const three = (y, a, b, d) => [box(0, y, 1350, H, a), box(1350, y, 1150, H / 2, b), box(1350, y + H / 2, 1150, H / 2, d)];
+const book = uri('打開帳本'), patrol = uri('巡台', '?patrol=1');
+// book 開發者（有地圖）、staff 管理員和店長（地圖他們看不到，換成結算）、zone 台主專區
+const PAGES = { zone: y => three(y, uri('我的台', '?t=1'), uri('報修', '?t=3'), uri('繳費', '?t=2')), book: y => three(y, book, patrol, uri('地圖', '?go=map')), staff: y => three(y, book, patrol, uri('結算', '?go=settle')) };
+const left = to => box(0, 0, 1250, TAB, swap(to)), right = to => box(1250, 0, 1250, TAB, swap(to));
+// 兩個身份都有的：開發者在 book ⇄ zone 之間切，管理員和店長在 staff ⇄ zone2 之間切（zone2 的圖和 zone 一樣，只是切回去的地方不同）
+const MENUS = { zone: PAGES.zone(0), book: PAGES.book(0), staff: PAGES.staff(0), 'book-tab': [right('zone'), ...PAGES.book(TAB)], 'zone-tab': [left('book'), ...PAGES.zone(TAB)], 'staff-tab': [right('zone2'), ...PAGES.staff(TAB)], 'zone2-tab': [left('staff'), ...PAGES.zone(TAB)] };
 
 async function call(c, method, path, body, data) {
-  const r = await bot(c, path, { method, data, ...(body && { body: body instanceof ArrayBuffer ? body : JSON.stringify(body) }), ...(body instanceof ArrayBuffer && { headers: { 'Content-Type': 'image/png' } }) });
+  const r = await bot(c, path, { method, data, ...(body && { body: body instanceof ArrayBuffer ? body : JSON.stringify(body) }), ...(body instanceof ArrayBuffer && { headers: { 'Content-Type': 'image/jpeg' } }) });
   if (!r.ok) { const t = (await r.text()).slice(0, 300); console.error('LINE 選單失敗', method, path.replace(/U[0-9a-f]{32}/, 'U…'), r.status, t); throw Object.assign(new HttpError(502, r.status === 401 || r.status === 403 ? '官方帳號的金鑰不對' : `LINE 沒有收下選單（${r.status}）`), { code: r.status }); }
   return r.json().catch(() => ({}));
 }
 
 const OPEN = ['dev', 'admin', 'staff'];
 /** 這個人該看哪一種 */
-const kindOf = (role, tenant) => OPEN.includes(role) ? (tenant ? 'book-tab' : 'book') : 'zone';
+const kindOf = (role, tenant) => OPEN.includes(role) ? (role === 'dev' ? 'book' : 'staff') + (tenant ? '-tab' : '') : 'zone';
 const isOwner = (c, id, hash) => c.var.owners.includes(hash(id));
 
 /** 把一個人的選單換成他現在的身份該看的。沒設定金鑰或選單還沒做好就跳過 */
@@ -39,17 +45,17 @@ export async function makeMenus(c, me) {
   try {
     for (const [k, areas] of Object.entries(MENUS)) {
       const { richMenuId } = await call(c, 'POST', '/v2/bot/richmenu', { size: { width: 2500, height: k.endsWith('tab') ? H + TAB : H }, selected: true, name: `再夾5分鐘 ${k} v${VER}`, chatBarText: '選單', areas }); ids[k] = richMenuId;
-      const img = await c.env.ASSETS.fetch(new Request(new URL(`/menu-${k}.png`, c.req.url))); if (!img.ok) throw new HttpError(500, '找不到選單的圖');
+      const img = await c.env.ASSETS.fetch(new Request(new URL(`/menu-${k.replace('zone2', 'zone')}.jpg`, c.req.url))); if (!img.ok) throw new HttpError(500, '找不到選單的圖');
       await call(c, 'POST', `/v2/bot/richmenu/${richMenuId}/content`, await img.arrayBuffer(), true);
     }
-    for (const k of ['book', 'zone']) {      // 頁籤用的代號：第一次是新增，之後是改指到新的
+    for (const k of ['book', 'zone', 'staff', 'zone2']) {      // 頁籤用的代號：第一次是新增，之後是改指到新的
       const id = ids[`${k}-tab`], a = `claw-${k}`;
       try { await call(c, 'POST', `/v2/bot/richmenu/alias/${a}`, { richMenuId: id }); } catch (e) { if (![400, 404].includes(e.code)) throw e; await call(c, 'POST', '/v2/bot/richmenu/alias', { richMenuAliasId: a, richMenuId: id }); }
     }
     await call(c, 'POST', `/v2/bot/user/all/richmenu/${ids.zone}`);
   } catch (e) { for (const id of Object.values(ids)) await call(c, 'DELETE', `/v2/bot/richmenu/${id}`).catch(() => {}); throw e; }
   await st.setMenus({ ver: VER, ids });
-  const bound = new Set(await st.tenantIds()), to = { book: [], 'book-tab': [] };
+  const bound = new Set(await st.tenantIds()), to = { book: [], 'book-tab': [], staff: [], 'staff-tab': [] };
   for (const [id, role] of [[me, 'dev'], ...(await st.members(me)).map(m => [m.id, m.role])]) to[kindOf(role, bound.has(id))]?.push(id);
   for (const [k, userIds] of Object.entries(to)) for (let i = 0; i < userIds.length; i += 500) await call(c, 'POST', '/v2/bot/richmenu/bulk/link', { richMenuId: ids[k], userIds: userIds.slice(i, i + 500) }).catch(e => console.error(e.message));
   for (const id of Object.values(was?.ids ?? {})) await call(c, 'DELETE', `/v2/bot/richmenu/${id}`).catch(() => {});

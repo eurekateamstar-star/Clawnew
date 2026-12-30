@@ -27,11 +27,11 @@
     window._as = (() => { try { return parent !== window && parent._viewAs || ''; } catch { return ''; } })();
     if (_as) for (const k of ['localStorage', 'sessionStorage']) { const m = new Map(); Object.defineProperty(window, k, { value: { getItem: q => m.get(q) ?? null, setItem: (q, v) => { m.set(q, String(v)); }, removeItem: q => { m.delete(q); } } }); }
     // 要去台主專區的（官方帳號的帳單、綁定連結）：不拿帳本，登入好就轉過去，見 db.js
-    window._zone = (() => { try { const q = new URLSearchParams(location.search), s = new URLSearchParams((q.get('liff.state') || '').replace(/^[^?]*\?/, '')), k = sessionStorage.getItem('claw_zone'), b = q.get('bind') || s.get('bind') || (k?.length > 9 && k) || ''; const t = q.get('t') || s.get('t'); return t || k ? { bind: /^[\w-]{20,60}$/.test(b) ? b : '', pay: t ? t === '2' : k === '2' } : null; } catch { return null; } })();
+    window._zone = (() => { try { const q = new URLSearchParams(location.search), s = new URLSearchParams((q.get('liff.state') || '').replace(/^[^?]*\?/, '')), k = sessionStorage.getItem('claw_zone'), b = q.get('bind') || s.get('bind') || (k?.length > 9 && k) || ''; const t = q.get('t') || s.get('t'); return t || k ? { bind: /^[\w-]{20,60}$/.test(b) ? b : '', tab: t || (k?.length === 1 ? k : '1') } : null; } catch { return null; } })();
     // 登入過的直接過去，不先畫記帳的首頁；還沒登入才留在這裡登入
     if (_zone) {
         document.documentElement.classList.add('zn'); document.title = '再夾5分鐘 台主專區';
-        window._zoneGo = async d => { try { sessionStorage.removeItem('claw_zone'); if (!_zone.bind) sessionStorage.setItem('claw_home', JSON.stringify(d)); } catch {} location.replace(`/zone${_zone.bind ? `#bind=${_zone.bind}` : _zone.pay ? '#pay' : ''}`); await new Promise(() => {}); };
+        window._zoneGo = async d => { try { sessionStorage.removeItem('claw_zone'); if (!_zone.bind) sessionStorage.setItem('claw_home', JSON.stringify(d)); } catch {} location.replace(`/zone${_zone.bind ? `#bind=${_zone.bind}` : { 2: '#pay', 3: '#fix' }[_zone.tab] || ''}`); await new Promise(() => {}); };
         window._zoneTry = fetch('/api/my/home', { headers: { 'X-Requested-With': 'claw' } }).then(async r => { if (r.ok) await _zoneGo(await r.json()); }).catch(() => {});
     }
     // 報修圖卡：直接去那一台的頁面（fix.html），不進記帳，也不用等 LINE 登入
@@ -709,7 +709,7 @@
     window.introOff = off;
     let begin = null; const still = v => { for (const q of ['.arm', '.name']) $(q).style.visibility = v; };
     const start = () => { play(); setTimeout(() => { if (ready) fly(); else held = true; }, 1290); };
-    if (_as || _zone || _fix || /patrol/.test(location.search) || matchMedia('(prefers-reduced-motion: reduce)').matches) off();
+    if (_as || _zone || _fix || /patrol|go=/.test(location.search) || matchMedia('(prefers-reduced-motion: reduce)').matches) off();
     else {
         el.addEventListener('click', off);
         // 從分享的小卡進來，LINE 會先開一次中轉頁再重開：中轉頁停在第一格，重開後才從這一格播下去
@@ -1195,6 +1195,9 @@ async function initApp() {
             history.replaceState(null, '', location.pathname);
             openQuickEntry();
         }
+        // 官方帳號選單的「地圖」「結算」
+        const go = q.get('go'); if (go) history.replaceState(null, '', location.pathname);
+        if (go === 'map' && isDev) flOpen(); else if (go === 'settle') switchPage('scratch', document.getElementById('nav-scratch'));
     } catch (e) { console.warn('patrol link', e); }
 }
 

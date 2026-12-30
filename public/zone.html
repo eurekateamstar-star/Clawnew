@@ -194,7 +194,15 @@ async function load() {
         draw(!as && d || await api('GET', '/my/home'));
     } catch (e) { $.innerHTML = `<div class="card c"><p>${esc(e.message)}</p><button type="button" class="go" id="again">再試一次</button></div>`; document.getElementById('again').onclick = load; }
 }
-await load();
+/** 官方帳號選單的「報修」：一台就直接開，好幾台先問哪一台 */
+function askFix() {
+    const l = D?.shops.flatMap(q => q.map.items.filter(x => x.me).map(x => ({ q, x }))) || [], go = ({ q, x }) => { S = { s: q.id, id: x.id, ...(!x.fix && { form: { why: '', note: '', file: null } }) }; sheet(); };
+    if (!l.length) return; if (l.length === 1) return go(l[0]);
+    box.innerHTML = `<div class="dim" data-x></div><section class="sheet" role="dialog" aria-label="哪一台要修"><div class="shh"><div><b>哪一台要修？</b></div><button type="button" class="xx" data-x aria-label="關閉">✕</button></div>${l.map(({ q, x }, i) => `<button type="button" class="go w" style="display:flex;justify-content:space-between;align-items:center;min-height:62px;padding:0 18px" data-i="${i}"><span>${esc(q.store)} ${esc(x.no ?? x.id.slice(1))} 號</span>${x.fix ? '<span class="tag owe">報修中</span>' : ''}</button>`).join('')}</section>`;
+    box.querySelectorAll('[data-x]').forEach(e => e.onclick = () => { box.innerHTML = ''; }); box.querySelectorAll('[data-i]').forEach(e => e.onclick = () => go(l[e.dataset.i]));
+}
+const wantFix = location.hash === '#fix'; if (wantFix) history.replaceState(null, '', location.pathname + location.search);
+await load(); if (wantFix) askFix();
 if (!as) try { const d = new Date().toDateString(); if (localStorage.getItem('claw_zmenu') !== d) api('POST', '/my/menu').then(() => localStorage.setItem('claw_zmenu', d)).catch(() => {}); } catch {}
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !document.getElementById('ask') && !S?.busy) load(); });
 </script>

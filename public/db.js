@@ -159,6 +159,8 @@ export const fixedCare = (store, id) => call('POST', '/tenants/fixed', { store, 
 export const setVers = (store, id, add) => call(add ? 'POST' : 'DELETE', `/vers/${store}/${id}`);
 export const getBot = () => call('GET', '/tenants/bot');
 /** 用官方帳號直接傳帳單給綁定的台主。回傳 [{n, why}]，why 是空的就是傳到了 */
+/** 台主說繳了：收到了、沒收到 */
+export const answerPay = (store, id, ok) => call('POST', `/tenants/pay/${store}/${id}`, { ok });
 export const sendBill = data => call('POST', '/tenants/send', data);
 /** 台主加入小卡：每個人都能點，點了要審核。回傳 {url, sent}，sent 是 null＝這裡不能選人傳 */
 export async function shareZone() {
@@ -192,7 +194,7 @@ export async function sharePics(list, altText, { small, bg, btn } = {}) {
   if (inLiff) await liffReady;
   if (!inLiff || !window.liff.isApiAvailable('shareTargetPicker')) return null;
   const pics = list.map(o => ({ type: 'image', url: location.origin + o.url, size: 'full', aspectRatio: `${o.w}:${o.h}`, aspectMode: 'cover' }));
-  if (btn) pics.push({ type: 'box', layout: 'vertical', paddingAll: '12px', paddingTop: '2px', backgroundColor: bg, contents: [{ type: 'button', height: 'sm', style: btn.dark ? 'secondary' : 'primary', color: btn.color, action: { type: 'uri', label: btn.label, uri: btn.uri } }] });
+  if (btn) pics.push({ type: 'box', layout: 'vertical', paddingAll: '12px', paddingTop: '2px', backgroundColor: bg, contents: [{ type: 'button', height: 'sm', style: btn.dark ? 'secondary' : 'primary', color: btn.color, action: btn.copy ? { type: 'clipboard', label: btn.label, clipboardText: btn.copy } : { type: 'uri', label: btn.label, uri: btn.uri } }] });
   return !!await window.liff.shareTargetPicker([{
     type: 'flex', altText: altText.slice(0, 380),
     contents: { type: 'bubble', size: small ? 'mega' : 'giga', hero: pics.length > 1 ? { type: 'box', layout: 'vertical', contents: pics } : pics[0] },

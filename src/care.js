@@ -47,7 +47,7 @@ export async function tell(c, kind, to, m, why, note, pic) {
   return r.ok;
 }
 /** 縮圖接著大圖，X-Thumb-Size 是縮圖的長度 */
-async function readPic(c) {
+export async function readPic(c) {
   const cut = Number(c.req.header('X-Thumb-Size')), b = await readBody(c, 900_000); if (!Number.isInteger(cut) || cut <= 0 || cut >= b.length) throw new HttpError(400, '照片格式不正確');
   const thumb = b.subarray(0, cut), full = b.subarray(cut), mime = mimeOf(full); if (!mime || mimeOf(thumb) !== mime) throw new HttpError(400, '照片格式不支援，請改用 JPG 或 PNG');
   return { id: randomUUID(), mime, thumb, full };

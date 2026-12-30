@@ -28,6 +28,9 @@ header small { display: block; color: #14654C; font-size: 15px; }
 h2 { font-size: 20px; color: #20249A; margin: 18px 4px 8px; }
 .sh { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .sh .hu { font-size: 20px; min-width: 0; }
+.bk { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 10px 10px 10px 15px; border-radius: 17px; background: #FFF1CC; } .bk div { flex: 1; min-width: 0; } .bk small { display: block; font-size: 15px; color: #6B4300; } .bk b { font-size: 21px; line-height: 27px; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; } .bk button { flex: none; height: 48px; padding: 0 18px; border: 0; border-radius: 14px; background: #20249A; color: #FFF; font: 400 19px Huninn, "PingFang TC", sans-serif; }
+.rp { position: relative; margin-top: 12px; padding: 11px 90px 11px 15px; border-radius: 17px; background: #DDF1E9; color: #155C46; } .rp b { display: block; font: 400 19px/26px Huninn, "PingFang TC", sans-serif; } .rp small { font-size: 15px; } .rp button { position: absolute; right: 10px; top: 13px; height: 42px; padding: 0 14px; border: 0; border-radius: 13px; background: #FFF; color: #155C46; font: 400 17px Huninn, "PingFang TC", sans-serif; } .rp.no { padding-right: 15px; background: #FCDDE6; color: #A81E48; }
+.pk { display: flex; align-items: center; gap: 11px; width: 100%; min-height: 58px; margin-bottom: 8px; padding: 6px 15px; border: 0; border-radius: 17px; background: #EDF1FC; color: #171A4D; text-align: left; font: 400 19px/25px Huninn, "PingFang TC", sans-serif; } .pk span { flex: 1; } .pk small { display: block; font: 700 13px/18px sans-serif; color: #4A4F85; } .pk b { font-size: 22px; } .pk i { flex: none; width: 27px; height: 27px; border-radius: 9px; background: #FFF; color: #FFF; text-align: center; font: 700 18px/27px sans-serif; box-shadow: inset 0 0 0 2px #AEB8EC; } .pk.on { background: #DDF1E9; } .pk.on i { background: #1C7358; box-shadow: none; } .fv { width: 100%; height: 62px; border: 2px solid #AEB8EC; border-radius: 17px; background: #F4F7FF; color: #171A4D; text-align: center; font-size: 32px; letter-spacing: 8px; }
 .tag { flex: none; border-radius: 12px; padding: 4px 11px; font-size: 15px; background: #EDF1FC; color: #4A4F85; } .tag.owe { background: #FCDDE6; color: #A81E48; } .tag.ok { background: #DDF1E9; color: #155C46; }
 .nos { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; } .nos span { min-width: 46px; padding: 6px 8px; border-radius: 12px; background: #20249A; color: #FFF; text-align: center; font-size: 20px; line-height: 26px; } .nos .owe { background: #C42552; } .nos .ok { background: #1C7358; }
 dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin-top: 12px; font-size: 16px; } dt { color: #4A4F85; } dd { text-align: right; } dd.t { font-size: 21px; } dl .ln { grid-column: 1 / -1; height: 1px; background: #E3E7F6; margin: 4px 0; }
@@ -69,11 +72,12 @@ const as = (() => { try { return parent !== window && parent._viewTenant || ''; 
 async function api(method, path, body, more) {
     const raw = body instanceof Blob;
     let r; try { r = await fetch(`/api${path}`, { method, body: raw ? body : body && JSON.stringify(body), headers: { 'X-Requested-With': 'claw', ...(body && { 'Content-Type': raw ? 'application/octet-stream' : 'application/json' }), ...more, ...(as && { 'X-View-Tenant': encodeURIComponent(as) }) } }); } catch { throw new Error('連不上，請檢查網路後再試一次'); }
-    if (r.status === 401) { location.replace(`/?t=${tab === 'pay' ? 2 : 1}` + (bind ? `&bind=${bind}` : '')); await new Promise(() => {}); }
+    if (r.status === 401) { location.replace(`/?t=${wantPay ? `5${wantPay[1] ? `&b=${wantPay[1]}` : ''}` : tab === 'pay' ? 2 : 1}` + (bind ? `&bind=${bind}` : '')); await new Promise(() => {}); }
     if (r.status === 204) return null;
     const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || '系統發生錯誤，請稍後再試'); return d;
 }
-let tab = location.hash === '#pay' ? 'pay' : 'map';
+const wantPay = /^#report(?:=([\w-]{1,40}))?$/.exec(location.hash);      // 帳單上的「繳了，回報」
+let tab = location.hash === '#pay' || wantPay ? 'pay' : 'map';
 let bind = /^#bind=([\w-]{20,60})$/.exec(location.hash)?.[1] || '', warn = '';
 const head = (t, s, sw) => `<header><div><h1>${t}</h1><small>${s}</small></div>${sw && !as ? '<button type="button" class="sw" id="sw">記帳系統</button>' : ''}</header>`;
 let shopAt = 0;
@@ -139,12 +143,45 @@ function big(id, del) {
 /** 計費期間：從 day 號到下個月的前一天；繳費期限是前一天 */
 function span(m, day) { const [y, k] = m.split('-').map(Number), last = q => new Date(y, q, 0).getDate(), a = new Date(y, k - 1, Math.min(day, last(k))), b = new Date(y, k, Math.min(day, last(k + 1))), due = new Date(a), f = d => `${d.getMonth() + 1}/${d.getDate()}`; b.setDate(b.getDate() - 1); due.setDate(due.getDate() - 1); return { t: `${f(a)}～${f(b)}`, due: f(due), at: due }; }
 const mon = (m, now) => `${m.slice(0, 4) === now.slice(0, 4) ? '' : `${m.slice(0, 4)} 年 `}${Number(m.slice(5))} 月`, tot = q => q ? q.rent + q.extra + q.fee : 0, md = s => `${+s.slice(5, 7)}/${+s.slice(8)}`;
+/* ── 回報繳費：後五碼或轉帳截圖，場主看過按收到了才算繳了 ── */
+let P = null, D0 = {};      // P：{ on: 勾了哪幾筆, five, file, url, busy }；D0：正在畫的資料
+const pbox = Object.assign(document.createElement('div'), { id: 'pbox' }); document.body.append(pbox);
+/** 還欠的每一筆：哪間店、哪個月、多少 */
+const owes = () => { const m = new Map(); for (const q of D?.months || []) for (const g of q.list) if (g.owe) { const k = `${g.sid}|${q.m}`, o = m.get(k) ?? { k, s: g.sid, store: g.store, m: q.m, a: 0 }; o.a += tot(g.owe); m.set(k, o); } return [...m.values()]; };
+const bankHtml = s => { const b = D0.bank?.[s]; return b ? `<div class="bk"><div><small>${esc(b.b || '匯款帳號')}${b.h ? `　${esc(b.h)}` : ''}</small><b class="num">${esc(b.a)}</b></div><button type="button" data-copy="${esc(b.a.replace(/\D/g, ''))}">複製</button></div>` : ''; };
+async function copy(t) { try { await navigator.clipboard.writeText(t); } catch { const e = Object.assign(document.createElement('textarea'), { value: t }); e.style.cssText = 'position:fixed;opacity:0'; document.body.append(e); e.select(); const ok = document.execCommand('copy'); e.remove(); if (!ok) return toast('複製不了，長按帳號自己選'); } toast('✓ 帳號複製好了'); }
+function report(store) { const l = owes(); if (!l.length) return; const some = l.filter(o => !store || o.s === store); P = { on: new Set((some.length ? some : l).map(o => o.k)), five: '', file: null, url: '' }; pay(); }
+function pay() {
+    if (!P || !D) { pbox.innerHTML = ''; return; }
+    const l = owes(), on = l.filter(o => P.on.has(o.k)), dis = P.busy ? 'disabled' : '', banks = [...new Map(on.filter(o => D0.bank?.[o.s]).map(o => [D0.bank[o.s].a, o.s])).values()], wait = o => { const r = D.pays?.[o.s]?.[o.m]; return r && !r.end; };
+    pbox.innerHTML = `<div class="dim" data-x></div><section class="sheet" role="dialog" aria-label="回報繳費"><div class="shh"><div><b>回報繳費</b><small>場主確認收到後，這裡會變成繳了</small></div><button type="button" class="xx" data-x aria-label="關閉">✕</button></div>
+        <div style="margin-top:12px">${l.map(o => `<button type="button" class="pk ${P.on.has(o.k) ? 'on' : ''}" aria-pressed="${P.on.has(o.k)}" data-k="${esc(o.k)}" ${l.length > 1 ? dis : 'disabled'}><i>${P.on.has(o.k) ? '✓' : ''}</i><span>${esc(o.store)} ${mon(o.m, D.now)}${wait(o) ? '<small>回報過了，再送會換成新的</small>' : ''}</span><b class="num">${money(o.a)}</b></button>`).join('')}</div>
+        ${on.length > 1 ? `<p class="c hu" style="margin:4px 0 0;font-size:19px">一共 <b class="num" style="font-size:25px;color:#C42552">${money(on.reduce((t, o) => t + o.a, 0))}</b></p>` : ''}${banks.map(bankHtml).join('')}
+        <h3>帳號後五碼</h3><input class="fv num" data-five inputmode="numeric" maxlength="5" autocomplete="off" aria-label="帳號後五碼" placeholder="12345" value="${esc(P.five)}">
+        <h3>或放轉帳截圖<small>LINE Pay 也可以</small></h3><label class="cam ${P.url ? 'has' : ''}">${P.url ? `<img src="${P.url}" alt="轉帳截圖" style="object-fit:contain;background:#EDF1FC"><span>點一下換一張</span>` : '<b>＋ 放截圖</b>'}<input type="file" accept="image/*" data-shot></label>
+        <button type="button" class="go" data-send ${dis}>${P.busy ? '送出中…' : '送出'}</button></section>`;
+    const at = (q, ev, fn) => pbox.querySelectorAll(q).forEach(e => { e[ev] = () => fn(e); });
+    at('[data-x]', 'onclick', () => { if (!P.busy) { P = null; pay(); } }); at('[data-k]', 'onclick', e => { if (!P.on.delete(e.dataset.k)) P.on.add(e.dataset.k); pay(); }); at('[data-copy]', 'onclick', e => copy(e.dataset.copy));
+    at('[data-five]', 'oninput', e => { P.five = e.value = e.value.replace(/\D/g, ''); }); at('[data-shot]', 'onchange', e => { if (!e.files[0]) return; if (P.url) URL.revokeObjectURL(P.url); P.file = e.files[0]; P.url = URL.createObjectURL(P.file); pay(); });
+    at('[data-send]', 'onclick', async () => {
+        if (P.busy) return; if (!P.on.size) return toast('先選繳了哪一筆'); if (P.five && P.five.length !== 5) return toast('後五碼要 5 個數字'); if (!P.five && !P.file) return toast('寫後五碼，或放截圖');
+        P.busy = true; pay(); let t = '✓ 回報了，等場主確認';
+        try { const h = { 'X-Pay': encodeURIComponent(JSON.stringify({ five: P.five, list: owes().filter(o => P.on.has(o.k)).map(o => ({ s: o.s, m: o.m })) })) }; if (P.file) { const { data, cut } = await pack(P.file); await api('POST', '/my/pay', data, { ...h, 'X-Thumb-Size': cut }); } else await api('POST', '/my/pay', undefined, h); P = null; } catch (e) { t = e.message; P.busy = false; }
+        toast(t); try { draw(await api('GET', '/my/home')); } catch {} pay();
+    });
+}
+/** 繳費明細下面：帳號、回報的按鈕，或回報到哪裡了 */
+function payBox(q, m) {
+    if (!q.owe) return ''; const r = D0.pays?.[q.sid]?.[m], how = r && [r.five && `後五碼 ${esc(r.five)}`, r.shot && '有截圖'].filter(Boolean).join('・');
+    return `${bankHtml(q.sid)}${as ? '' : r && !r.end ? `<div class="rp"><b>回報了，等場主確認</b><small>${day(r.at)}　${how}</small><button type="button" data-rep="${esc(q.sid)}">改一下</button></div>` : `${r?.end === 'no' ? '<div class="rp no"><b>場主說沒收到，請再確認</b><small>看一下有沒有轉成功，再回報一次</small></div>' : ''}<button type="button" class="go" data-rep="${esc(q.sid)}">繳了，回報後五碼或截圖</button>`}`;
+}
 /** 一間店一個月的明細 */
 function shopRow(q) {
     const s = span(q.m, q.day), part = (x, k) => `<div class="nos num">${x.nos.map(n => `<span class="${k}">${esc(n)}</span>`).join('')}</div><dl>${x.rent ? `<dt>台租</dt><dd class="num">${money(x.rent)}</dd>` : ''}${x.extra ? `<dt>多 ${x.days} 天</dt><dd class="num">${money(x.extra)}</dd>` : ''}${x.acts.map(v => `<dt>活動費（第 ${esc(v.v)} 版）</dt><dd class="num">${money(v.a)}</dd>`).join('')}${x.fee - x.acts.reduce((t, v) => t + v.a, 0) > 0 ? `<dt>活動費</dt><dd class="num">${money(x.fee - x.acts.reduce((t, v) => t + v.a, 0))}</dd>` : ''}${x.rent ? `<dt>計費期間</dt><dd>${q.from ? `${md(q.from)}～${s.t.split('～')[1]}` : s.t}</dd>` : ''}${k === 'ok' ? `<dt>登記繳費</dt><dd>${new Date(x.at).toLocaleDateString('zh-TW', { month: 'numeric', day: 'numeric' })}</dd>` : x.rent ? `<dt>繳費期限</dt><dd>${s.due}</dd>` : ''}<i class="ln"></i><dt>合計</dt><dd class="num t">${money(tot(x))}</dd></dl>`;
     return `<div class="sh"><span class="hu">${esc(q.store)}</span><span class="tag ${q.owe ? 'owe' : 'ok'}">${q.owe ? '還沒繳' : '繳了'}</span></div>${q.owe ? part(q.owe, 'owe') : ''}${q.ok ? part(q.ok, 'ok') : ''}`;
 }
 function draw(d) {
+    D0 = d;
     if (!d.name) {
         const me = `<div class="me">${d.pic ? `<img src="${esc(d.pic)}" alt="">` : ''}<b class="hu">${esc(d.line)}</b></div>`;
         $.innerHTML = head('台主專區', '再夾5分鐘', d.member) + (d.ask ? `<div class="card c">${me}<p class="hu">送出了，等場主審核</p><p class="mut" style="margin-top:8px">通過以後，這裡就看得到你的台和繳費紀錄。</p>${d.friend === false ? '<p class="mut" style="margin-top:8px">等的時候先加官方帳號好友，才收得到帳單。</p><a class="go" style="background:#20249A" href="https://line.me/R/ti/p/%40711ltobq">加官方帳號</a>' : ''}<button type="button" class="go" id="re">看看好了沒</button></div>` : `<form class="card c" id="ask">${me}<p class="mut" style="margin-top:6px">按下去就送出，場主審核通過後，就能看你的台和繳費紀錄。</p><p class="msg" role="alert">${esc(warn)}</p><button class="go">我要加入</button></form>`) + `<button type="button" class="out" id="out">登出</button>`;
@@ -155,12 +192,13 @@ function draw(d) {
             + (d.friend === false ? `<div class="card y"><p>還沒加官方帳號好友，加了才收得到每個月的帳單。</p><a href="https://line.me/R/ti/p/%40711ltobq">加官方帳號</a></div>` : '')
             + (warn ? `<div class="card y" role="alert">${esc(warn)}</div>` : '')
             + (tab === 'map' ? `<div id="mp"></div>${d.shops.filter(q => !(q.map.v >= 4)).map(q => `<div class="card"><span class="hu">${esc(q.store)}</span><div class="nos num">${q.nos.map(n => `<span>${esc(n)}</span>`).join('')}</div></div>`).join('')}${d.shops.length ? '' : '<p class="card c mut">現在沒有租台</p>'}` : `<div class="card top ${owe ? 'owe' : ok ? 'ok' : 'no'}"><p>${owe ? `${mm}還沒繳` : ok ? `${mm}都繳了` : `${mm}不用繳`}</p>${owe || ok ? `<b class="num">${money(owe || ok)}</b>` : ''}${owe ? `<small>${due ? `請在 ${due.due} 前繳費` : '活動費還沒繳'}${ok ? `，已經繳了 ${money(ok)}` : ''}</small>` : ''}${late ? `<small>以前的月份還有 ${money(late)} 沒繳</small>` : ''}</div>`
-            + (cur ? `<h2>${mm}明細</h2>${cur.list.map(q => `<div class="card">${shopRow(q)}</div>`).join('')}` : '')
-            + `<h2>以前的月份</h2>${old.length ? old.map(q => { const o = sum(q.list, 'owe'), k = sum(q.list, 'ok'); return `<details><summary><span class="hu">${mon(q.m, d.now)}</span><span class="tag ${o ? 'owe' : 'ok'}">${o ? `沒繳 ${money(o)}` : `繳了 ${money(k)}`}</span></summary>${q.list.map(z => `<div>${shopRow(z)}</div>`).join('')}</details>`; }).join('') : '<p class="card c mut">從這個月開始記錄</p>'}${as ? '' : '<p class="mut c" style="margin-top:14px">繳了但這裡還沒更新，請跟場主說一聲</p>'}`)
+            + (cur ? `<h2>${mm}明細</h2>${cur.list.map(q => `<div class="card">${shopRow(q)}${payBox(q, d.now)}</div>`).join('')}` : '')
+            + `<h2>以前的月份</h2>${old.length ? old.map(q => { const o = sum(q.list, 'owe'), k = sum(q.list, 'ok'); return `<details><summary><span class="hu">${mon(q.m, d.now)}</span><span class="tag ${o ? 'owe' : 'ok'}">${o ? `沒繳 ${money(o)}` : `繳了 ${money(k)}`}</span></summary>${q.list.map(z => `<div>${shopRow(z)}${payBox(z, q.m)}</div>`).join('')}</details>`; }).join('') : '<p class="card c mut">從這個月開始記錄</p>'}${as ? '' : '<p class="mut c" style="margin-top:14px">回報後，場主確認收到才會變成繳了</p>'}`)
             + (as || tab === 'map' ? '' : '<button type="button" class="out" id="out">登出</button>')
             + `<nav class="tabs"><div>${[['map', '我的台'], ['pay', '繳費']].map(([k, n]) => `<button type="button" data-tab="${k}" class="${tab === k ? 'on' : ''}" aria-current="${tab === k ? 'page' : 'false'}">${n}${k === 'pay' && owe + late ? '<i>沒繳</i>' : ''}</button>`).join('')}</div></nav>`;
     }
     D = d.name ? d : null; if (d.name) drawMap(d);
+    $.querySelectorAll('[data-copy]').forEach(e => { e.onclick = () => copy(e.dataset.copy); }); $.querySelectorAll('[data-rep]').forEach(e => { e.onclick = () => report(e.dataset.rep); });
     if (!S?.form && !S?.busy) sheet();
     document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { if (tab === b.dataset.tab) return; tab = b.dataset.tab; history.replaceState(null, '', location.pathname + location.search + (tab === 'pay' ? '#pay' : '')); draw(d); $.scrollTo(0, 0); });
     const on = (id, f) => { const e = document.getElementById(id); if (e) e.onclick = f; };
@@ -182,11 +220,11 @@ function askFix() {
     box.innerHTML = `<div class="dim" data-x></div><section class="sheet" role="dialog" aria-label="哪一台要修"><div class="shh"><div><b>哪一台要修？</b></div><button type="button" class="xx" data-x aria-label="關閉">✕</button></div>${l.map(({ q, x }, i) => `<button type="button" class="go w" style="display:flex;justify-content:space-between;align-items:center;min-height:62px;padding:0 18px" data-i="${i}"><span>${esc(q.store)} ${esc(x.no ?? x.id.slice(1))} 號</span>${x.fix ? '<span class="tag owe">報修中</span>' : ''}</button>`).join('')}</section>`;
     box.querySelectorAll('[data-x]').forEach(e => e.onclick = () => { box.innerHTML = ''; }); box.querySelectorAll('[data-i]').forEach(e => e.onclick = () => go(l[e.dataset.i]));
 }
-const wantFix = location.hash === '#fix', wantSwap = location.hash === '#swap'; if (wantFix || wantSwap) history.replaceState(null, '', location.pathname + location.search);
-await load(); if (wantFix) askFix();
+const wantFix = location.hash === '#fix', wantSwap = location.hash === '#swap'; if (wantFix || wantSwap || wantPay) history.replaceState(null, '', location.pathname + location.search + (wantPay ? '#pay' : ''));
+await load(); if (wantFix) askFix(); if (wantPay && !as) report(wantPay[1]);
 if (wantSwap && D) { const l = D.shops.filter(q => q.map.v >= 4), q = l.find(x => D.swaps?.[x.id] && !D.swaps[x.id].end) ?? l[0]; if (q) { shopAt = l.indexOf(q); drawMap(D); document.getElementById('sp')?.click(); } }
 if (!as) try { const d = new Date().toDateString(); if (localStorage.getItem('claw_zmenu') !== d) api('POST', '/my/menu').then(() => localStorage.setItem('claw_zmenu', d)).catch(() => {}); } catch {}
-document.addEventListener('visibilitychange', () => { if (!document.hidden && !document.getElementById('ask') && !S?.busy && !W?.busy) load().then(() => { if (W && !W.a && !W.note && !W.t) swap(); }); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !document.getElementById('ask') && !S?.busy && !W?.busy && !P) load().then(() => { if (W && !W.a && !W.note && !W.t) swap(); }); });
 </script>
 </body>
 </html>

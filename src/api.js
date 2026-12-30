@@ -2,9 +2,10 @@ import { Hono } from 'hono';
 import { DEV, hash, requireMember } from './auth.js';
 import { HttpError } from './firestore.js';
 import { fixed, report, tell } from './care.js';
-import { effMonth, extraOf, joinOf, monthOf } from '../public/bill.js';
+import { effMonth, extraOf, joinOf, monthOf, stateOf } from '../public/bill.js';
 import { coinRoutes } from './coins.js';
 import { syncLater } from './menu.js';
+import { dueOf, settle, waiting } from './pay.js';
 import { swapStaff } from './swap.js';
 import { botState, careFor, feeOf, newToken, sendBill } from './tenant.js';
 
@@ -350,6 +351,11 @@ const tenantEdit = {
       if (!d[k] || typeof d[k] !== 'object' || !Object.entries(d[k]).every(([s, v]) => Object.hasOwn(floors, s) && ok(v))) throw bad('收費設定不正確');
       cfg[k] = { ...cfg[k], ...Object.fromEntries(Object.entries(d[k]).map(([s, v]) => [s, typeof v === 'string' ? clean(v.trim()) : v])) };
     }
+    // 匯款帳號：每間店可以不一樣。b 銀行、a 帳號、h 戶名；帳號清空就是不放
+    if (d.bank !== undefined) {
+      if (!d.bank || typeof d.bank !== 'object' || !Object.entries(d.bank).every(([s, v]) => Object.hasOwn(floors, s) && v && str(20)(v.b) && str(20)(v.h) && str(24)(v.a) && (!v.a.trim() || /^\d[\d -]{4,22}\d$/.test(v.a.trim())))) throw bad('匯款帳號不正確，帳號只能是數字');
+      cfg.bank = { ...cfg.bank }; for (const [s, v] of Object.entries(d.bank)) if (v.a.trim()) cfg.bank[s] = { b: clean(v.b.trim()), a: v.a.trim(), h: clean(v.h.trim()) }; else delete cfg.bank[s];
+    }
   },
   /** 某個人在某間店的計費日和大家不一樣 */
   day({ men, floors }, d) {
@@ -464,11 +470,12 @@ export function createApi() {
   api.put('/floor/:store/:what', floorOk, async c => {
     const what = c.req.param('what'), d = await readJson(c), id = await floorStore(c);
     if (!Object.hasOwn(floorEdit, what) || !d || typeof d !== 'object') throw bad('資料格式不正確');
-    return hidden(c, await c.var.store.editFloor(c.var.user.ledger, id, f => floorEdit[what](f, d, signer(c.var.user))));
+    const f = await c.var.store.editFloor(c.var.user.ledger, id, f => floorEdit[what](f, d, signer(c.var.user))); if (what === 'paid' && d.paid) await settle(c, c.var.user.ledger, [id]);
+    return hidden(c, f);
   });
 
   const storeIds = async c => { const s = await c.var.store.machines(c.var.user.ledger); return s?.stores?.length ? s.stores.map(x => x.id) : ['S0']; };
-  const tenantsAll = async c => { const s = await storeIds(c), [all, asks, care] = await Promise.all([c.var.store.tenants(c.var.user.ledger, s), c.var.store.tenantAsks(), c.var.store.care(c.var.user.ledger, s)]); return { ...all, asks, care: careFor(all, care) }; };
+  const tenantsAll = async c => { const s = await storeIds(c), [all, asks, care] = await Promise.all([c.var.store.tenants(c.var.user.ledger, s), c.var.store.tenantAsks(), c.var.store.care(c.var.user.ledger, s)]); return { ...all, asks, care: careFor(all, care), pays: waiting(all, care) }; };
   /* ── 每一台這個月做了幾版：管理員、店長（只有自己的店）在地圖上點一台記。只給名字和次數，不給租金和繳費 ── */
   const COMPANY = '公司台';
   const fillOf = p => p && { id: p.id, at: p.at };
@@ -537,12 +544,23 @@ export function createApi() {
     const sent = await Promise.all(to.map(id => tell(c, 'done', id, { store: d.store, id: d.id, at, no: x?.no ?? Number(d.id.slice(1)), n: (s?.shop?.name || '再夾5分鐘').replace(/^在夾/, '再夾') }, was.why, '修好了，現在可以正常使用').catch(e => { console.error(e.message); return false; }))), told = to.length ? sent.some(Boolean) : null;
     return hidden(c, { ...all, told });
   });
+  /** 台主回報繳費：看過後五碼或截圖，按收到了（那個月的全部登記繳了）或沒收到 */
+  api.post('/tenants/pay/:store/:id', floorOk, async c => {
+    const { store, id } = c.req.param(), u = c.var.user, ids = await storeIds(c), yes = (await readJson(c))?.ok; if (!ids.includes(store) || typeof yes !== 'boolean') throw bad('資料格式不正確');
+    const r = (await tenantsAll(c)).pays.find(q => q.store === store && q.id === id); if (!r) throw new HttpError(409, '這筆已經處理過了，或他已經沒有欠了');
+    if (yes) {
+      if (r.due !== r.a) throw new HttpError(409, `他回報的時候是 ${r.a.toLocaleString('en-US')}，現在欠 ${r.due.toLocaleString('en-US')}，金額不一樣了。點地圖上他那台，一項一項按繳了`);
+      await c.var.store.editTenants(u.ledger, ids, all => { const f = all.floors[store], at = f.items.filter(x => x.name === r.name && stateOf(x, f, r.m, monthNow()).k === 'b').map(x => x.id); if (!at.length || dueOf(r.name, f, r.m) !== r.a) throw new HttpError(409, '剛剛有人改過，重新打開再看一次'); tenantEdit.paid(all, { name: r.name, month: r.m, paid: true, what: 'all', at: { [store]: at } }, signer(u)); });
+    }
+    await c.var.store.editCare(u.ledger, store, d => { const q = d.pay?.find(x => x.id === id); if (q) { q.end = yes ? 'ok' : 'no'; q.endAt = Date.now(); } return {}; });
+    return hidden(c, await tenantsAll(c));
+  });
   api.post('/tenants/send', floorOk, async c => {
     const d = await readJson(c), u = c.var.user, name = person(d?.name);
     if (!MONTH(d.month) || !/^\/api\/share\/[0-9a-f-]{36}$/.test(d.url) || !int(1, 4000)(d.w) || !int(1, 6000)(d.h) || !str(380)(d.alt) || !d.alt) throw bad('帳單資料不正確');
-    const ids = await storeIds(c), man = (await c.var.store.tenants(u.ledger, ids)).men.find(x => x.name === name); if (d.store !== undefined && !ids.includes(d.store)) throw new HttpError(404, '找不到這間分店');
+    const ids = await storeIds(c), all = await c.var.store.tenants(u.ledger, ids), man = all.men.find(x => x.name === name); if (d.store !== undefined && !ids.includes(d.store)) throw new HttpError(404, '找不到這間分店');
     if (!man?.links?.length) throw new HttpError(409, `${name} 還沒綁定`);
-    const out = await sendBill(c, man.links, d);
+    const out = await sendBill(c, man.links, { ...d, bank: all.cfg.bank?.[d.store] });
     if (out.some(x => !x.why)) await c.var.store.editTenants(u.ledger, ids, ({ cfg }) => { const s = cfg[d.store ? 'sentAt' : 'sent'] ??= {}, m = s[d.month] ??= {}; (d.store ? m[d.store] ??= {} : m)[name] = Date.now();      // 帳單一間店一張，各自記傳過了沒
       for (const k of Object.keys(s).sort().slice(0, -6)) delete s[k]; });
     return c.json(out);
@@ -553,7 +571,7 @@ export function createApi() {
     let gone = [];
     const now = await c.var.store.editTenants(c.var.user.ledger, await storeIds(c), all => { tenantEdit[what](all, d, signer(c.var.user)); gone = [...all.gone]; });
     if (what === 'edit') { const from = person(d.name), to = person(d.to); if (from !== to) for (const s of await storeIds(c)) if (Object.values((await c.var.store.care(c.var.user.ledger, [s]))[s] ?? {}).some(q => q.vers?.some(v => v.n === from))) await c.var.store.editCare(c.var.user.ledger, s, q => { for (const x of Object.values(q)) for (const v of x.vers ?? []) if (v.n === from) v.n = to; return {}; }); }      // 做了幾版也跟著改名字
-    if (gone.length) syncLater(c, gone, hash);
+    if (gone.length) syncLater(c, gone, hash); if (what === 'paid' && d.paid) await settle(c, c.var.user.ledger, Object.keys(d.at ?? {}));
     return hidden(c, now);
   });
 

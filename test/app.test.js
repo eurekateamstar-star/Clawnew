@@ -618,3 +618,31 @@ test('兌幣機：點鈔票、補幣，算得出剩多少和一天換多少；�
   const [mine, first] = m(r).log; assert.equal((await s.call('DELETE', `/coins/S0/C1/${first.id}`)).status, 403); assert.equal((await o.call('DELETE', `/coins/S0/C1/${first.id}`)).status, 409);
   assert.equal(m(await s.call('DELETE', `/coins/S0/C1/${mine.id}`)).left, 35000); assert.equal((await ro.call('GET', '/coins')).data.edit, false); assert.equal((await o.call('GET', '/records')).data.length, 0);      // 不會變成收入支出
 });
+
+test('回報繳費：帳單有帳號可以複製，台主回後五碼或截圖，場主按收到了才算繳了', async () => {
+  const L = t.line, o = await t.login('U-pay', '場主'), a = await t.login('U-pa', '甲'), b = await t.login('U-pb', '乙'), s = await t.login('U-ps', '店長'), ad = await t.login('U-pm', '管理'), at = (id, x) => ({ id, x, y: 20, r: 0 }), mm = new Date(Date.now() + 288e5).toISOString().slice(0, 7);
+  await o.call('PUT', '/settings/machines', { list: [{ id: 'M1', name: '1', icon: '🎰', status: 'active', store: 'S0', totalHoles: 80 }], shop: { name: '再夾', branch: '四維店' }, stores: [{ id: 'S0', name: '四維店' }, { id: 'S1', name: '亞東店' }] });
+  for (const q of ['S0', 'S1']) await o.call('PUT', `/floor/${q}/layout`, { items: [at('F1', 30), at('F2', 80)] });
+  for (const [u, name, on] of [[a, '甲甲', { S0: ['F1'], S1: ['F1'] }], [b, '乙乙', { S0: ['F2'] }]]) { await o.call('PUT', '/tenants/add', { name, rent: 3500 }); await o.call('PUT', '/tenants/assign', { name, rent: 3500, on, off: {} }); await u.call('POST', '/my/bind', { token: (await o.call('POST', '/tenants/invite', { name })).data.token }); }
+  for (const u of [s, ad]) await u.call('GET', '/me'); await o.call('PUT', '/members/U-ps', { role: 'staff', stores: ['S0'], edit: true }); await o.call('PUT', '/members/U-pm', { role: 'admin', stores: [], edit: true });
+  // 帳號：只能是數字；一間店一個；店長不能改；帳單有複製和回報，沒寫帳號的店就沒有複製
+  const cfg = (u, bank) => u.call('PUT', '/tenants/cfg', { bank }), acc = { b: '測試銀行 000', a: '0000-1111-2222', h: '測試' };
+  for (const x of [{ ...acc, a: 'abc12345' }, { ...acc, a: '12' }, { a: '123456' }, null]) assert.equal((await cfg(o, { S0: x })).status, 400); assert.equal((await cfg(o, { S9: acc })).status, 400); assert.equal((await cfg(s, { S0: acc })).status, 403); assert.equal((await cfg(o, { S0: acc })).status, 200);
+  const bill = store => o.call('POST', '/tenants/send', { name: '甲甲', store, month: mm, url: `/api/share/${crypto.randomUUID()}`, w: 1080, h: 1400, alt: '帳單' }), btn = () => L.pushed.at(-1).messages[0].contents.footer.contents.map(x => x.action);
+  await bill('S0'); assert.deepEqual(btn().map(x => x.type), ['clipboard', 'uri', 'uri']); assert.equal(btn()[0].clipboardText, '000011112222'); assert.match(btn()[1].uri, /\?t=5&b=S0$/); assert.equal(L.pushed.at(-1).messages[0].contents.size, 'mega'); await bill('S1'); assert.deepEqual(btn().map(x => x.type), ['uri', 'uri']);
+  const home = async u => (await u.call('GET', '/my/home')).data; assert.deepEqual((await home(a)).bank, { S0: acc });
+  const jpg = n => Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(140, n)]), say = (u, d, shot) => u.call('POST', '/my/pay', shot ? Buffer.concat([jpg(1), jpg(2)]) : undefined, { 'X-Pay': encodeURIComponent(JSON.stringify(d)), ...(shot && { 'X-Thumb-Size': '144' }) }), S0 = { s: 'S0', m: mm }, S1 = { s: 'S1', m: mm };
+  for (const [u, d, k] of [[a, { list: [S0] }, 400], [a, { list: [S0], five: '1234' }, 400], [a, { list: [], five: '12345' }, 400], [a, { list: [{ s: 'S0', m: 'x' }], five: '12345' }, 400], [b, { list: [S1], five: '12345' }, 409], [s, { list: [S0], five: '12345' }, 403]]) assert.equal((await say(u, d)).status, k);
+  const n = L.pushed.length; assert.equal((await say(a, { list: [S0, S1], five: '12345' })).status, 204); assert.equal((await say(a, { list: [S0], five: '54321' }, true)).status, 204); assert.equal(L.pushed.length, n);      // 同一筆再回報就換成新的；不傳 LINE
+  const list = async u => (await u.call('GET', '/tenants')).data.pays, l = await list(ad); assert.deepEqual(l.map(x => [x.store, x.name, x.a, x.five, !!x.pic]), [['S1', '甲甲', 3500, '12345', false], ['S0', '甲甲', 3500, '54321', true]]); assert.equal((await s.call('GET', '/tenants')).status, 403);
+  // 截圖只有自己和場主、管理員看得到；別的台主看不到回報
+  const r0 = l[1], pic = u => u.call('GET', `/my/care/photo/${r0.pic}`).then(r => r.status); assert.deepEqual([await pic(a), await pic(o), await pic(ad), await pic(b), await pic(s)], [200, 200, 200, 404, 404]); assert.equal((await home(a)).pays.S0[mm].five, '54321'); assert.deepEqual((await home(b)).pays.S0, {}); assert.ok(!/54321/.test(JSON.stringify((await s.call('GET', '/vers')).data)));
+  const ans = (u, r, ok) => u.call('POST', `/tenants/pay/${r.store}/${r.id}`, { ok }); assert.equal((await ans(s, r0, true)).status, 403);
+  const no = await ans(ad, l[0], false); assert.equal(no.status, 200); assert.equal((await home(a)).pays.S1[mm].end, 'no'); assert.ok(no.data.pays.every(x => x.store !== 'S1'));
+  const yes = await ans(ad, r0, true); assert.deepEqual([yes.data.pays.length, yes.data.floors.S0.paid[mm].F1.by, yes.data.floors.S1.paid[mm]?.F1], [0, '管理', undefined]); assert.equal((await ans(ad, r0, true)).status, 409); assert.ok(!(await home(a)).months[0].list.find(q => q.sid === 'S0').owe);
+  // 自己一項一項按繳了，回報也結束；金額變了就不能一鍵收
+  await say(b, { list: [S0], five: '11111' }); await o.call('PUT', '/tenants/act', { store: 'S0', v: '20' }); assert.equal((await ans(o, (await list(o))[0], true)).status, 409);
+  await o.call('PUT', '/floor/S0/paid', { ids: ['F2'], month: mm, paid: true, what: 'all' }); await o.call('PUT', '/tenants/act', { store: 'S0', v: '21' }); assert.deepEqual(await list(o), []);
+  // 管理員看某個台主的畫面
+  assert.equal((await ad.call('GET', '/my/home', undefined, { 'X-View-Tenant': encodeURIComponent('甲甲') })).data.name, '甲甲'); assert.notEqual((await s.call('GET', '/my/home', undefined, { 'X-View-Tenant': encodeURIComponent('甲甲') })).data.name, '甲甲');
+});

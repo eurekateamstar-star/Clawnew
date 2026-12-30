@@ -3,6 +3,7 @@ import { Hono } from 'hono';
 import { hash } from './auth.js';
 import { HttpError } from './firestore.js';
 import { LIFF_URL } from './liff.js';
+import { myPays } from './pay.js';
 import { mySwaps } from './swap.js';
 import { myMenu, syncLater } from './menu.js';
 import { billsOf, monthOf, stateOf } from '../public/bill.js';
@@ -37,12 +38,12 @@ export function tenantView(name, { men, floors, cfg }, stores, raw) {
   const shops = stores.map(s => ({ s, d: floors[s.id] })).filter(q => q.d), own = shops.map(({ s, d }) => ({ s, d, xs: d.items.filter(x => x.name === name) }));
   const months = [];
   for (let i = 0; i < 12; i++) {
-    const m = back(now, i), list = own.flatMap(({ s, d }) => billsOf(name, d, m, now, numOf).map(g => ({ store: s.name, day: man?.day?.[s.id] ?? cfg?.day?.[s.id] ?? 15, ...g })));
+    const m = back(now, i), list = own.flatMap(({ s, d }) => billsOf(name, d, m, now, numOf).map(g => ({ sid: s.id, store: s.name, day: man?.day?.[s.id] ?? cfg?.day?.[s.id] ?? 15, ...g })));
     if (list.length) months.push({ m, list });
   }
   /** 場地圖：每台寫誰租的、有沒有在修、回補圖；別人的錢、圖面和報修內容不給 */
   const map = ({ s, d, xs }) => ({ v: d.v, w: d.w, h: d.h, walls: d.walls, doors: d.doors, items: d.items.map(x => { const q = care[s.id]?.[x.id] ?? {}, me = xs.includes(x); return { n: x.name ? shown(x.name) : undefined, fix: q.fix ? me ? q.fix : true : undefined, fill: q.fill?.map(({ id, at }) => ({ id, at })), face: me ? q.face : undefined, vers: x.name && x.name !== '公司台' ? (q.vers ?? []).filter(v => monthOf(v.at) === now).length : undefined, done: q.done, id: x.id, no: x.no, x: x.x, y: x.y, r: x.r, big: x.big || undefined, quad: x.quad || undefined, me: !me ? undefined : { b: 'b', ok: 'ok' }[stateOf(x, d, now, now).k] ?? 'own' }; }) });
-  return { name, now, shops: own.filter(q => q.xs.length).map(q => [q, q.s, q.xs]).map(([q, s, xs]) => ({ id: s.id, store: s.name, nos: xs.map(numOf).sort(byNo), map: map(q) })), months };
+  return { name, now, shops: own.filter(q => q.xs.length).map(q => [q, q.s, q.xs]).map(([q, s, xs]) => ({ id: s.id, store: s.name, nos: xs.map(numOf).sort(byNo), map: map(q) })), months, bank: Object.fromEntries(own.filter(q => cfg?.bank?.[q.s.id]).map(q => [q.s.id, cfg.bank[q.s.id]])) };
 }
 
 export const shopsOf = async (store, ledger) => { const s = await store.machines(ledger); return { shop: (s?.shop?.name || '再夾5分鐘').replace(/^在夾/, '再夾'), stores: s?.stores?.length ? s.stores.map(x => ({ id: x.id, name: x.name || '' })) : [{ id: 'S0', name: s?.shop?.branch ?? '' }] }; };
@@ -50,16 +51,16 @@ export const shopsOf = async (store, ledger) => { const s = await store.machines
 export function createMine() {
   const my = new Hono(), OPEN = ['dev', 'admin', 'staff'];
   my.get('/home', async c => {
-    const u = c.var.login, st = c.var.store, dev = c.var.owners.includes(hash(u.id)), as = dev && c.req.header('X-View-Tenant');
-    if (as) {      // 開發者看某個台主的畫面
-      const { shop, stores } = await shopsOf(st, u.id), ids = stores.map(s => s.id), [all, care] = await Promise.all([st.tenants(u.id, ids), st.care(u.id, ids)]), name = decodeURIComponent(as);
+    const u = c.var.login, st = c.var.store, dev = c.var.owners.includes(hash(u.id)), look = c.req.header('X-View-Tenant'), boss = !look ? null : dev ? u.id : (q => q?.role === 'admin' ? q.owner : null)(await st.member(u.id)), as = boss && look;
+    if (as) {      // 開發者、管理員看某個台主的畫面
+      const { shop, stores } = await shopsOf(st, boss), ids = stores.map(s => s.id), [all, care] = await Promise.all([st.tenants(boss, ids), st.care(boss, ids)]), name = decodeURIComponent(as);
       { const l = all.men.find(x => x.name === name)?.links?.[0]; return c.json({ shop, member: false, ...(l && { line: l.n, pic: l.p }), ...tenantView(name, all, stores, care) }); }
     }
     const [idx, m] = await Promise.all([st.tenantIndex(u.id), st.member(u.id)]), member = dev || OPEN.includes(m?.role);
     if (!idx?.owner) return c.json({ name: null, ask: !!idx?.ask, member, line: u.name, pic: u.picture, ...(idx?.ask && { friend: await isFriend(c, u.id) }) });
     const { shop, stores } = await shopsOf(st, idx.owner), ids = stores.map(s => s.id), [all, care] = await Promise.all([st.tenants(idx.owner, ids), st.care(idx.owner, ids)]), man = boundTo(all.men, u.id);
     if (!man) return c.json({ name: null, ask: false, member, line: u.name, pic: u.picture });
-    return c.json({ shop, member, line: u.name, pic: u.picture, friend: await isFriend(c, u.id), ...tenantView(man.name, all, stores, care), swaps: Object.fromEntries(ids.map(s => [s, mySwaps(care[s], u.id)]).filter(q => q[1])) });
+    return c.json({ shop, member, line: u.name, pic: u.picture, friend: await isFriend(c, u.id), ...tenantView(man.name, all, stores, care), pays: Object.fromEntries(ids.map(s => [s, myPays(care[s], man, u.id)])), swaps: Object.fromEntries(ids.map(s => [s, mySwaps(care[s], u.id)]).filter(q => q[1])) });
   });
   my.post('/bind', async c => {
     const { token } = await c.req.json().catch(() => ({}));
@@ -95,10 +96,14 @@ export async function botState(c) {
   } catch { return { ok: false, bad: true }; }
 }
 /** 傳一張帳單給一個台主（他綁了幾個 LINE 就傳幾個） */
-export async function sendBill(c, links, { url, w, h, alt }) {
+export async function sendBill(c, links, { url, w, h, alt, store, bank }) {
   if (!c.var.bot.token) throw new HttpError(503, '官方帳號的金鑰還沒設定');
   const image = new URL(url, c.req.url).href, out = [];
-  const contents = { type: 'bubble', size: 'giga', hero: { type: 'image', url: image, size: 'full', aspectRatio: `${w}:${h}`, aspectMode: 'cover' }, footer: { type: 'box', layout: 'vertical', contents: [{ type: 'button', style: 'primary', color: '#20249A', height: 'sm', action: { type: 'uri', label: '看我的台和繳費紀錄', uri: `${LIFF_URL}?t=2` } }] } };
+  // 帳單圖、匯款帳號（可以複製）、回報繳費。沒寫帳號就不放那一段
+  const T = (text, o) => ({ type: 'text', text, wrap: true, ...o }), go = (label, action, style, color) => ({ type: 'button', style, color, height: 'sm', action: { label, ...action } });
+  const contents = { type: 'bubble', size: 'mega', hero: { type: 'image', url: image, size: 'full', aspectRatio: `${w}:${h}`, aspectMode: 'cover' },
+    ...(bank && { body: { type: 'box', layout: 'vertical', paddingAll: '14px', paddingBottom: '4px', contents: [T(`匯款帳號${bank.b ? `　${bank.b}` : ''}`, { size: 'sm', color: '#4A4F85' }), T(bank.a, { size: 'xl', weight: 'bold', color: '#171A4D' }), ...(bank.h ? [T(`戶名　${bank.h}`, { size: 'sm', color: '#4A4F85' })] : [])] } }),
+    footer: { type: 'box', layout: 'vertical', spacing: 'sm', paddingAll: '12px', contents: [...(bank ? [go('複製帳號', { type: 'clipboard', clipboardText: bank.a.replace(/\D/g, '') }, 'primary', '#20249A')] : []), go('繳了，回報後五碼或截圖', { type: 'uri', uri: `${LIFF_URL}?t=5${store ? `&b=${store}` : ''}` }, 'primary', '#1C7358'), go('看我的台和繳費紀錄', { type: 'uri', uri: `${LIFF_URL}?t=2` }, 'link', '#20249A')] } };
   for (const l of links) {
     if (await isFriend(c, l.id) === false) { out.push({ n: l.n, why: '沒有加官方帳號好友' }); continue; }
     let r; try { r = await bot(c, '/v2/bot/message/push', { method: 'POST', headers: { 'X-Line-Retry-Key': crypto.randomUUID() }, body: JSON.stringify({ to: l.id, messages: [{ type: 'flex', altText: alt, contents }] }) }); } catch { out.push({ n: l.n, why: '連不上 LINE' }); continue; }

@@ -5,6 +5,7 @@ import { connect, HttpError } from './firestore.js';
 import { createStore } from './store.js';
 import { careRoutes, fixCard, fixPhoto } from './care.js';
 import { swapRoutes } from './swap.js';
+import { payRoutes } from './pay.js';
 import { createMine } from './tenant.js';
 
 const NEED = ['FIREBASE_SERVICE_ACCOUNT', 'LINE_CHANNEL_ID', 'LINE_CHANNEL_SECRET'];
@@ -50,7 +51,7 @@ export function createApp(overrides = () => ({})) {
   app.get('/api/fix/:key', fixCard);            // 報修圖卡轉給維修的人看，不用登入
   app.get('/api/fix/:key/photo/:id', fixPhoto);
   app.use('/api/my/*', requireLogin);           // 台主專區：有登入就好，不用記帳的權限
-  app.route('/api/my', swapRoutes(careRoutes(createMine())));
+  app.route('/api/my', payRoutes(swapRoutes(careRoutes(createMine()))));
   app.use('/api/*', requireUser);
   app.route('/api', createApi());
 

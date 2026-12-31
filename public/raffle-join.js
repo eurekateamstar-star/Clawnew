@@ -17,20 +17,57 @@ const JOIN = (() => {
         const x = x0 - 2.6;
         if (GV === 2) {      // 扇形展開 5 張
             [-.46, -.23, 0, .23, .46].forEach(a => { g.save(); g.translate(x + 1.8, y + 5); g.rotate(a + .18); card(g, 0, -7, 0, 11.5); g.restore(); });
-            if (money) tag(g, '共10,000元', x + 2.6, y + 6.9, 2.4, ln);
+            if (money) tag(g, '總獎金2萬元', x + 2.6, y + 6.9, 2.4, ln);
         } else if (GV === 3) {      // 一張大卡＋大字 ×20
             g.save(); g.translate(1.2, 0); card(g, x - 4.4, y - .4, -.08, 15);
             g.save(); g.font = `400 7.4px Huninn, ${F}`; g.lineJoin = 'round'; g.textAlign = 'center'; g.strokeStyle = '#8A0E1A'; g.lineWidth = 1.6; g.strokeText('×20', x + 3.8, y + 1.6); g.fillStyle = '#FFE08A'; g.fillText('×20', x + 3.8, y + 1.6); g.restore();
-            if (money) tag(g, '共10,000元', x + 3.8, y + 5.6, 2.3, ln); g.restore();
+            if (money) tag(g, '總獎金2萬元', x + 3.8, y + 5.6, 2.3, ln); g.restore();
         } else if (GV === 4) {      // 三張平鋪一排
             [-5.4, 0, 5.4].forEach((dx, i) => card(g, x + 1.2 + dx, y - 1.2, [-.07, 0, .07][i], 10.5));
             if (money) tag(g, '500元 × 20張', x + 1.2, y + 5.8, 2.3, ln);
         } else {      // 兩張疊
             card(g, x - 2.6, y - .6, -.2, 12); card(g, x + 2.4, y, .12, 12);
-            if (money) tag(g, '共10,000元', x, y + 6.4, 2.4, ln);
+            if (money) tag(g, '總獎金2萬元', x, y + 6.4, 2.4, ln);
         }
     };
     const gift = (g, x, y, a, k, bg, ln, money) => { g.save(); g.translate(x, y); g.rotate(a); g.scale(k, k); rr(g, -13, -6.5, 26, 13, 1.4); g.fillStyle = bg; g.fill(); g.strokeStyle = ln; g.lineWidth = .5; g.stroke(); rr(g, -11.6, -5.1, 23.2, 10.2, .8); g.lineWidth = .25; g.stroke(); text(g, '禮券', 0, money ? -.7 : 2, money ? 3.4 : 5.4, ln, 'H', 20, 'center'); if (money) text(g, '10,000元', 0, 3.6, 3.6, ln, 'H', 20, 'center'); g.restore(); };
+    /** 大字寫「總獎金2萬元禮券」這種：拆成 總獎金／2萬元／禮券，4 種排法 LV */
+    let LV = 2; try { LV = +(new URLSearchParams(location.search).get('lv') || 2) || 2; } catch (e) {}      // 用 2：小字總獎金＋超大金額
+    const TOT = b => { const q = /^(總獎金)?\s*([\d,.]+\s*萬?元?)\s*(禮券|禮卷)?$/.exec(b || ''); return q && q[1] ? { a: q[1], n: q[2].replace(/\s/g, ''), c: q[3] || '' } : null; };
+    const head2 = (g, L, o, q) => {
+        const Y = o.dy, Y1 = '#FFE08A', LN = '#8A0E1A';
+        if (LV === 2) {      // 一行：小「總獎金」＋超大「2萬元」＋「禮券」
+            text(g, o.t, L, 17.2 + Y, 5.6, '#FFF', 'H', 32.5);
+            text(g, q.a, L, 26.6 + Y, 4, Y1, 'H', 13);
+            const sh = CV === 2, w = out(g, q.n, L + 12.6, 28 + Y, sh ? 10.6 : 12.4, Y1, LN, .8, sh ? 14.5 : 19);
+            if (q.c) out(g, q.c, L + 13.4 + w, 28 + Y, sh ? 5.2 : 6.2, Y1, LN, .6, sh ? 8 : 10);
+        } else if (LV === 3) {      // 黃色橫幅：整句放在一條彩帶裡
+            text(g, o.t, L, 16.6 + Y, 5.2, '#FFF', 'H', 32.5);
+            rr(g, L - .4, 20.4 + Y, 34.4, 9.6, 2.2); g.fillStyle = Y1; g.fill(); g.strokeStyle = LN; g.lineWidth = .5; g.stroke();
+            text(g, q.a + q.n + q.c, L + 16.8, 27.3 + Y, 6.2, '#9E1420', 'H', 32, 'center');
+        } else if (LV === 4) {      // 超大「2萬元」，右邊上下兩行「總獎金／禮券」
+            text(g, o.t, L, 16.6 + Y, 5.2, '#FFF', 'H', 32.5);
+            const w = out(g, q.n, L, 29.4 + Y, 11.6, Y1, LN, .7, 24);
+            text(g, q.a, L + w + 1.2, 23.4 + Y, 3.6, '#FFF', 'H', 10); out(g, q.c || '禮券', L + w + 1, 29.2 + Y, 5, Y1, LN, .5, 10);
+        } else {      // 上面一行「公司台月月抽・總獎金」，大字「2萬元禮券」
+            text(g, `${o.t}・${q.a}`, L, 17.4 + Y, 4.6, '#FFF', 'H', 32.5);
+            out(g, q.n + q.c, L, 27.8 + Y, 9.2, Y1, LN, .7, 33.5);
+        }
+    };
+    /** 大字是「總獎金…」時，商品卡要讓開「禮券」兩個字，4 種放法 CV */
+    let CV = 1; try { CV = +(new URLSearchParams(location.search).get('cv') || 1) || 1; } catch (e) {}
+    const cards2 = (g, x0, y) => {
+        const x = x0 - 2.6;
+        if (CV === 2) {      // 扇形不動，大字縮短（在 head2 處理）
+            [-.46, -.23, 0, .23, .46].forEach(a => { g.save(); g.translate(x + 1.8, y + 5); g.rotate(a + .18); card(g, 0, -7, 0, 11.5); g.restore(); });
+        } else if (CV === 3) {      // 右邊一疊三張，直直疊
+            [0, 1, 2].forEach(i => card(g, x + 7.6 - i * 1.2, y - 3.4 + i * .8, .14 - i * .05, 10.5));
+        } else if (CV === 4) {      // 三張小扇形，往右上翹
+            [-.3, 0, .3].forEach(a => { g.save(); g.translate(x + 4.6, y + 2.2); g.rotate(a + .35); card(g, 0, -6, 0, 10); g.restore(); });
+        } else {      // 縮小移到右上角
+            [-.46, -.23, 0, .23, .46].forEach(a => { g.save(); g.translate(x + 3.6, y + 1.4); g.rotate(a + .18); card(g, 0, -5.6, 0, 9.4); g.restore(); });
+        }
+    };
     const HEAD = {
         jblue(g, R, L, o) {
             const bh = 18.6 + o.dy * 2; rr(g, L, 10.8, R - L * 2, bh, 3.4); g.fillStyle = N; g.fill();
@@ -40,8 +77,9 @@ const JOIN = (() => {
         jred(g, R, L, o) {
             const x = R - (o.long ? 15.5 : 11.5), y = 21.3 + o.dy, m = /萬元/.test(o.b);
             if (o.long) { text(g, o.t, L, y + 2.6, 8, '#FFF', 'H', 46); out(g, o.b, L + 49, y + 3.6, 11, '#FFE08A', '#8A0E1A', .7, 44); }
+            else if (TOT(o.b)) { head2(g, L, o, TOT(o.b)); }
             else { text(g, o.t, L, 17.4 + o.dy, 5.4, '#FFF', 'H', 32.5); out(g, o.b, L, 27.8 + o.dy, 9.2, '#FFE08A', '#8A0E1A', .7, 33.5); }
-            if (cardOk()) cards(g, x, y, '#9E1420', m); else { gift(g, x, y + 2.7, .16, .72, '#FFF2C9', '#9E1420', m); gift(g, x, y - 2.7, -.14, .72, '#FFE08A', '#9E1420', m); }
+            if (cardOk() && TOT(o.b) && !o.long) cards2(g, x, y); else if (cardOk()) cards(g, x, y, '#9E1420', m && !TOT(o.b)); else { gift(g, x, y + 2.7, .16, .72, '#FFF2C9', '#9E1420', m); gift(g, x, y - 2.7, -.14, .72, '#FFE08A', '#9E1420', m); }
         },
         jgold(g, R, L, o) {
             if (o.long) { const y = 24 + o.dy; text(g, o.t, R / 2 - 3, y + 1, 8, '#F6E8C3', 'H', 49, 'right'); out(g, o.b, R / 2 + 1, y + 2.4, 12, '#F3D68C', '', 0, 50); }

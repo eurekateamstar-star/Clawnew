@@ -262,6 +262,7 @@
         .st-photo { position: relative; flex: 0 0 58px; height: 58px; border-radius: 14px; overflow: hidden; background: #DFE5FB; }
         .st-photo .st-pic { height: 58px; font-size: 20px; }
         .st-photo input { position: absolute; inset: 0; opacity: 0; font-size: 40px; cursor: pointer; }
+        .st-nm.up { max-height: none; } .st-nm.up > span { display: block; max-height: 46px; overflow: hidden; } .qpanel .st-np { height: 32px; margin-top: 3px; padding: 0 10px; border-radius: 10px; background: #FFF1CC; color: #7A4B00; font: 400 15px/1 Huninn, "PingFang TC", sans-serif; }
         .st-nm { flex: 1; min-width: 0; align-self: center; font: 400 19px/23px Huninn, "PingFang TC", sans-serif; color: #171A4D; max-height: 46px; overflow: hidden; }
         #st-chk { font-size: 15px; font-weight: 700; line-height: 21px; color: #4A4F85; text-align: center; margin: -2px 0; }
         #st-chk.good, #st-chk.bad { border-radius: 12px; padding: 7px 8px; background: #ECFDF5; color: #1C7358; } #st-chk.bad { background: #FCE1E9; color: #B81F4E; }
@@ -2764,7 +2765,22 @@ window.pickMachineFromSwitcher = (id) => {
 const stMoney = v => (v < 0 ? '−$' : '$') + Math.abs(v).toLocaleString();
 window._st = { id: null, items: [], row: null, fresh: true, saving: false };
 // 這台現在台上的獎，和記著它們的那筆「開板」紀錄
-const stBoard = id => ((window._machineBoard || {})[id] || {}).items || [];
+// 上獎以後才在「貨的清單」換照片的，台上的獎也跟著換；價格會動到賺賠，要按一下才改（stPrice）
+const stGood = x => { const g = x.desc && window._goods.find(k => k.n === x.desc && !k.off); return g && (g.at > x.timestamp || !x.img) ? g : null; };
+const stBoard = id => (((window._machineBoard || {})[id] || {}).items || []).map(x => { const g = stGood(x); return g?.img && g.img !== x.img ? { ...x, img: g.img } : x; });
+const stNewA = x => { const g = stGood(x); return g && g.at > x.timestamp && Number(g.a) > 0 && Number(g.a) !== (x.amount || 0) ? Number(g.a) : 0; };
+window.stPrice = async i => {
+    const st = window._st, x = stBoard(st.id)[i], a = x && stNewA(x); if (!a || st.saving) return;
+    if (!(await appConfirm(`「${escAttr(x.desc)}」這板的價格<br>${qeFmt(x.amount || 0)} 改成 ${qeFmt(a)}？<br>這板的賺賠會照新的算，以前結算過的不會動。`))) return;
+    try { await updateDoc(doc(db, 'records', x.id), { amount: a }); await loadDashboard(); renderScratchGrid(); stRender(); toast(`✓ ${x.desc} 改成 ${qeFmt(a)}`); } catch (e) { appAlert(`沒有改成功：${escAttr(e.message)}`); }
+};
+/** 貨改了名字，還在台上的那幾個也一起改 */
+async function stRename(was, n) {
+    const all = window._everyRecords || [], last = new Map(), w = writeBatch(); let k = 0;      // 貨是全部分店共用的，每間店的台都找
+    all.filter(x => x.type === 'scratch_start').forEach(x => { const id = x.machineId || allMachines[0]?.id; if (!(last.get(id)?.timestamp >= x.timestamp)) last.set(id, x); });
+    for (const s of last.values()) { const up = (s.prizeIds || []).map(id => all.find(x => x.id === id)).filter(Boolean), hit = up.filter(x => x.desc === was); hit.forEach(x => { w.update(x.id, { desc: n }); k++; }); if (hit.length) w.update(s.id, { prizeNames: up.map(x => x.desc === was ? n : x.desc || '') }); }
+    if (k) { await w.commit(); await loadDashboard(); }
+}
 const stStart = id => (window._allRecords || []).filter(x => x.type === 'scratch_start' && (x.machineId || machineList[0].id) === id).sort((a, b) => b.timestamp - a.timestamp)[0];
 // 上一版把「第一次上獎」記成虧錢的紀錄：獎是在同一次結算裡才新增的
 const stWrong = pid => { const x = (window._allRecords || []).find(k => k.patrolId === pid && k.type === 'scratch_start'); return !!(x && x.oldPrizeIds?.length && x.oldPrizeIds.every(id => window._allRecords.find(k => k.id === id)?.patrolId === pid)); };
@@ -3297,7 +3313,7 @@ window.pzRender = reset => {
 window._goods = []; window._gd = { f: null, pad: false, fresh: true, saving: false };
 async function gdLoad() { gdSet(await getGoods()); }
 function gdSet(l) {
-    window._goods = l; const st = window._st;
+    window._goods = l; const st = window._st; if (window._machineBoard) renderScratchGrid();
     if (st.id === null || st.saving) return;
     st.goods = stGoods(st.id);          // 上獎畫面開著就一起換，已經點好的留著
     st.items.forEach(x => { if (x.g) x.g = st.goods.find(g => g.n === x.n) || { n: x.n }; });
@@ -3352,7 +3368,7 @@ window.gdSave = async () => {
         const l = await setGoods({ n: f.n.trim(), a: Number(f.a), img: f.img || '', ...(f.was && f.was !== f.n.trim() && { was: f.was }) });
         const it = window._st.id !== null && f.was ? window._st.items.filter(k => k.g && k.n === f.was) : [];
         it.forEach(k => Object.assign(k, { n: f.n.trim(), a: f.a, img: f.img }));      // 上獎已經點好的跟著改
-        x.saving = false; if (f.url) URL.revokeObjectURL(f.url); x.f = null; gdSet(l); gdRender(); toast(f.was ? '✓ 已修改' : `✓ 已新增 ${f.n.trim()}`);
+        x.saving = false; if (f.url) URL.revokeObjectURL(f.url); x.f = null; gdSet(l); if (f.was && f.was !== f.n.trim()) { try { await stRename(f.was, f.n.trim()); renderScratchGrid(); if (window._st.id !== null) stRender(); } catch { appAlert('貨改好了，但台上的獎名字沒改到，再改一次就好'); } } gdRender(); toast(f.was ? '✓ 已修改' : `✓ 已新增 ${f.n.trim()}`);
     } catch (e) { x.saving = false; gdShow(); appAlert(`沒有存成功：${escAttr(e.message)}`); }
 };
 window.gdDrop = async i => {
@@ -3387,7 +3403,7 @@ window.stRender = () => {
         <div id="st-chk"></div>
         ${up.length ? `<div class="st-cap">台上的獎<small>${st.back.size ? '回收：不扣錢，下一板拿掉' : st.keep.size ? '留著：不扣錢，下一板還在' : '點按鈕換：出獎了、留著、回收'}</small></div><div class="st-up">${up.map((x, i) => `<div class="qp-row">
             <div class="st-photo"><span class="st-pic">${x.img ? `<img src="${timg(x.img)}" alt="">` : '<i class="fa-solid fa-gift"></i>'}</span></div>
-            <div class="st-nm up"></div>
+            <div class="st-nm up"><span></span>${!readOnly && stNewA(x) ? `<button type="button" class="st-np" onclick="stPrice(${i})">更新成 ${qeFmt(stNewA(x))}</button>` : ''}</div>
             <button type="button" class="st-tog ${st.keep.has(x.id) ? 'keep' : st.back.has(x.id) ? 'back' : ''}" onclick="stKeep(${i})">${st.keep.has(x.id) ? '留著' : st.back.has(x.id) ? '回收' : '出獎了'}</button>
             <button type="button" class="qp-del" onclick="stTake(${i})" aria-label="放錯了，拿掉"><i class="fa-solid fa-xmark"></i></button>
         </div>`).join('')}</div>` : ''}
@@ -3405,7 +3421,7 @@ window.stRender = () => {
         <div class="qp-msg" id="st-msg"></div>
         <button type="button" class="qp-go" id="st-go" onclick="stSubmit()"></button>
         ${up.length && st.items.length ? '<button type="button" class="qp-add" onclick="stSubmit(true)">只補到這板，不結算</button>' : ''}`;
-    document.querySelectorAll('#st-panel .st-nm.up').forEach((el, i) => { el.textContent = `${up[i].desc || '獎品'} $${(up[i].amount || 0).toLocaleString()}`; });
+    document.querySelectorAll('#st-panel .st-nm.up > span').forEach((el, i) => { el.textContent = `${up[i].desc || '獎品'} $${(up[i].amount || 0).toLocaleString()}`; });
     document.querySelectorAll('#st-panel .nm').forEach((el, i) => { el.textContent = st.goods[i].n; });
     document.querySelectorAll('#st-items .qp-row').forEach((el, i) => {
         const x = st.items[i], nm = el.querySelector('.st-nm');
@@ -3479,7 +3495,7 @@ window.stKeep = i => { const st = window._st, id = stBoard(st.id)[i].id; if (st.
 window.stTake = async i => {
     const st = window._st, x = stBoard(st.id)[i], start = stStart(st.id);
     if (st.saving || !(await appConfirm('這個放錯了，要從台上拿掉嗎？<br>不會算進成本。'))) return;
-    const rest = stBoard(st.id).filter(k => k !== x), w = writeBatch();
+    const rest = stBoard(st.id).filter(k => k.id !== x.id), w = writeBatch();
     w.update(start.id, { prizeIds: rest.map(k => k.id), prizeNames: rest.map(k => k.desc || '') });
     stDrop(w, window._allRecords.filter(k => k.id === x.id));
     await w.commit(); await loadDashboard(); renderScratchGrid(); st.keep.delete(x.id); st.back.delete(x.id); st.goods = stGoods(st.id); st.items = []; stRender();

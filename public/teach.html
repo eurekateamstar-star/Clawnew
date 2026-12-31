@@ -27,7 +27,7 @@ body.on main { visibility: hidden; } #p { position: fixed; inset: 0; z-index: 9;
 .t { display: flex; align-items: center; gap: 12px; padding: 7px 16px 3px; font-size: 15px; } input { flex: 1; min-width: 0; height: 30px; margin: 0; accent-color: #FFC24A; }
 /* iPhone 的影片自己一層，旁邊半透明又裁切的按鈕會漏畫半截：改實色、不裁切，這幾排也各自一層 */
 .h, .t, .n { position: relative; z-index: 2; flex: none; background: #12153F; -webkit-transform: translateZ(0); transform: translateZ(0); }
-.n { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; padding: 5px 12px 4px; } .n button { height: 50px; border-radius: 15px; background: #353861; font: 400 18px Huninn, sans-serif; white-space: nowrap; padding: 0 8px; } .n #nx { background: #FFC24A; color: #171A4D; } .n button:disabled { visibility: hidden; }
+.n[hidden], .h [hidden] { display: none !important; } .n { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; padding: 5px 12px 4px; } .n button { height: 50px; border-radius: 15px; background: #353861; font: 400 18px Huninn, sans-serif; white-space: nowrap; padding: 0 8px; } .n #nx { background: #FFC24A; color: #171A4D; } .n button:disabled { visibility: hidden; }
 </style>
 </head>
 <body>
@@ -52,7 +52,9 @@ const L = [
 // 從記帳系統的設定打開時是疊在上面的視窗，多一顆 ✕ 回去
 const up = (() => { try { return parent !== window && parent.popClose ? parent : null; } catch { return null; } })();
 const $ = id => document.getElementById(id), A = L.flatMap(q => q[1]), mm = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`, nn = n => String(n).padStart(2, '0');
-$('l').innerHTML = L.map(([t, l]) => `<h2>${t}</h2>${l.map(([n, a, b, s]) => `<button type="button" class="v" data-n="${n}"><i style="background-image:url(/teach/${nn(n)}.webp)"></i><span><b>${a}</b><small>${b}</small></span><u>${mm(s)}</u></button>`).join('')}`).join('');
+// 從單支小卡點進來（?v=5）：只放那一支，沒有清單、上一支下一支，也不能關掉回清單
+const ONE = up ? 0 : A.find(q => q[0] === +new URLSearchParams(location.search).get('v'))?.[0] || 0;
+if (ONE) { document.querySelector('main').remove(); document.querySelector('.n').hidden = $('x').hidden = true; document.title = `${A.find(q => q[0] === ONE)[1]}｜再夾5分鐘 教學`; } else $('l').innerHTML = L.map(([t, l]) => `<h2>${t}</h2>${l.map(([n, a, b, s]) => `<button type="button" class="v" data-n="${n}"><i style="background-image:url(/teach/${nn(n)}.webp)"></i><span><b>${a}</b><small>${b}</small></span><u>${mm(s)}</u></button>`).join('')}`).join('');
 const v = $('v'), got = new Map(); let now = null, job = 0, held = false, back = null;
 // 整支先抓下來再播：iPhone 直接連影片檔，伺服器不給分段就不會動
 async function load(n, say) {
@@ -74,8 +76,8 @@ async function open(n) {
 }
 function shut() { job++; now = null; v.pause(); v.removeAttribute('src'); v.load(); $('p').hidden = true; document.body.style.overflow = ''; document.body.classList.remove('on'); back?.focus?.({ preventScroll: true }); }
 // 網址 #5 就是第 5 支，可以直接傳一支給人；手機的返回鍵會關掉影片
-const go = () => { const n = parseInt(location.hash.slice(1), 10); if (n === now) return; n ? open(n) : now !== null && shut(); }, hop = i => { const q = A[A.findIndex(k => k[0] === now) + i]; if (q) { history.replaceState(null, '', `#${q[0]}`); open(q[0]); } };
-$('l').onclick = e => { const b = e.target.closest('.v'); if (b) up ? location.replace(`#${b.dataset.n}`) : location.hash = b.dataset.n; };
+const go = () => { const n = ONE || parseInt(location.hash.slice(1), 10); if (n === now) return; n ? open(n) : now !== null && shut(); }, hop = i => { const q = A[A.findIndex(k => k[0] === now) + i]; if (q) { history.replaceState(null, '', `#${q[0]}`); open(q[0]); } };
+if (!ONE) $('l').onclick = e => { const b = e.target.closest('.v'); if (b) up ? location.replace(`#${b.dataset.n}`) : location.hash = b.dataset.n; };
 $('x').onclick = () => { history.replaceState(null, '', location.pathname); shut(); }; $('pv').onclick = () => hop(-1); $('nx').onclick = () => hop(1);
 v.onclick = () => v.paused ? play() : (v.pause(), big()); v.onplay = v.onpause = v.onended = big; v.onerror = () => { if (v.getAttribute('src')) msg('這支播不出來，點這裡再試一次', () => open(now)); };
 v.ontimeupdate = () => { $('a').textContent = mm(v.currentTime); if (!held && v.duration) $('r').value = v.currentTime / v.duration * 1000; }; v.onloadedmetadata = () => { $('z').textContent = mm(v.duration); };
@@ -83,9 +85,7 @@ $('r').oninput = () => { held = true; if (v.duration) v.currentTime = $('r').val
 if (up) { $('up').hidden = false; $('up').onclick = () => up.popClose(); }
 // 傳小卡：從記帳系統打開、而且在 LINE 裡才能選人傳
 if (up?.tcShare) { const send = async (n, t) => { try { const r = await up.tcShare(n, t); if (r) say('✓ 已傳出去'); else if (r === null) say('要在手機的 LINE 裡才能傳'); } catch { say('小卡沒有傳成功，請再試一次'); } }; $('sa').hidden = $('s1').hidden = false; $('sa').onclick = () => send(0, ''); $('s1').onclick = () => { v.pause(); send(now, A.find(q => q[0] === now)[1]); }; }
-// 從小卡點進來：?v=5 直接開第 5 支
-{ const q = new URLSearchParams(location.search).get('v'); if (q && !location.hash) history.replaceState(null, '', `${location.pathname}#${q}`); }
-addEventListener('hashchange', go); addEventListener('keydown', e => { if (now === null) return; if (e.key === 'Escape') $('x').click(); if (e.key === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); v.click(); } }); go();
+addEventListener('hashchange', go); addEventListener('keydown', e => { if (now === null) return; if (e.key === 'Escape' && !ONE) $('x').click(); if (e.key === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); v.click(); } }); go();
 </script>
 </body>
 </html>

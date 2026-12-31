@@ -25,7 +25,8 @@ details { border: 2px solid #CBD4F3; border-radius: 16px; } summary { display: f
 .go { height: 60px; border: 0; border-radius: 18px; background: #1C7358; box-shadow: 0 5px 0 #12503D; color: #FFF; font: 400 23px Huninn, sans-serif; cursor: pointer; width: 100%; display: block; text-align: center; line-height: 60px; text-decoration: none; }
 .go.b { background: #20249A; box-shadow: 0 5px 0 #13165F; } .go:disabled { background: #6B7099; box-shadow: none; } [hidden] { display: none !important; }
 #shops { display: flex; flex-wrap: wrap; gap: 8px; } #shops button { flex: 1 0 21%; height: 46px; padding: 0 4px; border: 0; border-radius: 14px; background: #EDF1FC; color: #20249A; font: 400 18px Huninn, sans-serif; cursor: pointer; } #shops [aria-pressed=true] { background: #20249A; color: #FFF; }
-#sum { background: #EDF1FC; border-radius: 14px; padding: 11px 14px; text-align: center; } #msg { color: #A81E48; text-align: center; } #msg:empty { display: none; }
+#jn { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 7px; } #jn button { min-height: 62px; padding: 8px 6px; border: 0; border-radius: 14px; background: #EDF1FC; color: #20249A; font: 400 19px/25px Huninn, sans-serif; cursor: pointer; } #jn small { display: block; font: 700 13px/18px "PingFang TC", "Noto Sans TC", sans-serif; opacity: .85; } #jn [aria-pressed=true] { background: #20249A; color: #FFF; }
+#sum { white-space: pre-line; } #sum { background: #EDF1FC; border-radius: 14px; padding: 11px 14px; text-align: center; } #msg { color: #A81E48; text-align: center; } #msg:empty { display: none; }
 #line { background: #FFE9A8; border-radius: 16px; padding: 12px 16px; color: #5B3B00; } #line a { color: #20249A; }
 canvas { width: 100%; display: block; } #a4 { box-shadow: 0 2px 12px rgba(23,26,77,.25); }
 h2 { margin: 0; font: 400 20px Huninn, sans-serif; }
@@ -38,19 +39,23 @@ h2 { margin: 0; font: 400 20px Huninn, sans-serif; }
     <div id="line" hidden>在 LINE 裡面可能沒辦法存檔列印，<a href="raffle.html?openExternalBrowser=1">點這裡用瀏覽器打開</a></div>
     <div id="see"><canvas id="one" role="img" aria-label="一張摸彩券的樣子"></canvas></div>
     <form id="f" autocomplete="off">
-        <div class="card"><div id="tab" role="tablist" aria-label="樣式"><button type="button" role="tab" data-tab="day">平常</button><button type="button" role="tab" data-tab="fest">節日</button></div><div id="pick"></div></div>
+        <div class="card"><div id="tab" role="tablist" aria-label="樣式"><button type="button" role="tab" data-tab="day">平常</button><button type="button" role="tab" data-tab="fest">節日</button><button type="button" role="tab" data-tab="join">月月抽</button></div><div id="pick"></div></div>
         <div class="card">
+            <h2 id="jh" class="j">哪幾間店一起，可以點好幾間</h2>
             <div id="shops" role="group" aria-label="哪一間店" hidden></div>
             <label id="br">哪一間店<input name="branch" maxlength="8" placeholder="例：四維店"></label>
+            <label class="j">上面那行<input name="jt" maxlength="12"></label>
+            <label class="j">大字寫什麼<input name="jb" maxlength="8"></label>
+            <div class="j"><h2>號碼怎麼印</h2><div id="jn"><button type="button" data-n="one">一起印<small>0001、0002、0003</small></button><button type="button" data-n="abc">每間店分開<small>A0001、B0001、C0001</small></button></div></div>
             <label>抽獎日期<input name="date" maxlength="24" placeholder="沒填會留一條線，印完再寫"></label>
-            <label>獎品<input name="prize" maxlength="28" placeholder="例：頭獎 PS5・二獎 藍芽喇叭（可以不填）"></label>
+            <label class="nj">獎品<input name="prize" maxlength="28" placeholder="例：頭獎 PS5・二獎 藍芽喇叭（可以不填）"></label>
             <div class="two">
                 <label>起始號碼<input name="start" inputmode="numeric" maxlength="6"></label>
-                <label>要幾張<input name="count" inputmode="numeric" maxlength="4"></label>
+                <label><span id="cl">要幾張</span><input name="count" inputmode="numeric" maxlength="4"></label>
             </div>
             <details id="more"><summary>其他<small>店名、活動名稱、一張 A4 放幾張</small></summary><div>
                 <label>店名或主辦<input name="shop" maxlength="16"></label>
-                <label>活動名稱<input name="title" maxlength="14"></label>
+                <label class="nj">活動名稱<input name="title" maxlength="14"></label>
                 <label>兌獎說明<input name="note" maxlength="28"></label>
                 <div class="two">
                     <label>一張 A4 放幾張<select name="per"><option value="10">10 張</option><option value="8">8 張</option><option value="5">5 張（長條）</option></select></label>
@@ -68,23 +73,27 @@ h2 { margin: 0; font: 400 20px Huninn, sans-serif; }
 </main>
 <script src="fest-art.js"></script>
 <script src="raffle-fest.js"></script>
+<script src="raffle-join.js"></script>
 <script>
 const $ = id => document.getElementById(id), form = $('f'), KEY = 'claw_raffle';
-const DEF = { style: 'sky', branch: '', shop: '再夾5分鐘', title: '摸彩券', date: '', prize: '', note: '請保留此聯，憑號碼兌獎', start: '1', count: '100', per: '10', pre: '' };
+const DEF = { style: 'sky', branch: '', shop: '再夾5分鐘', title: '摸彩券', date: '', prize: '', note: '請保留此聯，憑號碼兌獎', start: '1', count: '100', per: '10', pre: '', jt: '公司台月月抽', jb: '萬元禮券', js: '', jn: 'one' }, LETTER = 'ABCDEFGHIJKL';
 let v = { ...DEF }; try { v = { ...DEF, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch {}
 if (!S_OK(v.style)) v.style = 'sky';
-function S_OK(s) { return ['sky', 'red', 'navy'].includes(s) || [...DAY, ...FEST].some(f => f.id === s); }
+function S_OK(s) { return ['sky', 'red', 'navy'].includes(s) || [...DAY, ...FEST, ...JOIN].some(f => f.id === s); }
+const isJoin = () => JOIN.some(f => f.id === v.style);
+/** 月月抽是哪幾間店一起；沒選過就先帶四維、亞東、華興 */
+function joinShops() { const l = v.js.split(',').filter(x => x && (!shops.length || shops.includes(x))); return l.length ? l : ['四維店', '亞東店', '華興店'].filter(x => !shops.length || shops.includes(x)).concat(shops.length && !['四維店', '亞東店', '華興店'].some(x => shops.includes(x)) ? shops : []); }
 // 從地圖打開會帶分店名單和現在看的那間；直接打開網頁就用上次的
 const Q = new URLSearchParams(location.search), NAMES = 'claw_raffle_shops'; let shops = (Q.get('shops') || '').split(',').map(x => x.trim().slice(0, 8)).filter(Boolean).slice(0, 12);
 try { if (shops.length) localStorage.setItem(NAMES, JSON.stringify(shops)); else shops = JSON.parse(localStorage.getItem(NAMES) || '[]'); } catch {} if (Q.get('at')) v.branch = Q.get('at').slice(0, 8);
-$('shops').hidden = !shops.length; for (const n of shops) { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.onclick = () => { v.branch = form.elements.branch.value = n; soon(); }; $('shops').append(b); }
+$('shops').hidden = !shops.length; for (const n of shops) { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.onclick = () => { if (isJoin()) { const l = joinShops(), on = l.includes(n); if (on && l.length === 1) return; v.js = shops.filter(x => x === n ? !on : l.includes(x)).join(','); return soon(); } v.branch = form.elements.branch.value = n; soon(); }; $('shops').append(b); }
 for (const k in DEF) if (form.elements[k]) form.elements[k].value = v[k];
 { const u = new URL(location.href); u.searchParams.set('openExternalBrowser', '1'); $('line').querySelector('a').href = u; }
 if (shops.length) document.querySelector('#more > div').prepend($('br'));      // 有分店按鈕，自己打店名的格子就收進「其他」
 /* 選樣式：平常、節日兩頁，下面一排小圖，直接用現在的店名畫；節日這個月的排最前面 */
 const NAMED = { sky: '天藍', red: '喜慶紅', navy: '深藍金' }, now = new Date().getMonth() + 1;
-const TABS = { day: [...Object.entries(NAMED), ...DAY.map(f => [f.id, f.label])], fest: [...FEST].sort((a, b) => (a.month - now + 12) % 12 - (b.month - now + 12) % 12).map(f => [f.id, f.label]) };
-let tab = FEST.some(f => f.id === v.style) ? 'fest' : 'day';
+const TABS = { day: [...Object.entries(NAMED), ...DAY.map(f => [f.id, f.label])], fest: [...FEST].sort((a, b) => (a.month - now + 12) % 12 - (b.month - now + 12) % 12).map(f => [f.id, f.label]), join: JOIN.map(f => [f.id, f.label]) };
+let tab = isJoin() ? 'join' : FEST.some(f => f.id === v.style) ? 'fest' : 'day', lastJ = isJoin() ? v.style : 'jred';
 function pick() {
     document.querySelectorAll('#tab button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === tab));
     $('pick').innerHTML = TABS[tab].map(([k, n]) => `<button type="button" data-s="${k}" aria-pressed="${k === v.style}"><canvas width="384" height="224"></canvas>${n}</button>`).join('');
@@ -92,7 +101,7 @@ function pick() {
 }
 /** 小圖：借用同一套畫法，畫的時候暫時換成那個樣式 */
 function thumbs() {
-    const mine = v; try { document.querySelectorAll('#pick button').forEach(b => { v = { ...DEF, branch: mine.branch, shop: mine.shop, style: b.dataset.s }; const c = b.querySelector('canvas'), g = c.getContext('2d'), k = 384 / 95; g.setTransform(k, 0, 0, k, 0, 0); ticket(g, { x: 0, y: 0, w: 95, h: 55.4 }, '0001'); }); } finally { v = mine; }
+    const mine = v; try { document.querySelectorAll('#pick button').forEach(b => { v = { ...DEF, branch: mine.branch, shop: mine.shop, jt: mine.jt, jb: mine.jb, js: mine.js, jn: mine.jn, style: b.dataset.s }; const c = b.querySelector('canvas'), g = c.getContext('2d'), k = 384 / 95; g.setTransform(k, 0, 0, k, 0, 0); ticket(g, { x: 0, y: 0, w: 95, h: 55.4 }, '0001'); }); } finally { v = mine; }
 }
 $('line').hidden = !/\bLine\//i.test(navigator.userAgent);
 
@@ -102,9 +111,9 @@ const ST = {
     red:  { head: '#C4202E', headT: '#FFE9A8', left: '#FFF9EC', ink: '#5A1018', big: '#FFE08A', sub: '#FFF4D6', num: '#C4202E', tag: '#FFE08A', tagT: '#9E1420', foot: '#FFF4D6', band: '#FFE9A8', bandT: '#9E1420', bandS: '#C4202E' },
     navy: { head: '#12153F', headT: '#E9C67F', left: '#FFF', ink: '#12153F', big: '#E9C67F', sub: '#F7EBD0', num: '#12153F', tag: '#E9C67F', tagT: '#12153F', foot: '#F7EBD0', band: '#E9C67F', bandT: '#12153F', bandS: '#12153F' },
 };
-for (const f of DAY) if (f.whole) ST[f.id] = { num: f.num };
+for (const f of [...DAY, ...JOIN]) if (f.whole) ST[f.id] = { num: f.num };
 for (const { id, S, M, P } of [...DAY, ...FEST].filter(f => f.S)) ST[id] = { head: S.head, headT: S.ht, left: S.bg || '#FFF', ink: S.i, tab: S.sub, nb: S.nb, big: M.big, sub: M.sub, info: M.ink, foot: M.foot || M.ink, num: S.nc, tag: P[0], tagT: P[1], frame: [S.head, M.line] };
-const fest = () => [...DAY, ...FEST].find(f => f.id === v.style);
+const fest = () => [...DAY, ...FEST, ...JOIN].find(f => f.id === v.style);
 const F = '"PingFang TC", "Noto Sans TC", sans-serif';
 let sign = null;
 /** 招牌上的兩隻熊 */
@@ -201,7 +210,7 @@ function ticket(g, b, num) {
     [p1, p2].forEach((p, i) => { rr(g, p.x, p.y, p.w, p.h, 2); g.fillStyle = !i && c.nb || '#FFF'; g.fill(); g.strokeStyle = c.frame ? c.frame[i] : st === 'red' || st === 'navy' ? '#D9AE58' : c.ink; g.lineWidth = c.frame ? .55 : .4; g.stroke(); });
     }
     if (num) for (const [i, p] of [p1, p2].entries()) { const k = numSize(p, num); g.save(); g.translate(p.x + p.w / 2, p.y + p.h / 2 + k * .36); g.scale(k / 100, k / 100); g.font = '700 100px Helvetica, Arial, sans-serif'; g.textAlign = 'center'; g.fillStyle = [c.num].flat().at(i) || c.num; g.fillText(num, 0, 0); g.restore(); }
-    dash(g, s, 0, s, h, st === 'sky' || fest() ? '#171A4D' : '#FFF', 1.6, 1.2, .45);
+    dash(g, s, 0, s, h, fest()?.dash ? fest().dash : st === 'sky' || fest() ? '#171A4D' : '#FFF', 1.6, 1.2, .45);
     g.restore();
 }
 /** 整張 A4；nums 沒給就只畫底圖，號碼另外用向量字印，才會清楚 */
@@ -219,8 +228,9 @@ function sheet(cv, px, nums) {
 const W = { ' ': 278, '-': 333, '.': 278, A: 722, B: 722, C: 722, D: 722, E: 667, F: 611, G: 778, H: 722, I: 278, J: 556, K: 722, L: 611, M: 833, N: 722, O: 778, P: 667, Q: 778, R: 722, S: 667, T: 611, U: 722, V: 667, W: 944, X: 667, Y: 667, Z: 611 };
 const width = s => [...s].reduce((t, k) => t + (W[k] ?? 556), 0);
 function plan() {
-    const per = +v.per, start = Math.max(0, parseInt(v.start, 10) || 0), want = Math.min(5000, Math.max(1, parseInt(v.count, 10) || 1)), pages = Math.ceil(want / per), total = pages * per, len = Math.max(4, String(start + total - 1).length);
-    return { per, start, want, pages, total, num: i => v.pre + String(start + i).padStart(len, '0') };
+    const per = +v.per, start = Math.max(0, parseInt(v.start, 10) || 0), want = Math.min(5000, Math.max(1, parseInt(v.count, 10) || 1)), pages = Math.ceil(want / per), total = pages * per, abc = isJoin() && v.jn === 'abc' && joinShops().length > 1 ? joinShops() : null, len = Math.max(4, String(start + total - 1).length);
+    const no = i => String(start + i).padStart(len, '0');      // 每間店分開：每間都從頭編，前面加自己的英文字，PDF 一間接一間
+    return { per, start, want, pages: pages * (abc ? abc.length : 1), total: total * (abc ? abc.length : 1), abc, each: total, num: i => abc ? LETTER[Math.floor(i / total)] + no(i % total) : v.pre + no(i) };
 }
 
 /* ── PDF：底圖只放一次，每頁共用，張數再多檔案也不會變大 ── */
@@ -247,7 +257,7 @@ async function pdf() {
     const xref = n, size = 5 + p.pages * 2;
     put(`xref\n0 ${size}\n0000000000 65535 f \n`); for (let i = 1; i < size; i++) put(`${String(at[i]).padStart(10, '0')} 00000 n \n`);
     put(`trailer\n<< /Size ${size} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
-    return new File(parts, `摸彩券 ${v.branch.trim() ? `${v.branch.trim().replace(/[\\/:*?"<>|]/g, '')} ` : ''}${p.num(0)}-${p.num(p.total - 1)}.pdf`, { type: 'application/pdf' });
+    return new File(parts, `摸彩券 ${isJoin() ? `${joinShops().map(x => x.replace(/(.)店$/, '$1')).join('')} ` : v.branch.trim() ? `${v.branch.trim().replace(/[\\/:*?"<>|]/g, '')} ` : ''}${p.num(0)}-${p.num(p.total - 1)}.pdf`, { type: 'application/pdf' });
 }
 
 /* ── 畫面 ── */
@@ -256,10 +266,12 @@ const stale = () => { file = null; $('share').hidden = $('save').hidden = true; 
 async function draw() {
     const p = plan(), all = Object.values(v).join('');
     document.querySelectorAll('#pick button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === v.style));
-    $('shops').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.textContent === v.branch.trim()));
-    $('sum').textContent = `${p.num(0)} 到 ${p.num(p.total - 1)}，共 ${p.total} 張，印 ${p.pages} 張 A4`;
-    try { await document.fonts.load('40px Huninn', all + '抽獎聯兌獎聯摸彩券0123456789羊年行大運平安中獎★・' + [...DAY, ...FEST].map(f => f.label + (f.M?.name || '')).join('')); } catch {}
-    const say = v.branch + v.shop; if (drawn !== say) { drawn = say; thumbs(); }      // 換店名，小圖也要跟著換
+    $('shops').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', isJoin() ? joinShops().includes(b.textContent) : b.textContent === v.branch.trim()));
+    const J = isJoin(), abc = J && v.jn === 'abc'; document.querySelectorAll('.j').forEach(e => { e.hidden = !J; }); document.querySelectorAll('.nj').forEach(e => { e.hidden = J; }); form.elements.pre.parentElement.hidden = abc; $('jh').hidden = !J || !shops.length; $('cl').textContent = p.abc ? '每間店幾張' : '要幾張'; if (!shops.length) $('br').hidden = J;
+    document.querySelectorAll('#jn button').forEach(b => b.setAttribute('aria-pressed', b.dataset.n === v.jn));
+    $('sum').textContent = p.abc ? `${p.abc.map((x, i) => `${x.replace(/(.)店$/, '$1')} ${p.num(i * p.each)} 到 ${p.num((i + 1) * p.each - 1)}`).join('\n')}\n每間 ${p.each} 張，一共印 ${p.pages} 張 A4` : `${p.num(0)} 到 ${p.num(p.total - 1)}，共 ${p.total} 張，印 ${p.pages} 張 A4`;
+    try { await document.fonts.load('40px Huninn', all + '抽獎聯兌獎聯摸彩券0123456789羊年行大運平安中獎★・' + [...DAY, ...FEST, ...JOIN].map(f => f.label + (f.M?.name || '')).join('') + '兩三四五六七八九十店聯合10,000元ABCDEFGHIJKL'); } catch {}
+    const say = [v.branch, v.shop, v.jt, v.jb, v.js, v.jn].join('|'); if (drawn !== say) { drawn = say; thumbs(); }      // 換店名，小圖也要跟著換
     const px = 6, nums = Array.from({ length: p.per }, (_, i) => p.num(i)); sheet($('a4'), px, nums);
     const b = layout(p.per)[0], o = $('one'), k = 1200 / b.w; o.width = 1200; o.height = Math.round(b.h * k); const g = o.getContext('2d'); g.scale(k, k); ticket(g, { ...b, x: 0, y: 0 }, nums[0]);
 }
@@ -270,8 +282,9 @@ form.addEventListener('input', e => {
     if (k === 'pre' && !e.isComposing) { const n = el.value.toUpperCase().replace(/[^A-Z0-9-]/g, ''); if (n !== el.value) el.value = n; }
     v[k] = k === 'pre' ? el.value.toUpperCase().replace(/[^A-Z0-9-]/g, '') : el.value; soon();
 });
-$('tab').onclick = e => { const b = e.target.closest('[data-tab]'); if (b && b.dataset.tab !== tab) { tab = b.dataset.tab; pick(); } };
-form.addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b) { v.style = b.dataset.s; soon(); } });
+$('tab').onclick = e => { const b = e.target.closest('[data-tab]'); if (b && b.dataset.tab !== tab) { tab = b.dataset.tab; if (tab === 'join') { v.style = lastJ; soon(); } pick(); } };
+$('jn').onclick = e => { const b = e.target.closest('[data-n]'); if (b) { v.jn = b.dataset.n; soon(); } };
+form.addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b) { v.style = b.dataset.s; if (isJoin()) lastJ = v.style; soon(); } });
 form.addEventListener('submit', async e => {
     e.preventDefault(); const go = $('make'); if (go.disabled) return;
     go.disabled = true; go.textContent = '製作中…'; stale();

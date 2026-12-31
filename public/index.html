@@ -1992,10 +1992,13 @@ window.flVer = async add => {
 /** 公司台換板：公司台的板在「結算」記，直接打開同號碼那台的結算；對不到就到結算頁自己點 */
 window.flSwap = async () => {
     const x = flItem(_fl.id); if (!x || _fl.busy) return;
-    const no = String(+flNo(x)), m = (machineList || []).find(q => q.no !== undefined && q.no !== null && String(+q.no) === no);
+    const no = String(+flNo(x)), to = _fl.store;
     await flClose(); if (document.getElementById('fl-pop')?.style.display === 'flex') return;
+    // 地圖看的可能是別間店，先換到那間再找，才不會開到這間同號碼的台
+    if (to !== storeId && stores.some(q => q.id === to)) { useStore(to); currentMachineId = 'ALL'; renderMachineSelector(); renderTop(); await loadDashboard(); }
     switchPage('scratch', document.getElementById('nav-scratch'));
-    if (m) openScratchFor(m.id); else toast(`結算頁沒有 ${no} 號的台，點要換板的那台`);
+    const m = getActiveMachines().find(q => q.no && String(+q.no) === no);
+    if (m) stOpen(m.id); else toast(`結算頁沒有 ${no} 號的台，點要換板的那台`);
 };
 window.careGo = (s, id) => { if (_fl.busy) return; if (s !== _fl.store) flShop(s); flPick(id); };
 const careHtml = (x, busy) => {

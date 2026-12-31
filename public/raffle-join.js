@@ -116,7 +116,7 @@ const JOIN = (() => {
     return Object.entries(C).map(([id, c]) => ({
         id, label: c.label, num: c.num, dash: c.dash, plates,
         whole(g, w, h, s, d) {
-            const R = w - s, long = w > 120, L = long ? 9 : 5, S = joinShops(), n = S.length, big = h > 60, o = { t: v.jt.trim() || '公司台月月抽', b: v.jb.trim() || '萬元禮券', long, dy: (h - 55.4) / 2 };
+            const R = w - s, long = w > 120, L = long ? 9 : 5, S = joinShops(), n = S.length, big = h > 60, o = { t: v.jt.trim() || '公司台月月抽', b: v.jb.trim() || '總獎金2萬元禮券', long, dy: (h - 55.4) / 2 };
             g.fillStyle = c.lb; g.fillRect(0, 0, s, h); g.fillStyle = c.hd; g.fillRect(0, 0, s, 12.5);
             text(g, n > 1 ? `${CN[n] || n}店聯合` : S[0] || '摸彩券', s / 2, 8.8, 7, c.ht, 'H', s - 5, 'center'); text(g, v.jm ? `${v.jm}月份 ${o.t}` : o.t, s / 2, big ? 19.6 : 18.2, 3.9, c.num, 'H', s - 5, 'center');
             ['姓名', '電話'].forEach((t, i) => { const y = (big ? 31 : 25.8) + i * (big ? 11.5 : 7.8); text(g, t, 3.5, y, 3.5, c.li, 'B', 9); g.strokeStyle = c.li; g.lineWidth = .25; g.beginPath(); g.moveTo(11.5, y + .8); g.lineTo(s - 3.5, y + .8); g.stroke(); });

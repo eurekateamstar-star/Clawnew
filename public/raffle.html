@@ -82,8 +82,9 @@ h2 { margin: 0; font: 400 20px Huninn, sans-serif; }
 <script src="raffle-join.js"></script>
 <script>
 const $ = id => document.getElementById(id), form = $('f'), KEY = 'claw_raffle';
-const DEF = { style: 'sky', branch: '', shop: '再夾5分鐘', title: '摸彩券', date: '', prize: '', note: '請保留此聯，憑號碼兌獎', start: '1', count: '100', per: '10', pre: '', jt: '公司台月月抽', jb: '萬元禮券', js: '', jn: 'one', jm: '', jk: '' }, LETTER = 'ABCDEFGHIJKL';
+const DEF = { style: 'sky', branch: '', shop: '再夾5分鐘', title: '摸彩券', date: '', prize: '', note: '請保留此聯，憑號碼兌獎', start: '1', count: '100', per: '10', pre: '', jt: '公司台月月抽', jb: '總獎金2萬元禮券', js: '', jn: 'one', jm: '', jk: '' }, LETTER = 'ABCDEFGHIJKL';
 let v = { ...DEF }; try { v = { ...DEF, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch {}
+if (v.jb === '萬元禮券') v.jb = DEF.jb;      // 舊的預設字換成新的
 if (!S_OK(v.style)) v.style = 'sky';
 // 月月抽是幾月的：先帶這個月，25 號以後多半是在印下個月的；換月了就重新帶
 { const d = new Date(), m = String((d.getMonth() + (d.getDate() >= 25 ? 1 : 0)) % 12 + 1); if (v.jk !== m) { v.jk = m; v.jm = m; } }

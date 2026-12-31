@@ -1,5 +1,5 @@
 import '/fest-art.js';
-const { hat, box, line, poly, dot, el, face, at, lamp, zong, rabbit, tree, star2, heart, burst, path, stroke, gift, balloon, carn, bat, pumpkin, ghost, bird } = globalThis.FA;
+const { hat, sheep, box, line, poly, dot, el, face, at, lamp, zong, rabbit, tree, star2, heart, burst, path, stroke, gift, balloon, carn, bat, pumpkin, ghost, bird } = globalThis.FA;
 export { hat };
 const bowl = (g, x, y, k) => at(g, x, y, k, () => { for (const [x, y, c] of [[-5, -2.4, '#FFF'], [5, -2.4, '#FFD3DC'], [0, -3.6, '#FFF']]) el(g, x, y, 3.7, 3.4, c, 0, '#6B2A12', .35); face(g, 0, -3.8, .8); path(g, [[-10.5, -1.4], [10.5, -1.4], [9.5, 8, 4, 8.5], [-4, 8.5], [-9.5, 8, -10.5, -1.4]], '#2F6FB5', '#173A66', .45); stroke(g, [[-8.8, 2.2], [0, 4.4, 8.8, 2.2]], '#FFF', .5); });
 const lol = (g, x, y, k, a, b, r) => at(g, x, y, k, () => { g.fillStyle = '#FFF'; g.fillRect(-.5, 4, 1, 13); g.strokeStyle = '#A9C8EA'; g.lineWidth = .25; g.strokeRect(-.5, 4, 1, 13); dot(g, 0, 0, 5.4, a); g.beginPath(); for (let t = 0; t < 15; t += .2) g.lineTo(Math.cos(t) * t * .32, Math.sin(t) * t * .32); g.strokeStyle = b; g.lineWidth = 1; g.stroke(); }, r);
@@ -49,4 +49,10 @@ export const LOOK = {
     back(g, W, H) { poly(g, [[0, 900], [W, 380], [W, 640], [0, 1160]], 'rgba(0,0,0,.12)'); bits(g, W, H, ['#FFD43B', '#FF8A8A', '#FFF'], .22); }, hd(g, W) { elev(g, 104, 134, 11); elev(g, W - 96, 134, 11); }, le: (g, x, y) => gift(g, x, y + 10, 14, '#FFD43B', '#111', '#111') }),
   xmas: def({ ...dark, n: '聖誕節', m: 12, say: '聖誕節快樂', num: '#C4202E', btn: ['#C4202E', false], c: ['#14532F', '#FFF'], bg: ['#0E3F23', '#14532F', '#1D6E40'], tag: ['#C4202E', '#FFF'], hi: '#FFD96B', ink: '#17351F', ft: ['#C4202E', '#FFF', '#FFF'], fr: '#FFF', rib: ['#C4202E', '#FFF'], amt: ['#FFF6C2', '#FFD94D', '#F2A516', '', 'rgba(255,210,80,.55)'],
     back(g, W, H) { stars(g, W, H, 'rgba(255,255,255,.55)'); }, hd(g, W) { ball(g, 70, 150, 44, '#E03131'); ball(g, 156, 74, 32, '#FFC93C'); ball(g, W - 70, 150, 44, '#E03131'); ball(g, W - 156, 74, 32, '#4DABF7'); }, le: (g, x, y) => tree(g, x, y - 26, 11.2), hats: true }),
+};
+/** 站在吊牌左右兩邊的小圖，x、y 是吊牌的邊和中間；過年的樣子在 index.html，小圖也放這裡 */
+export const PIN = {
+  cny: (g, x, y) => sheep(g, x, y - 2, 6.2), newyear: (g, x, y) => star2(g, x, y + 2, 50, '#FFC93C'), lantern: (g, x, y) => bowl(g, x, y - 4, 4.8), love: (g, x, y) => { heart(g, x, y + 4, 8.4, '#F03E6E', 0, '#8A1C46'); face(g, x, y - 6, 6.8, '#5B1733'); },
+  white: (g, x, y) => gift(g, x, y + 2, 7, '#FFF', '#FF8FB1', '#2F5F9E'), kids: (g, x, y) => at(g, x, y - 4, 5, () => { stroke(g, [[0, 0], [0, 12]], '#8A5A2B', 1); ['#FF6B6B', '#FFC93C', '#51CF66', '#4DABF7'].forEach((c, i) => at(g, 0, 0, 1, () => path(g, [[0, 0], [0, -9.5], [7, -6]], c, '#FFF', .5), i * Math.PI / 2)); dot(g, 0, 0, 1.5, '#FFF'); }), mom: (g, x, y) => carn(g, x, y - 4, 9.6, '#FF8787', '#E03131'), dragon: (g, x, y) => zong(g, x, y + 2, 7.4, 0), summer: (g, x, y) => melon(g, x, y - 18, 8, -.12),
+  dad: (g, x, y) => shirt(g, x, y + 6, 3.7), qixi: (g, x, y) => { heart(g, x, y + 4, 8.4, '#FF7FB0', 0, '#5B1733'); face(g, x, y - 6, 6.8, '#5B1733'); }, ghost: (g, x, y) => table(g, x, y - 2, 4.4), moon: (g, x, y) => rabbit(g, x, y + 10, 5.8), halloween: (g, x, y) => pumpkin(g, x, y + 6, 6.6), double11: (g, x, y) => gift(g, x, y + 2, 7, '#FFD43B', '#111', '#111'), xmas: (g, x, y) => tree(g, x, y - 2, 5.4),
 };

@@ -2890,7 +2890,7 @@ const PZ_LOOK = {
     poster: { n: '海報', num: '#8E1F6B', btn: ['#FFE24A', true], c: ['#8E1F8A', '#FFE24A'], bg: ['#5B1FA8', '#B81F6B', '#F0592B'], ti: ['#FFF', '#4A0F5C'], tag: ['#FFE24A', '#7A1030'], hi: '#FFE24A', tx: '#FFF', ink: '#3B1050', ft: ['#3B0F55', '#FFE24A', '#FFF'], fr: '#FFF', h: 396 },
 };
 /** 節日的樣子要用到才載（share-fest.js），載不到就只有上面七種 */
-let pzHat = null, pzFestGo = null; const pzFest = () => pzFestGo ||= import('/share-fest.js').then(m => { Object.assign(PZ_LOOK, m.LOOK); pzHat = m.hat; }).catch(() => { pzFestGo = null; });
+let pzHat = null, pzPin = {}, pzFestGo = null; const pzFest = () => pzFestGo ||= import('/share-fest.js').then(m => { Object.assign(PZ_LOOK, m.LOOK); pzHat = m.hat; pzPin = m.PIN; }).catch(() => { pzFestGo = null; });
 /** 樣子的按鈕；節日那排這個月的在最前面 */
 const pzLooks = (p, fest) => { const now = new Date().getMonth() + 1, on = pzLook(p); return Object.entries(PZ_LOOK).filter(([, l]) => !!l.fest === fest).sort(([, a], [, b]) => fest ? (a.m - now + 12) % 12 - (b.m - now + 12) % 12 : 0).map(([k, l]) => `<button type="button" data-k="${k}" class="${k === on ? 'on' : ''}" aria-pressed="${k === on}" style="background:${l.c[0]}; color:${l.c[1]};" onclick="pzSetLook('${k}')">${l.n}</button>`).join(''); };
 /** 店名的吊牌：n 名稱、c 按鈕的底色和字色 */
@@ -3054,7 +3054,7 @@ async function pzPoster(b, who, p) {
     /** 店名吊牌：從最上面掛下來，太長會一起縮；節日的在標題下面多一條祝賀的緞帶 */
     const sign = () => {
         if (L.fest) { const w = wide(L.say, 46) + 110, y = HH - 78, x = (W - w) / 2; g.fillStyle = L.rib[0]; g.beginPath(); for (const [q, z] of [[x, y], [x + w, y], [x + w - 24, y + 33], [x + w, y + 66], [x, y + 66], [x + 24, y + 33]]) g.lineTo(q, z); g.fill(); T(L.say, W / 2, y + 50, 46, L.rib[1], { align: 'center' }); }
-        const [a, b0 = ''] = who.split('・'), b = b0.replace(/^板橋/, ''), k = pzSign(p), bulb = k === 'bulb', pad = bulb ? 170 : 140, gap = b ? 40 : 0; let z = bulb ? 45 : 47, wa = wide(a, z), wb = wide(b, z); { const m = (K === 'cny' || L.fest ? 690 : 960) - pad - gap; if (wa + wb > m) { z *= m / (wa + wb); wa = wide(a, z); wb = wide(b, z); } }
+        const [a, b0 = ''] = who.split('・'), b = b0.replace(/^板橋/, ''), k = pzSign(p), bulb = k === 'bulb', pad = (bulb ? 170 : 140) + (pzPin[K] ? 44 : 0), gap = b ? 40 : 0; let z = bulb ? 45 : 47, wa = wide(a, z), wb = wide(b, z); { const m = (pzPin[K] ? 640 : K === 'cny' ? 690 : 960) - pad - gap; if (wa + wb > m) { z *= m / (wa + wb); wa = wide(a, z); wb = wide(b, z); } }
         const w = wa + gap + wb + pad, x = (W - w) / 2, y = bulb ? 42 : 48, h = bulb ? 94 : 88, m1 = x + 76, m2 = x + w - 76, mid = y + h / 2, q = W / 2 - (wa + gap + wb) / 2, by = mid + z * .36;
         const rope = c => { g.strokeStyle = c; g.lineWidth = 6; for (const m of [m1, m2]) { g.beginPath(); g.moveTo(m, 0); g.lineTo(m, y + 10); g.stroke(); } }, nail = (c, r, dy) => { for (const m of [m1, m2]) { g.beginPath(); g.arc(m, y + dy, r, 0, 7); g.fillStyle = c; g.fill(); } }, lift = f => { g.save(); g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 18; g.shadowOffsetY = 8; f(); g.restore(); }, say = (c, c2) => { T(a, q, by, z, c); T(b, q + wa + gap, by, z, c2); };
         if (bulb) {
@@ -3070,6 +3070,7 @@ async function pzPoster(b, who, p) {
             rope('#8C93B8'); lift(() => box(x, y, w, h, 20, '#14132B')); const glow = (c, f) => { g.save(); g.shadowColor = c; g.shadowBlur = 26; f(); f(); g.restore(); };
             glow('#FF3D8B', () => { path(x + 9, y + 9, w - 18, h - 18, 14); g.strokeStyle = '#FF7DB2'; g.lineWidth = 5; g.stroke(); }); glow('#26D7FF', () => T(a, q, by, z, '#D9F8FF')); glow('#FFC53D', () => T(b, q + wa + gap, by, z, '#FFF1C2'));
         }
+        if (pzPin[K]) for (const m of [x - 4, x + w + 4]) { g.save(); pzPin[K](g, m, mid); g.restore(); }
     };
     if (cd) { cd.paint({ sign, g, T, box, path, wide, sheep, ticket, bear, pic, who, L, W, HU, HH }); return pzJpg(cv); }
     /* 標題 */

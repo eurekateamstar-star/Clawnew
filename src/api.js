@@ -200,14 +200,14 @@ const NUM = int(1, 9999), numOf = x => x.no ?? Number(x.id.slice(1)), setNum = (
 const floorEdit = {
   layout(d, { items, walls, doors, w, h }) {
     const X = int(0, 880), Y = int(0, 990), LEN = int(8, 990);
-    if (!list(x => x && (FLOOR_ID(x.id) || COIN_ID(x.id)) && ['big', 'quad'].every(k => x[k] === undefined || typeof x[k] === 'boolean') && !(x.big && x.quad) && (x.no === undefined || NUM(x.no)) && X(x.x) && Y(x.y) && int(0, 3)(x.r), 150)(items) || new Set(items.map(x => x.id)).size !== items.length) throw bad('機台位置不正確');
+    if (!list(x => x && (FLOOR_ID(x.id) || COIN_ID(x.id)) && ['big', 'quad', 'white'].every(k => x[k] === undefined || typeof x[k] === 'boolean') && !(x.big && x.quad) && (x.no === undefined || NUM(x.no)) && X(x.x) && Y(x.y) && int(0, 3)(x.r), 150)(items) || new Set(items.map(x => x.id)).size !== items.length) throw bad('機台位置不正確');
     if (walls !== undefined && !list(x => x && X(x.x) && Y(x.y) && LEN(x.len) && int(0, 1)(x.v) && (x.t === undefined || int(8, 88)(x.t)), 80)(walls)) throw bad('牆的位置不正確');
     if (doors !== undefined && !list(x => x && int(0, 3)(x.s) && Y(x.p) && int(44, 990)(x.len), 4)(doors)) throw bad('門口的位置不正確');
     if (w !== undefined && !(int(176, 880)(w) && int(176, 990)(h))) throw bad('場地大小不正確');
     const old = new Map(d.items.map(x => [x.id, x]));
     // 新的機台編號一定要比用過的大，拿掉的號碼不重複用，才不會接到以前租客的紀錄
     if (items.some(x => FLOOR_ID(x.id) && !old.has(x.id) && Number(x.id.slice(1)) < d.next)) throw new HttpError(409, '有別人剛改過場地圖，請重新打開再改一次');
-    d.items = items.map(({ id, x, y, r, big, quad, no }) => { const o = { ...old.get(id), id, x, y, r }; if (no && !old.has(id) && FLOOR_ID(id)) setNum(o, no); for (const [k, v] of [['big', big], ['quad', quad]]) if (v && FLOOR_ID(id)) o[k] = true; else if (v === false) delete o[k]; return o; });
+    d.items = items.map(({ id, x, y, r, big, quad, white, no }) => { const o = { ...old.get(id), id, x, y, r }; if (no && !old.has(id) && FLOOR_ID(id)) setNum(o, no); for (const [k, v] of [['big', big], ['quad', quad]]) if (v && FLOOR_ID(id)) o[k] = true; else if (v === false) delete o[k]; if (COIN_ID(id)) { if (white) o.white = true; else if (white === false) delete o.white; } return o; });      // white：兌幣機是白色那種
     if (walls) d.walls = walls.map(({ x, y, len, v, t = 8 }) => ({ x, y, len, v, t }));
     if (doors) d.doors = doors.map(({ s, p, len }) => ({ s, p, len }));
     if (w) Object.assign(d, { w, h });
@@ -483,7 +483,7 @@ export function createApi() {
   const versAll = async c => {
     const u = c.var.user, s = await c.var.store.machines(u.ledger), list = (s?.stores?.length ? s.stores : [{ id: 'S0', name: s?.shop?.branch ?? '' }]).filter(x => u.role !== 'staff' || u.stores.includes(x.id)), ids = list.map(x => x.id);
     const [all, raw] = await Promise.all([c.var.store.tenants(u.ledger, ids), c.var.store.care(u.ledger, ids)]), care = careFor(all, raw), shown = n => all.men.find(m => m.name === n)?.links?.[0]?.n ?? n;
-    return { now: monthNow(), edit: u.role === 'dev' || !!u.edit, shops: list.map(x => { const f = all.floors[x.id]; return { id: x.id, name: x.name || '', ...(f?.v >= 4 && { map: { v: f.v, w: f.w, h: f.h, walls: f.walls, doors: f.doors, items: f.items.map(q => ({ id: q.id, no: q.no, x: q.x, y: q.y, r: q.r, big: q.big || undefined, quad: q.quad || undefined, n: q.name ? shown(q.name) : undefined, t: (q.name && q.name !== COMPANY) || undefined, vers: care[x.id]?.[q.id]?.vers, fix: fixOf(care[x.id]?.[q.id]?.fix), fill: fillOf(care[x.id]?.[q.id]?.fill?.[0]) })) } }) }; }) };
+    return { now: monthNow(), edit: u.role === 'dev' || !!u.edit, shops: list.map(x => { const f = all.floors[x.id]; return { id: x.id, name: x.name || '', ...(f?.v >= 4 && { map: { v: f.v, w: f.w, h: f.h, walls: f.walls, doors: f.doors, items: f.items.map(q => ({ id: q.id, no: q.no, x: q.x, y: q.y, r: q.r, big: q.big || undefined, quad: q.quad || undefined, white: q.white, n: q.name ? shown(q.name) : undefined, t: (q.name && q.name !== COMPANY) || undefined, vers: care[x.id]?.[q.id]?.vers, fix: fixOf(care[x.id]?.[q.id]?.fix), fill: fillOf(care[x.id]?.[q.id]?.fill?.[0]) })) } }) }; }) };
   };
   /** 不是台主自己報的：算場主這邊報的，修好了會通知租那台的人 */
   const bossReport = async (c, store, id) => {

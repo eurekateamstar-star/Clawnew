@@ -337,6 +337,7 @@ test('場地圖：搬位置、租客、繳錢分開存，店長看不到', async
   assert.equal((await put('layout', { items: [{ ...at('F1'), big: true, quad: true }] })).status, 400);
   assert.equal((await put('layout', { items: [{ ...at('F1'), quad: false }] })).data.items[0].quad, undefined);
   assert.equal((await put('rent', { ids: ['C1'], name: 'x', rent: 1 })).status, 400);
+  { const w = async v => (await put('layout', { items: [at('F1'), { ...at('C1', 90), ...v }] })).data.items[1].white; assert.deepEqual([await w({ white: true }), await w({}), await w({ white: false })], [true, true, undefined]); }      // 白色的兌幣機，沒帶就維持
   assert.equal((await put('layout', { items: [{ ...at('F1'), big: 2 }] })).status, 400);
   const all = await Promise.all(Array.from({ length: 5 }, (_, i) => put('rent', { ids: ['F1'], name: `客${i}`, rent: i })));
   assert.ok(all.every(r => r.status === 200));

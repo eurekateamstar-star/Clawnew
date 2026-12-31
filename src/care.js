@@ -116,7 +116,7 @@ async function byKey(c) {
 export async function fixCard(c) {
   const d = await byKey(c), { why, note, at, n, pic } = d.now.fix, f = d.f, shown = q => d.all.men.find(m => m.name === q)?.links?.[0]?.n ?? q;
   // 平面圖：場主看得到每台的名字和這間店所有在修的台；其他人只標出這一台，別台只有號碼
-  const map = f.v >= 4 && { v: f.v, w: f.w, h: f.h, walls: f.walls, doors: f.doors, items: f.items.map(x => { const bad = x.id === d.id || d.mine && !!d.cares[x.id]?.fix; return { id: x.id, no: x.no, x: x.x, y: x.y, r: x.r, big: x.big || undefined, quad: x.quad || undefined, n: bad || d.mine ? x.name ? shown(x.name) : undefined : '', ...(bad && { fix: true, me: 'b' }) }; }) };
+  const map = f.v >= 4 && { v: f.v, w: f.w, h: f.h, walls: f.walls, doors: f.doors, items: f.items.map(x => { const bad = x.id === d.id || d.mine && !!d.cares[x.id]?.fix; return { id: x.id, no: x.no, x: x.x, y: x.y, r: x.r, big: x.big || undefined, quad: x.quad || undefined, white: x.white, n: bad || d.mine ? x.name ? shown(x.name) : undefined : '', ...(bad && { fix: true, me: 'b' }) }; }) };
   return c.json({ ...(d.mine && { owner: { store: d.store, id: d.id, at, n } }), id: d.id, why, note, ...(map && { map }), pic, store: d.name, no: d.x.no ?? Number(d.id.slice(1)), n: d.n, big: !!d.x.big, quad: !!d.x.quad, fill: d.fill.map(({ id, at }) => ({ id, at })) });
 }
 export async function fixPhoto(c) {

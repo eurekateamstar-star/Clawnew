@@ -30,6 +30,9 @@ export function stateOf(x, d, m, now) {
   const r = rentOf(x, d, m, now), owed = m === now && r.k !== 'e' ? actsOwed(x, d) : [], paid = r.n ? actsPaid(x.id, d, m, r.n) : [];
   return { k: owed.length ? 'b' : r.k, n: r.n, p: r.p, rent: r, owed, paid, due: (r.k === 'b' ? r.a + r.e : 0) + sum(owed), got: (r.k === 'ok' ? r.a + r.e + r.f : 0) + sum(paid) };
 }
+/** 一間店某個月收了多少：台租算在那個月的，活動費算在繳錢那個月。退租的人繳過的也算 */
+export const gotIn = (d, m) => ({ rent: Object.values(d.paid?.[m] ?? {}).reduce((t, p) => t + (p.a || 0) + (p.e || 0), 0), act: Object.values(d.paid?.[m] ?? {}).reduce((t, p) => t + (p.f || 0), 0) + Object.values(d.act ?? {}).flatMap(o => Object.values(o).flat()).reduce((t, q) => t + (q.at && monthOf(q.at) === m ? q.a : 0), 0) });
+export const dueIn = (d, m, now) => d.items.reduce((t, x) => t + stateOf(x, d, m, now).due, 0);
 /** 某個人在一間店某個月的帳，計費期間不一樣的分開列。owe 沒繳、ok 繳了 */
 export function billsOf(name, d, m, now, numOf = x => x.no ?? x.id.slice(1)) {
   const G = new Map(), box = () => ({ nos: [], rent: 0, extra: 0, days: 0, fee: 0, acts: {}, at: 0 });

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>再夾5分鐘 損益報表</title>
+<link rel="icon" href="/icon.png">
+<link rel="stylesheet" href="/vendor/fonts/fonts.css">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html { height: 100%; overflow: hidden; } body { position: fixed; inset: 0; overflow: hidden; background: #C6E0F8 url(/bg.svg) center top / cover; color: #171A4D; font: 700 16px/1.5 "PingFang TC", "Microsoft JhengHei", sans-serif; }
+main { position: absolute; inset: 0; max-width: 480px; margin: 0 auto; padding: 14px 14px calc(104px + env(safe-area-inset-bottom)); overflow: hidden auto; overscroll-behavior: none; touch-action: pan-y; }
+button { font: 400 20px Huninn, "PingFang TC", sans-serif; border: 0; cursor: pointer; color: #20249A; } button:disabled { opacity: .55; }
+header { display: flex; align-items: center; gap: 8px; margin-bottom: 11px; } h1 { flex: 1; font: 400 27px/1.3 Huninn, "PingFang TC", sans-serif; white-space: nowrap; } header button { height: 46px; padding: 0 14px; border-radius: 16px; background: #FFF; font-size: 18px; }
+.mo { display: flex; align-items: center; border-radius: 16px; background: #FFF; font: 400 19px Huninn, "PingFang TC", sans-serif; white-space: nowrap; } .mo button { width: 38px; height: 46px; padding: 0; background: none; font-size: 24px; } .mo button:disabled { opacity: .25; }
+.chs { display: flex; gap: 6px; margin-bottom: 11px; } .chs button { flex: 1 1 auto; min-width: 0; height: 46px; padding: 0 4px; border-radius: 15px; background: #FFF; font-size: 18px; white-space: nowrap; } .chs .on { background: #20249A; color: #FFF; }
+.card { margin-bottom: 11px; padding: 15px 16px; border-radius: 22px; background: #FFF; } .c { text-align: center; }
+.big p { font: 400 19px/26px Huninn, "PingFang TC", sans-serif; color: #4A4F85; } .big > b { display: block; font: 800 50px/60px RoundNum, sans-serif; } .big i { margin-right: 8px; font: 400 26px Huninn, "PingFang TC", sans-serif; } .up { color: #1C7358; } .dn { color: #B81F4E; }
+.eq { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 6px; margin-top: 9px; } .eq div { padding: 7px 6px 8px; border-radius: 16px; background: #DDF1E8; } .eq div:last-child { background: #FCE1E8; } .eq small { display: block; font: 400 16px/21px Huninn, "PingFang TC", sans-serif; color: #4A4F85; } .eq b { font: 800 23px/28px RoundNum, sans-serif; } .eq u { font: 800 24px RoundNum, sans-serif; text-decoration: none; color: #4A4F85; }
+h2 { display: flex; align-items: baseline; font: 400 21px/28px Huninn, "PingFang TC", sans-serif; color: #20249A; } h2 b { margin-left: auto; font: 800 22px/28px RoundNum, sans-serif; }
+.r { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 48px; padding: 6px 0; border-top: 1.5px solid #E8ECF8; background: none; color: #171A4D; text-align: left; } h2 + .r { margin-top: 5px; } .r span { font: 400 19px/25px Huninn, "PingFang TC", sans-serif; } .r small { display: block; font: 400 15px/20px Huninn, "PingFang TC", sans-serif; color: #4A4F85; } .r b { margin-left: auto; font: 800 21px/27px RoundNum, sans-serif; white-space: nowrap; } .r em { margin-left: auto; padding: 5px 12px; border-radius: 12px; background: #EDF1FC; color: #20249A; font: 400 16px/22px Huninn, "PingFang TC", sans-serif; } .r s { flex: none; width: 12px; color: #7D86B8; font: 700 18px/1 sans-serif; text-decoration: none; text-align: right; } .r.open s { transform: rotate(90deg); }
+.det { margin: 0 0 8px; padding: 4px 12px 8px; border-radius: 15px; background: #F3F6FE; } .det p { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-top: 1.5px solid #E1E7F8; font: 400 17px/22px Huninn, "PingFang TC", sans-serif; } .det p:first-child { border: 0; } .det p span { flex: 1; min-width: 0; overflow-wrap: anywhere; } .det small { display: block; color: #4A4F85; font: 400 14px/18px Huninn, "PingFang TC", sans-serif; } .det b { font: 800 18px/22px RoundNum, sans-serif; } .det p button { flex: none; height: 36px; padding: 0 11px; border-radius: 11px; background: #FFF; font-size: 15px; } .det .y { background: #C42552; color: #FFF; } .det .add { width: 100%; height: 42px; margin-top: 4px; border-radius: 13px; background: #DFE5FB; font-size: 17px; }
+.tip { margin-top: 8px; font: 400 16px/23px Huninn, "PingFang TC", sans-serif; color: #4A4F85; }
+.bar { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 10px; } .bar button { display: flex; flex-direction: column; align-items: center; padding: 0 0 4px; border-radius: 13px; background: none; color: #4A4F85; } .bar .on { background: #E8EDFC; } .bar div { position: relative; width: 100%; height: 116px; } .bar hr { position: absolute; left: 0; right: 0; height: 2px; border: 0; background: #C9D2EE; } .bar u { position: absolute; left: 20%; right: 20%; border-radius: 5px; background: #1C7358; } .bar u.n { background: #C42552; } .bar i { position: absolute; left: -4px; right: -4px; text-align: center; font: 800 12px/16px RoundNum, sans-serif; } .bar small { font: 400 16px/22px Huninn, "PingFang TC", sans-serif; }
+#ft { position: absolute; z-index: 5; left: 0; right: 0; bottom: 0; max-width: 480px; margin: 0 auto; padding: 10px 14px calc(16px + env(safe-area-inset-bottom)); } .go { width: 100%; height: 62px; border-radius: 19px; background: #FFC24A; box-shadow: 0 5px 0 #C68A22; color: #171A4D; font-size: 24px; } .go.g { margin-top: 16px; background: #1C7358; box-shadow: 0 5px 0 #12503D; color: #FFF; }
+.f { display: block; margin: 14px 0 6px; font: 400 19px/26px Huninn, "PingFang TC", sans-serif; color: #20249A; } .f:first-child { margin-top: 0; } .pk { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; } .pk button { height: 50px; border-radius: 15px; background: #EDF1FC; font-size: 19px; white-space: nowrap; } .pk .on { background: #20249A; color: #FFF; } .pk .w { grid-column: 1 / -1; }
+.in { position: relative; } .in::before { content: "$"; position: absolute; left: 15px; top: 0; font: 800 28px/60px RoundNum, sans-serif; color: #4A4F85; } input { display: block; width: 100%; height: 54px; padding: 0 14px; border: 2px solid #AEB8EC; border-radius: 16px; background: #F4F7FF; color: #171A4D; font: 400 19px Huninn, "PingFang TC", sans-serif; -webkit-appearance: none; appearance: none; } .in input { height: 60px; padding-left: 38px; font: 800 28px RoundNum, sans-serif; } .sub { width: 100%; height: 46px; margin-top: 8px; border-radius: 15px; background: #FFF1CC; color: #171A4D; font-size: 18px; } .sub.p { background: #EDF1FC; color: #20249A; }
+.toast { position: fixed; z-index: 60; left: 14px; right: 14px; top: 14px; max-width: 452px; margin: 0 auto; padding: 14px; border-radius: 18px; background: #1C7358; color: #FFF; text-align: center; font: 400 19px/1.3 Huninn, "PingFang TC", sans-serif; }
+:focus-visible { outline: 3px solid #FFC24A; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main id="m"><p class="card c" role="status">打開中…</p></main>
+<div id="ft"></div>
+<script type="module">
+import { AS, leave, relogin, X } from '/pop.js';
+// 損益報表：收入＝公司台收幣＋台租＋活動費；支出＝獎＋房租、水電、買貨、公版費、其他＋店裡支出。
+// 收幣、獎、店裡支出是記帳系統算好的（parent.plBase，跟首頁同一套），其他的伺服器給
+const up = (() => { try { return parent !== window && parent.plBase ? parent : null; } catch { return null; } })(); if (!up) location.replace('/');
+const $ = document.getElementById('m'), ft = document.getElementById('ft'), esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), n$ = n => `${n < 0 ? '−' : ''}$${Math.abs(n).toLocaleString()}`, short = s => s.replace(/^.*?(?=..店$)/, '').replace(/店$/, '') || '分店', md = d => `${+d.slice(5, 7)}/${+d.slice(8)}`;
+const COST = [['rent', '房租'], ['power', '水電'], ['goods', '買貨'], ['pub', '公版費'], ['etc', '其他']], nameOf = k => COST.find(c => c[0] === k)[1], today = () => new Date(Date.now() + 288e5).toISOString().slice(0, 10);
+let D, B, S = 'ALL', open = '', F = null, busy = false, sure = '';
+async function api(method, path = '', body) {
+    let r; try { r = await fetch(`/api/costs${path}`, { method, headers: { 'X-Requested-With': 'claw', ...AS, ...(body && { 'Content-Type': 'application/json' }) }, body: body && JSON.stringify(body) }); } catch { throw new Error('連不上，請檢查網路後再試一次'); }
+    if (r.status === 401) await relogin('report');
+    const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || '系統發生錯誤，請稍後再試'); return d;
+}
+const put = d => { D = d; B = up.plBase(D.months); if (S !== 'ALL' && !D.shops.some(s => s.id === S)) S = 'ALL'; };
+const toast = t => { document.querySelector('.toast')?.remove(); const e = Object.assign(document.createElement('div'), { className: 'toast', textContent: t }); e.setAttribute('role', 'status'); document.body.append(e); setTimeout(() => e.remove(), 2600); };
+/** 一間店（或全部）某個月的每一項 */
+function calc(id, m) {
+    const ids = D.shops.filter(s => id === 'ALL' || s.id === id), add = f => ids.reduce((t, s) => t + f(s), 0), b = s => B[m][s.id] ?? { inc: 0, prize: 0, spend: 0, list: [] }, own = new Set(ids.map(s => s.id)), l = D.list.filter(e => e.d.startsWith(m) && own.has(e.s));
+    const r = { inc: add(s => b(s).inc), rent: add(s => s.got[m].rent), act: add(s => s.got[m].act), prize: add(s => b(s).prize), spend: add(s => b(s).spend), shop: ids.flatMap(s => b(s).list.map(e => ({ ...e, s: s.id }))).sort((a, c) => c.d.localeCompare(a.d)), l, k: Object.fromEntries(COST.map(([k]) => [k, l.reduce((t, e) => t + (e.k === k ? e.a : 0), 0)])) };
+    r.in = r.inc + r.rent + r.act; r.out = r.prize + r.spend + Object.values(r.k).reduce((t, a) => t + a, 0); r.net = r.in - r.out; return r;
+}
+const wl = v => `<i>${v > 0 ? '賺' : v < 0 ? '虧' : ''}</i>${n$(Math.abs(v))}`, cl = v => v > 0 ? 'up' : v < 0 ? 'dn' : '', shopName = id => short(D.shops.find(s => s.id === id)?.name ?? '');
+const mon = m => `${m.slice(0, 4) === D.now.slice(0, 4) ? '' : `${m.slice(2, 4)}/`}${+m.slice(5)} 月`;
+function bars() {
+    const v = D.months.map(m => calc(S, m)), hi = Math.max(0, ...v.map(r => r.net)), lo = Math.min(0, ...v.map(r => r.net)), all = hi - lo || 1, H = 78, z = 19 + hi / all * H, k = a => Math.abs(a) >= 10000 ? `${+(a / 10000).toFixed(1)}萬` : a.toLocaleString();
+    return `<section class="card"><h2>近六個月</h2><div class="bar">${D.months.map((m, i) => { const r = v[i], h = Math.abs(r.net) / all * H, none = !r.in && !r.out; return `<button type="button" class="${m === D.m ? 'on' : ''}" data-m="${m}" aria-label="${mon(m)}，${none ? '沒有紀錄' : `${r.net < 0 ? '虧' : '賺'} ${Math.abs(r.net)}`}"><div><hr style="top:${z}px">${none ? '' : `<u class="${r.net < 0 ? 'n' : ''}" style="top:${r.net < 0 ? z : z - h}px;height:${Math.max(2, h)}px"></u><i class="${cl(r.net)}" style="top:${r.net < 0 ? z + h + 1 : z - h - 17}px">${k(r.net).replace('-', '−')}</i>`}</div><small>${+m.slice(5)}月</small></button>`; }).join('')}</div></section>`;
+}
+function report() {
+    const r = calc(S, D.m), one = D.shops.length > 1 && S === 'ALL', due = D.shops.filter(s => S === 'ALL' || s.id === S).reduce((t, s) => t + s.due, 0), dis = busy ? 'disabled' : '';
+    const line = (n, a, sub = '') => `<div class="r"><span>${n}${sub ? `<small>${sub}</small>` : ''}</span><b>${n$(a)}</b></div>`;
+    const det = (k, l, own) => open !== k ? '' : `<div class="det">${l.map(e => `<p><span>${md(e.d)}${S === 'ALL' && D.shops.length > 1 ? ` ${esc(shopName(e.s))}` : ''}${e.n ? ` ${esc(e.n)}` : ''}<small>${esc(e.by || '場主')} 記的</small></span><b>${n$(e.a)}</b>${own && D.edit ? `<button type="button" class="${sure === e.id ? 'y' : ''}" data-del="${e.id}" data-y="${e.d.slice(0, 4)}" ${dis}>${sure === e.id ? '確定？' : '刪除'}</button>` : ''}</p>`).join('')}${own ? D.edit ? `<button type="button" class="add" data-add="${k}">＋ 再記一筆${nameOf(k)}</button>` : '' : '<small>在「記支出」記的，要刪也在那裡</small>'}</div>`;
+    const cost = ([k, n]) => { const l = r.l.filter(e => e.k === k), miss = k === 'rent' && one && l.length ? D.shops.filter(s => !l.some(e => e.s === s.id)).map(s => short(s.name)) : []; return l.length ? `<button type="button" class="r ${open === k ? 'open' : ''}" data-o="${k}" aria-expanded="${open === k}"><span>${n}${miss.length ? `<small>${esc(miss.join('、'))}還沒記</small>` : ''}</span><b>${n$(r.k[k])}</b><s>›</s></button>${det(k, l, true)}` : D.edit ? `<button type="button" class="r" data-add="${k}"><span>${n}</span><em>＋ 還沒記</em></button>` : line(n, 0, '還沒記'); };
+    $.innerHTML = `<header><h1>損益</h1><div class="mo"><button type="button" data-go="-1" aria-label="上個月">‹</button>${mon(D.m)}<button type="button" data-go="1" aria-label="下個月" ${D.m === D.now ? 'disabled' : ''}>›</button></div><button type="button" id="tb">每台</button>${X}</header>
+        ${D.shops.length > 1 ? `<div class="chs">${[['ALL', '全部'], ...D.shops.map(s => [s.id, short(s.name)])].map(([id, n]) => `<button type="button" class="${S === id ? 'on' : ''}" aria-pressed="${S === id}" data-s="${id}">${esc(n)}</button>`).join('')}</div>` : ''}
+        <section class="card c big"><p>${one ? '全部店' : esc(D.shops.find(s => s.id === S)?.name || '')} ${mon(D.m)}</p><b class="${cl(r.net)}">${wl(r.net)}</b><div class="eq"><div><small>收入</small><b>${n$(r.in)}</b></div><u>−</u><div><small>支出</small><b>${n$(r.out)}</b></div></div></section>
+        ${one ? `<section class="card"><h2>每間店</h2>${D.shops.map(s => { const q = calc(s.id, D.m); return `<button type="button" class="r" data-s="${s.id}"><span>${esc(s.name || '分店')}<small>收 ${q.in.toLocaleString()} − 支出 ${q.out.toLocaleString()}</small></span><b class="${cl(q.net)}">${q.net > 0 ? '賺 ' : q.net < 0 ? '虧 ' : ''}${n$(Math.abs(q.net))}</b><s>›</s></button>`; }).join('')}</section>` : ''}
+        <section class="card"><h2>收入<b>${n$(r.in)}</b></h2>${line('公司台收幣', r.inc)}${line('台租', r.rent, '繳了的才算')}${line('活動費', r.act)}${due ? `<p class="tip">台主還有 ${n$(due)} 沒繳，收到才會加進來。</p>` : ''}</section>
+        <section class="card"><h2>支出<b>${n$(r.out)}</b></h2>${line('獎', r.prize, '公司台的獎，自己算')}${COST.map(cost).join('')}${r.shop.length ? `<button type="button" class="r ${open === 'shop' ? 'open' : ''}" data-o="shop" aria-expanded="${open === 'shop'}"><span>店裡支出<small>店長平常記的</small></span><b>${n$(r.spend)}</b><s>›</s></button>${det('shop', r.shop, false)}` : ''}</section>${bars()}`;
+    ft.innerHTML = D.edit ? '<button type="button" class="go" data-add="">＋ 記支出</button>' : '';
+}
+/** 上個月同一間店這一種記了多少，一樣的話按一下就帶進來 */
+function last() {
+    if (F.to === 'ALL' || !['rent', 'power'].includes(F.k)) return 0; const m = F.d.slice(0, 7), l = D.list.filter(e => e.s === F.to && e.k === F.k && e.d.slice(0, 7) < m), p = l[0]?.d.slice(0, 7);
+    return p ? { m: p, a: l.filter(e => e.d.startsWith(p)).reduce((t, e) => t + e.a, 0) } : 0;
+}
+function form() {
+    const dis = busy ? 'disabled' : '', p = last(), s = D.shops.find(q => q.id === F.to), pub = F.k === 'pub' && s?.own && s.fee ? s.own * s.fee : 0;
+    const pk = (l, on, k) => l.map(([v, n, w]) => `<button type="button" class="${on === v ? 'on' : ''} ${w ? 'w' : ''}" aria-pressed="${on === v}" data-${k}="${v}">${esc(n)}</button>`).join('');
+    $.innerHTML = `<header><h1>記支出</h1><button type="button" id="no" ${dis}>取消</button></header><section class="card"><p class="f">哪一種</p><div class="pk">${pk(COST, F.k, 'k')}</div>${F.k === 'goods' ? '<p class="tip">機台裡擺的貨。上獎時寫過價錢的大獎，已經算在「獎」裡，不用再記。</p>' : ''}
+        ${D.shops.length > 1 ? `<p class="f">哪一間店</p><div class="pk" style="grid-template-columns:repeat(${D.shops.length === 4 ? 4 : 3},1fr)">${pk([...D.shops.map(q => [q.id, short(q.name)]), ['ALL', `${D.shops.length} 間店平分`, 1]], F.to, 't')}</div>` : ''}
+        <label class="f" for="a">多少錢</label><div class="in"><input id="a" inputmode="numeric" maxlength="8" placeholder="0" value="${esc(F.a)}"></div>${p ? `<button type="button" class="sub" data-fill="${p.a}">跟 ${+p.m.slice(5)} 月一樣 ${n$(p.a)}</button>` : ''}${pub ? `<button type="button" class="sub" data-fill="${pub}">公司台 ${s.own} 台 × ${n$(s.fee)} ＝ ${n$(pub)}</button>` : ''}
+        <label class="f" for="d">哪一天</label><input id="d" type="date" value="${F.d}"><label class="f" for="n">備註（可以不寫）</label><input id="n" maxlength="60" placeholder="${{ rent: '例：1 月房租', power: '例：電費', goods: '例：小車車 2 箱', pub: '例：第 20 版', etc: '例：冷氣維修' }[F.k] || ''}" value="${esc(F.n)}"><button type="button" class="go g" id="ok" ${dis}>${busy ? '儲存中…' : '存好'}</button></section>`;
+    ft.innerHTML = '';
+}
+const draw = top => { const y = $.scrollTop; F ? form() : report(); $.scrollTop = top ? 0 : y; };
+const run = async (f, ok) => { if (busy) return false; busy = true; draw(); let good = false; try { put(await f()); good = true; } catch (e) { toast(e.message); } busy = false; sure = ''; if (good) ok?.(); draw(good); return good; };
+async function month(m) { if (busy || m > D.now) return; busy = true; try { put(await api('GET', `?m=${m}`)); open = ''; } catch (e) { toast(e.message); } busy = false; draw(); }
+const add = k => { const d = today(); F = { k: k || '', to: S === 'ALL' ? D.shops.length === 1 ? D.shops[0].id : '' : S, a: '', d: D.m === D.now ? d : `${D.m}-01`, n: '' }; sure = ''; draw(true); };
+document.addEventListener('click', e => {
+    const b = e.target.closest('button'), q = b?.dataset; if (!b || b.disabled) return;
+    if (b.id === 'hm') return leave(); if (b.id === 'tb') { up.popClose(); up.tbOpen(); return; }
+    if (b.id === 'no') { F = null; return draw(true); }
+    if (q.go) { const [y, m] = D.m.split('-').map(Number); return month(new Date(Date.UTC(y, m - 1 + +q.go, 1)).toISOString().slice(0, 7)); }
+    if (q.m) return q.m !== D.m && month(q.m); if (q.s) { S = q.s; open = ''; sure = ''; return draw(true); } if (q.o) { open = open === q.o ? '' : q.o; sure = ''; return draw(); } if (q.add !== undefined) return add(q.add);
+    if (q.k) { F.k = q.k; return draw(); } if (q.t) { F.to = q.t; return draw(); } if (q.fill) { F.a = q.fill; return draw(); }
+    if (q.del) { if (sure !== q.del) { sure = q.del; return draw(); } return run(() => api('DELETE', `/${q.y}/${q.del}?m=${D.m}`), () => toast('✓ 刪掉了')); }
+    if (b.id === 'ok') {
+        if (!F.k) return toast('先選是哪一種'); if (!F.to) return toast('先選哪一間店'); if (!+F.a) return toast('先寫多少錢'); if (!F.d) return toast('先選哪一天');
+        const m = F.d.slice(0, 7), f = F; run(() => api('POST', `?m=${m > D.now ? D.now : m}`, { stores: f.to === 'ALL' ? D.shops.map(s => s.id) : [f.to], k: f.k, a: +f.a, d: f.d, n: f.n }), () => { if (S !== 'ALL') S = f.to; F = null; open = ''; toast(`✓ 記好了，${f.to === 'ALL' ? '每間店平分' : shopName(f.to)} ${nameOf(f.k)} ${n$(+f.a)}`); });
+    }
+});
+document.addEventListener('input', e => { const t = e.target; if (!F) return; if (t.id === 'a') F.a = t.value = t.value.replace(/\D/g, ''); if (t.id === 'n') F.n = t.value; });
+document.addEventListener('change', e => { if (F && e.target.id === 'd') { F.d = e.target.value; if (F.d) draw(); } });
+async function load() { try { put(await api('GET', D ? `?m=${D.m}` : '')); draw(); } catch (e) { $.innerHTML = `<header><h1>損益</h1>${X}</header><div class="card c"><p>${esc(e.message)}</p><button type="button" class="sub p" id="again">再試一次</button></div>`; document.getElementById('again').onclick = load; } }
+if (up) { await load(); if (D && location.hash === '#add' && D.edit) { S = D.shops.some(s => s.id === up.plStore()) ? up.plStore() : 'ALL'; add(''); } }
+</script>
+</body>
+</html>

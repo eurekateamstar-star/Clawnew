@@ -234,6 +234,16 @@ export function createStore(db) {
       });
     },
 
+    /* ── 房租、水電、買貨、公版費：一年一份，全部分店放一起 ── */
+    costs: async (uid, year) => parse(await db.get(`${user(uid)}/costs/${year}`), []),
+    editCosts(uid, year, make) {
+      const path = `${user(uid)}/costs/${year}`;
+      return db.transaction(async read => {
+        const l = parse((await read([path]))[0], []); make(l); const json = JSON.stringify(l);
+        if (Buffer.byteLength(json) > LIMIT.packMax) throw new HttpError(409, '這一年的支出太多筆了，存不進去'); return { writes: [db.set(path, { json })], result: l };
+      });
+    },
+
     /** 分享到 LINE 的圖：收到的人沒有登入也要看得到，所以網址是猜不到的亂碼。每間店留最近 200 張（小卡一次用兩張） */
     addShare(uid, store, mime, data) {
       const path = `${user(uid)}/boards/${store}-share`, id = randomUUID();

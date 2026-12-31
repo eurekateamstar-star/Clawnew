@@ -4,6 +4,7 @@ import { HttpError } from './firestore.js';
 import { fixed, report, tell } from './care.js';
 import { effMonth, extraOf, joinOf, monthOf, stateOf } from '../public/bill.js';
 import { coinRoutes } from './coins.js';
+import { costRoutes } from './costs.js';
 import { syncLater } from './menu.js';
 import { checked, dueOf, settle, waiting } from './pay.js';
 import { swapStaff } from './swap.js';
@@ -500,6 +501,7 @@ export function createApi() {
   };
   swapStaff(api, hidden);
   coinRoutes(api, { canEdit, signer });
+  costRoutes(api, { canEdit, signer, boss, clean, feeOf, mine: OWN.slice(0, 2) });
   api.get('/vers', async c => hidden(c, await versAll(c)));
   api.post('/vers/:store/:id', canEdit, versEdit((l, n, by) => [...l, { at: Date.now(), n, by }].slice(-60)));
   /** 店長在自己店的地圖上報修，哪一台都可以；只能看的店長也能報。已經在修的不蓋掉 */

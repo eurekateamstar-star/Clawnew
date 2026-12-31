@@ -460,6 +460,11 @@ export function createApi() {
     const what = c.req.param('what'), d = await readJson(c), u = c.var.user;
     if (!Object.hasOwn(boardEdit, what) || !d || typeof d !== 'object') throw bad('資料格式不正確');
     if (['new', 'edit'].includes(what) && u.role === 'staff') throw new HttpError(403, '只有管理員可以開新的一張或改獎項');
+    // 換新的一張，活動費跟著開新的一版：台主每台收一次，公司台記公版費
+    if (what === 'new' && d.act) {
+      const s = await boardStore(c), v = d.act.v; if (!VER(v)) throw bad('活動費要寫第幾版');
+      return c.json((await c.var.store.editTenants(u.ledger, [s], all => { boardEdit.new(all.board, d, { by: signer(u), byId: u.code }); tenantEdit.act(all, { store: s, v }, signer(u)); }, s)).board);
+    }
     return c.json(await c.var.store.editBoard(u.ledger, await boardStore(c), b => boardEdit[what](b, d, { by: signer(u), byId: u.code, staff: u.role === 'staff' })));
   });
 

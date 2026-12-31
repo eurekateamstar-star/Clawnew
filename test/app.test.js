@@ -638,6 +638,11 @@ test('損益：房租、水電、買貨、公版費分店記，台租收了多�
   assert.equal((await act('20', { skip: true })).status, 200); assert.deepEqual(await pub(), []); assert.equal((await act('21')).status, 200); assert.deepEqual(await pub(), [['S0', 500, '第 21 版・1 台', true]]);
   assert.equal((await act('21', { undo: true })).status, 200); assert.deepEqual(await pub(), []); await act('21'); await act('22'); assert.equal((await pub()).length, 2);
   const del = (u, k) => u.call('DELETE', `/costs/${now.slice(0, 4)}/${k}`); assert.equal((await del(s, 'v-S0-22')).status, 403); assert.equal((await del(ad, 'v-S0-22')).status, 200); assert.deepEqual((await pub()).map(e => e[2]), ['第 21 版・1 台']); for (const k of ['v-S0-22', 'v-S9-1', 'v-constructor-1']) assert.equal((await del(o, k)).status, 404);
+  // 換新的一張中獎板：活動費一起開新的一版；版數不對就兩邊都不動
+  const gs = [{ a: 1, b: 50, p: '禮券', v: 200 }], nb = (u, id, v) => u.call('PUT', '/boards/S0/new', { id, name: '403刮', groups: gs, act: { v } }), vers = async () => (await o.call('GET', '/tenants')).data.cfg.vers.S0.map(q => q.v);
+  const b1 = await nb(o, null, '23'); assert.equal(b1.status, 200, JSON.stringify(b1.data)); assert.equal(b1.data.cur.name, '403刮'); assert.deepEqual((await vers()).slice(-1), ['23']); assert.ok((await pub()).some(e => e[2] === '第 23 版・1 台'));
+  assert.equal((await o.call('GET', '/costs')).data.shops[0].due, 6500);      // 甲兩台：第 21、22、23 版各 1,000 ＝ 3,000，加一台還沒繳的台租 3,500
+  for (const [u, id, v, st] of [[o, b1.data.cur.id, '23', 409], [o, 'old', '24', 409], [o, b1.data.cur.id, 'x', 400], [s, b1.data.cur.id, '24', 403]]) assert.equal((await nb(u, id, v)).status, st); assert.deepEqual([(await o.call('GET', '/boards/S0')).data.cur.id, (await vers()).at(-1)], [b1.data.cur.id, '23']);
   assert.equal((await s.call('GET', '/records')).data.length, 0);      // 不會跑到店長看得到的紀錄裡
 });
 

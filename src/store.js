@@ -277,16 +277,17 @@ export function createStore(db) {
       const [men, cfg, ...docs] = await Promise.all([`settings/tenants`, `settings/rent`, ...stores.map(s => `floors/${s}`)].map(p => db.get(`${user(uid)}/${p}`)));
       return { men: parse(men, []), cfg: parse(cfg, {}), floors: Object.fromEntries(stores.map((s, i) => [s, parse(docs[i], null)])) };
     },
-    editTenants(uid, stores, make) {
-      const paths = [`settings/tenants`, `settings/rent`, ...stores.map(s => `floors/${s}`)].map(p => `${user(uid)}/${p}`);
+    /** board：同時要換的那張中獎板（換新的一張就開新的一版活動費），兩邊一起成功或一起沒動 */
+    editTenants(uid, stores, make, board) {
+      const paths = [`settings/tenants`, `settings/rent`, ...stores.map(s => `floors/${s}`), ...(board ? [`boards/${board}`] : [])].map(p => `${user(uid)}/${p}`);
       return db.transaction(async read => {
         const old = (await read(paths)).map(d => d?.json ?? null), [men, cfg, ...docs] = old.map((j, i) => j ? JSON.parse(j) : [[], {}][i] ?? null);
-        const all = { men, cfg, gone: [], floors: Object.fromEntries(stores.map((s, i) => [s, docs[i]])) };
+        const all = { men, cfg, gone: [], floors: Object.fromEntries(stores.map((s, i) => [s, docs[i]])), ...(board && { board: docs[stores.length] ?? { cur: null, past: [] } }) };
         make(all);
         const writes = [];
         for (const id of all.gone) writes.push(db.delete(`clawTenants/${id}`));      // 刪掉台主，綁定一起取消
         delete all.gone;
-        [all.men, all.cfg, ...stores.map(s => all.floors[s])].forEach((d, i) => {
+        [all.men, all.cfg, ...stores.map(s => all.floors[s]), ...(board ? [all.board] : [])].forEach((d, i) => {
           const json = d && JSON.stringify(d); if (!json || json === old[i] || (!old[i] && json === '{}')) return;
           if (Buffer.byteLength(json) > LIMIT.packMax) throw new HttpError(409, '資料太大，存不進去');
           writes.push(db.set(paths[i], { json }));

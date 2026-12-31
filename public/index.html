@@ -415,6 +415,7 @@
         .po-r .on { color: #20249A; } .po-r .on i { box-shadow: 0 0 0 2px #FFF, 0 0 0 5px #20249A; }
         .po { flex: none; display: grid; gap: 9px; padding: 4px 0 8px; } .qpanel .po .qp-add { position: relative; overflow: hidden; } .po .qp-add input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; } .po > div:not([class]) { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .po label { min-width: 0; } .po small { display: block; margin-bottom: 2px; font: 700 14px/18px sans-serif; color: #4A4F85; } .po label input { width: 100%; box-sizing: border-box; height: 46px; padding: 0 11px; border: 2px solid #CBD4F3; border-radius: 13px; background: #FFF; color: #171A4D; font: 700 17px "PingFang TC", sans-serif; }
         .pz-i { flex: none; width: 100%; display: block; border-radius: 14px; -webkit-touch-callout: default; -webkit-user-select: auto; user-select: auto; }
+        .pz-a { flex: none; padding: 11px 13px 12px; border-radius: 16px; background: #DDF1E9; color: #171A4D; font: 400 18px/25px Huninn, "PingFang TC", sans-serif; } .pz-a.no { background: #EDF1FC; } .pz-a > div { display: flex; align-items: center; gap: 7px; } .pz-a input { width: 74px; height: 44px; border: 2px solid #8FC9B0; border-radius: 13px; background: #FFF; color: #171A4D; text-align: center; font: 800 23px RoundNum, sans-serif; } .qpanel .pz-a button { height: 44px; margin-left: auto; padding: 0 13px; border-radius: 13px; background: #FFF; color: #20249A; font-size: 17px; } .pz-a p { margin-top: 6px; font-size: 17px; line-height: 24px; } .pz-a p b { font: 800 19px/24px RoundNum, sans-serif; } .pz-a small { display: block; margin-top: 3px; color: #4A4F85; font: 400 15px/21px Huninn, "PingFang TC", sans-serif; }
         .pz-f { flex: none; padding: 10px; border-radius: 16px; background: #F5F7FE; display: grid; grid-template-columns: 1fr 1fr; gap: 7px; } .pz-f label { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; font: 700 15px/20px sans-serif; color: #33386F; } .pz-f span { min-width: 0; } .pz-f small { display: block; margin-bottom: 2px; font: 700 14px/18px sans-serif; color: #4A4F85; } .pz-f input, .pz-n { width: 100%; min-width: 0; height: 46px; border: 2px solid #CBD4F3; border-radius: 13px; padding: 0 11px; background: #FFF; color: #171A4D; font: 700 17px "PingFang TC", sans-serif; box-sizing: border-box; } .qpanel .pz-f button { height: 34px; padding: 0 12px; border-radius: 11px; background: #FCE1E8; color: #A81E48; font-size: 14px; font-weight: 700; }
         #gd-pop { z-index: 41001; }
         .gd-l { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; overscroll-behavior: contain; min-height: 0; } #gd-panel { max-height: calc(100% - 20px); }
@@ -2849,8 +2850,22 @@ window.pzOk = v => { window._pz.f.ok = v; pzRender(); };
 window.pzForm = edit => {
     const x = window._pz, c = x.d.cur;
     x.e = { edit, name: c ? c.name : '403刮', hits: '', groups: (c ? c.groups : [{ a: 55, b: 55, p: '7-11禮券', v: 3500 }, { a: 1, b: 50, p: '7-11禮券', v: 200 }]).map(g => ({ a: String(g.a), b: String(g.b), p: g.p, v: String(g.v || '') })) };
-    pzRender();
+    if (!edit) pzActLoad(); pzRender();
 };
+/* 換新的一張＝活動費開新的一版：這間店有租的每台收一次，公司台記公版費 */
+window.pzActLoad = async () => {
+    const x = window._pz, e = x.e; if (!canCheck || !e) return; e.act = { st: 'load' }; pzRender();
+    try {
+        const { floors, cfg } = await getTenants(), d = floors[x.store], l = cfg?.vers?.[x.store] || [], last = l.at(-1), fee = cfg?.fee?.[x.store] ?? 500, it = d?.items || [], own = it.filter(q => q.name === FL_MINE || q.name === '我的台').length, ten = it.filter(q => tnMine(q.name) && q.rent);
+        e.act = { st: fee && (ten.length || own) ? 'ok' : 'none', on: true, v: last ? String(+last.v + 1) : '', last, fee, own, n: v => ten.filter(q => !(d.act?.[v]?.[q.id] || []).some(o => o.n === q.name)).length };
+    } catch { e.act = { st: 'err' }; }
+    if (x.e === e && !x.saving) pzRender();
+};
+const pzActSay = a => { const v = String(+a.v || ''), n = a.n(v); return `台主 ${n} 台 × ${qeFmt(a.fee)} ＝ <b>${qeFmt(n * a.fee)}</b>${a.own ? `<br>公司台 ${a.own} 台 <b>${qeFmt(a.own * a.fee)}</b>，記進公版費` : ''}`; };
+const pzActUi = a => !a || a.st === 'none' ? '' : a.st === 'load' ? '<div class="pz-a no">活動費讀取中…</div>' : a.st === 'err' ? '<div class="pz-a no"><div>活動費讀不到<button type="button" onclick="pzActLoad()">再試一次</button></div></div>'
+    : a.on ? `<div class="pz-a"><div>活動費開第<input id="pz-av" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="第幾版" placeholder="?" value="${escAttr(a.v)}" oninput="this.value = this.value.replace(/\D/g, ''); _pz.e.act.v = this.value; document.getElementById('pz-as').innerHTML = pzActTxt()">版<button type="button" onclick="_pz.e.act.on = false; pzRender()">這次不收</button></div><p id="pz-as">${pzActSay(a)}</p><small>${a.last ? `上一版是第 ${a.last.v} 版，${pzDay(a.last.at)} 開的` : '第一次用，先寫這張是第幾版'}</small></div>`
+    : '<div class="pz-a no"><div>這次不收活動費<button type="button" onclick="_pz.e.act.on = true; pzRender()">改成要收</button></div></div>';
+window.pzActTxt = () => pzActSay(window._pz.e.act);
 window.pzRow = i => { const g = window._pz.e.groups; if (i === null) g.push({ a: '', b: '', p: '', v: '' }); else g.splice(i, 1); pzRender(); };
 const pzInt = s => Number(String(s).replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 65248)).replace(/[,，#＃\s]/g, '') || NaN);
 async function pzSend(what, data, msg) {
@@ -2871,8 +2886,11 @@ window.pzMake = async () => {
     if (e.edit) return pzSend('edit', { name: e.name.trim(), groups }, '✓ 獎項改好了');
     const hits = [...new Set((e.hits.replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 65248)).match(/\d+/g) || []).map(Number))], no = hits.filter(n => !groups.some(g => n >= g.a && n <= g.b));
     if (no.length) return appAlert(`${no.slice(0, 5).join('、')} 不在獎項的號碼裡`);
-    if (x.d.cur && !(await appConfirm(`要換新的一張嗎？<br>「${escAttr(x.d.cur.name)}」會收到「以前的」，還是看得到。`))) return;
-    pzSend('new', { name: e.name.trim(), groups, hits }, '✓ 新的一張開始了');
+    const a = e.act, on = a?.st === 'ok' && a.on, v = on ? String(+a.v || '') : '';
+    if (a?.st === 'load') return toast('活動費還在讀，等一下再按'); if (a?.st === 'err') return appAlert('活動費讀不到，先按「再試一次」');
+    if (on && !v) return appAlert('活動費要寫第幾版。<br>不收的話，按「這次不收」'); if (on && a.last && +v <= +a.last.v) return appAlert(`已經開到第 ${a.last.v} 版了，新的要比它大`);
+    if ((x.d.cur || on) && !(await appConfirm(`${x.d.cur ? `要換新的一張嗎？<br>「${escAttr(x.d.cur.name)}」會收到「以前的」，還是看得到。` : '開始這張？'}${on ? `<br><br>活動費開第 ${v} 版：<br>${pzActSay(a)}` : a?.st === 'ok' ? '<br><br>這次不收活動費。' : ''}`))) return;
+    pzSend('new', { name: e.name.trim(), groups, hits, ...(on && { act: { v } }) }, on ? `✓ 新的一張開始了，活動費開到第 ${v} 版` : '✓ 新的一張開始了');
 };
 window.pzImg = () => { const x = window._pz; x.v = 'img'; x.tab = 'rate'; x.two = { rate: pzRate(x), post: pzPost(x), ev: pzEvNew() }; x.post = x.two.rate; pzRender(true); };
 window.pzTab = v => { if (window._pz.saving) return; const x = window._pz; clearTimeout(poWait); x.tab = v; x.post = x.two[v] || x.post; pzRender(true); };
@@ -3254,7 +3272,7 @@ window.pzRender = reset => {
         document.getElementById('pz-w').value = x.f.w;
     } else if (x.e) {
         const e = x.e;
-        el.innerHTML = head(e.edit ? '改獎項' : '新的一張板', shopName) + `<div class="pz-l"><input class="pz-n" id="pz-name" style="flex:none;" type="text" maxlength="30" aria-label="板的名稱" placeholder="名稱，例：403刮" oninput="_pz.e.name = this.value">
+        el.innerHTML = head(e.edit ? '改獎項' : '新的一張板', shopName) + `<div class="pz-l"><input class="pz-n" id="pz-name" style="flex:none;" type="text" maxlength="30" aria-label="板的名稱" placeholder="名稱，例：403刮" oninput="_pz.e.name = this.value">${e.edit ? '' : pzActUi(e.act)}
             ${e.groups.map((g, i) => `<div class="pz-f"><label>獎項 ${i + 1}${e.groups.length > 1 ? `<button type="button" onclick="pzRow(${i})">拿掉</button>` : ''}</label>${[['a', '從幾號', 1], ['b', '到幾號', 1], ['p', '獎品', 0], ['v', '價值 $', 1]].map(([k, t, num]) => `<span><small>${t}</small><input data-k="${k}" type="text" ${num ? 'inputmode="numeric" maxlength="8"' : 'maxlength="30"'} aria-label="${t}" oninput="_pz.e.groups[${i}].${k} = this.value"></span>`).join('')}</div>`).join('')}
             <button type="button" class="qp-add" style="flex:none;" onclick="pzRow(null)">＋ 加一種獎項</button>
             ${e.edit ? '' : '<div class="pz-f"><span style="grid-column:1 / -1;"><small>已經被中的號碼（可以不填）</small><input id="pz-hits" type="text" maxlength="1500" aria-label="已經被中的號碼" placeholder="例：1, 3, 4" oninput="_pz.e.hits = this.value"></span></div>'}</div>${go(e.edit ? '儲存' : '開始這張', 'pzMake()')}`;

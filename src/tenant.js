@@ -57,10 +57,12 @@ export function createMine() {
       { const l = all.men.find(x => x.name === name)?.links?.[0]; return c.json({ shop, member: false, ...(l && { line: l.n, pic: l.p }), ...tenantView(name, all, stores, care) }); }
     }
     const [idx, m] = await Promise.all([st.tenantIndex(u.id), st.member(u.id)]), member = dev || OPEN.includes(m?.role);
-    if (!idx?.owner) return c.json({ name: null, ask: !!idx?.ask, member, line: u.name, pic: u.picture, ...(idx?.ask && { friend: await isFriend(c, u.id) }) });
+    // 要先加官方帳號好友才能用：沒加就不給資料。查不到（金鑰沒填、LINE 沒回）的不擋
+    const friend = await isFriend(c, u.id); if (friend === false) return c.json({ name: null, gate: true, friend, ask: !!idx?.ask, member, line: u.name, pic: u.picture });
+    if (!idx?.owner) return c.json({ name: null, ask: !!idx?.ask, member, line: u.name, pic: u.picture });
     const { shop, stores } = await shopsOf(st, idx.owner), ids = stores.map(s => s.id), [all, care] = await Promise.all([st.tenants(idx.owner, ids), st.care(idx.owner, ids)]), man = boundTo(all.men, u.id);
     if (!man) return c.json({ name: null, ask: false, member, line: u.name, pic: u.picture });
-    return c.json({ shop, member, line: u.name, pic: u.picture, friend: await isFriend(c, u.id), ...tenantView(man.name, all, stores, care), pays: Object.fromEntries(ids.map(s => [s, myPays(care[s], man, u.id)])), swaps: Object.fromEntries(ids.map(s => [s, mySwaps(care[s], u.id)]).filter(q => q[1])) });
+    return c.json({ shop, member, line: u.name, pic: u.picture, friend, ...tenantView(man.name, all, stores, care), pays: Object.fromEntries(ids.map(s => [s, myPays(care[s], man, u.id)])), swaps: Object.fromEntries(ids.map(s => [s, mySwaps(care[s], u.id)]).filter(q => q[1])) });
   });
   my.post('/bind', async c => {
     const { token } = await c.req.json().catch(() => ({}));
@@ -73,6 +75,7 @@ export function createMine() {
   /** 自己申請：等場主選他是名單上的誰 */
   my.post('/ask', async c => {
     const { id, name, picture } = c.var.login;
+    if (await isFriend(c, id) === false) throw new HttpError(403, '要先加官方帳號好友，才能送出申請');
     await c.var.store.askTenant(id, { name, picture });
     return c.body(null, 204);
   });

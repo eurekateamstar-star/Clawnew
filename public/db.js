@@ -176,7 +176,7 @@ export async function shareZone() {
   if (!inLiff || !window.liff.isApiAvailable('shareTargetPicker')) return { url, sent: null };
   const text = (t, o) => ({ type: 'text', text: t, wrap: true, align: 'center', ...o }), action = { type: 'uri', label: '我要加入', uri: url };
   const res = await window.liff.shareTargetPicker([{ type: 'flex', altText: '再夾5分鐘 台主專區，點一下加入', contents: { type: 'bubble', size: 'kilo',
-    body: { type: 'box', layout: 'vertical', spacing: 'md', alignItems: 'center', action, contents: [{ type: 'image', url: `${location.origin}/icon.png`, size: 'sm', aspectMode: 'cover' }, text('台主專區', { weight: 'bold', size: 'xl', color: '#20249A' }), text('看你的台、每個月的台租和活動費繳了沒，帳單也會直接傳給你', { size: 'sm', color: '#171A4D' }), text('加入後等場主審核', { size: 'xs', color: '#4A4F85' })] },
+    body: { type: 'box', layout: 'vertical', spacing: 'md', alignItems: 'center', action, contents: [{ type: 'image', url: `${location.origin}/icon.png`, size: 'sm', aspectMode: 'cover' }, text('台主專區', { weight: 'bold', size: 'xl', color: '#20249A' }), text('看你的台、每個月的台租和活動費繳了沒，帳單也會直接傳給你', { size: 'sm', color: '#171A4D' }), text('先加官方帳號好友，再送出申請', { size: 'xs', color: '#4A4F85' })] },
     footer: { type: 'box', layout: 'vertical', contents: [{ type: 'button', style: 'primary', color: '#1C7358', action }] } } }]);
   return { url, sent: !!res };
 }

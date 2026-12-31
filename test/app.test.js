@@ -446,7 +446,8 @@ test('台主專區：連結綁定、自己申請、只看得到自己的、帳�
   // 一間店一張：各自記傳過了沒，不影響別間；店名亂填不收
   { const ids = (await o.call('GET', '/settings/machines')).data.stores.map(x => x.id), k = ids[1], had = (await o.call('GET', '/tenants')).data.cfg.sent[mm]['奕昕']; assert.equal((await post('send', { ...bill, store: k })).status, 200); const c = (await o.call('GET', '/tenants')).data.cfg; assert.ok(c.sentAt[mm][k]['奕昕'] > 0); assert.equal(c.sentAt[mm][ids[0]], undefined); assert.equal(c.sent[mm]['奕昕'], had); assert.equal((await post('send', { ...bill, store: 'S99' })).status, 404); }
   for (const q of [{ url: 'https://evil.com/a' }, { url: '//evil.com' }, { w: 0 }, { alt: '' }, { month: 'x' }]) assert.equal((await post('send', { ...bill, ...q })).status, 400);
-  t.line.strangers = ['U-yi']; assert.equal((await post('send', bill)).data[0].why, '沒有加官方帳號好友'); assert.equal((await home(y)).data.friend, false); t.line.strangers = [];
+  t.line.strangers = ['U-yi']; assert.equal((await post('send', bill)).data[0].why, '沒有加官方帳號好友'); { const g = (await home(y)).data; assert.deepEqual([g.gate, g.friend, g.name, g.shops, g.months], [true, false, null, undefined, undefined]); }      // 沒加官方帳號好友：不給資料
+  t.line.strangers = ['U-zz']; assert.equal((await z.call('POST', '/my/ask', {})).status, 403); t.line.strangers = [];
   t.line.pushStatus = 429; assert.equal((await post('send', bill)).data[0].why, '這個月的則數用完了'); t.line.pushStatus = 200;
   assert.deepEqual((await o.call('GET', '/tenants/bot')).data, { ok: true, max: 200, used: 3 });
 

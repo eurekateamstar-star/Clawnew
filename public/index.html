@@ -2338,21 +2338,24 @@ window.pvOpen = id => {
 window.pvClose = () => { window._viewAs = ''; document.getElementById('pv')?.remove(); };
 /** 教學影片那頁（疊在上面的視窗）按「傳小卡」；不在 LINE 裡就沒有這顆 */
 /* 新年小卡：先看圖，按下去選要傳給誰、哪個群組 */
+const NY = [['藍天', '/share-ny.jpg'], ['夜空', '/share-ny2.jpg']]; let nyAt = 0;
 window.nyOpen = () => {
     if (!document.getElementById('ny-pop')) document.body.insertAdjacentHTML('beforeend', `<div id="ny-pop" onclick="if (event.target === this) nyClose()"><div class="qpanel"><div class="qp-head"><div class="qp-name">新年小卡<small>傳給會員或群組</small></div><button type="button" class="set-x" onclick="nyClose()" aria-label="關閉"><i class="fa-solid fa-xmark"></i></button></div>
-        <img src="/share-ny.jpg" alt="再夾5分鐘 祝各位會員新年快樂" style="display:block; min-height:0; flex:0 1 auto; max-width:100%; max-height:62vh; margin:0 auto; border-radius:18px; object-fit:contain;">
+        <div class="pz-t" id="ny-t" style="grid-template-columns:repeat(2, 1fr);">${NY.map(([t], i) => `<button type="button" onclick="nyPick(${i})">${t}</button>`).join('')}</div>
+        <img id="ny-img" alt="再夾5分鐘 祝各位會員新年快樂" style="display:block; min-height:0; flex:0 1 auto; max-width:100%; max-height:58vh; aspect-ratio:819/1024; margin:0 auto; border-radius:18px; object-fit:contain;">
         <button type="button" class="qp-go" id="ny-go" style="flex:none; height:56px; margin-bottom:5px; background:#1C7358; box-shadow:0 5px 0 #12503D;" onclick="nySend()">傳到 LINE</button></div></div>`);
-    document.getElementById('ny-pop').style.display = 'flex';
+    document.getElementById('ny-pop').style.display = 'flex'; nyPick(nyAt);
 };
+window.nyPick = i => { nyAt = i; document.getElementById('ny-img').src = NY[i][1]; document.querySelectorAll('#ny-t button').forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-pressed', k === i); }); };
 window.nyClose = () => { document.getElementById('ny-pop').style.display = 'none'; };
 window.nySend = async () => {
-    const go = document.getElementById('ny-go'); if (go.disabled) return; go.disabled = true;
+    const go = document.getElementById('ny-go'); if (go.disabled) return; go.disabled = true; const pic = NY[nyAt][1];
     try {
-        const r = await shareNY(); if (r) { toast('✓ 新年小卡傳出去了'); return nyClose(); } if (r === false) return;
+        const r = await shareNY(pic); if (r) { toast('✓ 新年小卡傳出去了'); return nyClose(); } if (r === false) return;
         // 不在 LINE 裡：用手機自己的分享，不行就存圖
-        const file = new File([await (await fetch('/share-ny.jpg')).blob()], '再夾5分鐘新年快樂.jpg', { type: 'image/jpeg' });
+        const file = new File([await (await fetch(pic)).blob()], '再夾5分鐘新年快樂.jpg', { type: 'image/jpeg' });
         if (navigator.canShare?.({ files: [file] })) return await navigator.share({ files: [file] });
-        const a = document.createElement('a'); a.href = '/share-ny.jpg'; a.download = file.name; a.click();
+        const a = document.createElement('a'); a.href = pic; a.download = file.name; a.click();
     } catch (e) { if (e.name !== 'AbortError') appAlert(`沒有傳成功，請再試一次。<br><small>${escAttr(e.message || e)}</small>`); }
     finally { go.disabled = false; }
 };

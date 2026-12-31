@@ -670,6 +670,11 @@ test('回報繳費：帳單有帳號可以複製，台主回後五碼或截圖�
   // 自己一項一項按繳了，回報也結束；金額變了就不能一鍵收
   await say(b, { list: [S0], five: '11111' }); await o.call('PUT', '/tenants/act', { store: 'S0', v: '20' }); assert.equal((await ans(o, (await list(o))[0], true)).status, 409);
   await o.call('PUT', '/floor/S0/paid', { ids: ['F2'], month: mm, paid: true, what: 'all' }); await o.call('PUT', '/tenants/act', { store: 'S0', v: '21' }); assert.deepEqual(await list(o), []);
+  // 活動費帳單：只回報活動費，收到了只有活動費變成繳了，台租還是沒繳
+  const A = { s: 'S1', m: mm, w: 'act' }, o1 = async () => (await home(a)).months[0].list.find(q => q.sid === 'S1').owe; assert.equal((await say(a, { list: [A], five: '22222' })).status, 409); await o.call('PUT', '/tenants/act', { store: 'S1', v: '7' });
+  assert.equal((await say(a, { list: [{ ...A, w: 'x' }], five: '22222' })).status, 400); assert.equal((await say(a, { list: [A], five: '22222' })).status, 204); assert.equal((await home(a)).pays.S1[`${mm}|act`].five, '22222'); const la = (await list(o)).filter(x => x.w); assert.deepEqual(la.map(x => [x.store, x.a, x.due, x.five]), [['S1', 500, 500, '22222']]);
+  await o.call('PUT', '/tenants/act', { store: 'S1', v: '8' }); assert.equal((await ans(o, la[0], true)).status, 409); assert.equal((await say(a, { list: [A], five: '33333' })).status, 204); const lb = (await list(o)).filter(x => x.w); assert.deepEqual(lb.map(x => [x.a, x.five]), [[1000, '33333']]);
+  assert.equal((await ans(o, lb[0], true)).status, 200); const left = await o1(); assert.deepEqual([left.rent, left.fee], [3500, 0]); assert.deepEqual((await list(o)).filter(x => x.w), []);
   // 管理員看某個台主的畫面
   assert.equal((await ad.call('GET', '/my/home', undefined, { 'X-View-Tenant': encodeURIComponent('甲甲') })).data.name, '甲甲'); assert.notEqual((await s.call('GET', '/my/home', undefined, { 'X-View-Tenant': encodeURIComponent('甲甲') })).data.name, '甲甲');
 });

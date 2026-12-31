@@ -31,7 +31,7 @@
     // 登入過的直接過去，不先畫記帳的首頁；還沒登入才留在這裡登入
     if (_zone) {
         document.documentElement.classList.add('zn'); document.title = '再夾5分鐘 台主專區';
-        window._zoneGo = async d => { try { sessionStorage.removeItem('claw_zone'); if (!_zone.bind) sessionStorage.setItem('claw_home', JSON.stringify(d)); } catch {} location.replace(`/zone${_zone.bind ? `#bind=${_zone.bind}` : { 2: '#pay', 3: '#fix', 4: '#swap', 5: `#report${_zone.b && `=${_zone.b}`}` }[_zone.tab] || ''}`); await new Promise(() => {}); };
+        window._zoneGo = async d => { try { sessionStorage.removeItem('claw_zone'); if (!_zone.bind) sessionStorage.setItem('claw_home', JSON.stringify(d)); } catch {} location.replace(`/zone${_zone.bind ? `#bind=${_zone.bind}` : { 2: '#pay', 3: '#fix', 4: '#swap', 5: `#report${_zone.b && `=${_zone.b}`}`, 6: `#report${_zone.b && `=${_zone.b}`}&act` }[_zone.tab] || ''}`); await new Promise(() => {}); };
         window._zoneTry = fetch('/api/my/home', { headers: { 'X-Requested-With': 'claw' } }).then(async r => { if (r.ok) await _zoneGo(await r.json()); }).catch(() => {});
     }
     // 報修圖卡：直接去那一台的頁面（fix.html），不進記帳，也不用等 LINE 登入
@@ -268,6 +268,9 @@
         #st-chk { font-size: 15px; font-weight: 700; line-height: 21px; color: #4A4F85; text-align: center; margin: -2px 0; }
         #st-chk.good, #st-chk.bad { border-radius: 12px; padding: 7px 8px; background: #ECFDF5; color: #1C7358; } #st-chk.bad { background: #FCE1E9; color: #B81F4E; }
         .qpanel .st-coin { flex: 0 0 62px; border-radius: 14px; background: #DFE5FB; color: #20249A; font-size: 14px; font-weight: 700; line-height: 20px; } .st-coin b { display: block; font: 800 18px/20px RoundNum, sans-serif; }
+        .af { border-radius: 20px; overflow: hidden; background: #FFF; border: 2px solid #CBD4F3; text-align: center; } .af-h { padding: 12px; background: #BFE0FA; } .af-h img { display: block; width: 190px; margin: 0 auto; } .af-b { padding: 13px 14px 10px; } .af-b p { font: 700 16px/22px sans-serif; color: #4A4F85; } .af-b h3 { font: 800 23px/32px sans-serif; color: #20249A; } .af-b > b { display: block; font: 800 28px/38px sans-serif; color: #C42552; } .af-b em { display: block; font: 700 17px/24px sans-serif; color: #171A4D; } .af-b small { display: block; font: 500 14px/20px sans-serif; color: #4A4F85; }
+        .af-k { margin: 9px 0; padding: 9px; border-radius: 14px; background: #EDF1FC; } .af-k strong { display: block; font: 800 20px/28px sans-serif; color: #171A4D; } .af-f { display: grid; gap: 8px; padding: 0 14px 14px; } .af-f span { height: 42px; border-radius: 10px; background: #DFE5FB; color: #20249A; font: 700 17px/42px sans-serif; } .af-f .g { background: #1C7358; color: #FFF; }
+        .af-i { display: grid; gap: 5px; font: 700 16px/22px sans-serif; color: #4A4F85; } .af-i input { height: 48px; padding: 0 14px; border: 3px solid #CBD4F3; border-radius: 14px; font: 700 18px sans-serif; color: #171A4D; }
         .st-who { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; } .st-who > span { font-size: 16px; font-weight: 700; color: #4A4F85; margin-right: 2px; }
         .qpanel .st-who button { min-height: 44px; max-width: 100%; padding: 0 14px; border-radius: 14px; background: #DFE5FB; color: #20249A; font-size: 17px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .qpanel .st-who button.on { background: #20249A; color: #FFF; }
         .st-who input { flex: 1; min-width: 110px; height: 44px; padding: 0 12px; border: 3px solid #20249A; border-radius: 14px; background: #FFF; font: 700 17px sans-serif; color: #171A4D; }
@@ -275,7 +278,7 @@
         .st-up { display: flex; flex-direction: column; gap: 8px; max-height: 27vh; overflow-y: auto; }
         .qpanel .st-tog { flex: 0 0 76px; border-radius: 14px; background: #20249A; color: #FFF; font-size: 17px; font-weight: 700; }
         .qpanel .st-tog.keep { background: #DDF1E9; color: #155C46; } .qpanel .st-tog.back { background: #FFE3A6; color: #6B4300; } .st-cap small { margin-left: 8px; font-size: 13px; }
-        #hi-pop, #ex-pop, #sr-pop, #tb-pop, #mb-pop, #rd-pop, #gd-pop, #pz-pop, #ny-pop { display: none; position: fixed; left: 0; right: 0; top: var(--vt, 0px); height: var(--vh, 100%); z-index: 41000; background: rgba(41,37,36,0.55); justify-content: center; align-items: flex-start; }
+        #hi-pop, #ex-pop, #sr-pop, #tb-pop, #mb-pop, #rd-pop, #gd-pop, #pz-pop, #ny-pop, #af-pop { display: none; position: fixed; left: 0; right: 0; top: var(--vt, 0px); height: var(--vh, 100%); z-index: 41000; background: rgba(41,37,36,0.55); justify-content: center; align-items: flex-start; }
         #ex-panel .hi-l { min-height: 0; }
         .top-shop { cursor: pointer; } #shop-sub { display: flex; align-items: center; gap: 8px; white-space: nowrap; } #shop-sub b { display: inline-flex; align-items: center; gap: 6px; padding: 1px 10px; border-radius: 13px; background: #FFF; color: #20249A; font-weight: 400; line-height: 24px; box-shadow: 0 1px 4px rgba(32,36,154,0.18); } #shop-sub i { font: 900 13px 'Font Awesome 6 Free'; }
         .set-head b small { display: block; font-size: 14px; line-height: 17px; color: #2B3070; }
@@ -1078,7 +1081,7 @@ window.compressImage = (file, max = 800, q = 0.78) => new Promise((resolve, reje
     } catch (e) { reject(e); }
 });
 
-import { collection, addDoc, getDocs, query, orderBy, deleteDoc, doc, updateDoc, getDoc, setDoc, writeBatch, uploadImage, currentUser, logout, getMembers, setMember, getGoods, setGoods, getBoard, setBoard, putShare, sharePics, saveLook, getFloor, setFloor, getTenants, setTenants, matchTenant, getBot, fixedCare, setVers, reportCare, sendBill, shareBind, shareZone, syncMenu, LINK, shareCard, shareNY, shareTeach, answerPay } from "/db.js";
+import { collection, addDoc, getDocs, query, orderBy, deleteDoc, doc, updateDoc, getDoc, setDoc, writeBatch, uploadImage, currentUser, logout, getMembers, setMember, getGoods, setGoods, getBoard, setBoard, putShare, sharePics, saveLook, getFloor, setFloor, getTenants, setTenants, matchTenant, getBot, fixedCare, setVers, reportCare, sendBill, shareBind, shareZone, syncMenu, LINK, shareCard, shareNY, shareAct, shareTeach, answerPay } from "/db.js";
 import { billsOf, extraOf, joinOf, stateOf } from "/bill.js";
 import { coinTag } from "/map.js";
 const db = null;   // 資料庫在伺服器端，這裡只是保留原本的函式寫法
@@ -1882,7 +1885,7 @@ function tnRender() {
         el.innerHTML = head('活動費', 'tnAct(null)') + `<div class="tn-b">${tnShops().map(s => {
             const l = flVers(s.id), v = l.at(-1), nx = v ? String(+v.v + 1) : '', es = v ? Object.values(tn.floors[s.id].act?.[v.v] || {}).flat() : [], ok = es.filter(q => q.at).length, fee = flFee(s.id);
             return `<div class="tn-c"><div class="tn-s"><b>${escAttr(s.name || '未命名分店')}</b><small></small>${v ? `<u class="${ok < es.length ? 'b' : 'ok'}">${es.length ? ok < es.length ? `${es.length - ok} 台沒繳` : '都繳了' : '沒收錢'}</u>` : ''}</div>
-                ${v ? `<p>現在第 ${v.v} 版${es.length ? `，繳了 ${ok} 台` : ''}</p><button type="button" class="fl-go y" style="margin-top:10px;" ${busy} onclick="tnActGo('${s.id}', '${nx}')">開第 ${nx} 版，每台 ${qeFmt(fee)}</button>${es.some(q => q.at && !q.pre) ? '' : `<div class="fl-t"><button type="button" class="r" ${busy} onclick="tnActGo('${s.id}', '${v.v}', 'undo')">開錯了，拿掉第 ${v.v} 版</button></div>`}`
+                ${v ? `<p>現在第 ${v.v} 版${es.length ? `，繳了 ${ok} 台` : ''}</p><button type="button" class="fl-go y" style="margin-top:10px;" ${busy} onclick="tnActGo('${s.id}', '${nx}')">開第 ${nx} 版，每台 ${qeFmt(fee)}</button>${ok < es.length ? `<div class="fl-t"><button type="button" ${busy} onclick="afOpen('${s.id}')"><i class="fa-solid fa-share-nodes"></i>傳第 ${v.v} 版帳單到群組</button></div>` : ''}${es.some(q => q.at && !q.pre) ? '' : `<div class="fl-t"><button type="button" class="r" ${busy} onclick="tnActGo('${s.id}', '${v.v}', 'undo')">開錯了，拿掉第 ${v.v} 版</button></div>`}`
                 : `<div class="fl-f" style="margin-top:10px;"><label>現在第幾版<input inputmode="numeric" maxlength="4" autocomplete="off" placeholder="22" value="${escAttr(tn.act[s.id] ??= (f.cfg?.ver?.[s.id] || '').replace(/\D/g, '').replace(/^0+/, ''))}" oninput="this.value = this.value.replace(/\\D/g, ''); _fl.tn.act['${s.id}'] = this.value"></label></div><div class="fl-t"><button type="button" class="y" ${busy} onclick="tnActGo('${s.id}', _fl.tn.act['${s.id}'])">收這一版</button><button type="button" ${busy} onclick="tnActGo('${s.id}', _fl.tn.act['${s.id}'], 'skip')">這版收過了</button></div>`}</div>`; }).join('')}<p class="tn-p">開一版，那間店有租的每台收一次，租金 0 的也收，空台和公司台不收。公司台的公版費要自己到「損益」記。沒繳的會一直掛著，跟台租一起出現在帳單上。</p></div>`; return;
     }
     if (tn.join) {
@@ -1923,6 +1926,29 @@ window.tnActGo = async (store, v, how) => {
     if (!await appConfirm(how === 'undo' ? `拿掉${nm}第 ${v} 版？<br>這一版就不收了。` : how === 'skip' ? `${nm}現在第 ${v} 版，這一版不再收？` : `${nm}開第 ${v} 版？<br>${n} 台，每台 ${qeFmt(flFee(store))}，一共 ${qeFmt(n * flFee(store))}`)) return;
     if (await tnPut('act', { store, v, ...(how && { [how]: true }) })) toast(how === 'undo' ? '✓ 拿掉了' : `✓ ${tnShort(s.name)}第 ${v} 版${how ? '記好了' : '開好了，可以傳帳單'}`);
 };
+/* ── 活動費帳單小卡：一版一張，傳到群組；台主點「繳了，回後五碼」只會回報自己的活動費 ── */
+const afData = () => { const a = window._af, s = stores.find(q => q.id === a.store), v = flVers(a.store).at(-1); return { store: a.store, shop: s?.name || '', v: v.v, fee: v.fee, due: a.due.trim(), bank: _fl.cfg?.bank?.[a.store] || null }; };
+window.afOpen = store => {
+    if (_fl.busy) return; let due = ''; try { due = JSON.parse(localStorage.getItem('claw_af'))?.[`${store}|${flVers(store).at(-1).v}`] || ''; } catch {}
+    window._af = { store, due }; if (!document.getElementById('af-pop')) document.body.insertAdjacentHTML('beforeend', '<div id="af-pop" style="z-index:46000;" onclick="if (event.target === this) afClose()"><div class="qpanel" id="af-panel"></div></div>');
+    document.getElementById('af-pop').style.display = 'flex'; afRender();
+};
+window.afClose = () => { document.getElementById('af-pop').style.display = 'none'; };
+const afCard = d => `<div class="af"><div class="af-h"><img src="/logo-line.png" alt="再夾5分鐘"></div><div class="af-b"><p>${escAttr(d.shop)}</p><h3>第 ${escAttr(d.v)} 版 活動費</h3><b>每台 ${qeFmt(d.fee)}</b>${d.due ? `<em>${escAttr(d.due)} 前繳</em>` : ''}${d.bank ? `<div class="af-k"><small>${escAttr([d.bank.b, d.bank.h].filter(Boolean).join('　') || '匯款帳號')}</small><strong>${escAttr(d.bank.a)}</strong></div>` : ''}<small>點下面的按鈕，會看到你有幾台、要繳多少</small></div><div class="af-f">${d.bank ? '<span>複製帳號</span>' : ''}<span class="g">繳了，回後五碼</span></div></div>`;
+window.afRender = () => {
+    const d = afData();
+    document.getElementById('af-panel').innerHTML = `<div class="qp-head"><div class="qp-name">活動費帳單<small>傳到台主群組，會長這樣</small></div><button type="button" class="set-x" onclick="afClose()" aria-label="關閉"><i class="fa-solid fa-xmark"></i></button></div>
+        <div id="af-v">${afCard(d)}</div><label class="af-i">幾月幾號前繳（可以不寫）<input type="text" maxlength="12" autocomplete="off" enterkeyhint="done" placeholder="例：1/10" value="${escAttr(d.due)}" oninput="_af.due = this.value; document.getElementById('af-v').innerHTML = afShow()"></label>
+        ${d.bank ? '' : '<div class="qp-hint" style="color:#A81E48;">這間店還沒寫匯款帳號，小卡上不會有帳號。要寫的話到「收費設定」。</div>'}
+        <button type="button" class="qp-go" id="af-go" style="flex:none; height:56px; margin-bottom:5px; background:#1C7358; box-shadow:0 5px 0 #12503D;" onclick="afSend()">傳到 LINE</button>`;
+};
+window.afShow = () => afCard(afData());
+window.afSend = async () => {
+    const go = document.getElementById('af-go'), d = afData(); if (go.disabled) return; go.disabled = true;
+    try { localStorage.setItem('claw_af', JSON.stringify({ ...JSON.parse(localStorage.getItem('claw_af') || '{}'), [`${d.store}|${d.v}`]: d.due })); } catch {}
+    try { const r = await shareAct(d); if (r) { toast('✓ 活動費帳單傳出去了'); afClose(); } else if (r === null) appAlert('要在 LINE 裡打開記帳系統，才能傳小卡'); }
+    catch (e) { appAlert(`沒有傳成功，請再試一次。<br><small>${escAttr(e.message || e)}</small>`); } finally { go.disabled = false; }
+};
 /* 選好台以後，問剛加上去的那幾台是不是新進來的 */
 function tnJoinAsk(name, on) {
     const man = _fl.tn.men.find(q => q.name === name), at = Object.fromEntries(Object.entries(on).filter(([, l]) => l.length)); if (!Object.keys(at).length) return;
@@ -1956,10 +1982,10 @@ const careNo = q => { const x = (_fl.all?.[q.s.id]?.items || []).find(y => y.id 
 const careBar = () => { const l = careFix(); return l.length ? `<div class="fl-ch cr-b">${l.map(q => `<button type="button" onclick="careGo('${q.s.id}', '${q.id}')">${escAttr(tnShort(q.s.name))} ${careNo(q)} 號報修</button>`).join('')}</div>` : ''; };
 /* ── 台主回報繳費：看後五碼或截圖，按收到了才登記繳了 ── */
 /** 已經一項一項按完繳了的就不用再看 */
-const payList = () => (_fl.pays || []).filter(q => { const d = _fl.all?.[q.store]; return !d || billsOf(q.name, d, q.m, flNow()).some(g => g.owe); });
+const payList = () => (_fl.pays || []).filter(q => { const d = _fl.all?.[q.store]; return !d || billsOf(q.name, d, q.w ? flNow() : q.m, flNow()).some(g => q.w ? g.owe?.fee : g.owe); });
 /** 同一個人一次回報好幾間店的，錢是一起轉的，放在同一張 */
-const payJoin = l => { const g = []; for (const q of [...l].sort((a, b) => a.at - b.at)) { const o = g.find(x => x.n === q.n && x.five === q.five && x.end === q.end && Math.abs(x.at - q.at) < 60_000 && !x.l.some(y => y.store === q.store && y.m === q.m)); if (o) { o.l.push(q); o.pic ||= q.pic; o.endAt = Math.max(o.endAt || 0, q.endAt || 0); } else g.push({ ...q, l: [q] }); } return g; };
-const paySum = g => g.l.reduce((t, q) => t + q.a, 0), payShop = q => `${escAttr(tnShort(stores.find(s => s.id === q.store)?.name || ''))} ${+q.m.slice(5)} 月`;
+const payJoin = l => { const g = []; for (const q of [...l].sort((a, b) => a.at - b.at)) { const o = g.find(x => x.n === q.n && x.five === q.five && x.end === q.end && Math.abs(x.at - q.at) < 60_000 && !x.l.some(y => y.store === q.store && y.m === q.m && y.w === q.w)); if (o) { o.l.push(q); o.pic ||= q.pic; o.endAt = Math.max(o.endAt || 0, q.endAt || 0); } else g.push({ ...q, l: [q] }); } return g; };
+const paySum = g => g.l.reduce((t, q) => t + q.a, 0), payShop = q => `${escAttr(tnShort(stores.find(s => s.id === q.store)?.name || ''))} ${q.w ? '活動費' : `${+q.m.slice(5)} 月`}`;
 /** 對帳：拿存摺或 LINE Pay 的紀錄，找後五碼或金額，一筆一筆按收到了 */
 function payHtml(busy) {
     const wait = _fl.tn.bill.wait = payJoin(payList());

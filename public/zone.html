@@ -72,11 +72,11 @@ const as = (() => { try { return parent !== window && parent._viewTenant || ''; 
 async function api(method, path, body, more) {
     const raw = body instanceof Blob;
     let r; try { r = await fetch(`/api${path}`, { method, body: raw ? body : body && JSON.stringify(body), headers: { 'X-Requested-With': 'claw', ...(body && { 'Content-Type': raw ? 'application/octet-stream' : 'application/json' }), ...more, ...(as && { 'X-View-Tenant': encodeURIComponent(as) }) } }); } catch { throw new Error('連不上，請檢查網路後再試一次'); }
-    if (r.status === 401) { location.replace(`/?t=${wantPay ? `5${wantPay[1] ? `&b=${wantPay[1]}` : ''}` : tab === 'pay' ? 2 : 1}` + (bind ? `&bind=${bind}` : '')); await new Promise(() => {}); }
+    if (r.status === 401) { location.replace(`/?t=${wantPay ? `${wantPay[2] ? 6 : 5}${wantPay[1] ? `&b=${wantPay[1]}` : ''}` : tab === 'pay' ? 2 : 1}` + (bind ? `&bind=${bind}` : '')); await new Promise(() => {}); }
     if (r.status === 204) return null;
     const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || '系統發生錯誤，請稍後再試'); return d;
 }
-const wantPay = /^#report(?:=([\w-]{1,40}))?$/.exec(location.hash);      // 帳單上的「繳了，回報」
+const wantPay = /^#report(?:=([\w-]{1,40}))?(&act)?$/.exec(location.hash);      // 帳單上的「繳了，回報」
 let tab = location.hash === '#pay' || wantPay ? 'pay' : 'map';
 let bind = /^#bind=([\w-]{20,60})$/.exec(location.hash)?.[1] || '', warn = '';
 const head = (t, s, sw) => `<header><div><h1>${t}</h1><small>${s}</small></div>${sw && !as ? '<button type="button" class="sw" id="sw">記帳系統</button>' : ''}</header>`;
@@ -150,30 +150,35 @@ const pbox = Object.assign(document.createElement('div'), { id: 'pbox' }); docum
 const owes = () => { const m = new Map(); for (const q of D?.months || []) for (const g of q.list) if (g.owe) { const k = `${g.sid}|${q.m}`, o = m.get(k) ?? { k, s: g.sid, store: g.store, m: q.m, a: 0 }; o.a += tot(g.owe); m.set(k, o); } return [...m.values()]; };
 const bankHtml = s => { const b = D0.bank?.[s]; return b ? `<div class="bk"><div><small>${esc(b.b || '匯款帳號')}${b.h ? `　${esc(b.h)}` : ''}</small><b class="num">${esc(b.a)}</b></div><button type="button" data-copy="${esc(b.a.replace(/\D/g, ''))}">複製</button></div>` : ''; };
 async function copy(t) { try { await navigator.clipboard.writeText(t); } catch { const e = Object.assign(document.createElement('textarea'), { value: t }); e.style.cssText = 'position:fixed;opacity:0'; document.body.append(e); e.select(); const ok = document.execCommand('copy'); e.remove(); if (!ok) return toast('複製不了，長按帳號自己選'); } toast('✓ 帳號複製好了'); }
-function report(store) { const l = owes(); if (!l.length) return; const some = l.filter(o => !store || o.s === store); P = { on: new Set((some.length ? some : l).map(o => o.k)), five: '', file: null, url: '' }; pay(); }
+/** 只有活動費的：從活動費帳單點進來，只回報這一筆，台租不會跟著變成繳了 */
+const owesAct = () => (D?.months.find(q => q.m === D.now)?.list || []).reduce((l, g) => { if (g.owe?.fee) { const o = l.find(x => x.s === g.sid) ?? (l.push({ k: `${g.sid}|act`, s: g.sid, store: g.store, m: D.now, w: 'act', a: 0, vs: [] }), l.at(-1)); o.a += g.owe.fee; for (const v of g.owe.acts) if (!o.vs.includes(v.v)) o.vs.push(v.v); } return l; }, []);
+function report(store, act) { const l = act ? owesAct() : owes(); if (!l.length) return act && toast('活動費都繳了'); const some = l.filter(o => !store || o.s === store); if (act && !some.length) return toast('這間店的活動費都繳了'); P = { act,  on: new Set((some.length ? some : l).map(o => o.k)), five: '', file: null, url: '' }; pay(); }
 function pay() {
     if (!P || !D) { pbox.innerHTML = ''; return; }
-    const l = owes(), on = l.filter(o => P.on.has(o.k)), dis = P.busy ? 'disabled' : '', banks = [...new Map(on.filter(o => D0.bank?.[o.s]).map(o => [D0.bank[o.s].a, o.s])).values()], wait = o => { const r = D.pays?.[o.s]?.[o.m]; return r && !r.end; };
-    pbox.innerHTML = `<div class="dim" data-x></div><section class="sheet" role="dialog" aria-label="回報繳費"><div class="shh"><div><b>回報繳費</b><small>場主確認收到後，這裡會變成繳了</small></div><button type="button" class="xx" data-x aria-label="關閉">✕</button></div>
-        <div style="margin-top:12px">${l.map(o => `<button type="button" class="pk ${P.on.has(o.k) ? 'on' : ''}" aria-pressed="${P.on.has(o.k)}" data-k="${esc(o.k)}" ${l.length > 1 ? dis : 'disabled'}><i>${P.on.has(o.k) ? '✓' : ''}</i><span>${esc(o.store)} ${mon(o.m, D.now)}${wait(o) ? '<small>回報過了，再送會換成新的</small>' : ''}</span><b class="num">${money(o.a)}</b></button>`).join('')}</div>
+    const l = P.act ? owesAct() : owes(), on = l.filter(o => P.on.has(o.k)), dis = P.busy ? 'disabled' : '', banks = [...new Map(on.filter(o => D0.bank?.[o.s]).map(o => [D0.bank[o.s].a, o.s])).values()], wait = o => { return [o.m, `${o.m}|act`].some(k => { const r = D.pays?.[o.s]?.[k]; return r && !r.end; }); };
+    pbox.innerHTML = `<div class="dim" data-x></div><section class="sheet" role="dialog" aria-label="回報繳費"><div class="shh"><div><b>${P.act ? '活動費，回報後五碼' : '回報繳費'}</b><small>場主確認收到後，這裡會變成繳了</small></div><button type="button" class="xx" data-x aria-label="關閉">✕</button></div>
+        <div style="margin-top:12px">${l.map(o => `<button type="button" class="pk ${P.on.has(o.k) ? 'on' : ''}" aria-pressed="${P.on.has(o.k)}" data-k="${esc(o.k)}" ${l.length > 1 ? dis : 'disabled'}><i>${P.on.has(o.k) ? '✓' : ''}</i><span>${esc(o.store)} ${o.w ? `第 ${o.vs.map(esc).join('、')} 版活動費` : mon(o.m, D.now)}${wait(o) ? '<small>回報過了，再送會換成新的</small>' : ''}</span><b class="num">${money(o.a)}</b></button>`).join('')}</div>${P.act && owes().some(o => l.some(x => x.s === o.s && o.a > (x.m === o.m ? x.a : 0))) ? `<button type="button" class="pk" style="justify-content:center" data-all ${dis}>台租也一起繳</button>` : ''}
         ${on.length > 1 ? `<p class="c hu" style="margin:4px 0 0;font-size:19px">一共 <b class="num" style="font-size:25px;color:#C42552">${money(on.reduce((t, o) => t + o.a, 0))}</b></p>` : ''}${banks.map(bankHtml).join('')}
         <h3>帳號後五碼</h3><input class="fv num" data-five inputmode="numeric" maxlength="5" autocomplete="off" aria-label="帳號後五碼" placeholder="12345" value="${esc(P.five)}">
         <h3>或放轉帳截圖<small>LINE Pay 也可以</small></h3><label class="cam ${P.url ? 'has' : ''}">${P.url ? `<img src="${P.url}" alt="轉帳截圖" style="object-fit:contain;background:#EDF1FC"><span>點一下換一張</span>` : '<b>＋ 放截圖</b>'}<input type="file" accept="image/*" data-shot></label>
         <button type="button" class="go" data-send ${dis}>${P.busy ? '送出中…' : '送出'}</button></section>`;
     const at = (q, ev, fn) => pbox.querySelectorAll(q).forEach(e => { e[ev] = () => fn(e); });
     at('[data-x]', 'onclick', () => { if (!P.busy) { P = null; pay(); } }); at('[data-k]', 'onclick', e => { if (!P.on.delete(e.dataset.k)) P.on.add(e.dataset.k); pay(); }); at('[data-copy]', 'onclick', e => copy(e.dataset.copy));
+    at('[data-all]', 'onclick', () => { const s = new Set(l.filter(o => P.on.has(o.k)).map(o => o.s)); P.act = false; P.on = new Set(owes().filter(o => s.has(o.s)).map(o => o.k)); pay(); });
     at('[data-five]', 'oninput', e => { P.five = e.value = e.value.replace(/\D/g, ''); }); at('[data-shot]', 'onchange', e => { if (!e.files[0]) return; if (P.url) URL.revokeObjectURL(P.url); P.file = e.files[0]; P.url = URL.createObjectURL(P.file); pay(); });
     at('[data-send]', 'onclick', async () => {
         if (P.busy) return; if (!P.on.size) return toast('先選繳了哪一筆'); if (P.five && P.five.length !== 5) return toast('後五碼要 5 個數字'); if (!P.five && !P.file) return toast('寫後五碼，或放截圖');
         P.busy = true; pay(); let t = '✓ 回報了，等場主確認';
-        try { const h = { 'X-Pay': encodeURIComponent(JSON.stringify({ five: P.five, list: owes().filter(o => P.on.has(o.k)).map(o => ({ s: o.s, m: o.m })) })) }; if (P.file) { const { data, cut } = await pack(P.file); await api('POST', '/my/pay', data, { ...h, 'X-Thumb-Size': cut }); } else await api('POST', '/my/pay', undefined, h); P = null; } catch (e) { t = e.message; P.busy = false; }
+        try { const h = { 'X-Pay': encodeURIComponent(JSON.stringify({ five: P.five, list: l.filter(o => P.on.has(o.k)).map(o => ({ s: o.s, m: o.m, ...(o.w && { w: o.w }) })) })) }; if (P.file) { const { data, cut } = await pack(P.file); await api('POST', '/my/pay', data, { ...h, 'X-Thumb-Size': cut }); } else await api('POST', '/my/pay', undefined, h); P = null; } catch (e) { t = e.message; P.busy = false; }
         toast(t); try { draw(await api('GET', '/my/home')); } catch {} pay();
     });
 }
 /** 繳費明細下面：帳號、回報的按鈕，或回報到哪裡了 */
 function payBox(q, m) {
-    if (!q.owe) return ''; const r = D0.pays?.[q.sid]?.[m], how = r && [r.five && `後五碼 ${esc(r.five)}`, r.shot && '有截圖'].filter(Boolean).join('・');
-    return `${bankHtml(q.sid)}${as ? '' : r && !r.end ? `<div class="rp"><b>回報了，等場主確認</b><small>${day(r.at)}　${how}</small><button type="button" data-rep="${esc(q.sid)}">改一下</button></div>` : `${r?.end === 'no' ? '<div class="rp no"><b>場主說沒收到，請再確認</b><small>看一下有沒有轉成功，再回報一次</small></div>' : ''}<button type="button" class="go" data-rep="${esc(q.sid)}">繳了，回報後五碼或截圖</button>`}`;
+    if (!q.owe) return ''; const r = D0.pays?.[q.sid]?.[m], how = r => [r.five && `後五碼 ${esc(r.five)}`, r.shot && '有截圖'].filter(Boolean).join('・'), a = q.owe.fee && m === D0.now && D0.pays?.[q.sid]?.[`${m}|act`], ra = a && (!a.end || a.end === 'no' && !(r?.at > a.at)) ? a : null;
+    // 只回報活動費的另外寫；台租還欠的話，下面照樣可以回報
+    const A = !ra || as ? '' : ra.end ? '<div class="rp no"><b>場主說活動費沒收到，請再確認</b><small>看一下有沒有轉成功，再回報一次</small></div>' : `<div class="rp"><b>活動費回報了，等場主確認</b><small>${day(ra.at)}　${how(ra)}</small><button type="button" data-rep="${esc(q.sid)}" data-act>改一下</button></div>`; if (A && !ra.end && !q.owe.rent && !(r && !r.end)) return bankHtml(q.sid) + A;
+    return `${bankHtml(q.sid)}${A}${as ? '' : r && !r.end ? `<div class="rp"><b>回報了，等場主確認</b><small>${day(r.at)}　${how(r)}</small><button type="button" data-rep="${esc(q.sid)}">改一下</button></div>` : `${r?.end === 'no' ? '<div class="rp no"><b>場主說沒收到，請再確認</b><small>看一下有沒有轉成功，再回報一次</small></div>' : ''}<button type="button" class="go" data-rep="${esc(q.sid)}">繳了，回報後五碼或截圖</button>`}`;
 }
 /** 一間店一個月的明細 */
 function shopRow(q) {
@@ -201,7 +206,7 @@ function draw(d) {
             + `<nav class="tabs"><div>${[['map', '我的台'], ['pay', '繳費']].map(([k, n]) => `<button type="button" data-tab="${k}" class="${tab === k ? 'on' : ''}" aria-current="${tab === k ? 'page' : 'false'}">${n}${k === 'pay' && owe + late ? '<i>沒繳</i>' : ''}</button>`).join('')}</div></nav>`;
     }
     D = d.name ? d : null; if (d.name) drawMap(d);
-    $.querySelectorAll('[data-copy]').forEach(e => { e.onclick = () => copy(e.dataset.copy); }); $.querySelectorAll('[data-rep]').forEach(e => { e.onclick = () => report(e.dataset.rep); });
+    $.querySelectorAll('[data-copy]').forEach(e => { e.onclick = () => copy(e.dataset.copy); }); $.querySelectorAll('[data-rep]').forEach(e => { e.onclick = () => report(e.dataset.rep, e.dataset.act !== undefined); });
     if (!S?.form && !S?.busy) sheet();
     document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { if (tab === b.dataset.tab) return; tab = b.dataset.tab; history.replaceState(null, '', location.pathname + location.search + (tab === 'pay' ? '#pay' : '')); draw(d); $.scrollTo(0, 0); });
     const on = (id, f) => { const e = document.getElementById(id); if (e) e.onclick = f; };
@@ -226,7 +231,7 @@ function askFix() {
 }
 const wantFix = location.hash === '#fix', wantSwap = location.hash === '#swap'; if (wantFix || wantSwap || wantPay) history.replaceState(null, '', location.pathname + location.search + (wantPay ? '#pay' : ''));
 /** 從帳單、報修、換幣點進來的：看得到自己的台了才打開，只開一次（先卡在加好友的，加完再開） */
-let opened = false; function first() { if (opened || !D) return; opened = true; if (wantFix) askFix(); if (wantPay && !as) report(wantPay[1]);
+let opened = false; function first() { if (opened || !D) return; opened = true; if (wantFix) askFix(); if (wantPay && !as) report(wantPay[1], !!wantPay[2]);
 if (wantSwap) { const l = D.shops.filter(q => q.map.v >= 4), q = l.find(x => D.swaps?.[x.id] && !D.swaps[x.id].end) ?? l[0]; if (q) { shopAt = l.indexOf(q); drawMap(D); document.getElementById('sp')?.click(); } } }
 await load();
 if (!as) try { const d = new Date().toDateString(); if (localStorage.getItem('claw_zmenu') !== d) api('POST', '/my/menu').then(() => localStorage.setItem('claw_zmenu', d)).catch(() => {}); } catch {}

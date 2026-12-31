@@ -154,6 +154,22 @@ export async function shareTeach(n, title) {
   const action = { type: 'uri', label: '看影片', uri: `${location.origin}/teach${n ? `?v=${n}` : ''}` };
   return !!await window.liff.shareTargetPicker([{ type: 'flex', altText: n ? `教學影片：${title}` : '再夾5分鐘 教學影片，點一下就能看', contents: { type: 'bubble', size: 'mega', hero: { type: 'image', url: `${location.origin}/teach/c${String(n).padStart(2, '0')}.jpg`, size: 'full', aspectRatio: '300:216', aspectMode: 'cover', action } } }], { isMultiple: true });
 }
+/** 活動費帳單：傳到台主群組。沒有寫誰的名字，點進去才看到自己要繳多少。回傳跟 shareCard 一樣 */
+export async function shareAct({ store, shop, v, fee, due, bank }) {
+  if (inLiff) await liffReady;
+  if (!inLiff || !window.liff.isApiAvailable('shareTargetPicker')) return null;
+  const text = (t, o) => ({ type: 'text', text: t, wrap: true, align: 'center', ...o }), uri = `https://liff.line.me/${LIFF_ID}?t=6&b=${store}`;
+  const btn = (action, o) => ({ type: 'button', height: 'sm', action, ...o });
+  return !!await window.liff.shareTargetPicker([{ type: 'flex', altText: `${shop} 第 ${v} 版活動費，每台 ${fee.toLocaleString()} 元${due ? `，${due} 前繳` : ''}`, contents: { type: 'bubble', size: 'mega',
+    header: { type: 'box', layout: 'vertical', backgroundColor: '#BFE0FA', paddingAll: '12px', contents: [{ type: 'image', url: `${location.origin}/logo-line.png`, size: '190px', aspectRatio: '760:273', aspectMode: 'fit' }] },
+    body: { type: 'box', layout: 'vertical', spacing: 'sm', contents: [
+      ...(shop ? [text(shop, { size: 'md', weight: 'bold', color: '#4A4F85' })] : []), text(`第 ${v} 版 活動費`, { size: 'xl', weight: 'bold', color: '#20249A' }), text(`每台 $${fee.toLocaleString()}`, { size: 'xxl', weight: 'bold', color: '#C42552' }),
+      ...(due ? [text(`${due} 前繳`, { size: 'md', weight: 'bold', color: '#171A4D' })] : []),
+      ...(bank ? [{ type: 'box', layout: 'vertical', backgroundColor: '#EDF1FC', cornerRadius: '14px', paddingAll: '10px', margin: 'md', contents: [text([bank.b, bank.h].filter(Boolean).join('　') || '匯款帳號', { size: 'sm', color: '#4A4F85' }), text(bank.a, { size: 'lg', weight: 'bold', color: '#171A4D' })] }] : []),
+      text('點下面的按鈕，會看到你有幾台、要繳多少', { size: 'sm', color: '#4A4F85', margin: 'md' })] },
+    footer: { type: 'box', layout: 'vertical', spacing: 'sm', contents: [
+      ...(bank ? [btn({ type: 'clipboard', label: '複製帳號', clipboardText: bank.a.replace(/\D/g, '') }, { style: 'secondary', color: '#DFE5FB' })] : []), btn({ type: 'uri', label: '繳了，回後五碼', uri }, { style: 'primary', color: '#1C7358' })] } } }], { isMultiple: true });
+}
 /** 新年小卡：一張圖（pic 是圖的位置），傳給會員或群組。回傳跟 shareCard 一樣 */
 export async function shareNY(pic) {
   if (inLiff) await liffReady;

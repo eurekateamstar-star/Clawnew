@@ -2,7 +2,7 @@ import { Hono } from 'hono';
 import { DEV, hash, requireMember } from './auth.js';
 import { HttpError } from './firestore.js';
 import { fixed, report, tell } from './care.js';
-import { effMonth, extraOf, joinOf, monthOf, stateOf } from '../public/bill.js';
+import { actsOwed, effMonth, extraOf, joinOf, monthOf, stateOf } from '../public/bill.js';
 import { coinRoutes } from './coins.js';
 import { costRoutes } from './costs.js';
 import { newKey } from './raffle.js';
@@ -561,7 +561,7 @@ export function createApi() {
     const r = (await tenantsAll(c)).pays.find(q => q.store === store && q.id === id); if (!r) throw new HttpError(409, '這筆已經處理過了，或他已經沒有欠了');
     if (yes) {
       if (r.due !== r.a) throw new HttpError(409, `他回報的時候是 ${r.a.toLocaleString('en-US')}，現在欠 ${r.due.toLocaleString('en-US')}，金額不一樣了。點地圖上他那台，一項一項按繳了`);
-      await c.var.store.editTenants(u.ledger, ids, all => { const f = all.floors[store], at = f.items.filter(x => x.name === r.name && stateOf(x, f, r.m, monthNow()).k === 'b').map(x => x.id); if (!at.length || dueOf(r.name, f, r.m) !== r.a) throw new HttpError(409, '剛剛有人改過，重新打開再看一次'); tenantEdit.paid(all, { name: r.name, month: r.m, paid: true, what: 'all', at: { [store]: at } }, signer(u)); });
+      await c.var.store.editTenants(u.ledger, ids, all => { const f = all.floors[store], at = f.items.filter(x => x.name === r.name && (r.w === 'act' ? actsOwed(x, f).length : stateOf(x, f, r.m, monthNow()).k === 'b')).map(x => x.id); if (!at.length || dueOf(r.name, f, r.m, r.w) !== r.a) throw new HttpError(409, '剛剛有人改過，重新打開再看一次'); tenantEdit.paid(all, { name: r.name, month: r.w === 'act' ? monthNow() : r.m, paid: true, what: r.w ?? 'all', at: { [store]: at } }, signer(u)); });
     }
     await c.var.store.editCare(u.ledger, store, d => { const q = d.pay?.find(x => x.id === id); if (q) { q.end = yes ? 'ok' : 'no'; q.endAt = Date.now(); q.who = signer(u); } return {}; });
     return hidden(c, await tenantsAll(c));

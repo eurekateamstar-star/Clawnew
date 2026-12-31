@@ -18,7 +18,7 @@ input, select { width: 100%; min-width: 0; height: 50px; border: 2px solid #CBD4
 input:focus, select:focus { outline: none; border-color: #20249A; background: #FFF; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .sty { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; border: 0; padding: 0; margin: 0; } .sty legend { margin-bottom: 5px; padding: 0; }
-.sty button { height: 62px; border: 0; border-radius: 14px; color: #FFF; font: 400 17px Huninn, sans-serif; cursor: pointer; } .sty button[aria-pressed=true] { box-shadow: 0 0 0 3px #FFF, 0 0 0 6px #20249A; }
+.sty button { height: 62px; padding: 0; border: 0; border-radius: 14px; color: #FFF; font: 400 17px Huninn, sans-serif; cursor: pointer; } .sty button[aria-pressed=true] { box-shadow: 0 0 0 3px #FFF, 0 0 0 6px #20249A; }
 .go { height: 60px; border: 0; border-radius: 18px; background: #1C7358; box-shadow: 0 5px 0 #12503D; color: #FFF; font: 400 23px Huninn, sans-serif; cursor: pointer; width: 100%; display: block; text-align: center; line-height: 60px; text-decoration: none; }
 .go.b { background: #20249A; box-shadow: 0 5px 0 #13165F; } .go:disabled { background: #6B7099; box-shadow: none; } [hidden] { display: none !important; }
 .fe { margin-top: 2px; } .fe button { height: 58px; padding: 0; font-size: 16px; line-height: 1.2; } .fe button.s { font-size: 14px; } .fe small { display: block; font: 700 13px/1.3 "PingFang TC", "Noto Sans TC", sans-serif; }
@@ -35,11 +35,10 @@ h2 { margin: 0; font: 400 20px Huninn, sans-serif; }
     <header><h1>摸彩券產生器</h1><p>填一填，做成 A4 的 PDF 直接印</p></header>
     <div id="line" hidden>在 LINE 裡面可能沒辦法存檔列印，<a href="raffle.html?openExternalBrowser=1">點這裡用瀏覽器打開</a></div>
     <form class="card" id="f" autocomplete="off">
-        <fieldset class="sty"><legend>平常用</legend>
+        <fieldset class="sty" id="day"><legend>平常用</legend>
             <button type="button" data-s="sky" style="background:linear-gradient(#7FBCF0 55%, #20249A 56%);">天藍</button>
             <button type="button" data-s="red" style="background:#C4202E;">喜慶紅</button>
             <button type="button" data-s="navy" style="background:#12153F; color:#E9C67F;">深藍金</button>
-            <button type="button" data-s="ink" style="background:#FFF; color:#171A4D; border:2px solid #171A4D;">省墨水</button>
         </fieldset>
         <fieldset class="sty fe" id="fest"><legend>節日（這個月的排最前面）</legend></fieldset>
         <div class="sh"><label>哪一間店<input name="branch" maxlength="8" placeholder="例：四維店"></label><div id="shops" hidden></div></div>
@@ -70,14 +69,15 @@ const $ = id => document.getElementById(id), form = $('f'), KEY = 'claw_raffle';
 const DEF = { style: 'sky', branch: '', shop: '再夾5分鐘', title: '摸彩券', date: '', prize: '', note: '請保留此聯，憑號碼兌獎', start: '1', count: '100', per: '10', pre: '' };
 let v = { ...DEF }; try { v = { ...DEF, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch {}
 if (!S_OK(v.style)) v.style = 'sky';
-function S_OK(s) { return ['sky', 'red', 'navy', 'ink'].includes(s) || FEST.some(f => f.id === s); }
+function S_OK(s) { return ['sky', 'red', 'navy'].includes(s) || [...DAY, ...FEST].some(f => f.id === s); }
 // 從地圖打開會帶分店名單和現在看的那間；直接打開網頁就用上次的
 const Q = new URLSearchParams(location.search), NAMES = 'claw_raffle_shops'; let shops = (Q.get('shops') || '').split(',').map(x => x.trim().slice(0, 8)).filter(Boolean).slice(0, 12);
 try { if (shops.length) localStorage.setItem(NAMES, JSON.stringify(shops)); else shops = JSON.parse(localStorage.getItem(NAMES) || '[]'); } catch {} if (Q.get('at')) v.branch = Q.get('at').slice(0, 8);
 $('shops').hidden = !shops.length; for (const n of shops) { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.onclick = () => { v.branch = form.elements.branch.value = n; soon(); }; $('shops').append(b); }
 for (const k in DEF) if (form.elements[k]) form.elements[k].value = v[k];
 { const u = new URL(location.href); u.searchParams.set('openExternalBrowser', '1'); $('line').querySelector('a').href = u; }
-{ const now = new Date().getMonth() + 1; for (const f of [...FEST].sort((a, b) => (a.month - now + 12) % 12 - (b.month - now + 12) % 12)) { const b = document.createElement('button'), m = document.createElement('small'); b.type = 'button'; b.dataset.s = f.id; b.style.background = f.S.head; b.style.color = f.S.ht; b.className = f.label.length > 4 ? 's' : ''; m.textContent = `${f.month}月`; b.append(m, f.label); $('fest').append(b); } }
+{ const now = new Date().getMonth() + 1; for (const f of [...FEST].sort((a, b) => (a.month - now + 12) % 12 - (b.month - now + 12) % 12)) { const b = document.createElement('button'), m = document.createElement('small'); b.type = 'button'; b.dataset.s = f.id; b.style.background = f.S.head; b.style.color = f.S.ht; b.className = f.label.length > 4 ? 's' : ''; m.textContent = `${f.month}月`; b.append(m, f.label); $('fest').append(b); }
+  for (const f of DAY) { const b = document.createElement('button'); b.type = 'button'; b.dataset.s = f.id; b.style.background = f.bg || f.S.head; b.style.color = f.fg || f.S.ht; b.textContent = f.label; $('day').append(b); } }
 $('line').hidden = !/\bLine\//i.test(navigator.userAgent);
 
 /* ── 顏色 ── */
@@ -85,10 +85,10 @@ const ST = {
     sky:  { head: '#20249A', headT: '#FFF', left: '#FFF', ink: '#171A4D', big: '#20249A', sub: '#2F3470', num: '#C8102E', tag: '#FFF', tagT: '#20249A', foot: '#171A4D', band: '#20249A', bandT: '#FFF', bandS: '#FFE08A' },
     red:  { head: '#C4202E', headT: '#FFE9A8', left: '#FFF9EC', ink: '#5A1018', big: '#FFE08A', sub: '#FFF4D6', num: '#C4202E', tag: '#FFE08A', tagT: '#9E1420', foot: '#FFF4D6', band: '#FFE9A8', bandT: '#9E1420', bandS: '#C4202E' },
     navy: { head: '#12153F', headT: '#E9C67F', left: '#FFF', ink: '#12153F', big: '#E9C67F', sub: '#F7EBD0', num: '#12153F', tag: '#E9C67F', tagT: '#12153F', foot: '#F7EBD0', band: '#E9C67F', bandT: '#12153F', bandS: '#12153F' },
-    ink:  { head: '#FFF', headT: '#171A4D', left: '#FFF', ink: '#171A4D', big: '#171A4D', sub: '#171A4D', num: '#171A4D', tag: '#FFF', tagT: '#171A4D', foot: '#171A4D', band: '#FFF', bandT: '#171A4D', bandS: '#171A4D' },
 };
-for (const { id, S, M, P } of FEST) ST[id] = { head: S.head, headT: S.ht, left: S.bg || '#FFF', ink: S.i, tab: S.sub, nb: S.nb, big: M.big, sub: M.sub, info: M.ink, foot: M.foot || M.ink, num: S.nc, tag: P[0], tagT: P[1], frame: [S.head, M.line] };
-const fest = () => FEST.find(f => f.id === v.style);
+for (const f of DAY) if (f.whole) ST[f.id] = { num: f.num };
+for (const { id, S, M, P } of [...DAY, ...FEST].filter(f => f.S)) ST[id] = { head: S.head, headT: S.ht, left: S.bg || '#FFF', ink: S.i, tab: S.sub, nb: S.nb, big: M.big, sub: M.sub, info: M.ink, foot: M.foot || M.ink, num: S.nc, tag: P[0], tagT: P[1], frame: [S.head, M.line] };
+const fest = () => [...DAY, ...FEST].find(f => f.id === v.style);
 const F = '"PingFang TC", "Noto Sans TC", sans-serif';
 let sign = null;
 /** 招牌上的兩隻熊 */
@@ -105,11 +105,12 @@ function layout(per) {
 }
 /** 號碼框的位置，兩聯各一個（相對於那一張券的左上角） */
 function plates(w, h) {
+    const own = fest()?.plates; if (own) return own(w, h, split(w));
     const s = split(w), pw = Math.min(s - 5, 44), rw = w > 120 ? 46 : fest() ? 29 : 32;
     return [{ x: (s - pw) / 2, y: h - 12.8, w: pw, h: 9.3 }, { x: s + (w > 120 ? 9 : 5), y: h - 17.4, w: rw, h: 9.3 }];
 }
 const split = w => w > 120 ? 62 : 35;
-const numSize = (p, text) => Math.min(7, (p.w - 4) / (width(text) / 1000));      // 字高，公釐
+const numSize = (p, text) => Math.min(p.k || 7, (p.w - 4) / (width(text) / 1000));      // 字高，公釐
 
 function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
 function text(g, s, x, y, size, color, font, max, align = 'left') {
@@ -146,10 +147,11 @@ function twoLines(t) {
 function ticket(g, b, num) {
     const { w, h } = b, st = v.style, c = ST[st], s = split(w), long = w > 120, R = w - s, [p1, p2] = plates(w, h);
     g.save(); g.translate(b.x, b.y); g.beginPath(); g.rect(0, 0, w, h); g.clip();
-    const big = h > 60, at = v.branch.trim(), title = v.title.trim() || '摸彩券';
+    const big = h > 60, at = v.branch.trim(), title = v.title.trim() || '摸彩券', own = fest()?.whole;
+    if (own) own(g, w, h, s, { at, name: title, shop: v.shop.trim(), date: v.date.trim(), prize: v.prize.trim(), note: v.note.trim() });
+    else {
     /* 抽獎聯：抬頭是哪一間店 */
     g.fillStyle = c.left; g.fillRect(0, 0, s, h); g.fillStyle = c.head; g.fillRect(0, 0, s, 12.5);
-    if (st === 'ink') { g.strokeStyle = c.ink; g.lineWidth = .4; g.beginPath(); g.moveTo(3, 12.5); g.lineTo(s - 3, 12.5); g.stroke(); }
     if (st === 'navy') { g.fillStyle = '#E9C67F'; g.fillRect(0, 12.5, s, .6); }
     text(g, at || '抽獎聯', s / 2, 8.8, 7, c.headT, 'H', s - 5, 'center'); if (at) text(g, '抽獎聯', s / 2, big ? 19.5 : 18, 3.6, c.tab || c.ink, 'H', s - 6, 'center');
     const y0 = big ? 31 : 25.5, gap = big ? 11.5 : 8;
@@ -162,14 +164,14 @@ function ticket(g, b, num) {
     if (st === 'sky') { const k = g.createLinearGradient(0, 0, 0, h); k.addColorStop(0, '#A3D0F6'); k.addColorStop(1, '#E6F2FD'); g.fillStyle = k; g.fillRect(0, 0, R, h); }
     else if (st === 'red') {
         g.fillStyle = '#C4202E'; g.fillRect(0, 0, R, h); g.save(); g.translate(R * .8, h * .6); g.fillStyle = 'rgba(255,224,138,.13)'; for (let i = 0; i < 18; i++) { g.rotate(Math.PI / 9); g.beginPath(); g.moveTo(0, 0); g.lineTo(-7, -80); g.lineTo(7, -80); g.fill(); } g.restore();
-    } else { g.fillStyle = st === 'navy' ? '#12153F' : '#FFF'; g.fillRect(0, 0, R, h); }
-    if (st !== 'sky') { g.strokeStyle = st === 'ink' ? c.ink : '#E9C67F'; g.lineWidth = .45; rr(g, 1.8, 1.8, R - 3.6, h - 3.6, 2.5); g.stroke(); }
+    } else { g.fillStyle = '#12153F'; g.fillRect(0, 0, R, h); }
+    if (st !== 'sky') { g.strokeStyle = '#E9C67F'; g.lineWidth = .45; rr(g, 1.8, 1.8, R - 3.6, h - 3.6, 2.5); g.stroke(); }
     const L = long ? 9 : 5, bw = long ? 26 : 18.5, tw = 16;
     bears(g, R - bw - (long ? 9 : 3.5), h - bw * .82 - 5, bw);
     text(g, v.shop.trim(), L, 8.6, 4.4, c.sub, 'H', R - L * 2 - tw - 2);
-    rr(g, R - tw - L + .5, 3.8, tw, 6.2, 3.1); g.fillStyle = c.tag; g.fill(); if (st === 'ink') { g.strokeStyle = c.ink; g.lineWidth = .35; g.stroke(); } text(g, '兌獎聯', R - tw / 2 - L + .5, 8.3, 3.8, c.tagT, 'H', tw - 3, 'center');
+    rr(g, R - tw - L + .5, 3.8, tw, 6.2, 3.1); g.fillStyle = c.tag; g.fill(); text(g, '兌獎聯', R - tw / 2 - L + .5, 8.3, 3.8, c.tagT, 'H', tw - 3, 'center');
     // 一大塊：左邊哪一間店，右邊活動名稱；沒寫店就只放活動名稱
-    const by = big ? 13 : 11.6, bh = big ? 17 : 13.2, bx = R - L * 2, mid = by + bh / 2; rr(g, L, by, bx, bh, 3.4); g.fillStyle = c.band; g.fill(); if (st === 'ink') { g.strokeStyle = c.ink; g.lineWidth = .6; g.stroke(); }
+    const by = big ? 13 : 11.6, bh = big ? 17 : 13.2, bx = R - L * 2, mid = by + bh / 2; rr(g, L, by, bx, bh, 3.4); g.fillStyle = c.band; g.fill();
     if (at) { const sw = (bx - 9) * (long ? .5 : .59); text(g, at, L + 3, mid + 3.2, long ? 10 : 8.8, c.bandT, 'H', sw); const tl = [...title], cut = Math.ceil(tl.length / 2), tw2 = bx - 9 - sw; if (long || tl.length < 5) text(g, title, R - L - 3, mid + 2.6, long ? 8.5 : 5.6, c.bandS, 'H', tw2, 'right'); else [tl.slice(0, cut), tl.slice(cut)].forEach((q, i) => text(g, q.join('').trim(), R - L - 3, mid - .5 + i * 5, 4.4, c.bandS, 'H', tw2, 'right')); }
     else text(g, title, R / 2, mid + 3.2, 9, c.bandT, 'H', bx - 8, 'center');
     const d = v.date.trim(), pz = v.prize.trim(), y1 = big ? 37.5 : pz ? 29.6 : 31.6, mw = bx;
@@ -179,10 +181,11 @@ function ticket(g, b, num) {
     text(g, v.note.trim(), L, h - 4, 2.9, c.foot, 'B', R - L - bw - (long ? 12 : 4.5));
     }
     g.restore();
-    /* 號碼框、撕線 */
+    /* 號碼框 */
     [p1, p2].forEach((p, i) => { rr(g, p.x, p.y, p.w, p.h, 2); g.fillStyle = !i && c.nb || '#FFF'; g.fill(); g.strokeStyle = c.frame ? c.frame[i] : st === 'red' || st === 'navy' ? '#D9AE58' : c.ink; g.lineWidth = c.frame ? .55 : .4; g.stroke(); });
-    if (num) for (const p of [p1, p2]) { const k = numSize(p, num); g.save(); g.translate(p.x + p.w / 2, p.y + p.h / 2 + k * .36); g.scale(k / 100, k / 100); g.font = '700 100px Helvetica, Arial, sans-serif'; g.textAlign = 'center'; g.fillStyle = c.num; g.fillText(num, 0, 0); g.restore(); }
-    dash(g, s, 0, s, h, st === 'ink' || st === 'sky' || fest() ? '#171A4D' : '#FFF', 1.6, 1.2, .45);
+    }
+    if (num) for (const [i, p] of [p1, p2].entries()) { const k = numSize(p, num); g.save(); g.translate(p.x + p.w / 2, p.y + p.h / 2 + k * .36); g.scale(k / 100, k / 100); g.font = '700 100px Helvetica, Arial, sans-serif'; g.textAlign = 'center'; g.fillStyle = [c.num].flat().at(i) || c.num; g.fillText(num, 0, 0); g.restore(); }
+    dash(g, s, 0, s, h, st === 'sky' || fest() ? '#171A4D' : '#FFF', 1.6, 1.2, .45);
     g.restore();
 }
 /** 整張 A4；nums 沒給就只畫底圖，號碼另外用向量字印，才會清楚 */
@@ -211,7 +214,7 @@ async function pdf() {
     const parts = [], at = [], enc = new TextEncoder(); let n = 0;
     const put = x => { const u = typeof x === 'string' ? enc.encode(x) : x; parts.push(u); n += u.length; };
     const obj = (id, ...body) => { at[id] = n; put(`${id} 0 obj\n`); body.forEach(put); put('\nendobj\n'); };
-    const PT = 72 / 25.4, A4 = [210 * PT, 297 * PT].map(k => k.toFixed(2)), col = ST[v.style].num.match(/\w\w/g).map(k => (parseInt(k, 16) / 255).toFixed(3)).join(' ');
+    const PT = 72 / 25.4, A4 = [210 * PT, 297 * PT].map(k => k.toFixed(2)), cols = [0, 1].map(i => ([ST[v.style].num].flat()[i] || ST[v.style].num).match(/\w\w/g).map(k => (parseInt(k, 16) / 255).toFixed(3)).join(' '));
     put('%PDF-1.4\n'); put(new Uint8Array([37, 226, 227, 207, 211, 10]));
     obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
     obj(2, `<< /Type /Pages /Count ${p.pages} /Kids [${Array.from({ length: p.pages }, (_, i) => `${5 + i * 2} 0 R`).join(' ')}] >>`);
@@ -219,8 +222,8 @@ async function pdf() {
     obj(4, `<< /Type /XObject /Subtype /Image /Width ${iw} /Height ${ih} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`, jpg, '\nendstream');
     const L = layout(p.per);
     for (let i = 0; i < p.pages; i++) {
-        let s = `q ${A4[0]} 0 0 ${A4[1]} 0 0 cm /I Do Q\nBT ${col} rg\n`;
-        L.forEach((b, k) => { const t = p.num(i * p.per + k); for (const q of plates(b.w, b.h)) { const z = numSize(q, t), x = b.x + q.x + q.w / 2 - width(t) / 1000 * z / 2, y = 297 - (b.y + q.y + q.h / 2 + z * .36); s += `/F ${(z * PT).toFixed(2)} Tf 1 0 0 1 ${(x * PT).toFixed(2)} ${(y * PT).toFixed(2)} Tm (${t}) Tj\n`; } });
+        let s = `q ${A4[0]} 0 0 ${A4[1]} 0 0 cm /I Do Q\nBT\n`;
+        L.forEach((b, k) => { const t = p.num(i * p.per + k); for (const [j, q] of plates(b.w, b.h).entries()) { const z = numSize(q, t), x = b.x + q.x + q.w / 2 - width(t) / 1000 * z / 2, y = 297 - (b.y + q.y + q.h / 2 + z * .36); s += `${cols[j]} rg /F ${(z * PT).toFixed(2)} Tf 1 0 0 1 ${(x * PT).toFixed(2)} ${(y * PT).toFixed(2)} Tm (${t}) Tj\n`; } });
         s += 'ET';
         obj(5 + i * 2, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${A4.join(' ')}] /Resources << /Font << /F 3 0 R >> /XObject << /I 4 0 R >> >> /Contents ${6 + i * 2} 0 R >>`);
         obj(6 + i * 2, `<< /Length ${s.length} >>\nstream\n${s}\nendstream`);
@@ -239,7 +242,7 @@ async function draw() {
     document.querySelectorAll('.sty button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === v.style));
     $('shops').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.textContent === v.branch.trim()));
     $('sum').textContent = `${p.num(0)} 到 ${p.num(p.total - 1)}，共 ${p.total} 張，印 ${p.pages} 張 A4`;
-    try { await document.fonts.load('40px Huninn', all + '抽獎聯兌獎聯摸彩券0123456789羊年行大運平安' + (fest()?.M.name || '') + FEST.map(f => f.label).join('')); } catch {}
+    try { await document.fonts.load('40px Huninn', all + '抽獎聯兌獎聯摸彩券0123456789羊年行大運平安中獎★・' + (fest()?.M?.name || '') + [...DAY, ...FEST].map(f => f.label).join('')); } catch {}
     const px = 6, nums = Array.from({ length: p.per }, (_, i) => p.num(i)); sheet($('a4'), px, nums);
     const b = layout(p.per)[0], o = $('one'), k = 1200 / b.w; o.width = 1200; o.height = Math.round(b.h * k); const g = o.getContext('2d'); g.scale(k, k); ticket(g, { ...b, x: 0, y: 0 }, nums[0]);
 }

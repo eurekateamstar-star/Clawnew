@@ -43,20 +43,28 @@ const JOIN = (() => {
         jgold: { label: '黑金', hd: '#12100B', ht: '#EBCB7E', lb: '#FFFDF6', li: '#2A2110', num: '#8A5A00', sub: '#F6E8C3', cb: '#D9B45B', cf: '#15110A', ln: '#D9B45B', dash: '#FFF' },
         jpop: { label: '黃底', hd: N, ht: '#FFD84D', lb: '#FFF', li: I, num: '#C8102E', sub: I, cb: N, cf: '#FFF', ln: I, dash: I },
     };
+    /** 哪一個月份：兩隻熊趴在日曆後面，日曆上寫大大的幾月 */
+    const month = (g, x, y, m, c) => {
+        bears(g, x + 2, y, 12); rr(g, x, y + 5.6, 16, 11.4, 1.8); g.fillStyle = '#FFF'; g.fill();
+        g.save(); rr(g, x, y + 5.6, 16, 11.4, 1.8); g.clip(); g.fillStyle = '#D3122B'; g.fillRect(x, y + 5.6, 16, 2.5); g.restore();
+        rr(g, x, y + 5.6, 16, 11.4, 1.8); g.strokeStyle = c.ln; g.lineWidth = .45; g.stroke();
+        for (const q of [4, 12]) { rr(g, x + q - .5, y + 4.6, 1, 2.6, .5); g.fillStyle = '#FFF'; g.fill(); g.strokeStyle = I; g.lineWidth = .3; g.stroke(); }
+        out(g, `${m}月`, x + 8, y + 15.3, 7, '#C8102E', '', 0, 14, 'center');
+    };
     const plates = (w, h, s) => { const pw = Math.min(s - 5, 44); return [{ x: (s - pw) / 2, y: h - 12.8, w: pw, h: 9.3 }, { x: s + (w > 120 ? 9 : 5), y: h - 18.3, w: w > 120 ? 46 : 32, h: 7.8, k: 5.8 }]; };
     return Object.entries(C).map(([id, c]) => ({
         id, label: c.label, num: c.num, dash: c.dash, plates,
         whole(g, w, h, s, d) {
             const R = w - s, long = w > 120, L = long ? 9 : 5, S = joinShops(), n = S.length, big = h > 60, o = { t: v.jt.trim() || '公司台月月抽', b: v.jb.trim() || '萬元禮券', long, dy: (h - 55.4) / 2 };
             g.fillStyle = c.lb; g.fillRect(0, 0, s, h); g.fillStyle = c.hd; g.fillRect(0, 0, s, 12.5);
-            text(g, n > 1 ? `${CN[n] || n}店聯合` : S[0] || '摸彩券', s / 2, 8.8, 7, c.ht, 'H', s - 5, 'center'); text(g, o.t, s / 2, big ? 19.6 : 18.2, 3.9, c.num, 'H', s - 5, 'center');
+            text(g, n > 1 ? `${CN[n] || n}店聯合` : S[0] || '摸彩券', s / 2, 8.8, 7, c.ht, 'H', s - 5, 'center'); text(g, v.jm ? `${v.jm}月份 ${o.t}` : o.t, s / 2, big ? 19.6 : 18.2, 3.9, c.num, 'H', s - 5, 'center');
             ['姓名', '電話'].forEach((t, i) => { const y = (big ? 31 : 25.8) + i * (big ? 11.5 : 7.8); text(g, t, 3.5, y, 3.5, c.li, 'B', 9); g.strokeStyle = c.li; g.lineWidth = .25; g.beginPath(); g.moveTo(11.5, y + .8); g.lineTo(s - 3.5, y + .8); g.stroke(); });
             text(g, '這一聯投入摸彩箱', s / 2, h - 14.6, 2.7, c.li, 'B', s - 5, 'center');
             g.save(); g.translate(s, 0); g.beginPath(); g.rect(0, 0, R, h); g.clip(); back[id](g, R, h); HEAD[id](g, R, L, o);
             brand(g, d.shop, L - 1, .3, 31) || text(g, d.shop, L, 8, 4.2, c.sub, 'H', R - L - 22); pill(g, '兌獎聯', R - L - 14.5, 3.6, 15, 5.8, 3.6, id === 'jblue' ? '#FFF' : c.cb, c.cf);
             // 有哪幾間店；分開編號的時候，前面寫是哪個英文字
             const cw = (R - L * 2 - (n - 1) * 1.6) / n; S.forEach((q, i) => pill(g, `${v.jn === 'abc' && n > 1 ? `${LETTER[i]} ` : ''}${q.replace(/(.)店$/, '$1')}`, L + i * (cw + 1.6), h - 24.5, cw, 5.1, 3.6, c.cb, c.cf));
-            bears(g, R - (long ? 28 : 21.5), h - 17.4, 17);
+            if (v.jm) { g.save(); g.translate(R - (long ? 26.3 : 20.4), h - 18.9); g.scale(.94, .94); month(g, 0, 0, v.jm, c); g.restore(); } else bears(g, R - (long ? 28 : 21.5), h - 17.4, 17);
             text(g, `抽獎日期 ${d.date}`, L, h - 7.2, 3.1, c.sub, 'B', long ? 60 : 32); if (!d.date) { g.strokeStyle = c.sub; g.lineWidth = .25; g.beginPath(); g.moveTo(L + 13.6, h - 6.5); g.lineTo(L + (long ? 46 : 32), h - 6.5); g.stroke(); }
             text(g, d.note, L, h - 3, 2.7, c.sub, 'B', long ? 60 : 32); g.restore();
             plates(w, h, s).forEach(p => { rr(g, p.x, p.y, p.w, p.h, 2); g.fillStyle = '#FFF'; g.fill(); g.strokeStyle = c.ln; g.lineWidth = .45; g.stroke(); });

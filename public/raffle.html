@@ -316,8 +316,11 @@ const loadLog = async () => { try { if (!RK) throw new Error('請回記帳系統
 /* ── 畫面 ── */
 let drawn = null, timer = null, file = null, url = null;
 const stale = () => { file = null; if (made) { made = null; ctx = null; } $('share').hidden = $('save').hidden = true; };
+/** 抽獎日期預設：券的月份的下個月 5 號（民國年），例如 1 月的券 → 116/02/05。自己改過就不動，清空會再帶回預設 */
+const defDate = () => { const d = new Date(), bm = isJoin() && v.jm ? +v.jm : (d.getMonth() + (d.getDate() >= 25 ? 1 : 0)) % 12 + 1, by = near(bm), m2 = bm % 12 + 1, y2 = bm === 12 ? by + 1 : by; return `${y2 - 1911}/${String(m2).padStart(2, '0')}/05`; };
+function autoDate() { const t = defDate(), cur = v.date.trim(); if (!cur || cur === v.dAuto) { v.date = t; v.dAuto = t; const el = form.elements.date; if (el && el.value !== t && document.activeElement !== el) el.value = t; } }
 async function draw() {
-    follow(); const p = plan(), all = Object.values(v).join('');
+    autoDate(); follow(); const p = plan(), all = Object.values(v).join('');
     document.querySelectorAll('#pick button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === v.style));
     $('shops').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', isJoin() ? joinShops().includes(b.textContent) : b.textContent === v.branch.trim()));
     const J = isJoin(), abc = J && v.jn === 'abc'; document.querySelectorAll('.j').forEach(e => { e.hidden = !J; }); document.querySelectorAll('.nj').forEach(e => { e.hidden = J; }); form.elements.pre.parentElement.hidden = abc; $('jh').hidden = !J || !shops.length; $('cl').textContent = p.abc ? '每間店幾張' : '要幾張'; if (!shops.length) $('br').hidden = J;

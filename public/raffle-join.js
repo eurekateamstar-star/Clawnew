@@ -6,7 +6,30 @@ const JOIN = (() => {
     /** 描邊的大字；太長會自己縮小，回傳寬度 */
     const out = (g, t, x, y, z, fill, line, lw, mw, al = 'left') => { g.save(); g.translate(x, y); g.font = `400 100px Huninn, ${F}`; const W = g.measureText(t).width * z / 100, q = Math.min(1, mw / W), k = q * z / 100; g.scale(k, k); g.textAlign = al; g.lineJoin = 'round'; if (lw) { g.strokeStyle = line; g.lineWidth = lw / k * 2; g.strokeText(t, 0, 0); } g.fillStyle = g.strokeStyle = fill; g.fillText(t, 0, 0); g.lineWidth = 1.8; g.strokeText(t, 0, 0); g.restore(); return W * q; };
     const rays = (g, x, y, n, c) => { g.save(); g.translate(x, y); g.fillStyle = c; const k = 160 * Math.tan(Math.PI / n / 2); for (let i = 0; i < n; i++) { g.rotate(Math.PI * 2 / n); g.beginPath(); g.moveTo(0, 0); g.lineTo(-k, -160); g.lineTo(k, -160); g.fill(); } g.restore(); };
-    /** 禮券的圖：大字有寫萬元才印金額 */
+    /** 禮券的圖：7-ELEVEN 500 元商品卡（我們買來當獎品的卡），4 種擺法 GV；圖還沒載好先畫原本的小禮券 */
+    const CARD = new Image(); CARD.src = 'gift-711.webp';
+    CARD.onload = () => { try { drawn = null; } catch (e) {} if (typeof draw === 'function') draw(); };
+    let GV = 2; try { GV = +(new URLSearchParams(location.search).get('gv') || 2) || 2; } catch (e) {}      // 用 2：扇形攤開
+    const cardOk = () => CARD.complete && CARD.naturalWidth;
+    const card = (g, x, y, a, h) => { const w = h * CARD.naturalWidth / CARD.naturalHeight; g.save(); g.translate(x, y); g.rotate(a); g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 1.4; g.shadowOffsetY = .4; g.drawImage(CARD, -w / 2, -h / 2, w, h); g.restore(); };
+    const tag = (g, t, x, y, z, ln, bg = '#FFF') => { g.save(); g.font = `400 ${z}px Huninn, ${F}`; const w = g.measureText(t).width + z * 1.4; g.restore(); rr(g, x - w / 2, y - z * .85, w, z * 1.5, z * .75); g.fillStyle = bg; g.fill(); g.strokeStyle = ln; g.lineWidth = .4; g.stroke(); text(g, t, x, y + z * .3, z, ln, 'H', w, 'center'); };
+    const cards = (g, x0, y, ln, money) => {
+        const x = x0 - 2.6;
+        if (GV === 2) {      // 扇形展開 5 張
+            [-.46, -.23, 0, .23, .46].forEach(a => { g.save(); g.translate(x + 1.8, y + 5); g.rotate(a + .18); card(g, 0, -7, 0, 11.5); g.restore(); });
+            if (money) tag(g, '共10,000元', x + 2.6, y + 6.9, 2.4, ln);
+        } else if (GV === 3) {      // 一張大卡＋大字 ×20
+            g.save(); g.translate(1.2, 0); card(g, x - 4.4, y - .4, -.08, 15);
+            g.save(); g.font = `400 7.4px Huninn, ${F}`; g.lineJoin = 'round'; g.textAlign = 'center'; g.strokeStyle = '#8A0E1A'; g.lineWidth = 1.6; g.strokeText('×20', x + 3.8, y + 1.6); g.fillStyle = '#FFE08A'; g.fillText('×20', x + 3.8, y + 1.6); g.restore();
+            if (money) tag(g, '共10,000元', x + 3.8, y + 5.6, 2.3, ln); g.restore();
+        } else if (GV === 4) {      // 三張平鋪一排
+            [-5.4, 0, 5.4].forEach((dx, i) => card(g, x + 1.2 + dx, y - 1.2, [-.07, 0, .07][i], 10.5));
+            if (money) tag(g, '500元 × 20張', x + 1.2, y + 5.8, 2.3, ln);
+        } else {      // 兩張疊
+            card(g, x - 2.6, y - .6, -.2, 12); card(g, x + 2.4, y, .12, 12);
+            if (money) tag(g, '共10,000元', x, y + 6.4, 2.4, ln);
+        }
+    };
     const gift = (g, x, y, a, k, bg, ln, money) => { g.save(); g.translate(x, y); g.rotate(a); g.scale(k, k); rr(g, -13, -6.5, 26, 13, 1.4); g.fillStyle = bg; g.fill(); g.strokeStyle = ln; g.lineWidth = .5; g.stroke(); rr(g, -11.6, -5.1, 23.2, 10.2, .8); g.lineWidth = .25; g.stroke(); text(g, '禮券', 0, money ? -.7 : 2, money ? 3.4 : 5.4, ln, 'H', 20, 'center'); if (money) text(g, '10,000元', 0, 3.6, 3.6, ln, 'H', 20, 'center'); g.restore(); };
     const HEAD = {
         jblue(g, R, L, o) {
@@ -18,7 +41,7 @@ const JOIN = (() => {
             const x = R - (o.long ? 15.5 : 11.5), y = 21.3 + o.dy, m = /萬元/.test(o.b);
             if (o.long) { text(g, o.t, L, y + 2.6, 8, '#FFF', 'H', 46); out(g, o.b, L + 49, y + 3.6, 11, '#FFE08A', '#8A0E1A', .7, 44); }
             else { text(g, o.t, L, 17.4 + o.dy, 5.4, '#FFF', 'H', 32.5); out(g, o.b, L, 27.8 + o.dy, 9.2, '#FFE08A', '#8A0E1A', .7, 33.5); }
-            gift(g, x, y + 2.7, .16, .72, '#FFF2C9', '#9E1420', m); gift(g, x, y - 2.7, -.14, .72, '#FFE08A', '#9E1420', m);
+            if (cardOk()) cards(g, x, y, '#9E1420', m); else { gift(g, x, y + 2.7, .16, .72, '#FFF2C9', '#9E1420', m); gift(g, x, y - 2.7, -.14, .72, '#FFE08A', '#9E1420', m); }
         },
         jgold(g, R, L, o) {
             if (o.long) { const y = 24 + o.dy; text(g, o.t, R / 2 - 3, y + 1, 8, '#F6E8C3', 'H', 49, 'right'); out(g, o.b, R / 2 + 1, y + 2.4, 12, '#F3D68C', '', 0, 50); }

@@ -17,51 +17,54 @@ label { display: grid; gap: 5px; min-width: 0; } label small { color: #4A4F85; f
 input, select { width: 100%; min-width: 0; height: 50px; border: 2px solid #CBD4F3; border-radius: 14px; padding: 0 13px; background: #F5F7FE; color: #171A4D; font: 700 18px "PingFang TC", "Noto Sans TC", sans-serif; appearance: none; -webkit-appearance: none; }
 input:focus, select:focus { outline: none; border-color: #20249A; background: #FFF; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.sty { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; border: 0; padding: 0; margin: 0; } .sty legend { margin-bottom: 5px; padding: 0; }
-.sty button { height: 62px; padding: 0; border: 0; border-radius: 14px; color: #FFF; font: 400 17px Huninn, sans-serif; cursor: pointer; } .sty button[aria-pressed=true] { box-shadow: 0 0 0 3px #FFF, 0 0 0 6px #20249A; }
+#one { width: 100%; border-radius: 9px; box-shadow: 0 6px 18px rgba(32,36,154,.22); }
+#f { display: grid; gap: 14px; min-width: 0; } #tab { display: flex; padding: 4px; border-radius: 16px; background: #EEF1FC; } #tab button { flex: 1; height: 44px; border: 0; border-radius: 13px; background: none; color: #20249A; font: 400 19px Huninn, sans-serif; cursor: pointer; } #tab [aria-selected=true] { background: #20249A; color: #FFF; }
+#pick { display: flex; gap: 12px; margin: -4px -16px -4px -6px; padding: 6px 16px 4px 6px; overflow-x: auto; scrollbar-width: none; } #pick::-webkit-scrollbar { display: none; } #pick button { flex: none; width: 128px; padding: 0; border: 0; background: none; color: #171A4D; font: 400 16.5px/24px Huninn, sans-serif; cursor: pointer; } #pick canvas { width: 128px; height: 74.6px; margin-bottom: 6px; border-radius: 7px; background: #DFE5FB; }
+#pick [aria-pressed=true] { color: #20249A; } #pick [aria-pressed=true] canvas { box-shadow: 0 0 0 2.5px #FFF, 0 0 0 5.5px #20249A; }
+details { border: 2px solid #CBD4F3; border-radius: 16px; } summary { display: flex; align-items: center; gap: 10px; padding: 12px 14px; font: 400 19px Huninn, sans-serif; color: #20249A; cursor: pointer; list-style: none; } summary::-webkit-details-marker { display: none; } summary small { flex: 1; min-width: 0; font: 700 14px/1.4 "PingFang TC", "Noto Sans TC", sans-serif; color: #4A4F85; } summary::after { content: '▾'; } details[open] summary::after { content: '▴'; } details > div { display: grid; gap: 14px; padding: 2px 14px 16px; }
 .go { height: 60px; border: 0; border-radius: 18px; background: #1C7358; box-shadow: 0 5px 0 #12503D; color: #FFF; font: 400 23px Huninn, sans-serif; cursor: pointer; width: 100%; display: block; text-align: center; line-height: 60px; text-decoration: none; }
 .go.b { background: #20249A; box-shadow: 0 5px 0 #13165F; } .go:disabled { background: #6B7099; box-shadow: none; } [hidden] { display: none !important; }
-.fe { margin-top: 2px; } .fe button { height: 58px; padding: 0; font-size: 16px; line-height: 1.2; } .fe button.s { font-size: 14px; } .fe small { display: block; font: 700 13px/1.3 "PingFang TC", "Noto Sans TC", sans-serif; }
-#shops { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; } #shops button { flex: 1 0 21%; height: 46px; padding: 0 4px; border: 0; border-radius: 14px; background: #EDF1FC; color: #20249A; font: 400 18px Huninn, sans-serif; cursor: pointer; } #shops [aria-pressed=true] { background: #20249A; color: #FFF; }
+#shops { display: flex; flex-wrap: wrap; gap: 8px; } #shops button { flex: 1 0 21%; height: 46px; padding: 0 4px; border: 0; border-radius: 14px; background: #EDF1FC; color: #20249A; font: 400 18px Huninn, sans-serif; cursor: pointer; } #shops [aria-pressed=true] { background: #20249A; color: #FFF; }
 #sum { background: #EDF1FC; border-radius: 14px; padding: 11px 14px; text-align: center; } #msg { color: #A81E48; text-align: center; } #msg:empty { display: none; }
 #line { background: #FFE9A8; border-radius: 16px; padding: 12px 16px; color: #5B3B00; } #line a { color: #20249A; }
-canvas { width: 100%; display: block; } #one { border-radius: 6px; } #a4 { box-shadow: 0 2px 12px rgba(23,26,77,.25); }
+canvas { width: 100%; display: block; } #a4 { box-shadow: 0 2px 12px rgba(23,26,77,.25); }
 h2 { margin: 0; font: 400 20px Huninn, sans-serif; }
-@media (min-width: 820px) { main { grid-template-columns: 420px 1fr; } header, #line { grid-column: 1 / -1; } }
+@media (min-width: 820px) { main { grid-template-columns: 420px 1fr; align-items: start; } header, #line { grid-column: 1 / -1; } #f { grid-column: 1; grid-row: 3 / span 2; } #see, #all { grid-column: 2; } #see { grid-row: 3; } #all { grid-row: 4; } }
 </style>
 </head>
 <body>
 <main>
-    <header><h1>摸彩券產生器</h1><p>填一填，做成 A4 的 PDF 直接印</p></header>
+    <header><h1>摸彩券</h1></header>
     <div id="line" hidden>在 LINE 裡面可能沒辦法存檔列印，<a href="raffle.html?openExternalBrowser=1">點這裡用瀏覽器打開</a></div>
-    <form class="card" id="f" autocomplete="off">
-        <fieldset class="sty" id="day"><legend>平常用</legend>
-            <button type="button" data-s="sky" style="background:linear-gradient(#7FBCF0 55%, #20249A 56%);">天藍</button>
-            <button type="button" data-s="red" style="background:#C4202E;">喜慶紅</button>
-            <button type="button" data-s="navy" style="background:#12153F; color:#E9C67F;">深藍金</button>
-        </fieldset>
-        <fieldset class="sty fe" id="fest"><legend>節日（這個月的排最前面）</legend></fieldset>
-        <div class="sh"><label>哪一間店<input name="branch" maxlength="8" placeholder="例：四維店"></label><div id="shops" hidden></div></div>
-        <label>店名或主辦<input name="shop" maxlength="16"></label>
-        <label>活動名稱<input name="title" maxlength="14"></label>
-        <label>抽獎日期<input name="date" maxlength="24" placeholder="沒填會留一條線，印完再寫"></label>
-        <label>獎品<input name="prize" maxlength="28" placeholder="例：頭獎 PS5・二獎 藍芽喇叭（可以不填）"></label>
-        <label>兌獎說明<input name="note" maxlength="28"></label>
-        <div class="two">
-            <label>起始號碼<input name="start" inputmode="numeric" maxlength="6"></label>
-            <label>要幾張<input name="count" inputmode="numeric" maxlength="4"></label>
+    <div id="see"><canvas id="one" role="img" aria-label="一張摸彩券的樣子"></canvas></div>
+    <form id="f" autocomplete="off">
+        <div class="card"><div id="tab" role="tablist" aria-label="樣式"><button type="button" role="tab" data-tab="day">平常</button><button type="button" role="tab" data-tab="fest">節日</button></div><div id="pick"></div></div>
+        <div class="card">
+            <div id="shops" role="group" aria-label="哪一間店" hidden></div>
+            <label id="br">哪一間店<input name="branch" maxlength="8" placeholder="例：四維店"></label>
+            <label>抽獎日期<input name="date" maxlength="24" placeholder="沒填會留一條線，印完再寫"></label>
+            <label>獎品<input name="prize" maxlength="28" placeholder="例：頭獎 PS5・二獎 藍芽喇叭（可以不填）"></label>
+            <div class="two">
+                <label>起始號碼<input name="start" inputmode="numeric" maxlength="6"></label>
+                <label>要幾張<input name="count" inputmode="numeric" maxlength="4"></label>
+            </div>
+            <details id="more"><summary>其他<small>店名、活動名稱、一張 A4 放幾張</small></summary><div>
+                <label>店名或主辦<input name="shop" maxlength="16"></label>
+                <label>活動名稱<input name="title" maxlength="14"></label>
+                <label>兌獎說明<input name="note" maxlength="28"></label>
+                <div class="two">
+                    <label>一張 A4 放幾張<select name="per"><option value="10">10 張</option><option value="8">8 張</option><option value="5">5 張（長條）</option></select></label>
+                    <label>號碼前面加字<input name="pre" maxlength="4" placeholder="例：A" autocapitalize="characters"></label>
+                </div>
+            </div></details>
+            <div id="sum" aria-live="polite"></div>
+            <div id="msg" role="alert"></div>
+            <button class="go" id="make">做成 PDF</button>
+            <button type="button" class="go b" id="share" hidden>列印或存檔</button>
+            <a class="go b" id="save" hidden>下載 PDF</a>
         </div>
-        <div class="two">
-            <label>一張 A4 放幾張<select name="per"><option value="10">10 張</option><option value="8">8 張</option><option value="5">5 張（長條）</option></select></label>
-            <label>號碼前面加字<input name="pre" maxlength="4" placeholder="例：A（可以不填）" autocapitalize="characters"></label>
-        </div>
-        <div id="sum" aria-live="polite"></div>
-        <div id="msg" role="alert"></div>
-        <button class="go" id="make">做成 PDF</button>
-        <button type="button" class="go b" id="share" hidden>列印或存檔</button>
-        <a class="go b" id="save" hidden>下載 PDF</a>
     </form>
-    <section class="card"><h2>一張券長這樣</h2><canvas id="one"></canvas><h2>整張 A4</h2><canvas id="a4"></canvas></section>
+    <section class="card" id="all"><h2>整張 A4</h2><canvas id="a4"></canvas></section>
 </main>
 <script src="fest-art.js"></script>
 <script src="raffle-fest.js"></script>
@@ -77,8 +80,20 @@ try { if (shops.length) localStorage.setItem(NAMES, JSON.stringify(shops)); else
 $('shops').hidden = !shops.length; for (const n of shops) { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.onclick = () => { v.branch = form.elements.branch.value = n; soon(); }; $('shops').append(b); }
 for (const k in DEF) if (form.elements[k]) form.elements[k].value = v[k];
 { const u = new URL(location.href); u.searchParams.set('openExternalBrowser', '1'); $('line').querySelector('a').href = u; }
-{ const now = new Date().getMonth() + 1; for (const f of [...FEST].sort((a, b) => (a.month - now + 12) % 12 - (b.month - now + 12) % 12)) { const b = document.createElement('button'), m = document.createElement('small'); b.type = 'button'; b.dataset.s = f.id; b.style.background = f.S.head; b.style.color = f.S.ht; b.className = f.label.length > 4 ? 's' : ''; m.textContent = `${f.month}月`; b.append(m, f.label); $('fest').append(b); }
-  for (const f of DAY) { const b = document.createElement('button'); b.type = 'button'; b.dataset.s = f.id; b.style.background = f.bg || f.S.head; b.style.color = f.fg || f.S.ht; b.textContent = f.label; $('day').append(b); } }
+if (shops.length) document.querySelector('#more > div').prepend($('br'));      // 有分店按鈕，自己打店名的格子就收進「其他」
+/* 選樣式：平常、節日兩頁，下面一排小圖，直接用現在的店名畫；節日這個月的排最前面 */
+const NAMED = { sky: '天藍', red: '喜慶紅', navy: '深藍金' }, now = new Date().getMonth() + 1;
+const TABS = { day: [...Object.entries(NAMED), ...DAY.map(f => [f.id, f.label])], fest: [...FEST].sort((a, b) => (a.month - now + 12) % 12 - (b.month - now + 12) % 12).map(f => [f.id, f.label]) };
+let tab = FEST.some(f => f.id === v.style) ? 'fest' : 'day';
+function pick() {
+    document.querySelectorAll('#tab button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === tab));
+    $('pick').innerHTML = TABS[tab].map(([k, n]) => `<button type="button" data-s="${k}" aria-pressed="${k === v.style}"><canvas width="384" height="224"></canvas>${n}</button>`).join('');
+    const on = $('pick').querySelector('[aria-pressed=true]'); $('pick').scrollLeft = on ? on.offsetLeft - $('pick').offsetLeft - ($('pick').clientWidth - on.offsetWidth) / 2 : 0; thumbs();
+}
+/** 小圖：借用同一套畫法，畫的時候暫時換成那個樣式 */
+function thumbs() {
+    const mine = v; try { document.querySelectorAll('#pick button').forEach(b => { v = { ...DEF, branch: mine.branch, shop: mine.shop, style: b.dataset.s }; const c = b.querySelector('canvas'), g = c.getContext('2d'), k = 384 / 95; g.setTransform(k, 0, 0, k, 0, 0); ticket(g, { x: 0, y: 0, w: 95, h: 55.4 }, '0001'); }); } finally { v = mine; }
+}
 $('line').hidden = !/\bLine\//i.test(navigator.userAgent);
 
 /* ── 顏色 ── */
@@ -236,14 +251,15 @@ async function pdf() {
 }
 
 /* ── 畫面 ── */
-let timer = null, file = null, url = null;
+let drawn = null, timer = null, file = null, url = null;
 const stale = () => { file = null; $('share').hidden = $('save').hidden = true; };
 async function draw() {
     const p = plan(), all = Object.values(v).join('');
-    document.querySelectorAll('.sty button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === v.style));
+    document.querySelectorAll('#pick button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === v.style));
     $('shops').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.textContent === v.branch.trim()));
     $('sum').textContent = `${p.num(0)} 到 ${p.num(p.total - 1)}，共 ${p.total} 張，印 ${p.pages} 張 A4`;
-    try { await document.fonts.load('40px Huninn', all + '抽獎聯兌獎聯摸彩券0123456789羊年行大運平安中獎★・' + (fest()?.M?.name || '') + [...DAY, ...FEST].map(f => f.label).join('')); } catch {}
+    try { await document.fonts.load('40px Huninn', all + '抽獎聯兌獎聯摸彩券0123456789羊年行大運平安中獎★・' + [...DAY, ...FEST].map(f => f.label + (f.M?.name || '')).join('')); } catch {}
+    const say = v.branch + v.shop; if (drawn !== say) { drawn = say; thumbs(); }      // 換店名，小圖也要跟著換
     const px = 6, nums = Array.from({ length: p.per }, (_, i) => p.num(i)); sheet($('a4'), px, nums);
     const b = layout(p.per)[0], o = $('one'), k = 1200 / b.w; o.width = 1200; o.height = Math.round(b.h * k); const g = o.getContext('2d'); g.scale(k, k); ticket(g, { ...b, x: 0, y: 0 }, nums[0]);
 }
@@ -254,6 +270,7 @@ form.addEventListener('input', e => {
     if (k === 'pre' && !e.isComposing) { const n = el.value.toUpperCase().replace(/[^A-Z0-9-]/g, ''); if (n !== el.value) el.value = n; }
     v[k] = k === 'pre' ? el.value.toUpperCase().replace(/[^A-Z0-9-]/g, '') : el.value; soon();
 });
+$('tab').onclick = e => { const b = e.target.closest('[data-tab]'); if (b && b.dataset.tab !== tab) { tab = b.dataset.tab; pick(); } };
 form.addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b) { v.style = b.dataset.s; soon(); } });
 form.addEventListener('submit', async e => {
     e.preventDefault(); const go = $('make'); if (go.disabled) return;
@@ -266,7 +283,7 @@ form.addEventListener('submit', async e => {
     go.disabled = false; go.textContent = '做成 PDF';
 });
 $('share').onclick = async () => { try { await navigator.share({ files: [file] }); } catch (e) { if (e.name !== 'AbortError') { $('save').hidden = false; $('msg').textContent = '這裡不能直接分享，改按下載'; } } };
-loadSign().catch(() => {}).then(draw);
+loadSign().catch(() => {}).then(() => { pick(); return draw(); });
 </script>
 </body>
 </html>

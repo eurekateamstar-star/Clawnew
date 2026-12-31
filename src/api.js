@@ -306,7 +306,7 @@ const tenantEdit = {
       for (const v of vs) owe(f, x, v, known.find(q => q.v === v)?.fee ?? feeOf(cfg, s), !known.some(q => q.v === v));
     }
   },
-  /** 開新的一版活動費：有人租、要繳租金的每台都收一次，預繳過的不重複。skip：只記現在第幾版，不收錢。undo：拿掉最新那一版 */
+  /** 開新的一版活動費：有人租的每台都收一次（租金 0 的也要），公司台和空台不收，預繳過的不重複。skip：只記現在第幾版，不收錢。undo：拿掉最新那一版 */
   act(all, d, by) {
     const { floors, cfg } = all, s = d.store, f = Object.hasOwn(floors, s) && floors[s]; if (!f) throw new HttpError(404, '這間店還沒有場地圖');
     if (!VER(d.v)) throw bad('版數要寫數字'); const l = (cfg.vers ??= {})[s] ??= [];
@@ -318,10 +318,9 @@ const tenantEdit = {
     }
     if (l.some(q => Number(q.v) >= Number(d.v))) throw new HttpError(409, `已經到第 ${l.at(-1).v} 版了，新的要比它大`);
     const fee = d.fee ?? feeOf(cfg, s); if (!int(0, 1_000_000)(fee)) throw bad('活動費不正確');
-    // own：公司台幾台也要出這一版，損益報表直接當公版費；跟著這一版走，拿掉就一起不見
-    const own = d.skip || !fee ? 0 : f.items.filter(x => OWN.slice(0, 2).includes(x.name)).length;
-    l.push({ v: d.v, fee, at: Date.now(), ...(own && { own, ...(by && { by }) }) }); cfg.vers[s] = l.slice(-60);
-    if (!d.skip && fee) { for (const x of f.items) if (x.name && x.rent && !OWN.includes(x.name)) owe(f, x, d.v, fee); if (cfg.sent) delete cfg.sent[monthNow()]; if (cfg.sentAt?.[monthNow()]) delete cfg.sentAt[monthNow()][s]; }      // 多了一筆，帳單可以再傳一次
+    // 公司台不算版費，要記就自己到「記支出」記公版費
+    l.push({ v: d.v, fee, at: Date.now() }); cfg.vers[s] = l.slice(-60);
+    if (!d.skip && fee) { for (const x of f.items) if (x.name && !OWN.includes(x.name)) owe(f, x, d.v, fee); if (cfg.sent) delete cfg.sent[monthNow()]; if (cfg.sentAt?.[monthNow()]) delete cfg.sentAt[monthNow()][s]; }      // 多了一筆，帳單可以再傳一次
     for (const k of Object.keys(f.act ?? {}).sort((a, b) => a - b).slice(0, -60)) delete f.act[k];
   },
   paid({ floors }, d, by) {
@@ -462,7 +461,7 @@ export function createApi() {
     const what = c.req.param('what'), d = await readJson(c), u = c.var.user;
     if (!Object.hasOwn(boardEdit, what) || !d || typeof d !== 'object') throw bad('資料格式不正確');
     if (['new', 'edit'].includes(what) && u.role === 'staff') throw new HttpError(403, '只有管理員可以開新的一張或改獎項');
-    // 換新的一張，活動費跟著開新的一版：台主每台收一次，公司台記公版費
+    // 換新的一張，活動費跟著開新的一版：台主每台收一次，公司台不算
     if (what === 'new' && d.act) {
       const s = await boardStore(c), v = d.act.v; if (!VER(v)) throw bad('活動費要寫第幾版');
       return c.json((await c.var.store.editTenants(u.ledger, [s], all => { boardEdit.new(all.board, d, { by: signer(u), byId: u.code }); tenantEdit.act(all, { store: s, v }, signer(u)); }, s)).board);

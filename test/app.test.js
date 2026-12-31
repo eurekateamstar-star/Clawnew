@@ -633,14 +633,14 @@ test('損益：房租、水電、買貨、公版費分店記，台租收了多�
   const gg = await add(ad, { stores: ['S0', 'S1', 'S2'], k: 'goods', a: 1000 }); assert.equal(gg.status, 200, JSON.stringify(gg.data)); const g = gg.data.list.filter(e => e.k === 'goods'); assert.deepEqual(['S0', 'S1', 'S2'].map(q => g.find(e => e.s === q).a), [334, 333, 333]); assert.equal(g[0].by, '管理');      // 平分的零頭放第一間
   for (const d of [{ stores: [] }, { stores: ['S9'] }, { stores: ['S0', 'S0'] }, { k: 'x' }, { k: 'constructor' }, { a: 0 }, { a: 1.5 }, { a: -5 }, { d: '2026-02-31' }, { n: 'x'.repeat(61) }]) assert.equal((await add(o, d)).status, 400);
   assert.equal((await ad.call('DELETE', `/costs/${now.slice(0, 4)}/${g[0].id}`)).data.list.length, 3); assert.equal((await o.call('DELETE', `/costs/${now.slice(0, 4)}/${g[0].id}`)).status, 404);
-  // 開新的一版：公司台自動記公版費，拿掉那一版就不見；收過了的不記；報表也能單獨刪
-  const act = (v, more) => o.call('PUT', '/tenants/act', { store: 'S0', v, ...more }), pub = async () => (await o.call('GET', '/costs')).data.list.filter(e => e.k === 'pub').map(e => [e.s, e.a, e.n, e.auto]);
-  assert.equal((await act('20', { skip: true })).status, 200); assert.deepEqual(await pub(), []); assert.equal((await act('21')).status, 200); assert.deepEqual(await pub(), [['S0', 500, '第 21 版・1 台', true]]);
-  assert.equal((await act('21', { undo: true })).status, 200); assert.deepEqual(await pub(), []); await act('21'); await act('22'); assert.equal((await pub()).length, 2);
-  const del = (u, k) => u.call('DELETE', `/costs/${now.slice(0, 4)}/${k}`); assert.equal((await del(s, 'v-S0-22')).status, 403); assert.equal((await del(ad, 'v-S0-22')).status, 200); assert.deepEqual((await pub()).map(e => e[2]), ['第 21 版・1 台']); for (const k of ['v-S0-22', 'v-S9-1', 'v-constructor-1']) assert.equal((await del(o, k)).status, 404);
+  // 開新的一版：公司台不算版費，也不會自己記；租金 0 的台主照收；以前自動記的也不再算
+  const act = (v, more) => o.call('PUT', '/tenants/act', { store: 'S0', v, ...more }), pub = async () => (await o.call('GET', '/costs')).data.list.filter(e => e.k === 'pub');
+  await o.call('PUT', '/floor/S0/layout', { items: [at('F1', 30), at('F2', 80), at('F3', 130), at('F4', 180), at('F5', 230)] }); await o.call('PUT', '/floor/S0/rent', { ids: ['F4'], name: '零元', rent: 0 });
+  await act('20', { skip: true }); assert.equal((await act('21')).status, 200); const f21 = (await act('22')).data.floors.S0; assert.deepEqual(Object.keys(f21.act['21']).sort(), ['F1', 'F2', 'F4']); assert.equal(f21.act['21'].F4[0].a, 500); assert.deepEqual(await pub(), []);
+  assert.equal((await o.call('DELETE', `/costs/${now.slice(0, 4)}/v-S0-22`)).status, 404); await o.call('PUT', '/floor/S0/rent', { ids: ['F4'], name: '', rent: 0 });
   // 換新的一張中獎板：活動費一起開新的一版；版數不對就兩邊都不動
   const gs = [{ a: 1, b: 50, p: '禮券', v: 200 }], nb = (u, id, v) => u.call('PUT', '/boards/S0/new', { id, name: '403刮', groups: gs, act: { v } }), vers = async () => (await o.call('GET', '/tenants')).data.cfg.vers.S0.map(q => q.v);
-  const b1 = await nb(o, null, '23'); assert.equal(b1.status, 200, JSON.stringify(b1.data)); assert.equal(b1.data.cur.name, '403刮'); assert.deepEqual((await vers()).slice(-1), ['23']); assert.ok((await pub()).some(e => e[2] === '第 23 版・1 台'));
+  const b1 = await nb(o, null, '23'); assert.equal(b1.status, 200, JSON.stringify(b1.data)); assert.equal(b1.data.cur.name, '403刮'); assert.deepEqual((await vers()).slice(-1), ['23']); assert.deepEqual(await pub(), []);
   assert.equal((await o.call('GET', '/costs')).data.shops[0].due, 6500);      // 甲兩台：第 21、22、23 版各 1,000 ＝ 3,000，加一台還沒繳的台租 3,500
   for (const [u, id, v, st] of [[o, b1.data.cur.id, '23', 409], [o, 'old', '24', 409], [o, b1.data.cur.id, 'x', 400], [s, b1.data.cur.id, '24', 403]]) assert.equal((await nb(u, id, v)).status, st); assert.deepEqual([(await o.call('GET', '/boards/S0')).data.cur.id, (await vers()).at(-1)], [b1.data.cur.id, '23']);
   assert.equal((await s.call('GET', '/records')).data.length, 0);      // 不會跑到店長看得到的紀錄裡

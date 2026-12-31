@@ -170,26 +170,20 @@ export async function shareAct({ store, shop, v, fee, due, bank }) {
     footer: { type: 'box', layout: 'vertical', spacing: 'sm', contents: [
       ...(bank ? [btn({ type: 'clipboard', label: '複製帳號', clipboardText: bank.a.replace(/\D/g, '') }, { style: 'secondary', color: '#DFE5FB' })] : []), btn({ type: 'uri', label: '繳了，回後五碼或照片', uri }, { style: 'primary', color: '#1C7358' })] } } }], { isMultiple: true });
 }
-/** 功能小卡：六顆按鈕，點哪顆就直接開那一頁。回傳跟 shareCard 一樣 */
+/** 功能小卡：橫的，往旁邊滑。第一張六顆功能，第二張選店巡台；點哪顆就直接開那一頁。shops 是 [{id, name}]。回傳跟 shareCard 一樣 */
 export const NAV = [['patrol', '巡台'], ['settle', '結算'], ['map', '地圖'], ['win', '中獎'], ['raffle', '摸彩'], ['report', '損益']];
-export async function shareNav() {
+export async function shareNav(shops) {
   if (inLiff) await liffReady;
   if (!inLiff || !window.liff.isApiAvailable('shareTargetPicker')) return null;
-  const tile = ([k, label]) => ({ type: 'box', layout: 'vertical', flex: 1, cornerRadius: '14px', backgroundColor: '#EDF1FC', action: { type: 'uri', label, uri: `https://liff.line.me/${LIFF_ID}?${k === 'patrol' ? 'patrol=1' : `go=${k}`}` }, contents: [{ type: 'image', url: `${location.origin}/nav-${k}.png`, size: 'full', aspectRatio: '18:17', aspectMode: 'cover' }] });
-  const row = l => ({ type: 'box', layout: 'horizontal', spacing: '8px', contents: l.map(tile) });
-  return !!await window.liff.shareTargetPicker([{ type: 'flex', altText: '再夾5分鐘：巡台、結算、地圖、中獎、摸彩、損益，點一下就開', contents: { type: 'bubble', size: 'mega',
+  const box = (label, q, o) => ({ type: 'box', layout: 'vertical', flex: 1, cornerRadius: '14px', action: { type: 'uri', label: label.slice(0, 20), uri: `https://liff.line.me/${LIFF_ID}?${q}` }, ...o });
+  const nav = ([k, t]) => box(t, k === 'patrol' ? 'patrol=1' : `go=${k}`, { backgroundColor: '#EDF1FC', contents: [{ type: 'image', url: `${location.origin}/nav-${k}.png`, size: 'full', aspectRatio: '18:17', aspectMode: 'cover' }] });
+  const shop = q => box(q.name, `patrol=${encodeURIComponent(q.id)}`, { backgroundColor: '#1C7358', paddingAll: '8px', height: '64px', justifyContent: 'center', contents: [{ type: 'text', text: q.name, align: 'center', size: 'xl', weight: 'bold', color: '#FFFFFF', adjustMode: 'shrink-to-fit' }] });
+  const rows = (l, n, f) => { const out = []; for (let i = 0; i < l.length; i += n) out.push({ type: 'box', layout: 'horizontal', spacing: '8px', contents: l.slice(i, i + n).map(f) }); return out; };
+  const card = contents => ({ type: 'bubble', size: 'mega',
     header: { type: 'box', layout: 'vertical', backgroundColor: '#BFE0FA', paddingAll: '12px', contents: [{ type: 'image', url: `${location.origin}/logo-line.png`, size: '190px', aspectRatio: '760:273', aspectMode: 'fit' }] },
-    body: { type: 'box', layout: 'vertical', spacing: '8px', paddingAll: '12px', contents: [row(NAV.slice(0, 3)), row(NAV.slice(3))] } } }], { isMultiple: true });
-}
-/** 巡台小卡：每間店一顆，點哪間就開那間的巡台。shops 是 [{id, name}]。回傳跟 shareCard 一樣 */
-export async function sharePatrol(shops) {
-  if (inLiff) await liffReady;
-  if (!inLiff || !window.liff.isApiAvailable('shareTargetPicker')) return null;
-  const tile = q => ({ type: 'box', layout: 'vertical', flex: 1, cornerRadius: '14px', backgroundColor: '#1C7358', paddingAll: '8px', height: '64px', justifyContent: 'center', action: { type: 'uri', label: q.name.slice(0, 20), uri: `https://liff.line.me/${LIFF_ID}?patrol=${encodeURIComponent(q.id)}` }, contents: [{ type: 'text', text: q.name, align: 'center', size: 'xl', weight: 'bold', color: '#FFFFFF', adjustMode: 'shrink-to-fit' }] });
-  const rows = []; for (let i = 0; i < shops.length; i += 2) rows.push({ type: 'box', layout: 'horizontal', spacing: '8px', contents: shops.slice(i, i + 2).map(tile) });
-  return !!await window.liff.shareTargetPicker([{ type: 'flex', altText: `再夾5分鐘 巡台：${shops.map(q => q.name).join('、')}`.slice(0, 380), contents: { type: 'bubble', size: 'mega',
-    header: { type: 'box', layout: 'vertical', backgroundColor: '#BFE0FA', paddingAll: '12px', contents: [{ type: 'image', url: `${location.origin}/logo-line.png`, size: '190px', aspectRatio: '760:273', aspectMode: 'fit' }] },
-    body: { type: 'box', layout: 'vertical', spacing: '8px', paddingAll: '12px', contents: [{ type: 'text', text: '要巡哪一間？', align: 'center', size: 'lg', weight: 'bold', color: '#171A4D' }, ...rows] } } }], { isMultiple: true });
+    body: { type: 'box', layout: 'vertical', spacing: '8px', paddingAll: '12px', contents } });
+  const cards = [card(rows(NAV, 3, nav)), ...(shops.length > 1 ? [card([{ type: 'text', text: '要巡哪一間？', align: 'center', size: 'lg', weight: 'bold', color: '#171A4D' }, ...rows(shops, 2, shop)])] : [])];
+  return !!await window.liff.shareTargetPicker([{ type: 'flex', altText: '再夾5分鐘：巡台、結算、地圖、中獎、摸彩、損益，點一下就開', contents: cards.length > 1 ? { type: 'carousel', contents: cards } : cards[0] }], { isMultiple: true });
 }
 /** 新年小卡：一張圖（pic 是圖的位置），傳給會員或群組。回傳跟 shareCard 一樣 */
 export async function shareNY(pic) {

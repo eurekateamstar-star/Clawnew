@@ -28,6 +28,7 @@ function linkTo(men, name, link) {
       settings/rent                  活動費、第幾版、幾號開始算、帳單傳過了沒
     clawTenants/{LINE 使用者 ID}     這個人是哪一本帳的台主；還沒配對的是申請
     clawInvites/{雜湊}               綁定連結，用一次就刪
+    clawRaffles/{鑰匙}               摸彩券印過的號碼；鑰匙記在 settings/raffle
       images/{id}、photos/{id}       縮圖、大圖
     clawMembers/{LINE 使用者 ID}     審核狀態：身分、可以看哪幾間、能不能記帳、帳本是誰的
 
@@ -241,6 +242,23 @@ export function createStore(db) {
       return db.transaction(async read => {
         const l = parse((await read([path]))[0], []); make(l); const json = JSON.stringify(l);
         if (Buffer.byteLength(json) > LIMIT.packMax) throw new HttpError(409, '這一年的支出太多筆了，存不進去'); return { writes: [db.set(path, { json })], result: l };
+      });
+    },
+
+    /* ── 摸彩券印過的號碼：一本帳一把鑰匙，第一次打開才產生 ── */
+    raffleKey(uid, fresh) {
+      const path = `${user(uid)}/settings/raffle`;
+      return db.transaction(async read => {
+        const old = parse((await read([path]))[0], null); if (old) return { writes: [], result: old.key };
+        return { writes: [db.set(path, { json: JSON.stringify({ key: fresh }) }), db.set(`clawRaffles/${fresh}`, { json: JSON.stringify({ log: [] }) })], result: fresh };
+      });
+    },
+    raffle: async key => parse(await db.get(`clawRaffles/${key}`), null),
+    editRaffle(key, make) {
+      const path = `clawRaffles/${key}`;
+      return db.transaction(async read => {
+        const d = parse((await read([path]))[0], { log: [] }); make(d.log); const json = JSON.stringify(d);
+        if (Buffer.byteLength(json) > LIMIT.packMax) throw new HttpError(409, '印過的紀錄太多了，存不進去'); return { writes: [db.set(path, { json })], result: d };
       });
     },
 

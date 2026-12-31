@@ -27,6 +27,8 @@ details { border: 2px solid #CBD4F3; border-radius: 16px; } summary { display: f
 #jm { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 7px; } #jm button { height: 44px; padding: 0; border: 0; border-radius: 12px; background: #EDF1FC; color: #20249A; font: 400 17px Huninn, sans-serif; cursor: pointer; } #jm button[aria-pressed=true] { background: #20249A; color: #FFF; } #jm button[data-m=""] { grid-column: 1 / -1; }
 #shops { display: flex; flex-wrap: wrap; gap: 8px; } #shops button { flex: 1 0 21%; height: 46px; padding: 0 4px; border: 0; border-radius: 14px; background: #EDF1FC; color: #20249A; font: 400 18px Huninn, sans-serif; cursor: pointer; } #shops [aria-pressed=true] { background: #20249A; color: #FFF; }
 #jn { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 7px; } #jn button { min-height: 62px; padding: 8px 6px; border: 0; border-radius: 14px; background: #EDF1FC; color: #20249A; font: 400 19px/25px Huninn, sans-serif; cursor: pointer; } #jn small { display: block; font: 700 13px/18px "PingFang TC", "Noto Sans TC", sans-serif; opacity: .85; } #jn [aria-pressed=true] { background: #20249A; color: #FFF; }
+#log { display: grid; gap: 8px; } #log h2 { margin: 4px 0 0; } #log div { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #EDF1FC; border-radius: 14px; padding: 8px 8px 8px 14px; font-size: 18px; line-height: 1.35; } #log div small { display: block; color: #4A4F85; font-size: 14px; } #log button { flex: none; min-height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: #FFF; color: #20249A; font: 400 17px Huninn, sans-serif; cursor: pointer; } #log #only { min-height: 48px; background: none; border: 2px solid #CBD4F3; border-radius: 14px; }
+#sum.no { background: #FDE8EE; color: #A81E48; } #next { height: 52px; border: 0; border-radius: 16px; background: #FFE08A; color: #5B3B00; font: 400 20px Huninn, sans-serif; cursor: pointer; }
 #sum { white-space: pre-line; } #sum { background: #EDF1FC; border-radius: 14px; padding: 11px 14px; text-align: center; } #msg { color: #A81E48; text-align: center; } #msg:empty { display: none; }
 #line { background: #FFE9A8; border-radius: 16px; padding: 12px 16px; color: #5B3B00; } #line a { color: #20249A; }
 canvas { width: 100%; display: block; } #a4 { box-shadow: 0 2px 12px rgba(23,26,77,.25); }
@@ -69,6 +71,8 @@ h2 { margin: 0; font: 400 20px Huninn, sans-serif; }
             <button class="go" id="make">做成 PDF</button>
             <button type="button" class="go b" id="share" hidden>列印或存檔</button>
             <a class="go b" id="save" hidden>下載 PDF</a>
+            <button type="button" id="next" hidden></button>
+            <div id="log" hidden></div>
         </div>
     </form>
     <section class="card" id="all"><h2>整張 A4</h2><canvas id="a4"></canvas></section>
@@ -270,16 +274,50 @@ async function pdf() {
     return new File(parts, `摸彩券 ${isJoin() ? `${v.jm ? `${v.jm}月 ` : ''}${joinShops().map(x => x.replace(/(.)店$/, '$1')).join('')} ` : v.branch.trim() ? `${v.branch.trim().replace(/[\\/:*?"<>|]/g, '')} ` : ''}${p.num(0)}-${p.num(p.total - 1)}.pdf`, { type: 'application/pdf' });
 }
 
+/* ── 印過的號碼：記在後台，換手機、用私密瀏覽都記得；同一個活動印過的不能再印 ── */
+const RK = (() => { let k = Q.get('k') || ''; try { if (k) localStorage.setItem('claw_raffle_key', k); else k = localStorage.getItem('claw_raffle_key') || ''; } catch {} return k; })();
+let log = null, ctx = null, made = null, logErr = '';      // made：剛做好的這一批
+const no4 = (p, n) => p + String(n).padStart(4, '0'), rk = async (method, path = '', body) => { let r; try { r = await fetch(`/api/raffle/${encodeURIComponent(RK)}${path}`, { method, headers: { 'X-Requested-With': 'claw', ...(body && { 'Content-Type': 'application/json' }) }, body: body && JSON.stringify(body) }); } catch { throw new Error('連不上網路，再試一次'); } const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || '連不上，再試一次'); return log = d.log, d; };
+/** 哪一個活動：月月抽看年月；節日看哪間店、哪一年；平常看哪間店、活動名稱 */
+function act() {
+    const d = new Date(), at = v.branch.trim(), t = v.title.trim() || '摸彩券', near = m => d.getFullYear() + (m - d.getMonth() - 1 < -6 ? 1 : m - d.getMonth() - 1 > 6 ? -1 : 0);
+    if (isJoin()) return `月月抽|${v.jm ? `${near(+v.jm)}-${v.jm}` : ''}`;
+    const f = FEST.find(x => x.id === v.style); return f ? `節日|${at}|${f.id}|${near(f.month)}|${t}` : `平常|${at}|${t}`;
+}
+const sets = p => p.abc ? p.abc.map((_, i) => ({ p: LETTER[i], a: p.start, b: p.start + p.each - 1 })) : [{ p: v.pre, a: p.start, b: p.start + p.total - 1 }];
+const mineLog = () => (log || []).filter(e => e.act === act());
+/** 這次要印的跟印過的撞到哪一段 */
+const clash = p => { for (const x of sets(p)) for (const e of mineLog()) if (e.id !== made?.id) for (const q of e.sets) if (q.p === x.p && q.a <= x.b && x.a <= q.b) return q; return null; };
+const nextNo = p => { const ps = sets(p).map(x => x.p); return Math.max(0, ...mineLog().flatMap(e => e.sets).filter(q => ps.includes(q.p)).map(q => q.b)) + 1; };
+const setStart = n => { v.start = form.elements.start.value = String(n); };
+/** 換活動、換月份、換編號方式：起始號碼自動接在印過的後面 */
+function follow() { if (!log) return; const p = plan(), k = act() + sets(p).map(x => x.p).join(); if (k !== ctx) { ctx = k; setStart(nextNo(p)); } }
+const when = t => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+function showLog(p) {
+    const bad = clash(p), n = nextNo(p), l = mineLog().sort((a, b) => b.at - a.at), box = $('log');
+    $('sum').className = bad ? 'no' : ''; if (bad) $('sum').textContent = `${no4(bad.p, bad.a)} 到 ${no4(bad.p, bad.b)} 已經印過了，不能再印`;
+    if (logErr) { $('sum').className = 'no'; $('sum').textContent = logErr; }
+    $('next').hidden = !(bad || made); $('next').textContent = bad ? `改從 ${no4('', n)} 開始` : `接著印下一批，從 ${no4('', n)} 開始`;
+    $('make').disabled = !!(bad || logErr || !log); $('make').hidden = !!(made || bad); if (made) $('sum').textContent = `${sets(p).map(x => `${no4(x.p, x.a)} 到 ${no4(x.p, x.b)}`).join('\n')}\n做好了，已經記下來`; box.replaceChildren(); box.hidden = !log;
+    if (!log) return;
+    const add = (tag, text, up = box) => { const e = document.createElement(tag); e.textContent = text; up.append(e); return e; };
+    if (l.length) add('h2', '印過的號碼');
+    for (const e of l) { const d = add('div', ''), s = add('span', e.sets.map(q => `${no4(q.p, q.a)} 到 ${no4(q.p, q.b)}`).join('、'), d); add('small', when(e.at), s); const b = add('button', '沒印到', d); b.type = 'button'; b.onclick = async () => { if (!confirm(`${s.firstChild.data} 真的沒有印出來嗎？\n\n按確定之後，這些號碼就可以再印。`)) return; b.disabled = true; try { await rk('DELETE', `/${e.id}`); made = null; stale(); setStart(e.sets[0].a); soon(); } catch (x) { $('msg').textContent = x.message; b.disabled = false; } }; }
+    if (!bad && !made) { const b = add('button', `${sets(p).map(x => `${no4(x.p, x.a)} 到 ${no4(x.p, x.b)}`).join('、')} 之前就印過了，記下來`); b.type = 'button'; b.id = 'only'; b.onclick = async () => { b.disabled = true; try { await rk('POST', '', { act: act(), sets: sets(plan()) }); ctx = null; soon(); } catch (x) { $('msg').textContent = x.message; b.disabled = false; } }; }
+}
+$('next').onclick = () => { const n = nextNo(plan()); stale(); setStart(n); soon(); };
+const loadLog = async () => { try { if (!RK) throw new Error('請回記帳系統的場地圖按「摸彩」打開，\n才知道哪些號碼印過了'); await rk('GET'); } catch (e) { logErr = e.message; } };
+
 /* ── 畫面 ── */
 let drawn = null, timer = null, file = null, url = null;
-const stale = () => { file = null; $('share').hidden = $('save').hidden = true; };
+const stale = () => { file = null; if (made) { made = null; ctx = null; } $('share').hidden = $('save').hidden = true; };
 async function draw() {
-    const p = plan(), all = Object.values(v).join('');
+    follow(); const p = plan(), all = Object.values(v).join('');
     document.querySelectorAll('#pick button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === v.style));
     $('shops').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', isJoin() ? joinShops().includes(b.textContent) : b.textContent === v.branch.trim()));
     const J = isJoin(), abc = J && v.jn === 'abc'; document.querySelectorAll('.j').forEach(e => { e.hidden = !J; }); document.querySelectorAll('.nj').forEach(e => { e.hidden = J; }); form.elements.pre.parentElement.hidden = abc; $('jh').hidden = !J || !shops.length; $('cl').textContent = p.abc ? '每間店幾張' : '要幾張'; if (!shops.length) $('br').hidden = J;
     document.querySelectorAll('#jn button').forEach(b => b.setAttribute('aria-pressed', b.dataset.n === v.jn)); document.querySelectorAll('#jm button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === v.jm));
-    $('sum').textContent = p.abc ? `${p.abc.map((x, i) => `${x.replace(/(.)店$/, '$1')} ${p.num(i * p.each)} 到 ${p.num((i + 1) * p.each - 1)}`).join('\n')}\n每間 ${p.each} 張，一共印 ${p.pages} 張 A4` : `${p.num(0)} 到 ${p.num(p.total - 1)}，共 ${p.total} 張，印 ${p.pages} 張 A4`;
+    $('sum').textContent = p.abc ? `${p.abc.map((x, i) => `${x.replace(/(.)店$/, '$1')} ${p.num(i * p.each)} 到 ${p.num((i + 1) * p.each - 1)}`).join('\n')}\n每間 ${p.each} 張，一共印 ${p.pages} 張 A4` : `${p.num(0)} 到 ${p.num(p.total - 1)}，共 ${p.total} 張，印 ${p.pages} 張 A4`; showLog(p);
     try { await document.fonts.load('40px Huninn', all + '抽獎聯兌獎聯摸彩券0123456789羊年行大運平安中獎★・' + [...DAY, ...FEST, ...JOIN].map(f => f.label + (f.M?.name || '')).join('') + '月份兩三四五六七八九十店聯合10,000元ABCDEFGHIJKL'); } catch {}
     const say = [v.branch, v.shop, v.jt, v.jb, v.js, v.jn, v.jm].join('|'); if (drawn !== say) { drawn = say; thumbs(); }      // 換店名，小圖也要跟著換
     const px = 6, nums = Array.from({ length: p.per }, (_, i) => p.num(i)); sheet($('a4'), px, nums);
@@ -301,14 +339,17 @@ form.addEventListener('submit', async e => {
     e.preventDefault(); const go = $('make'); if (go.disabled) return;
     go.disabled = true; go.textContent = '製作中…'; stale();
     try {
-        clearTimeout(timer); await draw(); file = await pdf(); if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(file);
+        clearTimeout(timer); await draw(); go.disabled = true; const p = plan(); if (clash(p)) throw new Error('這些號碼已經印過了');
+        const f = await pdf(), k = act(), r = await rk('POST', '', { act: k, sets: sets(p) });      // PDF 先做好才記，沒做成就不會佔掉號碼
+        made = { id: r.id }; file = f; await draw(); if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(file);
         const can = /iP(hone|ad)|Android|Macintosh.*Mobile/.test(navigator.userAgent) && navigator.canShare?.({ files: [file] });
         $('share').hidden = !can; $('save').hidden = !!can; $('save').href = url; $('save').download = file.name;
-    } catch (err) { $('msg').textContent = `沒有做成功：${err.message}`; }
-    go.disabled = false; go.textContent = '做成 PDF';
+    } catch (err) { try { await rk('GET'); } catch {} await draw();      // 可能是另一支手機剛印過，重新拿一次
+        $('msg').textContent = `沒有做成功：${err.message}`; }
+    go.textContent = '做成 PDF';
 });
 $('share').onclick = async () => { try { await navigator.share({ files: [file] }); } catch (e) { if (e.name !== 'AbortError') { $('save').hidden = false; $('msg').textContent = '這裡不能直接分享，改按下載'; } } };
-loadSign().catch(() => {}).then(() => { pick(); return draw(); });
+$('make').disabled = true; Promise.all([loadSign().catch(() => {}), loadLog()]).then(() => { pick(); return draw(); });
 </script>
 </body>
 </html>

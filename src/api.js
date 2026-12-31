@@ -5,6 +5,7 @@ import { fixed, report, tell } from './care.js';
 import { effMonth, extraOf, joinOf, monthOf, stateOf } from '../public/bill.js';
 import { coinRoutes } from './coins.js';
 import { costRoutes } from './costs.js';
+import { newKey } from './raffle.js';
 import { syncLater } from './menu.js';
 import { checked, dueOf, settle, waiting } from './pay.js';
 import { swapStaff } from './swap.js';
@@ -508,6 +509,7 @@ export function createApi() {
   };
   swapStaff(api, hidden);
   coinRoutes(api, { canEdit, signer });
+  api.get('/raffle-key', boss, async c => c.json({ key: await c.var.store.raffleKey(c.var.user.ledger, newKey()) }));
   costRoutes(api, { canEdit, signer, boss, clean, feeOf, mine: OWN.slice(0, 2) });
   api.get('/vers', async c => hidden(c, await versAll(c)));
   api.post('/vers/:store/:id', canEdit, versEdit((l, n, by) => [...l, { at: Date.now(), n, by }].slice(-60)));

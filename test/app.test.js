@@ -673,3 +673,21 @@ test('回報繳費：帳單有帳號可以複製，台主回後五碼或截圖�
   // 管理員看某個台主的畫面
   assert.equal((await ad.call('GET', '/my/home', undefined, { 'X-View-Tenant': encodeURIComponent('甲甲') })).data.name, '甲甲'); assert.notEqual((await s.call('GET', '/my/home', undefined, { 'X-View-Tenant': encodeURIComponent('甲甲') })).data.name, '甲甲');
 });
+
+test('摸彩券：印過的號碼不能再印，沒印到的可以放掉；沒有登入憑鑰匙，只碰得到號碼', async () => {
+  const o = await t.login('U-raffle', '場主'), s = await t.login('U-raf1', '店長'), ad = await t.login('U-raf2', '管理'), key = (await o.call('GET', '/raffle-key')).data.key, p = `/raffle/${key}`;
+  await o.call('PUT', '/settings/machines', { list: [{ id: 'M1', name: '1', icon: '🎰', status: 'active', store: 'S0', totalHoles: 80 }], shop: { name: '再夾', branch: '四維店' }, stores: [{ id: 'S0', name: '四維店' }] });
+  for (const u of [s, ad]) await u.call('GET', '/me'); await o.call('PUT', '/members/U-raf1', { role: 'staff', stores: ['S0'], edit: true }); await o.call('PUT', '/members/U-raf2', { role: 'admin', stores: [], edit: true });
+  assert.match(key, /^[\w-]{22}$/); assert.equal((await o.call('GET', '/raffle-key')).data.key, key); assert.equal((await ad.call('GET', '/raffle-key')).data.key, key); assert.equal((await s.call('GET', '/raffle-key')).status, 403);
+  const raw = async (m, path, body, h = { 'X-Requested-With': 'claw' }) => { const r = await fetch(`${t.base}/api${path}`, { method: m, headers: { ...h, 'Content-Type': 'application/json' }, body: body && JSON.stringify(body) }); return { status: r.status, data: await r.json() }; };
+  const put = (a, b, more) => raw('POST', p, { act: '月月抽|2027-1', sets: [{ p: '', a, b }], ...more });
+  assert.deepEqual((await raw('GET', p)).data, { log: [] }); assert.equal((await raw('GET', '/raffle/aaaaaaaaaaaaaaaaaaaaaa')).status, 404); assert.equal((await raw('GET', '/raffle/x')).status, 404); assert.equal((await raw('GET', '/raffle-key')).status, 401);
+  const a = await put(1, 100); assert.equal(a.status, 201); assert.equal((await put(1, 100)).data.error, '0001 到 0100 已經印過了，不能再印'); assert.equal((await put(100, 109)).status, 409); assert.equal((await put(101, 110)).status, 201);
+  // 別的月份、別的開頭各算各的；每間店分開只要一間撞到就整批不行
+  assert.equal((await put(1, 100, { act: '月月抽|2027-2' })).status, 201); const abc = (x, y) => put(0, 0, { sets: ['A', 'B', 'C'].map((k, i) => ({ p: k, a: i === 2 ? y : x, b: 200 })) });
+  assert.equal((await abc(101, 101)).status, 201); assert.equal((await put(0, 0, { sets: [{ p: 'A', a: 1, b: 100 }, { p: 'B', a: 1, b: 101 }] })).status, 409); assert.equal((await put(0, 0, { sets: [{ p: 'A', a: 1, b: 100 }] })).status, 201);
+  // 兩支手機同時按，只有一支成功
+  assert.deepEqual((await Promise.all([put(501, 600), put(551, 650)])).map(r => r.status).sort(), [201, 409]);
+  for (const x of [{ sets: [] }, { sets: [{ p: '', a: 5, b: 1 }] }, { sets: [{ p: '', a: -1, b: 1 }] }, { sets: [{ p: '<b>', a: 1, b: 2 }] }, { act: '' }, { sets: [{ p: 'A', a: 900, b: 901 }, { p: 'A', a: 900, b: 901 }] }]) assert.equal((await put(900, 901, x)).status, 400);
+  assert.equal((await raw('POST', p, {}, {})).status, 403); assert.equal((await raw('DELETE', `${p}/${a.data.id}`)).status, 200); assert.equal((await raw('DELETE', `${p}/${a.data.id}`)).status, 404); assert.equal((await put(1, 100)).status, 201);
+});

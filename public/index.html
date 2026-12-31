@@ -1562,8 +1562,11 @@ function flSt(x, m = _fl.mon, d = _fl.d) {
 }
 const flPic = x => `<i class="fl-m ${x.big ? 'huge' : x.quad ? 'quad' : ''}"></i>`;
 // LINE 裡面不好存檔列印，用手機的瀏覽器打開
-window.flTicket = () => {
-    const nm = q => (q?.name || '').replace(/^.*?(?=..店$)/, ''), url = `${location.origin}/raffle.html?${new URLSearchParams({ shops: stores.map(nm).filter(Boolean).join(','), at: nm(stores.find(q => q.id === _fl.store)) })}`;      // 那一頁在外面的瀏覽器開，不用登入，所以店名帶過去
+let flKey = null;      // 摸彩券記「印過哪些號碼」用的鑰匙，打開地圖就先拿好，按下去才不會等
+const flKeyGet = () => flKey ??= fetch('/api/raffle-key', { headers: window._as ? { 'X-View-As': _as } : {} }).then(r => r.ok ? r.json() : Promise.reject()).then(d => (flKey = { key: d.key })).catch(() => { flKey = null; });
+window.flTicket = async () => {
+    if (!flKey?.key) await flKeyGet();
+    const nm = q => (q?.name || '').replace(/^.*?(?=..店$)/, ''), url = `${location.origin}/raffle.html?${new URLSearchParams({ shops: stores.map(nm).filter(Boolean).join(','), at: nm(stores.find(q => q.id === _fl.store)), ...(flKey?.key && { k: flKey.key }) })}`;      // 那一頁在外面的瀏覽器開，不用登入，所以店名帶過去
     try { if (window.liff?.isInClient?.()) return liff.openWindow({ url, external: true }); } catch {}
     window.open(url, '_blank', 'noopener');
 };
@@ -1571,7 +1574,7 @@ window.flOpen = async () => {
     if (!canCheck) return;
     srClose(); Object.assign(_fl, { store: storeId, d: null, mon: flNow(), id: null, form: null, ed: null, only: '', tn: null, pick: null }); if (_fl.all) _fl.d = flOf(storeId);      // 背後先拿好的先畫，再去拿最新的
     if (!document.getElementById('fl-pop')) document.body.insertAdjacentHTML('beforeend', '<div id="fl-pop"><div id="fl-top"></div><div id="fl-map"><div id="fl-sc"><div id="fl-in"></div></div><div id="fl-msg"></div></div><div id="fl-bar"></div><div id="fl-dim" onclick="flPick(null)"></div><div id="fl-sheet"></div><div id="tn-pop"></div></div>');
-    document.getElementById('fl-pop').style.display = 'flex'; document.getElementById('st-flash').classList.add('up'); flRender(); cnLoad(); await flLoad();
+    document.getElementById('fl-pop').style.display = 'flex'; document.getElementById('st-flash').classList.add('up'); flRender(); cnLoad(); flKeyGet(); await flLoad();
 };
 window.flClose = async () => {
     if (_fl.pick) return tnPickEnd();

@@ -279,7 +279,8 @@
         .st-up { display: flex; flex-direction: column; gap: 8px; max-height: 27vh; overflow-y: auto; }
         .qpanel .st-tog { flex: 0 0 76px; border-radius: 14px; background: #20249A; color: #FFF; font-size: 17px; font-weight: 700; }
         .qpanel .st-tog.keep { background: #DDF1E9; color: #155C46; } .qpanel .st-tog.back { background: #FFE3A6; color: #6B4300; } .st-cap small { margin-left: 8px; font-size: 13px; }
-        #hi-pop, #ex-pop, #sr-pop, #tb-pop, #mb-pop, #rd-pop, #gd-pop, #pz-pop, #ny-pop, #af-pop { display: none; position: fixed; left: 0; right: 0; top: var(--vt, 0px); height: var(--vh, 100%); z-index: 41000; background: rgba(41,37,36,0.55); justify-content: center; align-items: flex-start; }
+        .nv-c { flex: none; border-radius: 18px; overflow: hidden; background: #FFF; box-shadow: inset 0 0 0 2px #DFE5FB; } .nv-c > div { background: #BFE0FA; padding: 12px; text-align: center; } .nv-c > div img { width: 200px; } .nv-c p { margin: 0; padding: 12px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .nv-c p img { width: 100%; border-radius: 14px; display: block; }
+        #hi-pop, #ex-pop, #sr-pop, #tb-pop, #mb-pop, #rd-pop, #gd-pop, #pz-pop, #ny-pop, #nv-pop, #af-pop { display: none; position: fixed; left: 0; right: 0; top: var(--vt, 0px); height: var(--vh, 100%); z-index: 41000; background: rgba(41,37,36,0.55); justify-content: center; align-items: flex-start; }
         #ex-panel .hi-l { min-height: 0; }
         .top-shop { cursor: pointer; } #shop-sub { display: flex; align-items: center; gap: 8px; white-space: nowrap; } #shop-sub b { display: inline-flex; align-items: center; gap: 6px; padding: 1px 10px; border-radius: 13px; background: #FFF; color: #20249A; font-weight: 400; line-height: 24px; box-shadow: 0 1px 4px rgba(32,36,154,0.18); } #shop-sub i { font: 900 13px 'Font Awesome 6 Free'; }
         .set-head b small { display: block; font-size: 14px; line-height: 17px; color: #2B3070; }
@@ -750,7 +751,7 @@
     window.introOff = off;
     let begin = null; const still = v => { for (const q of ['.arm', '.name']) $(q).style.visibility = v; };
     const start = () => { play(); setTimeout(() => { if (ready) fly(); else held = true; }, 1290); };
-    if (_as || _zone || _fix || /patrol|go=/.test(location.search) || matchMedia('(prefers-reduced-motion: reduce)').matches) off();
+    if (_as || _zone || _fix || /patrol|go(=|%3D)/i.test(location.search) || matchMedia('(prefers-reduced-motion: reduce)').matches) off();
     else {
         el.addEventListener('click', off);
         // 從分享的小卡進來，LINE 會先開一次中轉頁再重開：中轉頁停在第一格，重開後才從這一格播下去
@@ -1085,7 +1086,7 @@ window.compressImage = (file, max = 800, q = 0.78) => new Promise((resolve, reje
     } catch (e) { reject(e); }
 });
 
-import { collection, addDoc, getDocs, query, orderBy, deleteDoc, doc, updateDoc, getDoc, setDoc, writeBatch, uploadImage, currentUser, logout, getMembers, setMember, getGoods, setGoods, getBoard, setBoard, putShare, sharePics, saveLook, getFloor, setFloor, getTenants, setTenants, matchTenant, getBot, fixedCare, setVers, reportCare, sendBill, shareBind, shareZone, syncMenu, LINK, shareCard, shareNY, shareAct, shareTeach, answerPay } from "/db.js";
+import { collection, addDoc, getDocs, query, orderBy, deleteDoc, doc, updateDoc, getDoc, setDoc, writeBatch, uploadImage, currentUser, logout, getMembers, setMember, getGoods, setGoods, getBoard, setBoard, putShare, sharePics, saveLook, getFloor, setFloor, getTenants, setTenants, matchTenant, getBot, fixedCare, setVers, reportCare, sendBill, shareBind, shareZone, syncMenu, LINK, shareCard, shareNY, shareNav, NAV, shareAct, shareTeach, answerPay } from "/db.js";
 import { billsOf, extraOf, joinOf, stateOf } from "/bill.js";
 import { coinTag } from "/map.js";
 const db = null;   // 資料庫在伺服器端，這裡只是保留原本的函式寫法
@@ -1240,6 +1241,9 @@ async function initApp() {
         // 官方帳號選單的「地圖」「結算」
         const go = q.get('go'); if (go) history.replaceState(null, '', location.pathname);
         if (go === 'swap' || go === 'coin') location.replace(`/${go}`); else if (go === 'ver' || go === 'map' && !canCheck) location.replace('/ver'); else if (go === 'map') flOpen(); else if (go === 'settle') switchPage('scratch', document.getElementById('nav-scratch'));
+        // 功能小卡的中獎、摸彩、損益
+        else if (go === 'win') pzOpen(); else if ((go === 'report' || go === 'raffle') && !canCheck) appAlert(`${go === 'report' ? '損益' : '摸彩'}只有管理員能看`); else if (go === 'report') popOpen('/report');
+        else if (go === 'raffle') { flTicket(); setTimeout(async () => { if (!document.hidden && await appConfirm('要打開摸彩券那一頁嗎？')) flTicket(); }, 2500); }      // 沒有自己跳出去的話，按一下再開
     } catch (e) { console.warn('patrol link', e); }
 }
 
@@ -1325,6 +1329,7 @@ window.openMachineSettings = () => {
                 ${!isStaff && stores.length > 1 ? '<button class="set-del" onclick="srDelete()">刪除這間分店</button>' : ''}
                 ${canCheck ? '<button class="set-add" onclick="mbOpen()">人員審核和權限</button>' : ''}
                 ${canCheck ? '<button class="set-add" onclick="popOpen(\'/teach\')">教學影片</button>' : ''}
+                ${canCheck ? '<button class="set-add" onclick="nvOpen()">傳功能小卡</button>' : ''}
                 <button class="set-add" onclick="nyOpen()">傳新年小卡</button>
                 <div class="set-acct">
                     <img id="acct-pic" alt="">
@@ -1619,7 +1624,7 @@ let flKey = null;      // 摸彩券記「印過哪些號碼」用的鑰匙，打
 const flKeyGet = () => flKey ??= fetch('/api/raffle-key', { headers: window._as ? { 'X-View-As': _as } : {} }).then(r => r.ok ? r.json() : Promise.reject()).then(d => (flKey = { key: d.key })).catch(() => { flKey = null; });
 window.flTicket = async () => {
     if (!flKey?.key) await flKeyGet();
-    const nm = q => (q?.name || '').replace(/^.*?(?=..店$)/, ''), url = `${location.origin}/raffle.html?${new URLSearchParams({ shops: stores.map(nm).filter(Boolean).join(','), at: nm(stores.find(q => q.id === _fl.store)), ...(flKey?.key && { k: flKey.key }) })}`;      // 那一頁在外面的瀏覽器開，不用登入，所以店名帶過去
+    const nm = q => (q?.name || '').replace(/^.*?(?=..店$)/, ''), url = `${location.origin}/raffle.html?${new URLSearchParams({ shops: stores.map(nm).filter(Boolean).join(','), at: nm(stores.find(q => q.id === (_fl.store || storeId))), ...(flKey?.key && { k: flKey.key }) })}`;      // 那一頁在外面的瀏覽器開，不用登入，所以店名帶過去
     try { if (window.liff?.isInClient?.()) return liff.openWindow({ url, external: true }); } catch {}
     window.open(url, '_blank', 'noopener');
 };
@@ -2367,6 +2372,21 @@ window.pvOpen = id => {
 };
 window.pvClose = () => { window._viewAs = ''; document.getElementById('pv')?.remove(); };
 /** 教學影片那頁（疊在上面的視窗）按「傳小卡」；不在 LINE 裡就沒有這顆 */
+/* 功能小卡：巡台、結算、地圖、中獎、摸彩、損益六顆，傳到工作群組，點了直接開 */
+window.nvOpen = () => {
+    if (!document.getElementById('nv-pop')) document.body.insertAdjacentHTML('beforeend', `<div id="nv-pop" onclick="if (event.target === this) nvClose()"><div class="qpanel"><div class="qp-head"><div class="qp-name">功能小卡<small>傳給自己或工作群組，點了直接開</small></div><button type="button" class="set-x" onclick="nvClose()" aria-label="關閉"><i class="fa-solid fa-xmark"></i></button></div>
+        <div class="nv-c"><div><img src="/logo-line.png" alt="再夾5分鐘"></div><p>${NAV.map(([k, t]) => `<img src="/nav-${k}.png" alt="${t}">`).join('')}</p></div>
+        <div class="qp-hint">不要傳到客人的群組，他們點了會變成申請加入記帳</div>
+        <button type="button" class="qp-go" id="nv-go" style="flex:none; height:56px; margin-bottom:5px; background:#1C7358; box-shadow:0 5px 0 #12503D;" onclick="nvSend()">傳到 LINE</button></div></div>`);
+    document.getElementById('nv-pop').style.display = 'flex';
+};
+window.nvClose = () => { document.getElementById('nv-pop').style.display = 'none'; };
+window.nvSend = async () => {
+    const go = document.getElementById('nv-go'); if (go.disabled) return; go.disabled = true;
+    try { const r = await shareNav(); if (r) { toast('✓ 功能小卡傳出去了'); nvClose(); } else if (r === null) appAlert('要從 LINE 裡面打開系統，才能傳小卡'); }
+    catch (e) { appAlert(`沒有傳成功，請再試一次。<br><small>${escAttr(e.message || e)}</small>`); }
+    finally { go.disabled = false; }
+};
 /* 新年小卡：先看圖，按下去選要傳給誰、哪個群組 */
 const NY = [['藍天', '/share-ny.jpg'], ['夜空', '/share-ny2.jpg']]; let nyAt = 0;
 window.nyOpen = () => {

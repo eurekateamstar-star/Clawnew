@@ -633,6 +633,11 @@ test('損益：房租、水電、買貨、公版費分店記，台租收了多�
   const gg = await add(ad, { stores: ['S0', 'S1', 'S2'], k: 'goods', a: 1000 }); assert.equal(gg.status, 200, JSON.stringify(gg.data)); const g = gg.data.list.filter(e => e.k === 'goods'); assert.deepEqual(['S0', 'S1', 'S2'].map(q => g.find(e => e.s === q).a), [334, 333, 333]); assert.equal(g[0].by, '管理');      // 平分的零頭放第一間
   for (const d of [{ stores: [] }, { stores: ['S9'] }, { stores: ['S0', 'S0'] }, { k: 'x' }, { k: 'constructor' }, { a: 0 }, { a: 1.5 }, { a: -5 }, { d: '2026-02-31' }, { n: 'x'.repeat(61) }]) assert.equal((await add(o, d)).status, 400);
   assert.equal((await ad.call('DELETE', `/costs/${now.slice(0, 4)}/${g[0].id}`)).data.list.length, 3); assert.equal((await o.call('DELETE', `/costs/${now.slice(0, 4)}/${g[0].id}`)).status, 404);
+  // 開新的一版：公司台自動記公版費，拿掉那一版就不見；收過了的不記；報表也能單獨刪
+  const act = (v, more) => o.call('PUT', '/tenants/act', { store: 'S0', v, ...more }), pub = async () => (await o.call('GET', '/costs')).data.list.filter(e => e.k === 'pub').map(e => [e.s, e.a, e.n, e.auto]);
+  assert.equal((await act('20', { skip: true })).status, 200); assert.deepEqual(await pub(), []); assert.equal((await act('21')).status, 200); assert.deepEqual(await pub(), [['S0', 500, '第 21 版・1 台', true]]);
+  assert.equal((await act('21', { undo: true })).status, 200); assert.deepEqual(await pub(), []); await act('21'); await act('22'); assert.equal((await pub()).length, 2);
+  const del = (u, k) => u.call('DELETE', `/costs/${now.slice(0, 4)}/${k}`); assert.equal((await del(s, 'v-S0-22')).status, 403); assert.equal((await del(ad, 'v-S0-22')).status, 200); assert.deepEqual((await pub()).map(e => e[2]), ['第 21 版・1 台']); for (const k of ['v-S0-22', 'v-S9-1', 'v-constructor-1']) assert.equal((await del(o, k)).status, 404);
   assert.equal((await s.call('GET', '/records')).data.length, 0);      // 不會跑到店長看得到的紀錄裡
 });
 

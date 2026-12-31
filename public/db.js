@@ -154,6 +154,12 @@ export async function shareTeach(n, title) {
   const action = { type: 'uri', label: '看影片', uri: `${location.origin}/teach${n ? `?v=${n}` : ''}` };
   return !!await window.liff.shareTargetPicker([{ type: 'flex', altText: n ? `教學影片：${title}` : '再夾5分鐘 教學影片，點一下就能看', contents: { type: 'bubble', size: 'mega', hero: { type: 'image', url: `${location.origin}/teach/c${String(n).padStart(2, '0')}.jpg`, size: 'full', aspectRatio: '300:216', aspectMode: 'cover', action } } }], { isMultiple: true });
 }
+/** 新年小卡：一張圖，傳給會員或群組。回傳跟 shareCard 一樣 */
+export async function shareNY() {
+  if (inLiff) await liffReady;
+  if (!inLiff || !window.liff.isApiAvailable('shareTargetPicker')) return null;
+  return !!await window.liff.shareTargetPicker([{ type: 'flex', altText: '再夾5分鐘 祝各位會員新年快樂！', contents: { type: 'bubble', size: 'mega', hero: { type: 'image', url: `${location.origin}/share-ny.jpg`, size: 'full', aspectRatio: '4:5', aspectMode: 'cover' } } }], { isMultiple: true });
+}
 export const saveLook = items => (mayEdit(), call('PUT', '/machines/look', items));
 export const getFloor = store => call('GET', `/floor/${store}`);
 export const getTenants = () => call('GET', '/tenants');

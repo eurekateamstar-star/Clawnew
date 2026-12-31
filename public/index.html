@@ -275,7 +275,7 @@
         .st-up { display: flex; flex-direction: column; gap: 8px; max-height: 27vh; overflow-y: auto; }
         .qpanel .st-tog { flex: 0 0 76px; border-radius: 14px; background: #20249A; color: #FFF; font-size: 17px; font-weight: 700; }
         .qpanel .st-tog.keep { background: #DDF1E9; color: #155C46; } .qpanel .st-tog.back { background: #FFE3A6; color: #6B4300; } .st-cap small { margin-left: 8px; font-size: 13px; }
-        #hi-pop, #ex-pop, #sr-pop, #tb-pop, #mb-pop, #rd-pop, #gd-pop, #pz-pop { display: none; position: fixed; left: 0; right: 0; top: var(--vt, 0px); height: var(--vh, 100%); z-index: 41000; background: rgba(41,37,36,0.55); justify-content: center; align-items: flex-start; }
+        #hi-pop, #ex-pop, #sr-pop, #tb-pop, #mb-pop, #rd-pop, #gd-pop, #pz-pop, #ny-pop { display: none; position: fixed; left: 0; right: 0; top: var(--vt, 0px); height: var(--vh, 100%); z-index: 41000; background: rgba(41,37,36,0.55); justify-content: center; align-items: flex-start; }
         #ex-panel .hi-l { min-height: 0; }
         .top-shop { cursor: pointer; } #shop-sub { display: flex; align-items: center; gap: 8px; white-space: nowrap; } #shop-sub b { display: inline-flex; align-items: center; gap: 6px; padding: 1px 10px; border-radius: 13px; background: #FFF; color: #20249A; font-weight: 400; line-height: 24px; box-shadow: 0 1px 4px rgba(32,36,154,0.18); } #shop-sub i { font: 900 13px 'Font Awesome 6 Free'; }
         .set-head b small { display: block; font-size: 14px; line-height: 17px; color: #2B3070; }
@@ -1078,7 +1078,7 @@ window.compressImage = (file, max = 800, q = 0.78) => new Promise((resolve, reje
     } catch (e) { reject(e); }
 });
 
-import { collection, addDoc, getDocs, query, orderBy, deleteDoc, doc, updateDoc, getDoc, setDoc, writeBatch, uploadImage, currentUser, logout, getMembers, setMember, getGoods, setGoods, getBoard, setBoard, putShare, sharePics, saveLook, getFloor, setFloor, getTenants, setTenants, matchTenant, getBot, fixedCare, setVers, reportCare, sendBill, shareBind, shareZone, syncMenu, LINK, shareCard, shareTeach, answerPay } from "/db.js";
+import { collection, addDoc, getDocs, query, orderBy, deleteDoc, doc, updateDoc, getDoc, setDoc, writeBatch, uploadImage, currentUser, logout, getMembers, setMember, getGoods, setGoods, getBoard, setBoard, putShare, sharePics, saveLook, getFloor, setFloor, getTenants, setTenants, matchTenant, getBot, fixedCare, setVers, reportCare, sendBill, shareBind, shareZone, syncMenu, LINK, shareCard, shareNY, shareTeach, answerPay } from "/db.js";
 import { billsOf, extraOf, joinOf, stateOf } from "/bill.js";
 import { coinTag } from "/map.js";
 const db = null;   // 資料庫在伺服器端，這裡只是保留原本的函式寫法
@@ -1318,6 +1318,7 @@ window.openMachineSettings = () => {
                 ${!isStaff && stores.length > 1 ? '<button class="set-del" onclick="srDelete()">刪除這間分店</button>' : ''}
                 ${canCheck ? '<button class="set-add" onclick="mbOpen()">人員審核和權限</button>' : ''}
                 ${canCheck ? '<button class="set-add" onclick="popOpen(\'/teach\')">教學影片</button>' : ''}
+                <button class="set-add" onclick="nyOpen()">傳新年小卡</button>
                 <div class="set-acct">
                     <img id="acct-pic" alt="">
                     <div><div id="acct-name"></div><small>${isDev ? '開發者' : isStaff ? '店長' : '管理員'}・已綁定 LINE 帳號</small></div>
@@ -2336,6 +2337,25 @@ window.pvOpen = id => {
 };
 window.pvClose = () => { window._viewAs = ''; document.getElementById('pv')?.remove(); };
 /** 教學影片那頁（疊在上面的視窗）按「傳小卡」；不在 LINE 裡就沒有這顆 */
+/* 新年小卡：先看圖，按下去選要傳給誰、哪個群組 */
+window.nyOpen = () => {
+    if (!document.getElementById('ny-pop')) document.body.insertAdjacentHTML('beforeend', `<div id="ny-pop" onclick="if (event.target === this) nyClose()"><div class="qpanel"><div class="qp-head"><div class="qp-name">新年小卡<small>傳給會員或群組</small></div><button type="button" class="set-x" onclick="nyClose()" aria-label="關閉"><i class="fa-solid fa-xmark"></i></button></div>
+        <img src="/share-ny.jpg" alt="再夾5分鐘 祝各位會員新年快樂" style="display:block; min-height:0; flex:0 1 auto; max-width:100%; max-height:62vh; margin:0 auto; border-radius:18px; object-fit:contain;">
+        <button type="button" class="qp-go" id="ny-go" style="flex:none; height:56px; margin-bottom:5px; background:#1C7358; box-shadow:0 5px 0 #12503D;" onclick="nySend()">傳到 LINE</button></div></div>`);
+    document.getElementById('ny-pop').style.display = 'flex';
+};
+window.nyClose = () => { document.getElementById('ny-pop').style.display = 'none'; };
+window.nySend = async () => {
+    const go = document.getElementById('ny-go'); if (go.disabled) return; go.disabled = true;
+    try {
+        const r = await shareNY(); if (r) { toast('✓ 新年小卡傳出去了'); return nyClose(); } if (r === false) return;
+        // 不在 LINE 裡：用手機自己的分享，不行就存圖
+        const file = new File([await (await fetch('/share-ny.jpg')).blob()], '再夾5分鐘新年快樂.jpg', { type: 'image/jpeg' });
+        if (navigator.canShare?.({ files: [file] })) return await navigator.share({ files: [file] });
+        const a = document.createElement('a'); a.href = '/share-ny.jpg'; a.download = file.name; a.click();
+    } catch (e) { if (e.name !== 'AbortError') appAlert(`沒有傳成功，請再試一次。<br><small>${escAttr(e.message || e)}</small>`); }
+    finally { go.disabled = false; }
+};
 window.tcShare = window.liff?.isInClient?.() || /\bLine\//i.test(navigator.userAgent) ? shareTeach : null;
 window.mbShare = async () => {
     try {

@@ -281,7 +281,7 @@
         .qpanel .st-tog { flex: 0 0 76px; border-radius: 14px; background: #20249A; color: #FFF; font-size: 17px; font-weight: 700; }
         .qpanel .st-tog.keep { background: #DDF1E9; color: #155C46; } .qpanel .st-tog.back { background: #FFE3A6; color: #6B4300; } .st-cap small { margin-left: 8px; font-size: 13px; }
         .nv-l { flex: none; display: flex; gap: 10px; margin: 0 -12px; padding: 0 12px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 12px; } .nv-l > :only-child { flex: 1; }
-        .nv-c { flex: 0 0 86%; scroll-snap-align: start; border-radius: 18px; overflow: hidden; background: #FFF; box-shadow: inset 0 0 0 2px #DFE5FB; } .nv-c > div { background: #BFE0FA; padding: 12px; text-align: center; } .nv-c > div img { width: 200px; } .nv-c p { margin: 0; padding: 12px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .nv-c p.s { grid-template-columns: 1fr 1fr; } .nv-c p.s b { grid-column: 1 / -1; text-align: center; font: 400 20px/26px Huninn, "PingFang TC", sans-serif; color: #171A4D; } .nv-c p.s span { height: 60px; display: grid; place-items: center; border-radius: 14px; background: #1C7358; color: #FFF; font: 400 23px Huninn, "PingFang TC", sans-serif; } .nv-c p img { width: 100%; border-radius: 14px; display: block; }
+        .nv-c { flex: 0 0 86%; scroll-snap-align: start; border-radius: 18px; overflow: hidden; background: #FFF; box-shadow: inset 0 0 0 2px #DFE5FB; } .nv-c > div { background: #BFE0FA; padding: 12px; text-align: center; } .nv-c > div img { width: 200px; } .nv-c p { margin: 0; padding: 12px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .nv-c p.s { grid-template-columns: 1fr 1fr; } .nv-c p.s b { grid-column: 1 / -1; text-align: center; font: 400 20px/26px Huninn, "PingFang TC", sans-serif; color: #171A4D; } .nv-c p.s span { height: 60px; display: grid; place-items: center; border-radius: 14px; background: #1C7358; color: #FFF; font: 400 23px Huninn, "PingFang TC", sans-serif; } .nv-c p.y span { background: #F7B93E; color: #171A4D; } .nv-c p img { width: 100%; border-radius: 14px; display: block; }
         #hi-pop, #ex-pop, #sr-pop, #tb-pop, #mb-pop, #rd-pop, #gd-pop, #pz-pop, #ny-pop, #nv-pop, #af-pop { display: none; position: fixed; left: 0; right: 0; top: var(--vt, 0px); height: var(--vh, 100%); z-index: 41000; background: rgba(41,37,36,0.55); justify-content: center; align-items: flex-start; }
         #ex-panel .hi-l { min-height: 0; }
         .top-shop { cursor: pointer; } #shop-sub { display: flex; align-items: center; gap: 8px; white-space: nowrap; } #shop-sub b { display: inline-flex; align-items: center; gap: 6px; padding: 1px 10px; border-radius: 13px; background: #FFF; color: #20249A; font-weight: 400; line-height: 24px; box-shadow: 0 1px 4px rgba(32,36,154,0.18); } #shop-sub i { font: 900 13px 'Font Awesome 6 Free'; }
@@ -1222,8 +1222,8 @@ async function initApp() {
             allMachines = machineList.map(normalizeMachine);
         }
         let last = null; try { last = localStorage.getItem('claw_store'); } catch {}
-        // 巡台小卡點了哪間店，就開那間
-        const want = new URLSearchParams(location.search).get('patrol') || '', has = stores.some(x => x.id === want);
+        // 巡台、結算的小卡點了哪間店，就開那間
+        const q0 = new URLSearchParams(location.search), want = q0.get('s') || q0.get('patrol') || '', has = stores.some(x => x.id === want);
         if (/^S\d/.test(want) && !has) setTimeout(() => toast('你沒有那間店的權限，先開你的店'), 1500);
         useStore(has ? want : stores.some(x => x.id === last) ? last : stores[0].id);
     } catch(e) { console.error(e); snapOff(false, true); return appAlert('機台設定讀取失敗，請檢查網路後重新整理'); }
@@ -2379,8 +2379,8 @@ window.pvClose = () => { window._viewAs = ''; document.getElementById('pv')?.rem
 /** 教學影片那頁（疊在上面的視窗）按「傳小卡」；不在 LINE 裡就沒有這顆 */
 /* 功能小卡：巡台、結算、地圖、中獎、摸彩、損益六顆，傳到工作群組，點了直接開 */
 window.nvOpen = () => {
-    if (!document.getElementById('nv-pop')) document.body.insertAdjacentHTML('beforeend', `<div id="nv-pop" onclick="if (event.target === this) nvClose()"><div class="qpanel"><div class="qp-head"><div class="qp-name">功能小卡<small>一次傳兩張，往旁邊滑</small></div><button type="button" class="set-x" onclick="nvClose()" aria-label="關閉"><i class="fa-solid fa-xmark"></i></button></div>
-        <div class="nv-l">${[NAV.map(([k, t]) => `<img src="/nav-${k}.png" alt="${t}">`), ...(stores.length > 1 ? [['<b>要巡哪一間？</b>', ...stores.map(q => `<span>${escAttr(shopShort(q.name))}</span>`)]] : [])].map((l, i) => `<div class="nv-c"><div><img src="/logo-line.png" alt="再夾5分鐘"></div><p class="${i ? 's' : ''}">${l.join('')}</p></div>`).join('')}</div>
+    if (!document.getElementById('nv-pop')) document.body.insertAdjacentHTML('beforeend', `<div id="nv-pop" onclick="if (event.target === this) nvClose()"><div class="qpanel"><div class="qp-head"><div class="qp-name">功能小卡<small>${stores.length > 1 ? '一次傳三張，往旁邊滑' : '傳給自己或工作群組，點了直接開'}</small></div><button type="button" class="set-x" onclick="nvClose()" aria-label="關閉"><i class="fa-solid fa-xmark"></i></button></div>
+        <div class="nv-l">${[NAV.map(([k, t]) => `<img src="/nav-${k}.png" alt="${t}">`), ...(stores.length > 1 ? ['要巡哪一間？', '要結算哪一間？'].map(t => [`<b>${t}</b>`, ...stores.map(q => `<span>${escAttr(shopShort(q.name))}</span>`)]) : [])].map((l, i) => `<div class="nv-c"><div><img src="/logo-line.png" alt="再夾5分鐘"></div><p class="${['', 's', 's y'][i]}">${l.join('')}</p></div>`).join('')}</div>
         <div class="qp-hint">不要傳到客人的群組，他們點了會變成申請加入記帳</div>
         <button type="button" class="qp-go" id="nv-go" style="flex:none; height:56px; margin-bottom:5px; background:#1C7358; box-shadow:0 5px 0 #12503D;" onclick="nvSend()">傳到 LINE</button></div></div>`);
     document.getElementById('nv-pop').style.display = 'flex';

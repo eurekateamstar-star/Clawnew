@@ -54,7 +54,7 @@ h2 { margin: 0; font: 400 20px Huninn, sans-serif; }
             <label>抽獎日期<input name="date" maxlength="24" placeholder="沒填會留一條線，印完再寫"></label>
             <label class="nj">獎品<input name="prize" maxlength="28" placeholder="例：頭獎 PS5・二獎 藍芽喇叭（可以不填）"></label>
             <div class="two">
-                <label>起始號碼<input name="start" inputmode="numeric" maxlength="6"></label>
+                <label>起始號碼<input name="start" inputmode="numeric" maxlength="10"></label>
                 <label><span id="cl">要幾張</span><input name="count" inputmode="numeric" maxlength="4"></label>
             </div>
             <details id="more"><summary>其他<small>店名、活動名稱、一張 A4 放幾張</small></summary><div>
@@ -109,7 +109,7 @@ function pick() {
 }
 /** 小圖：借用同一套畫法，畫的時候暫時換成那個樣式 */
 function thumbs() {
-    const mine = v; try { document.querySelectorAll('#pick button').forEach(b => { v = { ...DEF, branch: mine.branch, shop: mine.shop, jt: mine.jt, jb: mine.jb, js: mine.js, jn: mine.jn, jm: mine.jm, style: b.dataset.s }; const c = b.querySelector('canvas'), g = c.getContext('2d'), k = 384 / 95; g.setTransform(k, 0, 0, k, 0, 0); ticket(g, { x: 0, y: 0, w: 95, h: 55.4 }, '0001'); }); } finally { v = mine; }
+    const mine = v; try { document.querySelectorAll('#pick button').forEach(b => { v = { ...DEF, branch: mine.branch, shop: mine.shop, jt: mine.jt, jb: mine.jb, js: mine.js, jn: mine.jn, jm: mine.jm, style: b.dataset.s }; const c = b.querySelector('canvas'), g = c.getContext('2d'), k = 384 / 95; g.setTransform(k, 0, 0, k, 0, 0); ticket(g, { x: 0, y: 0, w: 95, h: 55.4 }, no4(ym(), 1)); }); } finally { v = mine; }
 }
 $('line').hidden = !/\bLine\//i.test(navigator.userAgent);
 
@@ -241,9 +241,14 @@ function sheet(cv, px, nums) {
 /* ── 號碼 ── */
 const W = { ' ': 278, '-': 333, '.': 278, A: 722, B: 722, C: 722, D: 722, E: 667, F: 611, G: 778, H: 722, I: 278, J: 556, K: 722, L: 611, M: 833, N: 722, O: 778, P: 667, Q: 778, R: 722, S: 667, T: 611, U: 722, V: 667, W: 944, X: 667, Y: 667, Z: 611 };
 const width = s => [...s].reduce((t, k) => t + (W[k] ?? 556), 0);
+/** 離現在最近的那一個幾月是哪一年：12 月做 1 月的券，就是明年 */
+const near = m => { const d = new Date(), k = m - d.getMonth() - 1; return d.getFullYear() + (k < -6 ? 1 : k > 6 ? -1 : 0); };
+/** 月月抽的編號開頭：民國年＋月份，116 年 1 月是 11601；沒選月份就沒有 */
+const ym = () => isJoin() && v.jm ? `${near(+v.jm) - 1911}${v.jm.padStart(2, '0')}` : '';
 function plan() {
-    const per = +v.per, start = Math.max(0, parseInt(v.start, 10) || 0), want = Math.min(5000, Math.max(1, parseInt(v.count, 10) || 1)), pages = Math.ceil(want / per), total = pages * per, abc = isJoin() && v.jn === 'abc' && joinShops().length > 1 ? joinShops() : null, len = Math.max(4, String(start + total - 1).length);
-    const no = i => String(start + i).padStart(len, '0');      // 每間店分開：每間都從頭編，前面加自己的英文字，PDF 一間接一間
+    // 起始號碼打 1 或打整串 11601001 都可以
+    const Y = ym(), raw = String(v.start).trim(), start = Math.max(0, parseInt(Y && raw.startsWith(Y) && raw.length >= Y.length + 3 ? raw.slice(Y.length) : raw, 10) || 0), per = +v.per, want = Math.min(5000, Math.max(1, parseInt(v.count, 10) || 1)), pages = Math.ceil(want / per), total = pages * per, abc = isJoin() && v.jn === 'abc' && joinShops().length > 1 ? joinShops() : null, len = Math.max(Y ? 3 : 4, String(start + total - 1).length);
+    const no = i => Y + String(start + i).padStart(len, '0');      // 每間店分開：每間都從頭編，前面加自己的英文字，PDF 一間接一間
     return { per, start, want, pages: pages * (abc ? abc.length : 1), total: total * (abc ? abc.length : 1), abc, each: total, num: i => abc ? LETTER[Math.floor(i / total)] + no(i % total) : v.pre + no(i) };
 }
 
@@ -277,32 +282,32 @@ async function pdf() {
 /* ── 印過的號碼：記在後台，換手機、用私密瀏覽都記得；同一個活動印過的不能再印 ── */
 const RK = (() => { let k = Q.get('k') || ''; try { if (k) localStorage.setItem('claw_raffle_key', k); else k = localStorage.getItem('claw_raffle_key') || ''; } catch {} return k; })();
 let log = null, ctx = null, made = null, logErr = '';      // made：剛做好的這一批
-const no4 = (p, n) => p + String(n).padStart(4, '0'), rk = async (method, path = '', body) => { let r; try { r = await fetch(`/api/raffle/${encodeURIComponent(RK)}${path}`, { method, headers: { 'X-Requested-With': 'claw', ...(body && { 'Content-Type': 'application/json' }) }, body: body && JSON.stringify(body) }); } catch { throw new Error('連不上網路，再試一次'); } const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || '連不上，再試一次'); return log = d.log, d; };
+const no4 = (p, n) => p + String(n).padStart(/\d{5}$/.test(p) ? 3 : 4, '0'), rk = async (method, path = '', body) => { let r; try { r = await fetch(`/api/raffle/${encodeURIComponent(RK)}${path}`, { method, headers: { 'X-Requested-With': 'claw', ...(body && { 'Content-Type': 'application/json' }) }, body: body && JSON.stringify(body) }); } catch { throw new Error('連不上網路，再試一次'); } const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || '連不上，再試一次'); return log = d.log, d; };
 /** 哪一個活動：月月抽看年月；節日看哪間店、哪一年；平常看哪間店、活動名稱 */
 function act() {
-    const d = new Date(), at = v.branch.trim(), t = v.title.trim() || '摸彩券', near = m => d.getFullYear() + (m - d.getMonth() - 1 < -6 ? 1 : m - d.getMonth() - 1 > 6 ? -1 : 0);
+    const at = v.branch.trim(), t = v.title.trim() || '摸彩券';
     if (isJoin()) return `月月抽|${v.jm ? `${near(+v.jm)}-${v.jm}` : ''}`;
     const f = FEST.find(x => x.id === v.style); return f ? `節日|${at}|${f.id}|${near(f.month)}|${t}` : `平常|${at}|${t}`;
 }
-const sets = p => p.abc ? p.abc.map((_, i) => ({ p: LETTER[i], a: p.start, b: p.start + p.each - 1 })) : [{ p: v.pre, a: p.start, b: p.start + p.total - 1 }];
+const sets = p => p.abc ? p.abc.map((_, i) => ({ p: LETTER[i] + ym(), a: p.start, b: p.start + p.each - 1 })) : [{ p: v.pre + ym(), a: p.start, b: p.start + p.total - 1 }];
 const mineLog = () => (log || []).filter(e => e.act === act());
 /** 這次要印的跟印過的撞到哪一段 */
 const clash = p => { for (const x of sets(p)) for (const e of mineLog()) if (e.id !== made?.id) for (const q of e.sets) if (q.p === x.p && q.a <= x.b && x.a <= q.b) return q; return null; };
 const nextNo = p => { const ps = sets(p).map(x => x.p); return Math.max(0, ...mineLog().flatMap(e => e.sets).filter(q => ps.includes(q.p)).map(q => q.b)) + 1; };
-const setStart = n => { v.start = form.elements.start.value = String(n); };
+const setStart = n => { v.start = form.elements.start.value = ym() ? no4(ym(), n) : String(n); };
 /** 換活動、換月份、換編號方式：起始號碼自動接在印過的後面 */
 function follow() { if (!log) return; const p = plan(), k = act() + sets(p).map(x => x.p).join(); if (k !== ctx) { ctx = k; setStart(nextNo(p)); } }
 const when = t => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 function showLog(p) {
     const bad = clash(p), n = nextNo(p), l = mineLog().sort((a, b) => b.at - a.at), box = $('log');
-    $('sum').className = bad ? 'no' : ''; if (bad) $('sum').textContent = `${no4(bad.p, bad.a)} 到 ${no4(bad.p, bad.b)} 已經印過了，不能再印`;
+    $('sum').className = bad ? 'no' : ''; if (bad) $('sum').textContent = `${no4(bad.p, bad.a)} 到 ${no4(bad.p, bad.b)}\n已經印過了，不能再印`;
     if (logErr) { $('sum').className = 'no'; $('sum').textContent = logErr; }
-    $('next').hidden = !(bad || made); $('next').textContent = bad ? `改從 ${no4('', n)} 開始` : `接著印下一批，從 ${no4('', n)} 開始`;
+    $('next').hidden = !(bad || made); $('next').textContent = bad ? `改從 ${no4(ym(), n)} 開始` : `接著印下一批，從 ${no4(ym(), n)} 開始`;
     $('make').disabled = !!(bad || logErr || !log); $('make').hidden = !!(made || bad); if (made) $('sum').textContent = `${sets(p).map(x => `${no4(x.p, x.a)} 到 ${no4(x.p, x.b)}`).join('\n')}\n做好了，已經記下來`; box.replaceChildren(); box.hidden = !log;
     if (!log) return;
     const add = (tag, text, up = box) => { const e = document.createElement(tag); e.textContent = text; up.append(e); return e; };
     if (l.length) add('h2', '印過的號碼');
-    for (const e of l) { const d = add('div', ''), s = add('span', e.sets.map(q => `${no4(q.p, q.a)} 到 ${no4(q.p, q.b)}`).join('、'), d); add('small', when(e.at), s); const b = add('button', '沒印到', d); b.type = 'button'; b.onclick = async () => { if (!confirm(`${s.firstChild.data} 真的沒有印出來嗎？\n\n按確定之後，這些號碼就可以再印。`)) return; b.disabled = true; try { await rk('DELETE', `/${e.id}`); made = null; stale(); setStart(e.sets[0].a); soon(); } catch (x) { $('msg').textContent = x.message; b.disabled = false; } }; }
+    for (const e of l) { const d = add('div', ''), s = add('span', e.sets.map(q => `${no4(q.p, q.a)} 到 ${no4(q.p, q.b)}`).join('\n'), d); s.style.whiteSpace = 'pre-line'; add('small', when(e.at), s); const b = add('button', '沒印到', d); b.type = 'button'; b.onclick = async () => { if (!confirm(`${s.firstChild.data} 真的沒有印出來嗎？\n\n按確定之後，這些號碼就可以再印。`)) return; b.disabled = true; try { await rk('DELETE', `/${e.id}`); made = null; stale(); setStart(e.sets[0].a); soon(); } catch (x) { $('msg').textContent = x.message; b.disabled = false; } }; }
     if (!bad && !made) { const b = add('button', `${sets(p).map(x => `${no4(x.p, x.a)} 到 ${no4(x.p, x.b)}`).join('、')} 之前就印過了，記下來`); b.type = 'button'; b.id = 'only'; b.onclick = async () => { b.disabled = true; try { await rk('POST', '', { act: act(), sets: sets(plan()) }); ctx = null; soon(); } catch (x) { $('msg').textContent = x.message; b.disabled = false; } }; }
 }
 $('next').onclick = () => { const n = nextNo(plan()); stale(); setStart(n); soon(); };
@@ -316,7 +321,7 @@ async function draw() {
     document.querySelectorAll('#pick button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === v.style));
     $('shops').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', isJoin() ? joinShops().includes(b.textContent) : b.textContent === v.branch.trim()));
     const J = isJoin(), abc = J && v.jn === 'abc'; document.querySelectorAll('.j').forEach(e => { e.hidden = !J; }); document.querySelectorAll('.nj').forEach(e => { e.hidden = J; }); form.elements.pre.parentElement.hidden = abc; $('jh').hidden = !J || !shops.length; $('cl').textContent = p.abc ? '每間店幾張' : '要幾張'; if (!shops.length) $('br').hidden = J;
-    document.querySelectorAll('#jn button').forEach(b => b.setAttribute('aria-pressed', b.dataset.n === v.jn)); document.querySelectorAll('#jm button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === v.jm));
+    document.querySelectorAll('#jn button').forEach(b => b.setAttribute('aria-pressed', b.dataset.n === v.jn)); $('jn').querySelectorAll('small').forEach((e, i) => { const q = no4(ym(), 1); e.textContent = i ? `A${q}、B…` : `${q} 開始`; }); document.querySelectorAll('#jm button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === v.jm));
     $('sum').textContent = p.abc ? `${p.abc.map((x, i) => `${x.replace(/(.)店$/, '$1')} ${p.num(i * p.each)} 到 ${p.num((i + 1) * p.each - 1)}`).join('\n')}\n每間 ${p.each} 張，一共印 ${p.pages} 張 A4` : `${p.num(0)} 到 ${p.num(p.total - 1)}，共 ${p.total} 張，印 ${p.pages} 張 A4`; showLog(p);
     try { await document.fonts.load('40px Huninn', all + '抽獎聯兌獎聯摸彩券0123456789羊年行大運平安中獎★・' + [...DAY, ...FEST, ...JOIN].map(f => f.label + (f.M?.name || '')).join('') + '月份兩三四五六七八九十店聯合10,000元ABCDEFGHIJKL'); } catch {}
     const say = [v.branch, v.shop, v.jt, v.jb, v.js, v.jn, v.jm].join('|'); if (drawn !== say) { drawn = say; thumbs(); }      // 換店名，小圖也要跟著換

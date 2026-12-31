@@ -53,7 +53,7 @@ const JOIN = (() => {
             ['姓名', '電話'].forEach((t, i) => { const y = (big ? 31 : 25.8) + i * (big ? 11.5 : 7.8); text(g, t, 3.5, y, 3.5, c.li, 'B', 9); g.strokeStyle = c.li; g.lineWidth = .25; g.beginPath(); g.moveTo(11.5, y + .8); g.lineTo(s - 3.5, y + .8); g.stroke(); });
             text(g, '這一聯投入摸彩箱', s / 2, h - 14.6, 2.7, c.li, 'B', s - 5, 'center');
             g.save(); g.translate(s, 0); g.beginPath(); g.rect(0, 0, R, h); g.clip(); back[id](g, R, h); HEAD[id](g, R, L, o);
-            text(g, d.shop, L, 8, 4.2, c.sub, 'H', R - L - 22); pill(g, '兌獎聯', R - L - 14.5, 3.6, 15, 5.8, 3.6, id === 'jblue' ? '#FFF' : c.cb, c.cf);
+            brand(g, d.shop, L - 1, .3, 31) || text(g, d.shop, L, 8, 4.2, c.sub, 'H', R - L - 22); pill(g, '兌獎聯', R - L - 14.5, 3.6, 15, 5.8, 3.6, id === 'jblue' ? '#FFF' : c.cb, c.cf);
             // 有哪幾間店；分開編號的時候，前面寫是哪個英文字
             const cw = (R - L * 2 - (n - 1) * 1.6) / n; S.forEach((q, i) => pill(g, `${v.jn === 'abc' && n > 1 ? `${LETTER[i]} ` : ''}${q.replace(/(.)店$/, '$1')}`, L + i * (cw + 1.6), h - 24.5, cw, 5.1, 3.6, c.cb, c.cf));
             bears(g, R - (long ? 28 : 21.5), h - 17.4, 17);

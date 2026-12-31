@@ -115,11 +115,12 @@ for (const f of [...DAY, ...JOIN]) if (f.whole) ST[f.id] = { num: f.num };
 for (const { id, S, M, P } of [...DAY, ...FEST].filter(f => f.S)) ST[id] = { head: S.head, headT: S.ht, left: S.bg || '#FFF', ink: S.i, tab: S.sub, nb: S.nb, big: M.big, sub: M.sub, info: M.ink, foot: M.foot || M.ink, num: S.nc, tag: P[0], tagT: P[1], frame: [S.head, M.line] };
 const fest = () => [...DAY, ...FEST, ...JOIN].find(f => f.id === v.style);
 const F = '"PingFang TC", "Noto Sans TC", sans-serif';
-let sign = null;
+let sign = null, logo = null;
 /** 招牌上的兩隻熊 */
 async function loadSign() {
     const t = await (await fetch('raffle-bears.svg')).text(), im = new Image();
     im.src = 'data:image/svg+xml,' + encodeURIComponent(t); await im.decode(); sign = im;
+    const m = new Image(); m.src = 'raffle-logo.png'; await m.decode(); logo = m;
 }
 
 /* ── 版面（公釐） ── */
@@ -145,6 +146,11 @@ function text(g, s, x, y, size, color, font, max, align = 'left') {
     g.save(); g.translate(x, y); set(100); const w = g.measureText(s).width * size / 100, k = Math.min(1, max / w) * size / 100; g.scale(k, k); g.fillText(s, 0, 0); g.restore();
 }
 function dash(g, x1, y1, x2, y2, color, on = 1.4, off = 1.1, lw = .3) { g.save(); g.strokeStyle = color; g.lineWidth = lw; g.setLineDash([on, off]); g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); g.restore(); }
+/** 招牌上的 logo（夾子夾兩隻熊＋店名）；店名改成別的就照樣寫字 */
+function brand(g, name, x, y, w, h = 99) {
+    if (!logo || name !== DEF.shop) return false;
+    const k = logo.height / logo.width, W = Math.min(w, h / k); g.drawImage(logo, x, y, W, W * k); return W;
+}
 function bears(g, x, y, w) { if (sign) g.drawImage(sign, x, y, w, w * 878 / 1072); }
 
 /** 節日的兌獎聯：圖在右邊，字都在左邊 */
@@ -152,10 +158,10 @@ function festSide(g, R, h, c, at, title) {
     const f = fest(), long = R > 100, big = h > 60, L = long ? 9 : 5, mw = long ? 82 : 28, d = v.date.trim(), pz = v.prize.trim();
     const name = !title || title === '摸彩券' ? f.M.name : title;      // 沒有自己取名字，就用節日的
     f.draw(g, R, h);
-    text(g, v.shop.trim(), L, 8.6, 4.2, c.sub, 'H', long ? 80 : 33);
+    const lg = brand(g, v.shop.trim(), L - 1, big ? 1.6 : .3, big ? 33 : 30.5); if (!lg) text(g, v.shop.trim(), L, 8.6, 4.2, c.sub, 'H', long ? 80 : 33);
     rr(g, R - 20, 3.8, 15.5, 6, 3); g.fillStyle = c.tag; g.fill(); text(g, '兌獎聯', R - 12.2, 8.1, 3.7, c.tagT, 'H', 13, 'center');
-    const [y1, y2, y3, y4] = big ? [22, 31.5, 39.5, 44.6] : pz ? [17.8, 23.9, 28.7, long ? 34.4 : 32.4] : [19.4, 27, 33, 0];
-    text(g, at || name, L, at ? y1 : y1 + 3, big || !pz ? 9.2 : 8.2, c.big, 'H', mw); if (at) text(g, name, L, y2, big || !pz ? 5.4 : 4.8, c.sub, 'H', mw);
+    const [y1, y2, y3, y4] = big ? [22, 31.5, 39.5, 44.6] : pz ? [lg ? 18.9 : 17.8, lg ? 24.3 : 23.9, 28.7, long ? 34.4 : 32.4] : [lg ? 20.4 : 19.4, 27.4, 33, 0], ns = lg && !big ? (pz ? 7.2 : 8.4) : big || !pz ? 9.2 : 8.2;      // 有 logo 的時候店名往下讓一點
+    text(g, at || name, L, at ? y1 : y1 + 3, ns, c.big, 'H', mw); if (at) text(g, name, L, y2, big || !pz ? 5.4 : 4.8, c.sub, 'H', mw);
     text(g, `抽獎日期 ${d}`, L, y3, 3.2, c.info, 'B', mw);
     if (!d) { g.strokeStyle = c.info; g.lineWidth = .25; g.beginPath(); g.moveTo(L + 14, y3 + .7); g.lineTo(L + (long ? 46 : 28), y3 + .7); g.stroke(); }
     if (pz) (long ? [pz] : twoLines(pz)).forEach((t, i) => text(g, t, L, y4 + i * 3.4, long ? 3.6 : 2.9, c.info, 'B', mw));
@@ -193,7 +199,7 @@ function ticket(g, b, num) {
     if (st !== 'sky') { g.strokeStyle = '#E9C67F'; g.lineWidth = .45; rr(g, 1.8, 1.8, R - 3.6, h - 3.6, 2.5); g.stroke(); }
     const L = long ? 9 : 5, bw = long ? 26 : 18.5, tw = 16;
     bears(g, R - bw - (long ? 9 : 3.5), h - bw * .82 - 5, bw);
-    text(g, v.shop.trim(), L, 8.6, 4.4, c.sub, 'H', R - L * 2 - tw - 2);
+    brand(g, v.shop.trim(), L - 1, .7, 31) || text(g, v.shop.trim(), L, 8.6, 4.4, c.sub, 'H', R - L * 2 - tw - 2);
     rr(g, R - tw - L + .5, 3.8, tw, 6.2, 3.1); g.fillStyle = c.tag; g.fill(); text(g, '兌獎聯', R - tw / 2 - L + .5, 8.3, 3.8, c.tagT, 'H', tw - 3, 'center');
     // 一大塊：左邊哪一間店，右邊活動名稱；沒寫店就只放活動名稱
     const by = big ? 13 : 11.6, bh = big ? 17 : 13.2, bx = R - L * 2, mid = by + bh / 2; rr(g, L, by, bx, bh, 3.4); g.fillStyle = c.band; g.fill();

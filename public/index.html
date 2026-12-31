@@ -536,11 +536,17 @@
         .set-x { width: 46px; height: 46px; border: 0; border-radius: 14px; background: #DFE5FB; color: #20249A; font-size: 20px; cursor: pointer; }
         .set-body { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 12px 14px 30px; }
         .set-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-        .set-row { display: grid; grid-template-columns: 48px minmax(0, 1fr) 72px 54px; gap: 7px; margin-top: 8px; }
+        .set-row { display: grid; grid-template-columns: 26px 48px 46px minmax(0, 1fr) 54px 44px; gap: 6px; margin-top: 8px; }
+        .set-sort { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 16px; font-size: 16px; line-height: 22px; font-weight: 700; color: #33386F; }
+        .set-sort button { flex: none; height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: #DFE5FB; color: #20249A; font-size: 17px; font-weight: 800; cursor: pointer; }
+        .set-row .set-drag { background: none; color: #5A62A8; font-size: 20px; padding: 0; margin-left: -6px; width: 32px; touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+        .set-row.up { position: relative; z-index: 2; background: #DFE5FB; border-radius: 14px; box-shadow: 0 0 0 4px #DFE5FB, 0 10px 22px rgba(23, 26, 77, .32); }
         .set-pic { position: relative; display: flex; align-items: center; justify-content: center; height: 48px; border-radius: 12px; overflow: hidden; background: #DFE5FB; color: #20249A; font-size: 20px; cursor: pointer; }
         .set-pic img { width: 100%; height: 100%; object-fit: cover; }
         .set-row .set-pic input { position: absolute; inset: 0; width: 100%; opacity: 0; font-size: 40px; }
-        .ma-pic { flex: none; width: 42px; height: 42px; border-radius: 12px; overflow: hidden; background: #DFE5FB; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+        .ma-pic .ma-no { position: absolute; left: 0; top: 0; min-width: 18px; padding: 0 4px; border-radius: 0 0 8px 0; background: #20249A; color: #FFF; font: 900 14px/18px "Noto Sans TC", sans-serif; text-align: center; }
+        .ht-p .ma-pic .ma-no { left: 0; right: 0; top: auto; bottom: 0; border-radius: 0; background: rgba(32, 36, 154, .9); font-size: 16px; line-height: 21px; }
+        .ma-pic { position: relative; flex: none; width: 42px; height: 42px; border-radius: 12px; overflow: hidden; background: #DFE5FB; display: flex; align-items: center; justify-content: center; font-size: 22px; }
         .ma-pic img { width: 100%; height: 100%; object-fit: cover; }
         .ma-id { display: flex; align-items: center; gap: 8px; min-width: 0; }
         .ma-id > div { min-width: 0; }
@@ -548,7 +554,7 @@
         .ma-id small { display: block; font-size: 13px; font-weight: 700; line-height: 17px; color: #4A4F85; white-space: nowrap; }
         .set-cap { margin-top: 16px; font-size: 14px; font-weight: 800; color: #4A4F85; }
         .set-row input { min-width: 0; height: 48px; padding: 0 8px; border: 2px solid #CBD4F3; border-radius: 12px; background: #FFF; color: #171A4D; font-size: 18px; font-weight: 800; }
-        .set-row input:nth-child(3) { text-align: center; padding: 0 2px; }
+        .set-row .set-c { text-align: center; padding: 0 2px; }
         .set-row button, .set-old button { height: 48px; border: 0; border-radius: 12px; background: #FCE1E9; color: #A81E48; font-size: 15px; font-weight: 800; cursor: pointer; }
         .set-old { display: flex; align-items: center; gap: 7px; margin-top: 8px; font-size: 17px; font-weight: 800; color: #4A4F85; }
         .set-old span { flex: 1; min-width: 0; } .set-old small { display: block; font-size: 14px; }
@@ -1299,7 +1305,8 @@ window.openMachineSettings = () => {
                     <label class="set-l">店名<input id="set-shop" maxlength="12" placeholder="例：再夾5分鐘"></label>
                     <label class="set-l">分店<input id="set-branch" maxlength="12" placeholder="例：板橋亞東店"></label>
                 </div>
-                <div class="set-row set-cap"><span>照片</span><span>機台名稱</span>${isStaff ? '' : '<span>總洞數</span><span></span>'}</div>
+                ${isStaff ? '' : '<div class="set-sort"><span>按住 <i class="fa-solid fa-grip-lines" aria-hidden="true"></i> 上下拖，換順序</span><button type="button" onclick="setByNo()">照台號排</button></div>'}
+                <div class="set-row set-cap">${isStaff ? '<span>照片</span><span>機台名稱</span>' : '<span></span><span>照片</span><span>台號</span><span>機台名稱</span><span>總洞數</span><span></span>'}</div>
                 <div id="machine-settings-list"></div>
                 ${isStaff ? '' : '<button class="set-add" onclick="addMachine()">+ 新增機台</button>'}
                 ${!isStaff && stores.length > 1 ? '<button class="set-del" onclick="srDelete()">刪除這間分店</button>' : ''}
@@ -1335,28 +1342,58 @@ function syncSettings() {
         m.name = nameEl.value.trim() || '未命名機台';
         const holesEl = document.getElementById(`set-holes-${i}`);      // 店長沒有這一欄
         if (holesEl) m.totalHoles = Number(holesEl.value) || 0;
+        const noEl = document.getElementById(`set-no-${i}`);
+        if (noEl) m.no = Math.min(999, Math.max(0, parseInt(noEl.value, 10) || 0)) || null;
     });
 }
 // 選好的機台照片先放著，按儲存才上傳
 let setPhotos = {};
 window.setPhoto = (i, el) => { const f = el.files[0]; if (!f) return; syncSettings(); setPhotos[machineList[i].id] = { file: f, url: URL.createObjectURL(f) }; renderSettingsList(); };
 function renderSettingsList() {
-    document.getElementById('machine-settings-list').innerHTML = machineList.map((m, i) => m.status === 'retired'
+    // 營業中的照順序，退租的都放最下面
+    const at = machineList.map((m, i) => [m, i]);
+    document.getElementById('machine-settings-list').innerHTML = [...at.filter(([m]) => m.status !== 'retired'), ...at.filter(([m]) => m.status === 'retired')].map(([m, i]) => m.status === 'retired'
         ? isStaff ? '' : `<div class="set-old"><span>${escAttr(m.name)}<small>已退租${m.retiredDate ? ' ' + m.retiredDate : ''}</small></span><button onclick="reactivateMachine(${i})">恢復</button><button class="red" onclick="hardDeleteMachine(${i})">刪除</button></div>`
-        : `<div class="set-row">
+        : `<div class="set-row" data-id="${escAttr(m.id)}">
+            ${isStaff ? '' : `<button type="button" class="set-drag" aria-label="${escAttr(m.name)}，上下拖換順序" onpointerdown="setDrag(event)" onkeydown="setKey(event)"><i class="fa-solid fa-grip-lines"></i></button>`}
             <label class="set-pic">${setPhotos[m.id] || m.img ? `<img src="${setPhotos[m.id] ? setPhotos[m.id].url : timg(m.img)}" alt="">` : '<i class="fa-solid fa-camera"></i>'}<input type="file" accept="image/*" aria-label="選機台照片" onchange="setPhoto(${i}, this)"></label>
+            ${isStaff ? '' : `<input id="set-no-${i}" class="set-c" type="text" inputmode="numeric" maxlength="3" value="${m.no || ''}" aria-label="台號" placeholder="－">`}
             <input id="set-name-${i}" value="${escAttr(m.name)}" aria-label="機台名稱" maxlength="20">
-            ${isStaff ? '' : `<input id="set-holes-${i}" type="number" inputmode="numeric" min="0" value="${m.totalHoles || ''}" aria-label="總洞數" placeholder="80">
+            ${isStaff ? '' : `<input id="set-holes-${i}" class="set-c" type="number" inputmode="numeric" min="0" value="${m.totalHoles || ''}" aria-label="總洞數" placeholder="80">
             <button onclick="retireMachine(${i})">退租</button>`}
         </div>`).join('');
 }
 
 document.querySelector('.content-area').addEventListener('scroll', e => { document.getElementById('claw').style.transform = `translateY(${-Math.min(e.target.scrollTop, 200)}px)`; }, { passive: true });
 
+/* ── 換順序：按住左邊的 ≡ 上下拖；整個系統都照這個順序排 ── */
+const setOrder = ids => { const k = m => m.status === 'retired' ? 1e6 : ids.indexOf(m.id); machineList = [...machineList].sort((a, b) => k(a) - k(b)); };
+const setRows = () => [...document.querySelectorAll('#machine-settings-list .set-row')];
+window.setDrag = e => {
+    if (e.button) return; e.preventDefault(); syncSettings(); document.activeElement?.blur?.();
+    const grip = e.currentTarget, row = grip.closest('.set-row'), body = row.closest('.set-body'), id = e.pointerId;
+    let y = e.clientY, off = y - row.getBoundingClientRect().top, raf = 0, live = true;
+    grip.setPointerCapture(id); row.classList.add('up');
+    const place = () => {
+        row.style.transform = ''; const mid = y - off + row.offsetHeight / 2;
+        for (let p; (p = row.previousElementSibling)?.dataset.id && mid < p.getBoundingClientRect().top + p.offsetHeight / 2;) p.before(row);
+        for (let n; (n = row.nextElementSibling)?.dataset.id && mid > n.getBoundingClientRect().top + n.offsetHeight / 2;) n.after(row);
+        row.style.transform = `translateY(${y - off - row.getBoundingClientRect().top}px)`;
+    };
+    // 拖到上下邊緣，清單自己捲
+    const roll = () => { if (!live) return; const r = body.getBoundingClientRect(), d = y < r.top + 50 ? -7 : y > r.bottom - 50 ? 7 : 0; if (d) { body.scrollTop += d; place(); } raf = requestAnimationFrame(roll); };
+    const move = v => { if (v.pointerId === id) { y = v.clientY; place(); } };
+    const end = v => { if (v.pointerId !== id || !live) return; live = false; cancelAnimationFrame(raf); for (const [k, f] of [['pointermove', move], ['pointerup', end], ['pointercancel', end], ['lostpointercapture', end]]) grip.removeEventListener(k, f); setOrder(setRows().map(x => x.dataset.id)); renderSettingsList(); };
+    for (const [k, f] of [['pointermove', move], ['pointerup', end], ['pointercancel', end]]) grip.addEventListener(k, f);
+    roll();
+};
+window.setKey = e => { const d = { ArrowUp: -1, ArrowDown: 1 }[e.key]; if (!d) return; e.preventDefault(); syncSettings(); const l = setRows().map(x => x.dataset.id), id = e.currentTarget.closest('.set-row').dataset.id, i = l.indexOf(id); if (!l[i + d]) return; [l[i], l[i + d]] = [l[i + d], l[i]]; setOrder(l); renderSettingsList(); setRows()[i + d].querySelector('.set-drag').focus(); };
+/** 沒寫台號的排在後面，原本的先後不變 */
+window.setByNo = () => { syncSettings(); const on = machineList.filter(m => m.status !== 'retired'); if (!on.some(m => m.no)) return toast('先在「台號」打上號碼'); setOrder(on.sort((a, b) => (a.no || 1e4) - (b.no || 1e4)).map(m => m.id)); renderSettingsList(); toast('✓ 照台號排好了，記得按儲存'); };
 window.addMachine = () => {
     syncSettings();
     const on = machineList.filter(m => m.status !== 'retired'), last = on[on.length - 1];
-    machineList.push({ id: 'M' + Date.now(), name: `${on.length + 1}號台`, icon: '🎰', status: 'active', createdDate: today(), retiredDate: null, totalHoles: last ? last.totalHoles || 0 : 0 });
+    machineList.splice(last ? machineList.indexOf(last) + 1 : 0, 0, { id: 'M' + Date.now(), name: `${on.length + 1}號台`, icon: '🎰', status: 'active', createdDate: today(), retiredDate: null, totalHoles: last ? last.totalHoles || 0 : 0 });
     renderSettingsList();
     document.querySelector('.set-add').scrollIntoView({ block: 'nearest' });
 };
@@ -1391,6 +1428,8 @@ window.hardDeleteMachine = async (index) => {
 
 window.saveMachineSettings = async () => {
     syncSettings();
+    const nos = machineList.filter(m => m.status !== 'retired' && m.no).map(m => m.no), twice = nos.find((n, i) => nos.indexOf(n) !== i);
+    if (twice) return appAlert(`有兩台都寫 ${twice} 號，改一台再存`);
     if (!isStaff) shop = { name: document.getElementById('set-shop').value.trim(), branch: document.getElementById('set-branch').value.trim() };
     renderTop();
     document.getElementById('machine-settings-overlay').remove();
@@ -1528,7 +1567,7 @@ window.tbRender = () => {
         ${canCheck ? `<button type="button" class="sr-t" onclick="tbClose(); popOpen('/report')"><i class="fa-solid fa-scale-balanced"></i>損益報表（含台租、房租）</button>` : ''}<div class="tb-all"><div><b>全部 ${add('n')} 台</b>${wl(add('est'))}</div><small>收幣 ${n(add('inc'))} − 獎 ${n(add('prize'))} − 支出 ${n(add('spend'))}${isNow ? `<br>今天收 ${n(add('today'))}・巡 ${add('done')}/${add('n')} 台` : ''}</small></div>
         <div class="tb-l">${L.map(q => { const o = q.rows.find(k => k.m.id === x.open); return `
             <div class="tb-s"><div class="tb-sh" role="button" onclick="tbClose(); srPick('${q.id}')"><b>${escAttr(q.name || '未命名分店')}<i class="fa-solid fa-chevron-right"></i></b>${wl(q.est)}</div>
-            <div class="tb-g">${q.rows.map(k => `<div class="${lv(k)} ${o === k ? 'on' : ''}" role="button" aria-pressed="${o === k}" onclick="_tb.open = _tb.open === '${k.m.id}' ? null : '${k.m.id}'; tbRender()"><span class="ma-pic">${k.pic ? `<img src="${timg(k.pic)}" alt="">` : escAttr(k.m.icon || '🎰')}</span><span>${k.m.name}</span><b>${k.inc || k.prize ? (k.est > 0 ? '+' : k.est < 0 ? '−' : '') + n(Math.abs(k.est)) : '–'}</b></div>`).join('')}</div>
+            <div class="tb-g">${q.rows.map(k => `<div class="${lv(k)} ${o === k ? 'on' : ''}" role="button" aria-pressed="${o === k}" onclick="_tb.open = _tb.open === '${k.m.id}' ? null : '${k.m.id}'; tbRender()"><span class="ma-pic">${k.pic ? `<img src="${timg(k.pic)}" alt="">` : escAttr(k.m.icon || '🎰')}${k.m.no ? `<b class="ma-no">${k.m.no}</b>` : ''}</span><span>${k.m.name}</span><b>${k.inc || k.prize ? (k.est > 0 ? '+' : k.est < 0 ? '−' : '') + n(Math.abs(k.est)) : '–'}</b></div>`).join('')}</div>
             ${o ? `<div class="tb-d"><div><b>${o.m.name}</b>${wl(o.est)}</div><p><span>收幣<b>${n(o.inc)}</b></span><span>獎<b>${n(o.prize)}</b></span><span>洞數<b>${n(o.holes)}</b></span><span>均出<b>$${n(o.avg)}</b></span></p>${isNow ? `<small>${o.done ? '今天巡過了' : '今天還沒巡'}</small>` : ''}</div>` : ''}</div>`; }).join('')}</div>
         <div class="tb-k"><i class="h3"></i>賺多<i class="h1"></i>賺少<i class="hn"></i>虧錢<i class="h0"></i>還沒記</div>`;
     document.querySelector('#tb-panel .tb-l').scrollTop = top;
@@ -2710,7 +2749,8 @@ window.renderBoardPhoto = (prizes) => {
 // ★ 上方切換：機台名稱前面顯示這台目前大獎的照片（大頭貼），點開清單每台也有大頭貼
 // 機台照片：先用設定裡選的，沒選就用台上獎品的照片，都沒有才用圖示
 const maImg = id => machineList.find(x => x.id === id)?.img || (window._machineAvatars || {})[id] || '';
-const maPic = id => { const u = maImg(id); return `<span class="ma-pic">${u ? `<img src="${timg(u)}" alt="">` : escAttr(machineList.find(x => x.id === id)?.icon || '🎰')}</span>`; };
+const maNo = id => { const n = machineList.find(x => x.id === id)?.no; return n ? `<b class="ma-no">${n}</b>` : ''; };
+const maPic = id => { const u = maImg(id); return `<span class="ma-pic">${u ? `<img src="${timg(u)}" alt="">` : escAttr(machineList.find(x => x.id === id)?.icon || '🎰')}${maNo(id)}</span>`; };
 const maId = (m, sub) => `<div class="ma-id">${maPic(m.id)}<div><span class="ma-name">${m.name}</span><small>${sub}</small></div></div>`;
 const maAmt = t => `<b${t.length > 7 ? ' style="font-size:20px;"' : ''}>${t}</b>`;
 function machineAvatarHtml(id, size) {
@@ -3573,7 +3613,7 @@ window.openScratchFor = async (id) => {
     const sel = document.getElementById('machine-selector'); if (sel) sel.value = id;
     selectedStartIds = []; selectedEndIds = []; returnedIds = [];
     const m = machineList.find(x => x.id === id);
-    document.getElementById('scr-sheet-title').innerHTML = `${machineAvatarHtml(id, 32)}<span>${m ? m.name : ''} 結算</span>`;
+    document.getElementById('scr-sheet-title').innerHTML = `${machineAvatarHtml(id, 32)}<span>${m?.no ? `${m.no} 號 ` : ''}${m ? m.name : ''} 結算</span>`;
     document.getElementById('scr-date').value = today();
     ov.style.display = 'flex';
     await loadDashboard();

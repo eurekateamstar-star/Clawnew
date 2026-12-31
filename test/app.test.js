@@ -692,3 +692,11 @@ test('摸彩券：印過的號碼不能再印，沒印到的可以放掉；沒�
   for (const x of [{ sets: [] }, { sets: [{ p: '', a: 5, b: 1 }] }, { sets: [{ p: '', a: -1, b: 1 }] }, { sets: [{ p: '<b>', a: 1, b: 2 }] }, { act: '' }, { sets: [{ p: 'A', a: 900, b: 901 }, { p: 'A', a: 900, b: 901 }] }]) assert.equal((await put(900, 901, x)).status, 400);
   assert.equal((await raw('POST', p, {}, {})).status, 403); assert.equal((await raw('DELETE', `${p}/${a.data.id}`)).status, 200); assert.equal((await raw('DELETE', `${p}/${a.data.id}`)).status, 404); assert.equal((await put(1, 100)).status, 201);
 });
+
+test('機台：台號只收 1 到 999，順序照存的；店長改名稱照片不會動到台號和順序', async () => {
+  const o = await t.login('U-raffle', '場主'), s = await t.login('U-raf1', '店長'), M = (id, no, x) => ({ id, name: id, no, icon: '🎰', status: 'active', store: 'S0', totalHoles: 80, ...x }), put = list => o.call('PUT', '/settings/machines', { list, shop: { name: '再夾', branch: '四維店' }, stores: [{ id: 'S0', name: '四維店' }] });
+  for (const no of [0, 1000, 1.5, '3', -1]) assert.equal((await put([M('M1', no)])).status, 400);
+  assert.equal((await put([M('M2', 12), M('M1', 3), M('M3', null)])).status, 204); const got = async u => (await u.call('GET', '/settings/machines')).data.list.map(m => [m.id, m.no, m.name]);
+  assert.deepEqual(await got(o), [['M2', 12, 'M2'], ['M1', 3, 'M1'], ['M3', null, 'M3']]);
+  await o.call('PUT', '/members/U-raf1', { role: 'staff', stores: ['S0'], edit: true }); assert.equal((await s.call('PUT', '/machines/look', [{ id: 'M1', name: '捏捏樂' }])).status, 204); assert.deepEqual(await got(s), [['M2', 12, 'M2'], ['M1', 3, '捏捏樂'], ['M3', null, 'M3']]);
+});

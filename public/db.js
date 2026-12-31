@@ -168,7 +168,7 @@ export async function shareAct({ store, shop, v, fee, due, bank }) {
       ...(bank ? [{ type: 'box', layout: 'vertical', backgroundColor: '#EDF1FC', cornerRadius: '14px', paddingAll: '10px', margin: 'md', contents: [text([bank.b, bank.h].filter(Boolean).join('　') || '匯款帳號', { size: 'sm', color: '#4A4F85' }), text(bank.a, { size: 'lg', weight: 'bold', color: '#171A4D' })] }] : []),
       text('點下面的按鈕，會看到你有幾台、要繳多少', { size: 'sm', color: '#4A4F85', margin: 'md' })] },
     footer: { type: 'box', layout: 'vertical', spacing: 'sm', contents: [
-      ...(bank ? [btn({ type: 'clipboard', label: '複製帳號', clipboardText: bank.a.replace(/\D/g, '') }, { style: 'secondary', color: '#DFE5FB' })] : []), btn({ type: 'uri', label: '繳了，回後五碼', uri }, { style: 'primary', color: '#1C7358' })] } } }], { isMultiple: true });
+      ...(bank ? [btn({ type: 'clipboard', label: '複製帳號', clipboardText: bank.a.replace(/\D/g, '') }, { style: 'secondary', color: '#DFE5FB' })] : []), btn({ type: 'uri', label: '繳了，回後五碼或照片', uri }, { style: 'primary', color: '#1C7358' })] } } }], { isMultiple: true });
 }
 /** 新年小卡：一張圖（pic 是圖的位置），傳給會員或群組。回傳跟 shareCard 一樣 */
 export async function shareNY(pic) {

@@ -21,6 +21,7 @@ input:focus, select:focus { outline: none; border-color: #20249A; background: #F
 .sty button { height: 62px; border: 0; border-radius: 14px; color: #FFF; font: 400 17px Huninn, sans-serif; cursor: pointer; } .sty button[aria-pressed=true] { box-shadow: 0 0 0 3px #FFF, 0 0 0 6px #20249A; }
 .go { height: 60px; border: 0; border-radius: 18px; background: #1C7358; box-shadow: 0 5px 0 #12503D; color: #FFF; font: 400 23px Huninn, sans-serif; cursor: pointer; width: 100%; display: block; text-align: center; line-height: 60px; text-decoration: none; }
 .go.b { background: #20249A; box-shadow: 0 5px 0 #13165F; } .go:disabled { background: #6B7099; box-shadow: none; } [hidden] { display: none !important; }
+.fe { margin-top: 2px; } .fe button { height: 58px; padding: 0; font-size: 16px; line-height: 1.2; } .fe button.s { font-size: 14px; } .fe small { display: block; font: 700 13px/1.3 "PingFang TC", "Noto Sans TC", sans-serif; }
 #shops { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; } #shops button { flex: 1 0 21%; height: 46px; padding: 0 4px; border: 0; border-radius: 14px; background: #EDF1FC; color: #20249A; font: 400 18px Huninn, sans-serif; cursor: pointer; } #shops [aria-pressed=true] { background: #20249A; color: #FFF; }
 #sum { background: #EDF1FC; border-radius: 14px; padding: 11px 14px; text-align: center; } #msg { color: #A81E48; text-align: center; } #msg:empty { display: none; }
 #line { background: #FFE9A8; border-radius: 16px; padding: 12px 16px; color: #5B3B00; } #line a { color: #20249A; }
@@ -34,12 +35,13 @@ h2 { margin: 0; font: 400 20px Huninn, sans-serif; }
     <header><h1>摸彩券產生器</h1><p>填一填，做成 A4 的 PDF 直接印</p></header>
     <div id="line" hidden>在 LINE 裡面可能沒辦法存檔列印，<a href="raffle.html?openExternalBrowser=1">點這裡用瀏覽器打開</a></div>
     <form class="card" id="f" autocomplete="off">
-        <fieldset class="sty"><legend>樣式</legend>
+        <fieldset class="sty"><legend>平常用</legend>
             <button type="button" data-s="sky" style="background:linear-gradient(#7FBCF0 55%, #20249A 56%);">天藍</button>
             <button type="button" data-s="red" style="background:#C4202E;">喜慶紅</button>
             <button type="button" data-s="navy" style="background:#12153F; color:#E9C67F;">深藍金</button>
             <button type="button" data-s="ink" style="background:#FFF; color:#171A4D; border:2px solid #171A4D;">省墨水</button>
         </fieldset>
+        <fieldset class="sty fe" id="fest"><legend>節日（這個月的排最前面）</legend></fieldset>
         <div class="sh"><label>哪一間店<input name="branch" maxlength="8" placeholder="例：四維店"></label><div id="shops" hidden></div></div>
         <label>店名或主辦<input name="shop" maxlength="16"></label>
         <label>活動名稱<input name="title" maxlength="14"></label>
@@ -62,18 +64,20 @@ h2 { margin: 0; font: 400 20px Huninn, sans-serif; }
     </form>
     <section class="card"><h2>一張券長這樣</h2><canvas id="one"></canvas><h2>整張 A4</h2><canvas id="a4"></canvas></section>
 </main>
+<script src="raffle-fest.js"></script>
 <script>
 const $ = id => document.getElementById(id), form = $('f'), KEY = 'claw_raffle';
 const DEF = { style: 'sky', branch: '', shop: '再夾5分鐘', title: '摸彩券', date: '', prize: '', note: '請保留此聯，憑號碼兌獎', start: '1', count: '100', per: '10', pre: '' };
 let v = { ...DEF }; try { v = { ...DEF, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch {}
 if (!S_OK(v.style)) v.style = 'sky';
-function S_OK(s) { return ['sky', 'red', 'navy', 'ink'].includes(s); }
+function S_OK(s) { return ['sky', 'red', 'navy', 'ink'].includes(s) || FEST.some(f => f.id === s); }
 // 從地圖打開會帶分店名單和現在看的那間；直接打開網頁就用上次的
 const Q = new URLSearchParams(location.search), NAMES = 'claw_raffle_shops'; let shops = (Q.get('shops') || '').split(',').map(x => x.trim().slice(0, 8)).filter(Boolean).slice(0, 12);
 try { if (shops.length) localStorage.setItem(NAMES, JSON.stringify(shops)); else shops = JSON.parse(localStorage.getItem(NAMES) || '[]'); } catch {} if (Q.get('at')) v.branch = Q.get('at').slice(0, 8);
 $('shops').hidden = !shops.length; for (const n of shops) { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.onclick = () => { v.branch = form.elements.branch.value = n; soon(); }; $('shops').append(b); }
 for (const k in DEF) if (form.elements[k]) form.elements[k].value = v[k];
 { const u = new URL(location.href); u.searchParams.set('openExternalBrowser', '1'); $('line').querySelector('a').href = u; }
+{ const now = new Date().getMonth() + 1; for (const f of [...FEST].sort((a, b) => (a.month - now + 12) % 12 - (b.month - now + 12) % 12)) { const b = document.createElement('button'), m = document.createElement('small'); b.type = 'button'; b.dataset.s = f.id; b.style.background = f.S.head; b.style.color = f.S.ht; b.className = f.label.length > 4 ? 's' : ''; m.textContent = `${f.month}月`; b.append(m, f.label); $('fest').append(b); } }
 $('line').hidden = !/\bLine\//i.test(navigator.userAgent);
 
 /* ── 顏色 ── */
@@ -83,6 +87,8 @@ const ST = {
     navy: { head: '#12153F', headT: '#E9C67F', left: '#FFF', ink: '#12153F', big: '#E9C67F', sub: '#F7EBD0', num: '#12153F', tag: '#E9C67F', tagT: '#12153F', foot: '#F7EBD0', band: '#E9C67F', bandT: '#12153F', bandS: '#12153F' },
     ink:  { head: '#FFF', headT: '#171A4D', left: '#FFF', ink: '#171A4D', big: '#171A4D', sub: '#171A4D', num: '#171A4D', tag: '#FFF', tagT: '#171A4D', foot: '#171A4D', band: '#FFF', bandT: '#171A4D', bandS: '#171A4D' },
 };
+for (const { id, S, M, P } of FEST) ST[id] = { head: S.head, headT: S.ht, left: S.bg || '#FFF', ink: S.i, tab: S.sub, nb: S.nb, big: M.big, sub: M.sub, info: M.ink, foot: M.foot || M.ink, num: S.nc, tag: P[0], tagT: P[1], frame: [S.head, M.line] };
+const fest = () => FEST.find(f => f.id === v.style);
 const F = '"PingFang TC", "Noto Sans TC", sans-serif';
 let sign = null;
 /** 招牌上的兩隻熊 */
@@ -99,7 +105,7 @@ function layout(per) {
 }
 /** 號碼框的位置，兩聯各一個（相對於那一張券的左上角） */
 function plates(w, h) {
-    const s = split(w), pw = Math.min(s - 5, 44), rw = w > 120 ? 46 : 32;
+    const s = split(w), pw = Math.min(s - 5, 44), rw = w > 120 ? 46 : fest() ? 29 : 32;
     return [{ x: (s - pw) / 2, y: h - 12.8, w: pw, h: 9.3 }, { x: s + (w > 120 ? 9 : 5), y: h - 17.4, w: rw, h: 9.3 }];
 }
 const split = w => w > 120 ? 62 : 35;
@@ -115,6 +121,28 @@ function text(g, s, x, y, size, color, font, max, align = 'left') {
 function dash(g, x1, y1, x2, y2, color, on = 1.4, off = 1.1, lw = .3) { g.save(); g.strokeStyle = color; g.lineWidth = lw; g.setLineDash([on, off]); g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); g.restore(); }
 function bears(g, x, y, w) { if (sign) g.drawImage(sign, x, y, w, w * 878 / 1072); }
 
+/** 節日的兌獎聯：圖在右邊，字都在左邊 */
+function festSide(g, R, h, c, at, title) {
+    const f = fest(), long = R > 100, big = h > 60, L = long ? 9 : 5, mw = long ? 82 : 28, d = v.date.trim(), pz = v.prize.trim();
+    const name = !title || title === '摸彩券' ? f.M.name : title;      // 沒有自己取名字，就用節日的
+    f.draw(g, R, h);
+    text(g, v.shop.trim(), L, 8.6, 4.2, c.sub, 'H', long ? 80 : 33);
+    rr(g, R - 20, 3.8, 15.5, 6, 3); g.fillStyle = c.tag; g.fill(); text(g, '兌獎聯', R - 12.2, 8.1, 3.7, c.tagT, 'H', 13, 'center');
+    const [y1, y2, y3, y4] = big ? [22, 31.5, 39.5, 44.6] : pz ? [17.8, 23.9, 28.7, long ? 34.4 : 32.4] : [19.4, 27, 33, 0];
+    text(g, at || name, L, at ? y1 : y1 + 3, big || !pz ? 9.2 : 8.2, c.big, 'H', mw); if (at) text(g, name, L, y2, big || !pz ? 5.4 : 4.8, c.sub, 'H', mw);
+    text(g, `抽獎日期 ${d}`, L, y3, 3.2, c.info, 'B', mw);
+    if (!d) { g.strokeStyle = c.info; g.lineWidth = .25; g.beginPath(); g.moveTo(L + 14, y3 + .7); g.lineTo(L + (long ? 46 : 28), y3 + .7); g.stroke(); }
+    if (pz) (long ? [pz] : twoLines(pz)).forEach((t, i) => text(g, t, L, y4 + i * 3.4, long ? 3.6 : 2.9, c.info, 'B', mw));
+    text(g, v.note.trim(), L, h - 4.2, 2.8, c.foot, 'B', long ? 60 : 29);
+}
+/** 獎品太長就拆兩行，從最靠近中間的標點拆 */
+function twoLines(t) {
+    if ([...t].length < 11) return [t];
+    const cut = [...t.matchAll(/[・、，,;；\/ ]+/g)].filter(m => /[^ ]/.test(m[0])).sort((a, b) => Math.abs(a.index - t.length / 2) - Math.abs(b.index - t.length / 2))[0];
+    if (cut) return [t.slice(0, cut.index), t.slice(cut.index + cut[0].length)].filter(Boolean);
+    const k = [...t], n = Math.ceil(k.length / 2); return [k.slice(0, n).join(''), k.slice(n).join('')];
+}
+
 function ticket(g, b, num) {
     const { w, h } = b, st = v.style, c = ST[st], s = split(w), long = w > 120, R = w - s, [p1, p2] = plates(w, h);
     g.save(); g.translate(b.x, b.y); g.beginPath(); g.rect(0, 0, w, h); g.clip();
@@ -123,12 +151,14 @@ function ticket(g, b, num) {
     g.fillStyle = c.left; g.fillRect(0, 0, s, h); g.fillStyle = c.head; g.fillRect(0, 0, s, 12.5);
     if (st === 'ink') { g.strokeStyle = c.ink; g.lineWidth = .4; g.beginPath(); g.moveTo(3, 12.5); g.lineTo(s - 3, 12.5); g.stroke(); }
     if (st === 'navy') { g.fillStyle = '#E9C67F'; g.fillRect(0, 12.5, s, .6); }
-    text(g, at || '抽獎聯', s / 2, 8.8, 7, c.headT, 'H', s - 5, 'center'); if (at) text(g, '抽獎聯', s / 2, big ? 19.5 : 18, 3.6, c.ink, 'H', s - 6, 'center');
+    text(g, at || '抽獎聯', s / 2, 8.8, 7, c.headT, 'H', s - 5, 'center'); if (at) text(g, '抽獎聯', s / 2, big ? 19.5 : 18, 3.6, c.tab || c.ink, 'H', s - 6, 'center');
     const y0 = big ? 31 : 25.5, gap = big ? 11.5 : 8;
     ['姓名', '電話'].forEach((t, i) => { const y = y0 + i * gap; text(g, t, 3.5, y, 3.5, c.ink, 'B', 9); g.strokeStyle = c.ink; g.lineWidth = .25; g.beginPath(); g.moveTo(11.5, y + .8); g.lineTo(s - 3.5, y + .8); g.stroke(); });
     text(g, '這一聯投入摸彩箱', s / 2, h - 14.6, 2.7, c.ink, 'B', s - 5, 'center');
     /* 兌獎聯 */
     g.save(); g.translate(s, 0); g.beginPath(); g.rect(0, 0, R, h); g.clip();
+    if (fest()) festSide(g, R, h, c, at, v.title.trim());
+    else {
     if (st === 'sky') { const k = g.createLinearGradient(0, 0, 0, h); k.addColorStop(0, '#A3D0F6'); k.addColorStop(1, '#E6F2FD'); g.fillStyle = k; g.fillRect(0, 0, R, h); }
     else if (st === 'red') {
         g.fillStyle = '#C4202E'; g.fillRect(0, 0, R, h); g.save(); g.translate(R * .8, h * .6); g.fillStyle = 'rgba(255,224,138,.13)'; for (let i = 0; i < 18; i++) { g.rotate(Math.PI / 9); g.beginPath(); g.moveTo(0, 0); g.lineTo(-7, -80); g.lineTo(7, -80); g.fill(); } g.restore();
@@ -147,11 +177,12 @@ function ticket(g, b, num) {
     if (!d) { g.strokeStyle = c.sub; g.lineWidth = .25; g.beginPath(); g.moveTo(L + 15.5, y1 + .7); g.lineTo(L + (long ? 58 : 42), y1 + .7); g.stroke(); }
     if (pz) text(g, pz, L, y1 + (big ? 6.5 : 5.2), 3.5, c.sub, 'B', big || long ? mw : mw);
     text(g, v.note.trim(), L, h - 4, 2.9, c.foot, 'B', R - L - bw - (long ? 12 : 4.5));
+    }
     g.restore();
     /* 號碼框、撕線 */
-    for (const p of [p1, p2]) { rr(g, p.x, p.y, p.w, p.h, 2); g.fillStyle = '#FFF'; g.fill(); g.strokeStyle = st === 'red' || st === 'navy' ? '#D9AE58' : c.ink; g.lineWidth = .4; g.stroke(); }
+    [p1, p2].forEach((p, i) => { rr(g, p.x, p.y, p.w, p.h, 2); g.fillStyle = !i && c.nb || '#FFF'; g.fill(); g.strokeStyle = c.frame ? c.frame[i] : st === 'red' || st === 'navy' ? '#D9AE58' : c.ink; g.lineWidth = c.frame ? .55 : .4; g.stroke(); });
     if (num) for (const p of [p1, p2]) { const k = numSize(p, num); g.save(); g.translate(p.x + p.w / 2, p.y + p.h / 2 + k * .36); g.scale(k / 100, k / 100); g.font = '700 100px Helvetica, Arial, sans-serif'; g.textAlign = 'center'; g.fillStyle = c.num; g.fillText(num, 0, 0); g.restore(); }
-    dash(g, s, 0, s, h, st === 'ink' || st === 'sky' ? '#171A4D' : '#FFF', 1.6, 1.2, .45);
+    dash(g, s, 0, s, h, st === 'ink' || st === 'sky' || fest() ? '#171A4D' : '#FFF', 1.6, 1.2, .45);
     g.restore();
 }
 /** 整張 A4；nums 沒給就只畫底圖，號碼另外用向量字印，才會清楚 */
@@ -208,7 +239,7 @@ async function draw() {
     document.querySelectorAll('.sty button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === v.style));
     $('shops').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.textContent === v.branch.trim()));
     $('sum').textContent = `${p.num(0)} 到 ${p.num(p.total - 1)}，共 ${p.total} 張，印 ${p.pages} 張 A4`;
-    try { await document.fonts.load('40px Huninn', all + '抽獎聯兌獎聯摸彩券0123456789'); } catch {}
+    try { await document.fonts.load('40px Huninn', all + '抽獎聯兌獎聯摸彩券0123456789羊年行大運平安' + (fest()?.M.name || '') + FEST.map(f => f.label).join('')); } catch {}
     const px = 6, nums = Array.from({ length: p.per }, (_, i) => p.num(i)); sheet($('a4'), px, nums);
     const b = layout(p.per)[0], o = $('one'), k = 1200 / b.w; o.width = 1200; o.height = Math.round(b.h * k); const g = o.getContext('2d'); g.scale(k, k); ticket(g, { ...b, x: 0, y: 0 }, nums[0]);
 }
@@ -219,7 +250,7 @@ form.addEventListener('input', e => {
     if (k === 'pre' && !e.isComposing) { const n = el.value.toUpperCase().replace(/[^A-Z0-9-]/g, ''); if (n !== el.value) el.value = n; }
     v[k] = k === 'pre' ? el.value.toUpperCase().replace(/[^A-Z0-9-]/g, '') : el.value; soon();
 });
-document.querySelector('.sty').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b) { v.style = b.dataset.s; soon(); } });
+form.addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b) { v.style = b.dataset.s; soon(); } });
 form.addEventListener('submit', async e => {
     e.preventDefault(); const go = $('make'); if (go.disabled) return;
     go.disabled = true; go.textContent = '製作中…'; stale();

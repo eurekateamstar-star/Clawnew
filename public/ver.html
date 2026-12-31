@@ -39,7 +39,7 @@ import { mapHtml } from '/map.js';
 import { pack, WHY } from '/pic.js';
 const $ = document.getElementById('m'), box = document.getElementById('box'), esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), HOUR = 3_600_000;
 const month = t => new Date(t + 8 * HOUR).toISOString().slice(0, 7), when = t => { const d = new Date(t + 8 * HOUR), z = n => String(n).padStart(2, '0'); return `${d.getUTCMonth() + 1}/${d.getUTCDate()} ${z(d.getUTCHours())}:${z(d.getUTCMinutes())}`; }, no = x => x.no ?? x.id.slice(1), short = s => s.replace(/^.*?(?=..店$)/, '');
-let D, at = 0, open = null, form = null, busy = false, sure = false;
+let D, C = [], at = 0, open = null, form = null, busy = false, sure = false;
 async function api(method, path, body, more) {
     let r; try { r = await fetch(`/api/vers${path}`, { method, headers: { 'X-Requested-With': 'claw', ...AS, ...(body && { 'Content-Type': 'application/octet-stream' }), ...more }, body }); } catch { throw new Error('連不上，請檢查網路後再試一次'); }
     if (r.status === 401) await relogin('ver');
@@ -50,7 +50,7 @@ const cnt = x => x.vers?.filter(v => month(v.at) === D.now).length || 0;
 function draw() {
     const l = D.shops.filter(q => q.map), q = l[at = Math.min(at, l.length - 1)], head = `<header><h1>地圖</h1><button type="button" id="sp" ${wait ? 'style="background:#C42552"' : ''}>換幣${wait ? ` ${wait}` : ''}</button>${X}</header>`;
     if (!q) { $.innerHTML = `${head}<p class="card c">場地圖還沒排好，請場主先排</p>`; home(); return; }
-    const items = q.map.items.map(x => { const k = cnt(x); return { ...x, c: x.t ? k ? 'ok' : 'own' : undefined, vers: x.t ? k : undefined }; });
+    const items = q.map.items.map(x => { const k = cnt(x); return { ...x, c: x.t ? k ? 'ok' : 'own' : undefined, vers: x.t ? k : undefined, ...(x.id[0] === 'C' && { left: C.find(s => s.id === q.id)?.ms.find(m => m.id === x.id)?.left }) }; });
     $.innerHTML = `${head}<div class="card">${l.length > 1 ? `<div class="chs">${l.map((s, i) => `<button type="button" class="${i === at ? 'on' : ''}" aria-pressed="${i === at}" data-i="${i}">${esc(short(s.name) || '分店')}</button>`).join('')}</div>` : ''}<div>${mapHtml({ store: q.name, coin: true, map: { ...q.map, items } }, `${q.name}場地圖`)}</div><p class="tip">${D.edit ? '點一台，報修或記做了幾版' : '點一台，報修或看做了幾版'}</p></div>`;
     home(); $.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { at = +b.dataset.i; draw(); });
     $.querySelectorAll('[data-m]').forEach(e => { const go = () => { const x = q.map.items.find(y => y.id === e.dataset.m); if (x.id[0] === 'C') { location.replace(`/coin?b=ver#${q.id}.${x.id}`); return; } open = { s: q.id, id: x.id }; form = null; sure = false; sheet(); }; e.onclick = go; e.onkeydown = v => { if (v.key === 'Enter') go(); }; });
@@ -82,7 +82,9 @@ function sheet() {
 }
 let wait = 0;      // 幾筆要換幣還沒回
 const swaps = () => fetch('/api/swaps', { headers: { 'X-Requested-With': 'claw', ...AS } }).then(async r => { if (r.ok) wait = (await r.json()).swaps.filter(q => !q.end && !q.says.some(s => !s.me)).length; }).catch(() => {});
-async function load() { try { [D] = await Promise.all([api('GET', ''), swaps()]); draw(); } catch (e) { $.innerHTML = `<div class="card c"><p>${esc(e.message)}</p><button type="button" class="sub" id="again">再試一次</button></div>`; document.getElementById('again').onclick = load; } }
+/** 兌幣機裡現在有多少；拿不到就不寫，地圖照樣能用 */
+const coins = async () => { try { const r = await fetch('/api/coins', { headers: { 'X-Requested-With': 'claw', ...AS } }); C = r.ok ? (await r.json()).shops : []; } catch { C = []; } };
+async function load() { try { [D] = await Promise.all([api('GET', ''), swaps(), coins()]); draw(); } catch (e) { $.innerHTML = `<div class="card c"><p>${esc(e.message)}</p><button type="button" class="sub" id="again">再試一次</button></div>`; document.getElementById('again').onclick = load; } }
 await load();
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !open && !busy) load(); });
 </script>

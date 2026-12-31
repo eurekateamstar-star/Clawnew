@@ -224,6 +224,7 @@
         .qp-name small { display: block; font-size: 15px; color: #4A4F85; }
         .qp-f { display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 0 14px; border-radius: 16px; border: 3px solid #DFE5FB; background: #F5F7FE; cursor: pointer; }
         .qp-f.on { border-color: #20249A; background: #FFF; }
+        .qp-f.miss { border-color: #B81F4E; background: #FFF5F8; }
         .qp-f label { font-size: 17px; font-weight: 700; color: #2F3470; white-space: nowrap; pointer-events: none; }
         .qp-f input { flex: 1; min-width: 0; width: 0; border: 0; outline: 0; background: transparent; text-align: right; font: 800 32px RoundNum, sans-serif; color: #171A4D; pointer-events: none; padding: 0; }
         .qp-f input::placeholder { color: #8A90BC; }
@@ -510,7 +511,7 @@
         .ht-n.l { padding: 0 6px; font-size: 14px; } .ht .ht-n b { display: inline; margin-right: 4px; color: #20249A; font: 900 1em/1 "Noto Sans TC", sans-serif; letter-spacing: 0; }
         .ht small.t { letter-spacing: -.5px; } .ht small.t u { margin-right: 4px; }
         .ht small u { text-decoration: none; margin-right: 5px; color: #155C46; font-weight: 800; }
-        .ht b { display: block; font: 800 17px/23px RoundNum, Huninn, "PingFang TC", sans-serif; white-space: nowrap; letter-spacing: -0.3px; } .ht b.none { font: 700 14px/23px sans-serif; color: #3A3F78; }
+        .ht b { display: block; font: 800 17px/23px RoundNum, Huninn, "PingFang TC", sans-serif; white-space: nowrap; letter-spacing: -0.3px; } .ht b.pz { color: #3A3F78; } .ht b.none { font: 700 14px/23px sans-serif; color: #3A3F78; }
         .ht small { display: block; font-size: 14px; line-height: 18px; font-weight: 700; color: #3A3F78; white-space: nowrap; }
         .ma { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; background: #FFF; border-radius: 18px; padding: 8px 12px 10px; box-shadow: 0 2px 0 #CBD4F3; cursor: pointer; }
         .ma-top, .ma-foot { display: flex; justify-content: space-between; align-items: center; gap: 6px; white-space: nowrap; }
@@ -2675,11 +2676,11 @@ window.renderCompTable = () => {
         // 預估損益＝收幣 − 已出的獎 − 台上的獎；剛上獎還沒收幣的先不扣，免得看起來像虧錢
         const up = now ? r.net - r.est : 0, prize = r.cost + (r.curInc > 0 ? up : 0), est = r.inc - prize;
         prizes += prize;
-        const nth = boardNth(r.id, dashboardMonth), word = r.inc || prize ? (est === 0 ? '打平' : (est > 0 ? '賺 ' : '虧 ') + qeFmt(Math.abs(est))) : up ? '已上獎' : '還沒上獎', long = word.length > 8;
+        const nth = boardNth(r.id, dashboardMonth), word = r.inc || prize ? (est === 0 ? '打平' : (est > 0 ? '賺 ' : '虧 ') + qeFmt(Math.abs(est))) : up ? `獎 ${qeFmt(up)}` : '還沒上獎', long = word.length > 8;
         return `<div class="ht" role="button" aria-label="${m.name}，今天${done ? '已巡' : '還沒巡'}" onclick="showMachineCurrentStatus('${r.id}')">
             <div class="ht-p ${done ? 'done' : ''}">${maPic(m.id, true)}${done ? '<i class="fa-solid fa-check"></i>' : ''}</div>
             <div class="ht-n ${m.name.length > 3 && m.no ? 'l' : ''}">${m.no ? `<b>${m.no}</b>` : ''}${m.name}</div>
-            <b class="${r.inc || prize ? '' : 'none'}" style="${r.inc || prize ? `color:${est >= 0 ? '#0F5C44' : '#A81E48'};` : ''}${long ? 'font-size:15px;' : ''}">${word}</b>
+            <b class="${r.inc || prize ? '' : up ? 'pz' : 'none'}" style="${r.inc || prize ? `color:${est >= 0 ? '#0F5C44' : '#A81E48'};` : ''}${long ? 'font-size:15px;' : ''}">${word}</b>
             <small class="${r.inc > 9999 ? 't' : ''}">${nth ? `<u>${nth}${r.inc > 9999 ? '' : ' '}版</u>` : ''}收${r.inc > 9999 ? '' : ' '}${r.inc.toLocaleString()}</small>
         </div>`;
     }).join('');
@@ -3525,7 +3526,9 @@ window.stShow = () => {
     msg.textContent = up.length ? `收 ${qeFmt(b.inc)} − 獎 ${qeFmt(cost)} ＝ ${p >= 0 ? '賺' : '賠'} ${qeFmt(Math.abs(p))}` : `上獎 ${qeFmt(next)}，等這板結算才算賺賠`;
     msg.style.color = ok ? '#1C7358' : '#B81F4E'; msg.style.background = ok ? '#ECFDF5' : '#FCE1E9';
     const go = document.getElementById('st-go'), color = up.length ? ['#FFC24A', '#C98A12'] : ['#1C7358', '#12503D'];
-    go.textContent = st.saving ? '儲存中…' : up.length ? '結算這板' : '上獎，開始這板'; go.style.background = st.saving ? '#6B7099' : color[0]; go.style.boxShadow = st.saving ? 'none' : `0 5px 0 ${color[1]}`; go.style.color = up.length && !st.saving ? '#171A4D' : '#FFF';
+    const need = up.length > 0 && st.cnt.a === '';      // 換板一定要打計數器，不然對不了帳
+    if (st.cnt.a !== '') st.miss = false; cf.classList.toggle('miss', !!st.miss); if (st.miss) { ce.textContent = '要先打計數器號碼，才能換板'; ce.className = 'bad'; }
+    go.textContent = st.saving ? '儲存中…' : need ? '先打計數器號碼' : up.length ? '結算這板' : '上獎，開始這板'; go.style.background = st.saving || need ? '#6B7099' : color[0]; go.style.boxShadow = st.saving || need ? 'none' : `0 5px 0 ${color[1]}`; go.style.color = up.length && !st.saving && !need ? '#171A4D' : '#FFF';
 };
 window.stRow = i => { window._st.row = i; window._st.fresh = true; if (i !== null) document.activeElement?.blur?.(); stShow(); };
 window.stAdd = () => { const st = window._st; if (st.saving || st.items.length >= 20) return; st.items.push({ n: '', a: '', img: '', q: 1 }); st.row = null; stRender(); const el = document.getElementById('st-items'); el.scrollTop = el.scrollHeight; };
@@ -3566,6 +3569,7 @@ window.stSubmit = async (addOnly = false) => {
     const st = window._st, m = machineList.find(x => x.id === st.id), b = qeBase(m), date = document.getElementById('st-date').value, up = stBoard(st.id);
     if (st.saving) return;
     if (!date) return appAlert('請選擇日期');
+    if (up.length && !addOnly && st.cnt.a === '') { st.miss = true; stRow('c'); return document.getElementById('st-cnt').scrollIntoView({ block: 'center' }); }
     if (st.items.some(x => !Number(x.a))) return appAlert('有東西還沒填價格');
     const items = st.items.flatMap(x => Array.from({ length: x.q }, () => ({ n: x.n.trim() || m.name, a: Number(x.a), x })));
     if (items.length > 200) return appAlert('東西太多了，一次最多 200 個');
@@ -3573,7 +3577,7 @@ window.stSubmit = async (addOnly = false) => {
     if (!settle && !items.length) return appAlert('先點要放上去的獎');
     const chk = stCheck();
     if (!addOnly) {
-        if (chk.cur === undefined) { if (!(await appConfirm(`還沒輸入計數器號碼，${settle ? '這次就不能對帳' : '第一板結算時就不能對帳'}，要繼續嗎？`))) return; }
+        if (chk.cur === undefined) { if (!(await appConfirm('還沒輸入計數器號碼，第一板結算時就不能對帳，要繼續嗎？'))) return; }
         else if (chk.ok === false && !(await appConfirm(`計數器和收幣對不起來：<br>${chk.text}<br><br>確定還是要結算嗎？`))) return;
     }
     if (settle && !items.length && st.keep.size === 0 && !(await appConfirm('下一板還沒選獎，要先結算、台子空著嗎？<br>之後再點這台上獎就可以。'))) return;

@@ -209,10 +209,11 @@
         #cashflow-wrap summary::-webkit-details-marker { display: none; }
         #cashflow-health-panel { zoom: 1.15; }
         #quick-entry-overlay .qe-sheet { background: #C6E0F8 url(bg.svg) center top / cover no-repeat; position: relative; width: 100%; max-width: 480px; height: 100%; border-radius: 0; }
+        #qe-st { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(74px, 1fr); gap: 6px; overflow-x: auto; margin-bottom: 10px; } #qe-st:empty { display: none; } #qe-st button { height: 54px; border: 0; padding: 0 4px; border-radius: 16px; background: #FFF; color: #171A4D; font: 400 19px/22px Huninn, "PingFang TC", sans-serif; white-space: nowrap; overflow: hidden; } #qe-st small { display: block; font: 800 14px/18px "M PLUS Rounded 1c", "PingFang TC", sans-serif; color: #4A4F85; } #qe-st small.ok { color: #14654C; } #qe-st .on { background: #20249A; color: #FFF; } #qe-st .on small { color: #FFF; }
         .qe-body { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 12px 12px; }
         #qe-flash { position: absolute; left: 14px; right: 14px; bottom: 14px; z-index: 5; pointer-events: none; box-shadow: 0 6px 20px rgba(23,26,77,0.25); border-radius: 12px; }
         #quick-date { height: 46px; width: 158px; padding: 0 8px; border: 2px solid #CBD4F3; border-radius: 12px; background: #FFF; color: #171A4D; font-size: 17px; font-weight: 800; }
-        #qe-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: clamp(112px, calc((100dvh - 147px) / 4), 138px); gap: 8px; margin-top: 8px; }
+        #qe-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: clamp(112px, calc((100dvh - 212px) / 4), 138px); gap: 8px; margin-top: 8px; }
         .ma.patrolled { background: #E6F5EE; box-shadow: inset 0 0 0 4px #1F9D6B; } .ma.on { outline: 3px solid #20249A; outline-offset: -3px; }
         .ma span.ma-chip { line-height: 30px; }
         /* 巡台輸入：小卡片；點欄位才浮出自己的數字鍵盤（不叫出手機鍵盤） */
@@ -279,7 +280,7 @@
         .st-up { display: flex; flex-direction: column; gap: 8px; max-height: 27vh; overflow-y: auto; }
         .qpanel .st-tog { flex: 0 0 76px; border-radius: 14px; background: #20249A; color: #FFF; font-size: 17px; font-weight: 700; }
         .qpanel .st-tog.keep { background: #DDF1E9; color: #155C46; } .qpanel .st-tog.back { background: #FFE3A6; color: #6B4300; } .st-cap small { margin-left: 8px; font-size: 13px; }
-        .nv-c { flex: none; border-radius: 18px; overflow: hidden; background: #FFF; box-shadow: inset 0 0 0 2px #DFE5FB; } .nv-c > div { background: #BFE0FA; padding: 12px; text-align: center; } .nv-c > div img { width: 200px; } .nv-c p { margin: 0; padding: 12px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .nv-c p img { width: 100%; border-radius: 14px; display: block; }
+        .nv-c { flex: none; border-radius: 18px; overflow: hidden; background: #FFF; box-shadow: inset 0 0 0 2px #DFE5FB; } .nv-c > div { background: #BFE0FA; padding: 12px; text-align: center; } .nv-c > div img { width: 200px; } .nv-c p { margin: 0; padding: 12px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .nv-c p.s { grid-template-columns: 1fr 1fr; } .nv-c p.s b { grid-column: 1 / -1; text-align: center; font: 400 20px/26px Huninn, "PingFang TC", sans-serif; color: #171A4D; } .nv-c p.s span { height: 60px; display: grid; place-items: center; border-radius: 14px; background: #1C7358; color: #FFF; font: 400 23px Huninn, "PingFang TC", sans-serif; } .nv-c p img { width: 100%; border-radius: 14px; display: block; }
         #hi-pop, #ex-pop, #sr-pop, #tb-pop, #mb-pop, #rd-pop, #gd-pop, #pz-pop, #ny-pop, #nv-pop, #af-pop { display: none; position: fixed; left: 0; right: 0; top: var(--vt, 0px); height: var(--vh, 100%); z-index: 41000; background: rgba(41,37,36,0.55); justify-content: center; align-items: flex-start; }
         #ex-panel .hi-l { min-height: 0; }
         .top-shop { cursor: pointer; } #shop-sub { display: flex; align-items: center; gap: 8px; white-space: nowrap; } #shop-sub b { display: inline-flex; align-items: center; gap: 6px; padding: 1px 10px; border-radius: 13px; background: #FFF; color: #20249A; font-weight: 400; line-height: 24px; box-shadow: 0 1px 4px rgba(32,36,154,0.18); } #shop-sub i { font: 900 13px 'Font Awesome 6 Free'; }
@@ -1086,7 +1087,7 @@ window.compressImage = (file, max = 800, q = 0.78) => new Promise((resolve, reje
     } catch (e) { reject(e); }
 });
 
-import { collection, addDoc, getDocs, query, orderBy, deleteDoc, doc, updateDoc, getDoc, setDoc, writeBatch, uploadImage, currentUser, logout, getMembers, setMember, getGoods, setGoods, getBoard, setBoard, putShare, sharePics, saveLook, getFloor, setFloor, getTenants, setTenants, matchTenant, getBot, fixedCare, setVers, reportCare, sendBill, shareBind, shareZone, syncMenu, LINK, shareCard, shareNY, shareNav, NAV, shareAct, shareTeach, answerPay } from "/db.js";
+import { collection, addDoc, getDocs, query, orderBy, deleteDoc, doc, updateDoc, getDoc, setDoc, writeBatch, uploadImage, currentUser, logout, getMembers, setMember, getGoods, setGoods, getBoard, setBoard, putShare, sharePics, saveLook, getFloor, setFloor, getTenants, setTenants, matchTenant, getBot, fixedCare, setVers, reportCare, sendBill, shareBind, shareZone, syncMenu, LINK, shareCard, shareNY, shareNav, NAV, sharePatrol, shareAct, shareTeach, answerPay } from "/db.js";
 import { billsOf, extraOf, joinOf, stateOf } from "/bill.js";
 import { coinTag } from "/map.js";
 const db = null;   // 資料庫在伺服器端，這裡只是保留原本的函式寫法
@@ -1220,7 +1221,10 @@ async function initApp() {
             allMachines = machineList.map(normalizeMachine);
         }
         let last = null; try { last = localStorage.getItem('claw_store'); } catch {}
-        useStore(stores.some(x => x.id === last) ? last : stores[0].id);
+        // 巡台小卡點了哪間店，就開那間
+        const want = new URLSearchParams(location.search).get('patrol') || '', has = stores.some(x => x.id === want);
+        if (/^S\d/.test(want) && !has) setTimeout(() => toast('你沒有那間店的權限，先開你的店'), 1500);
+        useStore(has ? want : stores.some(x => x.id === last) ? last : stores[0].id);
     } catch(e) { console.error(e); snapOff(false, true); return appAlert('機台設定讀取失敗，請檢查網路後重新整理'); }
     
     renderMachineSelector();
@@ -2375,15 +2379,21 @@ window.pvClose = () => { window._viewAs = ''; document.getElementById('pv')?.rem
 /* 功能小卡：巡台、結算、地圖、中獎、摸彩、損益六顆，傳到工作群組，點了直接開 */
 window.nvOpen = () => {
     if (!document.getElementById('nv-pop')) document.body.insertAdjacentHTML('beforeend', `<div id="nv-pop" onclick="if (event.target === this) nvClose()"><div class="qpanel"><div class="qp-head"><div class="qp-name">功能小卡<small>傳給自己或工作群組，點了直接開</small></div><button type="button" class="set-x" onclick="nvClose()" aria-label="關閉"><i class="fa-solid fa-xmark"></i></button></div>
-        <div class="nv-c"><div><img src="/logo-line.png" alt="再夾5分鐘"></div><p>${NAV.map(([k, t]) => `<img src="/nav-${k}.png" alt="${t}">`).join('')}</p></div>
+        <div class="pz-t" id="nv-t"><button type="button" onclick="nvPick(0)">六個功能</button><button type="button" onclick="nvPick(1)">巡台選店</button></div>
+        <div class="nv-c"><div><img src="/logo-line.png" alt="再夾5分鐘"></div><p id="nv-b"></p></div>
         <div class="qp-hint">不要傳到客人的群組，他們點了會變成申請加入記帳</div>
         <button type="button" class="qp-go" id="nv-go" style="flex:none; height:56px; margin-bottom:5px; background:#1C7358; box-shadow:0 5px 0 #12503D;" onclick="nvSend()">傳到 LINE</button></div></div>`);
-    document.getElementById('nv-pop').style.display = 'flex';
+    document.getElementById('nv-pop').style.display = 'flex'; nvPick(nvAt);
+};
+let nvAt = 0;
+window.nvPick = i => {
+    nvAt = i; document.querySelectorAll('#nv-t button').forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-pressed', k === i); });
+    const b = document.getElementById('nv-b'); b.className = i ? 's' : ''; b.innerHTML = i ? `<b>要巡哪一間？</b>${stores.map(q => `<span>${escAttr(shopShort(q.name))}</span>`).join('')}` : NAV.map(([k, t]) => `<img src="/nav-${k}.png" alt="${t}">`).join('');
 };
 window.nvClose = () => { document.getElementById('nv-pop').style.display = 'none'; };
 window.nvSend = async () => {
     const go = document.getElementById('nv-go'); if (go.disabled) return; go.disabled = true;
-    try { const r = await shareNav(); if (r) { toast('✓ 功能小卡傳出去了'); nvClose(); } else if (r === null) appAlert('要從 LINE 裡面打開系統，才能傳小卡'); }
+    try { const r = await (nvAt ? sharePatrol(stores.map(q => ({ id: q.id, name: shopShort(q.name) }))) : shareNav()); if (r) { toast('✓ 小卡傳出去了'); nvClose(); } else if (r === null) appAlert('要從 LINE 裡面打開系統，才能傳小卡'); }
     catch (e) { appAlert(`沒有傳成功，請再試一次。<br><small>${escAttr(e.message || e)}</small>`); }
     finally { go.disabled = false; }
 };
@@ -8094,6 +8104,7 @@ window.openQuickEntry = () => {
                 <button class="set-x" aria-label="關閉" onclick="document.getElementById('quick-entry-overlay').remove()"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div class="qe-body">
+                <div id="qe-st"></div>
                 <div id="qe-progress"></div>
                 <div id="qe-flash"></div>
                 <div id="qe-cards"></div>
@@ -8117,7 +8128,19 @@ window.qePick = id => {
 };
 window.qeClose = () => { window._qe.open = false; window._qe.f = null; qeRenderPanel(); };
 
+const shopShort = s => (s || '').replace(/^.*?(?=..店$)/, '') || '分店';
+/** 巡台上面那排店：點了直接換那間，不用回首頁 */
+const qeStores = () => stores.length < 2 ? '' : stores.map(q => { const s = storeSum(q.id), now = window._qe.date === qeLocalDate(), all = s.n > 0 && s.done === s.n; return `<button type="button" class="${q.id === storeId ? 'on' : ''}" aria-pressed="${q.id === storeId}" onclick="qeStore('${q.id}')">${escAttr(shopShort(q.name).replace(/店$/, ''))}${now ? `<small class="${all ? 'ok' : ''}">${all ? '✓ 巡完' : `${s.done}/${s.n}`}</small>` : ''}</button>`; }).join('');
+window.qeStore = async id => {
+    if (id === storeId || window._qe.busy) return; window._qe.busy = true;
+    try { useStore(id); currentMachineId = 'ALL'; renderMachineSelector(); renderTop(); document.querySelectorAll('#qe-st button').forEach(b => b.classList.toggle('on', b.getAttribute('onclick').includes(`'${id}'`))); await loadDashboard(); }
+    finally { window._qe.busy = false; }
+    if (!document.getElementById('quick-entry-overlay')) return;      // 等的時候關掉了
+    if (!getActiveMachines().length) { document.getElementById('quick-entry-overlay').remove(); return appAlert('這間店還沒有機台喔！'); }
+    window._qe.sel = null; window._qe.open = false; openQuickEntry();
+};
 window.qeRenderCards = () => {
+    document.getElementById('qe-st').innerHTML = qeStores();
     const ms = getActiveMachines(), date = window._qe.date;
     let done = 0;
     const html = ms.map(m => {

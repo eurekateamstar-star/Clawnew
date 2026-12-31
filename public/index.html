@@ -1301,6 +1301,7 @@ window.openMachineSettings = () => {
                 ${isStaff ? '' : '<button class="set-add" onclick="addMachine()">+ 新增機台</button>'}
                 ${!isStaff && stores.length > 1 ? '<button class="set-del" onclick="srDelete()">刪除這間分店</button>' : ''}
                 ${canCheck ? '<button class="set-add" onclick="mbOpen()">人員審核和權限</button>' : ''}
+                ${canCheck ? '<button class="set-add" onclick="popOpen(\'/teach\')">教學影片</button>' : ''}
                 <div class="set-acct">
                     <img id="acct-pic" alt="">
                     <div><div id="acct-name"></div><small>${isDev ? '開發者' : isStaff ? '店長' : '管理員'}・已綁定 LINE 帳號</small></div>

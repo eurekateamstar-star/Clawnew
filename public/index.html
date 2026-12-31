@@ -8146,7 +8146,11 @@ window.qeStore = async id => {
     finally { window._qe.busy = false; }
     if (!document.getElementById('quick-entry-overlay')) return;      // 等的時候關掉了
     if (!getActiveMachines().length) { document.getElementById('quick-entry-overlay').remove(); return appAlert('這間店還沒有機台喔！'); }
-    window._qe.sel = null; window._qe.open = false; openQuickEntry();
+    // 頁面留著，只換裡面的字和卡片；整頁重開會從下面再滑上來一次，看起來一直跳
+    const ms = getActiveMachines(), date = window._qe.date;
+    Object.assign(window._qe, { sel: (ms.find(m => !qePatrols(m, date).length) || ms[0]).id, open: false, f: null, flash: '' }); window._cn.id = null;
+    document.querySelector('#quick-entry-overlay .set-head small').textContent = shop.branch; document.querySelector('.qe-body').scrollTop = 0;
+    qeRenderCards(); qeRenderPanel();
 };
 window.qeRenderCards = () => {
     document.getElementById('qe-st').innerHTML = qeStores();

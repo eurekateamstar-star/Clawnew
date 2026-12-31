@@ -700,3 +700,10 @@ test('機台：台號只收 1 到 999，順序照存的；店長改名稱照片�
   assert.deepEqual(await got(o), [['M2', 12, 'M2'], ['M1', 3, 'M1'], ['M3', null, 'M3']]);
   await o.call('PUT', '/members/U-raf1', { role: 'staff', stores: ['S0'], edit: true }); assert.equal((await s.call('PUT', '/machines/look', [{ id: 'M1', name: '捏捏樂' }])).status, 204); assert.deepEqual(await got(s), [['M2', 12, 'M2'], ['M1', 3, '捏捏樂'], ['M3', null, 'M3']]);
 });
+
+test('誰上套：店長可以記，太長或不是文字不收', async () => {
+  const o = await t.login('U-raffle', '場主'), s = await t.login('U-raf1', '店長'), add = (u, who) => u.call('POST', '/records/batch', { ops: [{ op: 'add', data: { machineId: 'M1', type: 'scratch_start', amount: 0, date: '2027-01-01', timestamp: 1, prizeIds: [], who } }] });
+  assert.equal((await add(s, '阿明')).status, 200); assert.equal((await add(s, 'x'.repeat(21))).status, 400); assert.equal((await add(s, 5)).status, 400);
+  const id = (await add(o, '<b>小美')).data.ids[0]; assert.equal((await s.call('POST', '/records/batch', { ops: [{ op: 'update', id, data: { who: '阿明' } }] })).status, 200);
+  const l = (await o.call('GET', '/records')).data.flatMap(p => Object.values(p)); assert.deepEqual(l.filter(x => x.who).map(x => x.who), ['阿明', '阿明']);
+});

@@ -268,6 +268,9 @@
         #st-chk { font-size: 15px; font-weight: 700; line-height: 21px; color: #4A4F85; text-align: center; margin: -2px 0; }
         #st-chk.good, #st-chk.bad { border-radius: 12px; padding: 7px 8px; background: #ECFDF5; color: #1C7358; } #st-chk.bad { background: #FCE1E9; color: #B81F4E; }
         .qpanel .st-coin { flex: 0 0 62px; border-radius: 14px; background: #DFE5FB; color: #20249A; font-size: 14px; font-weight: 700; line-height: 20px; } .st-coin b { display: block; font: 800 18px/20px RoundNum, sans-serif; }
+        .st-who { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; } .st-who > span { font-size: 16px; font-weight: 700; color: #4A4F85; margin-right: 2px; }
+        .qpanel .st-who button { min-height: 44px; max-width: 100%; padding: 0 14px; border-radius: 14px; background: #DFE5FB; color: #20249A; font-size: 17px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .qpanel .st-who button.on { background: #20249A; color: #FFF; }
+        .st-who input { flex: 1; min-width: 110px; height: 44px; padding: 0 12px; border: 3px solid #20249A; border-radius: 14px; background: #FFF; font: 700 17px sans-serif; color: #171A4D; }
         .st-cap { font-size: 16px; font-weight: 700; color: #4A4F85; margin-bottom: -3px; }
         .st-up { display: flex; flex-direction: column; gap: 8px; max-height: 27vh; overflow-y: auto; }
         .qpanel .st-tog { flex: 0 0 76px; border-radius: 14px; background: #20249A; color: #FFF; font-size: 17px; font-weight: 700; }
@@ -2455,7 +2458,7 @@ const rdPic = id => { const u = maImg(id); return u ? `<img src="${timg(u)}" alt
 function rdText(g) {
     const m = machineList.find(x => x.id === g.machineId), name = m ? m.name : shop.branch || '整間店', r = g.recs[0];
     if (g.kind === 'p') return { t: name, s: g.holes ? `${g.holes} 洞${g.inc ? `・均出 $${Math.round(g.inc / g.holes)}` : ''}` : '沒記洞數', v: `<em class="up">+${qeFmt(g.inc)}</em>` };
-    if (g.kind === 's') { const p = g.reset?.profit || 0; return { t: name, s: g.reset ? '結算換板' : `上獎 ${(g.start.prizeIds || []).length} 個`, v: g.reset ? `<em class="bl">${p >= 0 ? '賺' : '虧'} ${qeFmt(Math.abs(p))}</em>` : '<em class="bl">上獎</em>' }; }
+    if (g.kind === 's') { const p = g.reset?.profit || 0; return { t: name, s: `${g.reset ? '結算換板' : `上獎 ${(g.start.prizeIds || []).length} 個`}${g.start?.who ? `・${g.start.who} 上套` : ''}`, v: g.reset ? `<em class="bl">${p >= 0 ? '賺' : '虧'} ${qeFmt(Math.abs(p))}</em>` : '<em class="bl">上獎</em>' }; }
     const plus = r.type === 'sell_income' && (r.amount || 0) >= 0;
     return { t: r.desc || '支出', s: m ? m.name : r.type === 'rent' ? '房租' : r.type === 'sell_income' ? '賣出' : '店裡支出', v: `<em class="${plus ? 'up' : 'dn'}">${plus ? '+' : '−'}${qeFmt(Math.abs(r.amount || 0))}</em>` };
 }
@@ -2881,11 +2884,30 @@ window.renderScratchGrid = () => {
     const list = L.bad ? bad : logs, show = list.slice(0, L.max);
     document.getElementById('st-log').innerHTML = logs.length ? `<div class="st-head"><span>結算紀錄</span>${bad.length ? `<button type="button" class="st-flt ${L.bad ? 'on' : ''}" onclick="_stLog.bad = !_stLog.bad; _stLog.max = 8; renderScratchGrid()">${L.bad ? '看全部' : `只看對不上 ${bad.length} 筆`}</button>` : ''}</div><div class="st-log">` + show.map(x => {
         const m = machineList.find(k => k.id === x.machineId), p = x.profit || 0, last = lastOf.has(x.id);
-        return `<div><span style="flex:1; min-width:0;">${x.date.slice(5).replace('-', '/')} ${m ? m.name : ''}<br>收 ${stMoney(x.income || 0)} − 獎 ${stMoney(x.cost || 0)}${stLogCnt(x)}${x.by ? `<br>${escAttr(x.by)} 登記` : ''}</span><b style="color:${p >= 0 ? '#1C7358' : '#B81F4E'};">${p >= 0 ? '賺' : '賠'} ${qeFmt(Math.abs(p))}</b>${last && x.patrolId ? (stWrong(x.patrolId) ? `<button type="button" style="background:#1C7358; color:#FFF;" onclick="stFix('${x.patrolId}')">改成上獎</button>` : `<button type="button" onclick="stUndo('${x.patrolId}')">復原</button>`) : ''}</div>`;
+        return `<div><span style="flex:1; min-width:0;">${x.date.slice(5).replace('-', '/')} ${m ? m.name : ''}<br>收 ${stMoney(x.income || 0)} − 獎 ${stMoney(x.cost || 0)}${stLogCnt(x)}${x.who ? `<br>${escAttr(x.who)} 上套` : ''}${x.by ? `<br>${escAttr(x.by)} 登記` : ''}</span><b style="color:${p >= 0 ? '#1C7358' : '#B81F4E'};">${p >= 0 ? '賺' : '賠'} ${qeFmt(Math.abs(p))}</b>${last && x.patrolId ? (stWrong(x.patrolId) ? `<button type="button" style="background:#1C7358; color:#FFF;" onclick="stFix('${x.patrolId}')">改成上獎</button>` : `<button type="button" onclick="stUndo('${x.patrolId}')">復原</button>`) : ''}</div>`;
     }).join('') + '</div>' + (list.length > show.length ? '<button type="button" class="more-btn st-more" onclick="_stLog.max += 20; renderScratchGrid()">看更早的</button>' : '') : '';
 };
+/* ── 誰上套：每一板記一個名字；先帶自己，換人點一下就好 ── */
+const stMe = () => currentUser?.role === 'dev' ? '場主' : (currentUser?.name || '').slice(0, 20);
+let stMates = null;      // 店長和管理員的名字；店長自己拿不到名單，就用以前登記過的名字
+const stTeam = () => { if (stMates || isStaff) return; stMates = []; fetch('/api/members', { headers: window._as ? { 'X-View-As': _as } : {} }).then(r => r.ok ? r.json() : []).then(l => { stMates = l.filter(x => ['admin', 'staff'].includes(x.role)); if (window._st.id && !window._st.typing) stRender(); }).catch(() => { stMates = null; }); };
+const stNames = now => {
+    const old = (window._allRecords || []).filter(x => x.who || x.by).sort((a, b) => b.timestamp - a.timestamp).slice(0, 400);
+    return [...new Set([now, stMe(), ...old.map(x => x.who), ...(stMates || []).filter(x => x.role === 'admin' || !x.stores || x.stores.includes(storeId)).map(x => x.name.slice(0, 20)), ...old.map(x => (x.by || '').slice(0, 20))].filter(Boolean))].slice(0, 8);
+};
+const stWhoRow = (word, now, kind) => { const st = window._st; return `<div class="st-who"><span>${word}</span>${stNames(now).map(n => `<button type="button" class="${n === now ? 'on' : ''}" data-n="${escAttr(n)}" onclick="stWho('${kind}', this.dataset.n)">${escAttr(n)}</button>`).join('')}${st.typing === kind ? `<input type="text" maxlength="20" enterkeyhint="done" placeholder="打名字" aria-label="誰上套" onkeydown="if (event.key === 'Enter' && !event.isComposing) this.blur()" onblur="stWho('${kind}', this.value.trim())">` : `<button type="button" onclick="stType('${kind}')">＋別人</button>`}</div>`; };
+window.stType = kind => { window._st.typing = kind; stRow(null); stRender(); document.querySelector('#st-panel .st-who input')?.focus(); };
+/** next＝接下來要上的那板；now＝台上這板，馬上存 */
+window.stWho = async (kind, n) => {
+    const st = window._st; if (st.saving) return; st.typing = ''; if (!n) return stRender();
+    if (kind === 'next') { st.who = n; window._stWho = { who: n }; return stRender(); }
+    const s = stStart(st.id); st.edit = false; if (!s || s.who === n) return stRender();
+    st.saving = true;
+    try { await updateDoc(doc(db, 'records', s.id), { who: n }); await loadDashboard(); st.saving = false; if (st.id) stRender(); toast(`✓ 這板記成 ${n} 上套`); } catch (e) { st.saving = false; stRender(); appAlert(`沒有改成功：${escAttr(e.message)}`); }
+};
 window.stOpen = id => {
-    window._st = { id, cnt: { a: '' }, coin: cntList(id).at(-1)?.coin || 10, items: [], keep: new Set(), back: new Set(), goods: stGoods(id), row: null, fresh: true, saving: false };
+    window._st = { id, cnt: { a: '' }, coin: cntList(id).at(-1)?.coin || 10, items: [], keep: new Set(), back: new Set(), goods: stGoods(id), who: window._stWho?.who ?? stMe(), edit: false, typing: '', row: null, fresh: true, saving: false };
+    stTeam();
     if (!document.getElementById('st-pop')) document.body.insertAdjacentHTML('beforeend', '<div id="st-pop" onclick="stOutside(event)"><div class="qpanel" id="st-panel"></div><div class="numpad" id="st-pad"></div></div>');
     document.getElementById('st-pop').style.display = 'flex';
     stRender();
@@ -3467,7 +3489,7 @@ window.stRender = () => {
             <div class="st-nm up"><span></span>${!readOnly && stNewA(x) ? `<button type="button" class="st-np" onclick="stPrice(${i})">更新成 ${qeFmt(stNewA(x))}</button>` : ''}</div>
             <button type="button" class="st-tog ${st.keep.has(x.id) ? 'keep' : st.back.has(x.id) ? 'back' : ''}" onclick="stKeep(${i})">${st.keep.has(x.id) ? '留著' : st.back.has(x.id) ? '回收' : '出獎了'}</button>
             <button type="button" class="qp-del" onclick="stTake(${i})" aria-label="放錯了，拿掉"><i class="fa-solid fa-xmark"></i></button>
-        </div>`).join('')}</div>` : ''}
+        </div>`).join('')}</div>${st.edit && !readOnly ? stWhoRow('這板誰上套？', stStart(st.id)?.who || '', 'now') : `<div class="st-who"><span>這板 ${stStart(st.id)?.who ? `${escAttr(stStart(st.id).who)} 上套` : '還沒記誰上套'}</span>${readOnly ? '' : `<button type="button" onclick="_st.edit = true; stRender()">${stStart(st.id)?.who ? '改' : '補記'}</button>`}</div>`}` : ''}
         <div class="st-cap r">${up.length ? '下一板放什麼？點一下' : '放什麼獎？點一下'}<button type="button" class="gd-m" onclick="gdOpen()">管理貨</button></div>
         <div class="st-pick">
             <button type="button" onclick="stAdd()"><span class="st-pic"><i class="fa-solid fa-plus"></i></span><span>新東西</span><span>拍照</span></button>
@@ -3479,6 +3501,7 @@ window.stRender = () => {
             <div class="qp-f price" onclick="stRow(${i})"><label>$</label><input readonly tabindex="-1" aria-label="價格" placeholder="價格"></div>
             <button type="button" class="qp-del" onclick="stDel(${i})" aria-label="${x.q > 1 ? '少一個' : '拿掉'}"><i class="fa-solid fa-${x.q > 1 ? 'minus' : 'xmark'}"></i></button>
         </div>`).join('')}</div>` : ''}
+        ${!up.length || st.items.length || st.keep.size ? stWhoRow(up.length ? '下一板誰上套？' : '誰上套？', st.who, 'next') : ''}
         <div class="qp-msg" id="st-msg"></div>
         <button type="button" class="qp-go" id="st-go" onclick="stSubmit()"></button>
         ${up.length && st.items.length ? '<button type="button" class="qp-add" onclick="stSubmit(true)">只補到這板，不結算</button>' : ''}`;
@@ -3600,11 +3623,11 @@ window.stSubmit = async (addOnly = false) => {
         items.forEach((x, i) => w.add({ ...base, type: 'cost', isPrize: true, isUsed: false, amount: x.a, desc: x.n, img: x.x.img, timestamp: now + i }));
         const start = stStart(m.id), before = up.map(x => x.desc || '');
         if (settle) {
-            w.add({ ...base, type: 'scratch_start', amount: 0, desc: '🏁 新的一板', prizeIds: [...kept.map(x => x.id), ...refs], prizeNames: [...kept.map(x => x.desc || ''), ...names], oldPrizeIds: won.map(x => x.id), oldPrizeNames: won.map(x => x.desc || ''), ...cnt, timestamp: now + 300 });
-            w.add({ ...base, type: 'scratch_reset', amount: 0, desc: '🏆 結清紀錄', income: b.inc, cost, profit, ...cnt, ...(cnt.coin && chk.prev !== undefined && { counterPrev: chk.prev, counterInc: chk.inc }), timestamp: now + 400 });
+            w.add({ ...base, type: 'scratch_start', amount: 0, desc: '🏁 新的一板', prizeIds: [...kept.map(x => x.id), ...refs], prizeNames: [...kept.map(x => x.desc || ''), ...names], oldPrizeIds: won.map(x => x.id), oldPrizeNames: won.map(x => x.desc || ''), ...(kept.length + refs.length && { who: st.who }), ...cnt, timestamp: now + 300 });
+            w.add({ ...base, type: 'scratch_reset', amount: 0, desc: '🏆 結清紀錄', ...(start?.who && { who: start.who }), income: b.inc, cost, profit, ...cnt, ...(cnt.coin && chk.prev !== undefined && { counterPrev: chk.prev, counterInc: chk.inc }), timestamp: now + 400 });
             won.forEach(x => w.update(x.id, { isUsed: true, usedDate: date, usedTimestamp: now }));
-        } else if (start) w.update(start.id, { prizeIds: [...up.map(x => x.id), ...refs], prizeNames: [...before, ...names], ...(cnt.coin && { ...cnt, counterAt: now }) });
-        else w.add({ ...base, type: 'scratch_start', amount: 0, desc: '🚀 開第一板', prizeIds: refs, prizeNames: names, oldPrizeIds: [], oldPrizeNames: [], ...cnt, timestamp: now + 300 });
+        } else if (start) w.update(start.id, { prizeIds: [...up.map(x => x.id), ...refs], prizeNames: [...before, ...names], ...(!up.length && { who: st.who }), ...(cnt.coin && { ...cnt, counterAt: now }) });
+        else w.add({ ...base, type: 'scratch_start', amount: 0, desc: '🚀 開第一板', prizeIds: refs, prizeNames: names, oldPrizeIds: [], oldPrizeNames: [], who: st.who, ...cnt, timestamp: now + 300 });
         await w.commit();
     } catch (err) { st.saving = false; stShow(); return appAlert('沒有存成功，請檢查網路再試一次'); }
     await stDone(settle ? `${m.name} 已結算，${profit >= 0 ? '賺' : '賠'} ${qeFmt(Math.abs(profit))}` : `${m.name} 已上獎`);

@@ -506,7 +506,10 @@
         .ht-p { position: relative; width: 70px; height: 70px; margin: 0 auto 8px; border-radius: 21px; box-shadow: 0 0 0 4px #FFF, 0 5px 12px rgba(32,60,130,0.25); } .ht-p.done { box-shadow: 0 0 0 5px #1F9D6B, 0 5px 12px rgba(32,60,130,0.25); }
         .ht-p .ma-pic { width: 70px; height: 70px; border-radius: 21px; background: #FFF; font-size: 34px; }
         .ht-p i { position: absolute; right: -8px; top: -8px; width: 26px; height: 26px; border-radius: 13px; background: #1C7358; color: #FFF; font-size: 14px; line-height: 26px; }
-        .ht-n { font: 400 17px/22px Huninn, "PingFang TC", sans-serif; color: #171A4D; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .ht-n { display: inline-block; vertical-align: top; box-sizing: border-box; max-width: calc(100% + 8px); margin: 0 -4px 2px; padding: 0 8px; border-radius: 13px; background: #FFF; font: 400 16px/26px Huninn, "PingFang TC", sans-serif; color: #171A4D; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .ht-n.l { padding: 0 6px; font-size: 14px; } .ht .ht-n b { display: inline; margin-right: 4px; color: #20249A; font: 900 1em/1 "Noto Sans TC", sans-serif; letter-spacing: 0; }
+        .ht small.t { letter-spacing: -.5px; } .ht small.t u { margin-right: 4px; }
+        .ht small u { text-decoration: none; margin-right: 5px; color: #155C46; font-weight: 800; }
         .ht b { display: block; font: 800 17px/23px RoundNum, Huninn, "PingFang TC", sans-serif; white-space: nowrap; letter-spacing: -0.3px; } .ht b.none { font: 700 14px/23px sans-serif; color: #3A3F78; }
         .ht small { display: block; font-size: 14px; line-height: 18px; font-weight: 700; color: #3A3F78; white-space: nowrap; }
         .ma { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; background: #FFF; border-radius: 18px; padding: 8px 12px 10px; box-shadow: 0 2px 0 #CBD4F3; cursor: pointer; }
@@ -545,7 +548,6 @@
         .set-pic img { width: 100%; height: 100%; object-fit: cover; }
         .set-row .set-pic input { position: absolute; inset: 0; width: 100%; opacity: 0; font-size: 40px; }
         .ma-pic .ma-no { position: absolute; left: -7px; top: -7px; min-width: 22px; padding: 0 4px; box-sizing: border-box; border-radius: 11px; background: #20249A; color: #FFF; font: 900 14px/22px "Noto Sans TC", sans-serif; text-align: center; box-shadow: 0 0 0 2px #FFF; }
-        .ht-p .ma-pic .ma-no { left: -8px; top: -8px; min-width: 28px; padding: 0 5px; border-radius: 14px; font-size: 17px; line-height: 28px; box-shadow: 0 0 0 2.5px #FFF; }
         .ma-pic { position: relative; flex: none; width: 42px; height: 42px; border-radius: 12px; background: #DFE5FB; display: flex; align-items: center; justify-content: center; font-size: 22px; }
         .ma-pic img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
         .ma-id { display: flex; align-items: center; gap: 8px; min-width: 0; }
@@ -2673,12 +2675,12 @@ window.renderCompTable = () => {
         // 預估損益＝收幣 − 已出的獎 − 台上的獎；剛上獎還沒收幣的先不扣，免得看起來像虧錢
         const up = now ? r.net - r.est : 0, prize = r.cost + (r.curInc > 0 ? up : 0), est = r.inc - prize;
         prizes += prize;
-        const word = r.inc || prize ? (est === 0 ? '打平' : (est > 0 ? '賺 ' : '虧 ') + qeFmt(Math.abs(est))) : up ? '已上獎' : '還沒上獎', long = word.length > 8;
+        const nth = boardNth(r.id, dashboardMonth), word = r.inc || prize ? (est === 0 ? '打平' : (est > 0 ? '賺 ' : '虧 ') + qeFmt(Math.abs(est))) : up ? '已上獎' : '還沒上獎', long = word.length > 8;
         return `<div class="ht" role="button" aria-label="${m.name}，今天${done ? '已巡' : '還沒巡'}" onclick="showMachineCurrentStatus('${r.id}')">
-            <div class="ht-p ${done ? 'done' : ''}">${maPic(m.id)}${done ? '<i class="fa-solid fa-check"></i>' : ''}</div>
-            <div class="ht-n">${m.name}</div>
+            <div class="ht-p ${done ? 'done' : ''}">${maPic(m.id, true)}${done ? '<i class="fa-solid fa-check"></i>' : ''}</div>
+            <div class="ht-n ${m.name.length > 3 && m.no ? 'l' : ''}">${m.no ? `<b>${m.no}</b>` : ''}${m.name}</div>
             <b class="${r.inc || prize ? '' : 'none'}" style="${r.inc || prize ? `color:${est >= 0 ? '#0F5C44' : '#A81E48'};` : ''}${long ? 'font-size:15px;' : ''}">${word}</b>
-            <small>收 ${r.inc.toLocaleString()}</small>
+            <small class="${r.inc > 9999 ? 't' : ''}">${nth ? `<u>${nth}${r.inc > 9999 ? '' : ' '}版</u>` : ''}收${r.inc > 9999 ? '' : ' '}${r.inc.toLocaleString()}</small>
         </div>`;
     }).join('');
     const spend = t.oper + t.rent, all = t.inc + d.sellInc - prizes - spend;
@@ -2750,7 +2752,14 @@ window.renderBoardPhoto = (prizes) => {
 // 機台照片：先用設定裡選的，沒選就用台上獎品的照片，都沒有才用圖示
 const maImg = id => machineList.find(x => x.id === id)?.img || (window._machineAvatars || {})[id] || '';
 const maNo = id => { const n = machineList.find(x => x.id === id)?.no; return n ? `<b class="ma-no">${n}</b>` : ''; };
-const maPic = id => { const u = maImg(id); return `<span class="ma-pic">${u ? `<img src="${timg(u)}" alt="">` : escAttr(machineList.find(x => x.id === id)?.icon || '🎰')}${maNo(id)}</span>`; };
+/** 這台那個月做到第幾版：上個月留下來還沒換的算第 1 版，之後每換一次板加 1；還沒上過獎是 0 */
+const boardNth = (id, mon) => {
+    if (mon === 'ALL') return 0;
+    const l = (window._allRecords || []).filter(x => x.type === 'scratch_start' && (x.machineId || machineList[0].id) === id && (x.date || '').slice(0, 7) <= mon).sort((a, b) => a.date.localeCompare(b.date) || a.timestamp - b.timestamp);
+    const at = l.filter(x => x.date.slice(0, 7) === mon), had = l.filter(x => x.date.slice(0, 7) < mon).at(-1);
+    return (had?.prizeIds?.length ? 1 : 0) + at.filter(x => x.prizeIds?.length).length;
+};
+const maPic = (id, bare) => { const u = maImg(id); return `<span class="ma-pic">${u ? `<img src="${timg(u)}" alt="">` : escAttr(machineList.find(x => x.id === id)?.icon || '🎰')}${bare ? '' : maNo(id)}</span>`; };
 const maId = (m, sub) => `<div class="ma-id">${maPic(m.id)}<div><span class="ma-name">${m.name}</span><small>${sub}</small></div></div>`;
 const maAmt = t => `<b${t.length > 7 ? ' style="font-size:20px;"' : ''}>${t}</b>`;
 function machineAvatarHtml(id, size) {

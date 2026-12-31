@@ -1505,8 +1505,9 @@ function storeSum(id, mon = dashboardMonth) {
     return { rows: rows.filter(x => x.m.status !== 'retired' || x.inc || x.prize), inc, prize, spend, est: inc - prize - spend, today: sum(recs, x => x.date === day && x.type === 'income', amt), n: on.length, done: rows.filter(x => x.done && x.m.status !== 'retired').length };
 }
 /** 損益報表（/report）要的公司台數字：每間店每個月收幣、獎、店裡支出，跟首頁同一套算法 */
-window.plBase = months => Object.fromEntries(months.map(m => [m, Object.fromEntries(stores.map(q => { const r = storeSum(q.id, m); return [q.id, { inc: r.inc, prize: r.prize, spend: r.spend, list: storeRecords(window._everyRecords || [], q.id).filter(x => (x.type === 'expense' || x.type === 'rent') && x.date?.startsWith(m)).map(x => ({ d: x.date, a: x.amount || 0, n: x.desc || '支出', by: x.by || '' })) }]; }))]));
+window.plBase = months => Object.fromEntries(months.map(m => [m, Object.fromEntries(stores.map(q => { const r = storeSum(q.id, m); return [q.id, { inc: r.inc, prize: r.prize, spend: r.spend, list: storeRecords(window._everyRecords || [], q.id).filter(x => (x.type === 'expense' || x.type === 'rent') && x.date?.startsWith(m)).map(x => ({ d: x.date, a: x.amount || 0, n: x.desc || '支出', by: x.by || '', id: x.id })) }]; }))]));
 window.plStore = () => storeId;
+window.plDel = async id => { await deleteDoc(doc(db, 'records', id)); await loadDashboard(); };      // 報表裡刪店裡支出
 // ★ 總表：全部分店排在同一張表，點分店展開每一台
 window._tb = { mon: '', open: null };
 window.tbOpen = () => {
@@ -2512,6 +2513,7 @@ window.rdDel = async () => {
 };
 window._ex = { open: false, n: '', a: '', d: '', pad: false, fresh: true, saving: false };
 window.exOpen = () => {
+    if (canCheck) return popOpen('/report#add');      // 場主、管理員直接開記支出那頁，記完就看得到損益；店長還是記店裡支出
     window._ex = { open: true, n: '', a: '', d: today(), pad: false, fresh: true, saving: false };
     if (!document.getElementById('ex-pop')) document.body.insertAdjacentHTML('beforeend', '<div id="ex-pop" onclick="exOutside(event)"><div class="qpanel" id="ex-panel"></div><div class="numpad" id="ex-pad"></div></div>');
     document.getElementById('ex-pop').style.display = 'flex'; exRender();
@@ -2535,7 +2537,6 @@ window.exRender = () => {
     document.getElementById('ex-panel').innerHTML = `
         <div class="qp-head"><div class="qp-name">${escAttr(shop.branch || shop.name || '店裡')} 支出<small>${Number(mon.slice(5))} 月共 ${qeFmt(list.reduce((t, k) => t + (k.amount || 0), 0))}</small></div>
             <button type="button" class="set-x" onclick="exClose()" aria-label="關閉"><i class="fa-solid fa-xmark"></i></button></div>
-        ${canCheck ? '<button type="button" class="mb-t" style="flex:none" onclick="exClose(); popOpen(\'/report#add\')">房租、水電、買貨、公版費，在這裡記</button>' : ''}
         <div class="ex-w qp-row"><input class="qp-name-in" id="ex-n" type="text" maxlength="60" enterkeyhint="done" aria-label="買什麼" placeholder="買什麼？例：抹布、電費" onfocus="exPad(false)" oninput="_ex.n = this.value" onkeydown="if (event.key === 'Enter' && !event.isComposing) this.blur()"></div>
         <div class="ex-w qp-f" id="ex-amt" onclick="exPad(true)"><label>金額 $</label><input readonly tabindex="-1" aria-label="金額" placeholder="0"></div>
         <div class="st-head" style="padding:0 2px; font-size:18px;"><span>日期</span><input type="date" id="ex-d" aria-label="支出日期" onchange="_ex.d = this.value || today(); exRender()"></div>

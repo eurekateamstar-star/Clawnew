@@ -147,6 +147,13 @@ export async function shareCard() {
   }], { isMultiple: true });
   return !!res;
 }
+/** 教學影片的小卡：n 是第幾支，0＝整頁。點了直接看，不用登入。回傳跟 shareCard 一樣 */
+export async function shareTeach(n, title) {
+  if (inLiff) await liffReady;
+  if (!inLiff || !window.liff.isApiAvailable('shareTargetPicker')) return null;
+  const action = { type: 'uri', label: '看影片', uri: `${location.origin}/teach${n ? `?v=${n}` : ''}` };
+  return !!await window.liff.shareTargetPicker([{ type: 'flex', altText: n ? `教學影片：${title}` : '再夾5分鐘 教學影片，點一下就能看', contents: { type: 'bubble', size: 'mega', hero: { type: 'image', url: `${location.origin}/teach/c${String(n).padStart(2, '0')}.jpg`, size: 'full', aspectRatio: '300:216', aspectMode: 'cover', action } } }], { isMultiple: true });
+}
 export const saveLook = items => (mayEdit(), call('PUT', '/machines/look', items));
 export const getFloor = store => call('GET', `/floor/${store}`);
 export const getTenants = () => call('GET', '/tenants');

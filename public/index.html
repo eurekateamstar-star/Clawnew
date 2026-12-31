@@ -1064,7 +1064,7 @@ window.compressImage = (file, max = 800, q = 0.78) => new Promise((resolve, reje
     } catch (e) { reject(e); }
 });
 
-import { collection, addDoc, getDocs, query, orderBy, deleteDoc, doc, updateDoc, getDoc, setDoc, writeBatch, uploadImage, currentUser, logout, getMembers, setMember, getGoods, setGoods, getBoard, setBoard, putShare, sharePics, saveLook, getFloor, setFloor, getTenants, setTenants, matchTenant, getBot, fixedCare, setVers, reportCare, sendBill, shareBind, shareZone, syncMenu, LINK, shareCard, answerPay } from "/db.js";
+import { collection, addDoc, getDocs, query, orderBy, deleteDoc, doc, updateDoc, getDoc, setDoc, writeBatch, uploadImage, currentUser, logout, getMembers, setMember, getGoods, setGoods, getBoard, setBoard, putShare, sharePics, saveLook, getFloor, setFloor, getTenants, setTenants, matchTenant, getBot, fixedCare, setVers, reportCare, sendBill, shareBind, shareZone, syncMenu, LINK, shareCard, shareTeach, answerPay } from "/db.js";
 import { billsOf, extraOf, joinOf, stateOf } from "/bill.js";
 const db = null;   // 資料庫在伺服器端，這裡只是保留原本的函式寫法
 
@@ -2265,6 +2265,8 @@ window.pvOpen = id => {
     document.body.append(el);
 };
 window.pvClose = () => { window._viewAs = ''; document.getElementById('pv')?.remove(); };
+/** 教學影片那頁（疊在上面的視窗）按「傳小卡」；不在 LINE 裡就沒有這顆 */
+window.tcShare = window.liff?.isInClient?.() || /\bLine\//i.test(navigator.userAgent) ? shareTeach : null;
 window.mbShare = async () => {
     try {
         const r = await shareCard();                  // LINE 裡：選朋友，直接送出小圖卡

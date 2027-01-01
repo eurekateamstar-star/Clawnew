@@ -399,7 +399,7 @@ test('台主專區：連結綁定、自己申請、只看得到自己的、帳�
   assert.equal((await o.call('PUT', '/settings/machines', { list: [{ id: 'M1', name: '1', icon: '🎰', status: 'active', store: 'S0', totalHoles: 80 }], shop: { name: '再夾', branch: '四維店' }, stores: [{ id: 'S0', name: '四維店' }, { id: 'S1', name: '亞東店' }] })).status, 204);
   for (const s of ['S0', 'S1']) assert.equal((await o.call('PUT', `/floor/${s}/layout`, { items: [at('F1', 30), at('F2', 80), at('F3', 130)] })).status, 200);
   for (const [name, rent, on] of [['奕昕', 3500, { S0: ['F1', 'F2'], S1: ['F3'] }], ['小美', 9999, { S0: ['F3'] }]]) { await put('add', { name, rent }); assert.equal((await put('assign', { name, rent, on, off: {} })).status, 200); }
-  assert.equal((await put('cfg', { fee: { S0: 500, S1: 300 }, ver: { S0: ' 第02版<' }, day: { S0: 13 } })).data.cfg.ver.S0, '第02版＜');
+  assert.equal((await put('cfg', { fee: { S0: 500, S1: 300 }, ver: { S0: ' 第02版<' }, day: { S0: 1, S1: 1 } })).data.cfg.ver.S0, '第02版＜');
   for (const d of [{ fee: { S9: 1 } }, { fee: { S0: -1 } }, { day: { S0: 32 } }, { ver: { S0: 'x'.repeat(11) } }, { fee: 5 }]) assert.equal((await put('cfg', d)).status, 400);
 
   // 用連結綁定：一次就沒了，按兩次不會錯，別人拿去沒有用
@@ -413,7 +413,7 @@ test('台主專區：連結綁定、自己申請、只看得到自己的、帳�
   // 只有自己的台和金額；活動費照台數算
   const h = (await home(y)).data, mm = h.now; assert.deepEqual([h.name, h.shop, h.member, h.friend, h.shops.map(({ map, id, ...q }) => q)], ['奕昕', '再夾', false, true, [{ store: '四維店', nos: ['01', '02'] }, { store: '亞東店', nos: ['03'] }]]);
   assert.deepEqual(h.shops[0].map.items.map(x => [x.id, x.n, x.me ?? null]), [['F1', '奕昕LINE', 'b'], ['F2', '奕昕LINE', 'b'], ['F3', '小美', null]]); assert.deepEqual(Object.keys(h.shops[0].map.items[2]).sort(), ['id', 'n', 'r', 'vers', 'x', 'y']); assert.equal(h.shops[0].map.items[2].vers, 0);      // 別人的台有名字和做了幾版（只給數字），沒有錢和繳費
-  assert.deepEqual(h.months[0].list.map(q => [q.store, q.owe.nos, q.owe.rent, q.owe.fee, q.ok, q.day]), [['四維店', ['01', '02'], 7000, 0, null, 13], ['亞東店', ['03'], 3500, 0, null, 15]]);
+  assert.deepEqual(h.months[0].list.map(q => [q.store, q.owe.nos, q.owe.rent, q.owe.fee, q.ok, q.day]), [['四維店', ['01', '02'], 7000, 0, null, 1], ['亞東店', ['03'], 3500, 0, null, 1]]);
   // 活動費照版收：開一版每台收一次；先記第幾版不收錢；版數只能往上
   assert.equal((await put('act', { store: 'S0', v: '1', skip: true })).status, 200); assert.equal((await put('act', { store: 'S0', v: '1' })).status, 409); assert.equal((await put('act', { store: 'S0', v: '2' })).status, 200); assert.equal((await put('act', { store: 'S0', v: '3' })).status, 200); assert.equal((await put('act', { store: 'S1', v: '7' })).status, 200);
   for (const d of [{ store: 'S9', v: '4' }, { store: 'S0', v: 'x' }, { store: 'S0' }]) assert.ok((await put('act', d)).status >= 400);
@@ -540,6 +540,17 @@ test('帳怎麼算：提早幾天的租金、第一個完整月、新台主第�
   assert.deepEqual([stateOf(x, d, '2026-12', '2026-12').k, stateOf(x, d, '2026-12', '2026-12').got, stateOf(x, d, '2027-01', '2027-01').k, stateOf(x, d, '2027-02', '2027-02').due], ['ok', 5080, 'ok', 3500]);
 });
 
+test('還沒到收租的日子先算繳了，前 2 天才變沒繳；活動費照收，先繳也可以', async () => {
+  const { billsOf, dayOf, opens, rentOf, stateOf } = await import('../public/bill.js'), x = { id: 'F1', name: '甲', rent: 3500 }, d = { items: [x], paid: {}, act: {} }, M = '2027-01', day = n => () => n, k = (t, n, m = M, y = x) => rentOf(y, d, m, M, day(n), t).k;
+  assert.deepEqual(['2027-01-01', '2027-01-12', '2027-01-13', '2027-01-15', '2027-01-31'].map(t => k(t, 15)), ['ok', 'ok', 'b', 'b', 'b']); assert.equal(k('2027-01-01', 1), 'b'); assert.equal(k('2026-12-29', 1), 'ok'); assert.equal(k('2026-12-30', 1), 'b');
+  assert.deepEqual(opens('2027-02', 31), { at: '2027-02-28', ask: '2027-02-26' }); assert.equal(k('2027-01-20', 15, '2026-12'), 'b'); assert.equal(k('2027-01-20', 15, '2027-02'), 'ok');
+  assert.equal(k('2027-01-01', 15, M, { ...x, since: M, from: '2027-01-01' }), 'b'); assert.equal(k('2027-01-01', 15, M, { ...x, rent: 0 }), 'own'); assert.equal(rentOf(x, d, M, M, undefined, '2027-01-01').k, 'b');
+  const f = dayOf([{ name: '甲', day: { S1: 3 } }], { day: { S0: 1, S1: 9 } }, 'S1'); assert.deepEqual([f('甲'), f('乙'), dayOf([], {}, 'S0')('甲')], [3, 9, 15]);
+  const now = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 7), far = '2099-01', e = stateOf(x, d, far, now, day(15)); assert.deepEqual([e.k, e.due, e.got, e.early.a, e.early.at], ['ok', 0, 0, 3500, '2099-01-15']); assert.deepEqual(billsOf('甲', d, far, now, undefined, day(15)), []);
+  d.act = { 2: { F1: [{ n: '甲', a: 500 }] } }; { const g = stateOf(x, d, far, far, day(15)); assert.deepEqual([g.k, g.due], ['b', 500]); const [b] = billsOf('甲', d, far, far, undefined, day(15)); assert.deepEqual([b.owe.rent, b.owe.fee, b.ok], [0, 500, null]); }
+  d.paid[far] = { F1: { n: '甲', a: 3500, at: 1 } }; assert.equal(stateOf(x, d, far, now, day(15)).got, 3500);
+});
+
 test('新台主進來：日期、活動費、開下一版不重複收預繳的，換人就清掉', async () => {
   const o = await t.login('U-ten', '場主2'), put = (w, d) => o.call('PUT', `/tenants/${w}`, d), day = n => new Date(Date.now() + 8 * 3600e3 + n * 864e5).toISOString().slice(0, 10), at = (id, p) => ({ id, x: p, y: 20, r: 0 });
   const st = (await o.call('GET', '/settings/machines')).data?.stores?.[0]?.id ?? 'S0'; await o.call('PUT', `/floor/${st}/layout`, { items: [...((await o.call('GET', `/floor/${st}`)).data?.items ?? []).map(({ id, x, y, r }) => ({ id, x, y, r })), at('F901', 30), at('F902', 80)] });
@@ -626,6 +637,7 @@ test('損益：房租、水電、買貨、公版費分店記，台租收了多�
   await o.call('PUT', '/settings/machines', { list: [{ id: 'M1', name: '1', icon: '🎰', status: 'active', store: 'S0', totalHoles: 80 }], shop: { name: '再夾', branch: '四維店' }, stores: [{ id: 'S0', name: '四維店' }, { id: 'S1', name: '亞東店' }, { id: 'S2', name: '華興店' }] });
   await o.call('PUT', '/floor/S0/layout', { items: [at('F1', 30), at('F2', 80), at('F3', 130)] }); await o.call('PUT', '/floor/S0/rent', { ids: ['F1', 'F2'], name: '甲', rent: 3500 }); await o.call('PUT', '/floor/S0/rent', { ids: ['F3'], name: '公司台', rent: 0 }); await o.call('PUT', '/floor/S0/paid', { ids: ['F1'], month: now, paid: true });
   for (const u of [s, ad, x]) await u.call('GET', '/me'); await o.call('PUT', '/members/U-cost1', { role: 'staff', stores: ['S0'], edit: true }); await o.call('PUT', '/members/U-cost2', { role: 'admin', stores: [], edit: true });
+  await o.call('PUT', '/tenants/cfg', { day: { S0: 1 } });      // 1 號開始算，這個月一定要收
   const add = (u, d) => u.call('POST', '/costs', { stores: ['S0'], k: 'rent', a: 30000, d: day, ...d });
   for (const u of [s, x]) { assert.equal((await u.call('GET', '/costs')).status, 403); assert.equal((await add(u, {})).status, 403); }
   const r = (await add(o, { n: '一月 <b>' })).data; assert.deepEqual([r.m, r.months.length, r.months.at(-1), r.list.length, r.list[0].a, r.list[0].s, r.list[0].n], [now, 6, now, 1, 30000, 'S0', '一月 ＜b＞']);
@@ -652,6 +664,7 @@ test('回報繳費：帳單有帳號可以複製，台主回後五碼或截圖�
   for (const q of ['S0', 'S1']) await o.call('PUT', `/floor/${q}/layout`, { items: [at('F1', 30), at('F2', 80)] });
   for (const [u, name, on] of [[a, '甲甲', { S0: ['F1'], S1: ['F1'] }], [b, '乙乙', { S0: ['F2'] }]]) { await o.call('PUT', '/tenants/add', { name, rent: 3500 }); await o.call('PUT', '/tenants/assign', { name, rent: 3500, on, off: {} }); await u.call('POST', '/my/bind', { token: (await o.call('POST', '/tenants/invite', { name })).data.token }); }
   for (const u of [s, ad]) await u.call('GET', '/me'); await o.call('PUT', '/members/U-ps', { role: 'staff', stores: ['S0'], edit: true }); await o.call('PUT', '/members/U-pm', { role: 'admin', stores: [], edit: true });
+  await o.call('PUT', '/tenants/cfg', { day: { S0: 1, S1: 1 } });
   // 帳號：只能是數字；一間店一個；店長不能改；帳單有複製和回報，沒寫帳號的店就沒有複製
   const cfg = (u, bank) => u.call('PUT', '/tenants/cfg', { bank }), acc = { b: '測試銀行 000', a: '0000-1111-2222', h: '測試' };
   for (const x of [{ ...acc, a: 'abc12345' }, { ...acc, a: '12' }, { a: '123456' }, null]) assert.equal((await cfg(o, { S0: x })).status, 400); assert.equal((await cfg(o, { S9: acc })).status, 400); assert.equal((await cfg(s, { S0: acc })).status, 403); assert.equal((await cfg(o, { S0: acc })).status, 200);

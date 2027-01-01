@@ -1105,7 +1105,7 @@ window.compressImage = (file, max = 800, q = 0.78) => new Promise((resolve, reje
 });
 
 import { collection, addDoc, getDocs, query, orderBy, deleteDoc, doc, updateDoc, getDoc, setDoc, writeBatch, uploadImage, currentUser, logout, getMembers, setMember, getGoods, setGoods, getBoard, setBoard, putShare, sharePics, saveLook, getFloor, setFloor, getTenants, setTenants, matchTenant, getBot, fixedCare, setVers, reportCare, sendBill, shareBind, shareZone, syncMenu, LINK, shareCard, shareNY, shareNav, NAV, shareAct, shareTeach, answerPay } from "/db.js";
-import { billsOf, extraOf, joinOf, stateOf } from "/bill.js";
+import { billsOf, dayOf, extraOf, joinOf, stateOf } from "/bill.js";
 import { coinTag } from "/map.js";
 const db = null;   // 資料庫在伺服器端，這裡只是保留原本的函式寫法
 
@@ -1635,9 +1635,10 @@ const FL_KIND = { n: { s: FL_W, up: 61 }, big: { s: 66, up: 62 }, quad: { s: 66,
 const flNo = x => String(x.no ?? x.id.slice(1)), flItem = id => _fl.d.items.find(x => x.id === id), flNow = () => today().slice(0, 7);
 const flMon = (m, d) => { const [y, n] = m.split('-').map(Number), x = new Date(y, n - 1 + d, 1); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}`; };
 /** 某台某個月：ok 繳了、b 沒繳、own 不用繳、e 空台 */
-function flSt(x, m = _fl.mon, d = _fl.d) {
+const flDay = s => _fl.cfg ? dayOf(_fl.men, _fl.cfg, s) : undefined, flMd = s => `${+s.slice(5, 7)}/${+s.slice(8)}`;
+function flSt(x, m = _fl.mon, d = _fl.d, s = _fl.store) {
     if (flCoin(x)) return { k: 'coin', n: '' };
-    return stateOf(x, d, m, flNow());      // 算法在 bill.js，伺服器用同一份
+    return stateOf(x, d, m, flNow(), flDay(s));      // 算法在 bill.js，伺服器用同一份
 }
 const flPic = x => `<i class="fl-m ${x.big ? 'huge' : x.quad ? 'quad' : ''}"></i>`;
 // LINE 裡面不好存檔列印，用手機的瀏覽器打開
@@ -1776,12 +1777,12 @@ function flSheet() {
     const hist = [-3, -2, -1, 0].map(d => { const m = flMon(f.mon, d), h = flSt(x, m); return `<span class="${h.k}">${+m.slice(5)} 月<b>${{ ok: h.n === x.name ? '繳了' : escAttr(h.n), b: '沒繳', own: '免繳', e: '–' }[h.k]}</b></span>`; }).join('');
     const man = (f.men || []).find(q => q.name === x.name), st = stores.find(q => q.id === f.store), rm = s.rent.m !== f.mon ? `${+s.rent.m.slice(5)} 月` : mm, kind = s.k === 'own' && x.name !== FL_MINE ? 'zero' : s.k;
     const L = (txt, go, cls = '') => `<button type="button" class="${cls}" ${busy} onclick="${go}">${txt}</button>`;
-    const n2 = (s.rent.k === 'b' ? 1 : 0) + s.owed.length, photo = (careOf(x.id)?.fill || [])[0], many = s.k === 'b' || s.paid.length;
+    const n2 = (s.rent.k === 'b' ? 1 : 0) + s.owed.length, photo = (careOf(x.id)?.fill || [])[0], many = s.k === 'b' || s.paid.length || s.early;
     // 台租一塊、每一版活動費各一塊，各自繳、各自改回
     const row = (t, sub, a, at, what, v = '') => `<div class="fc-d ${at ? 'ok' : ''}"><p>${t}</p><b>${qeFmt(a)}</b>${sub || at ? `<small>${at ? `${careDay(at)} 繳了` : sub}</small>` : ''}${at ? L('改回', `flPay(false, false, '${what}', '${v}')`) : L('繳了', `flPay(true, false, '${what}', '${v}')`)}</div>`;
     // 繳了的只留最新那一版，舊的收成一行，點開才看得到；沒繳的一定都在
     const newest = Math.max(...[...s.owed, ...s.paid].map(q => +q.v)), old = s.paid.filter(q => +q.v < newest).sort((p, q) => p.v - q.v);
-    const rows = !many ? '' : (['b', 'ok'].includes(s.rent.k) ? row(`${rm}台租`, s.rent.e ? `含多 ${x.extra?.days ?? ''} 天 ${s.rent.e.toLocaleString()}` : '', s.rent.a + s.rent.e + s.rent.f, s.rent.k === 'ok' && (s.p.at || 1), 'rent') : '') + [...s.owed, ...s.paid].sort((p, q) => p.v - q.v).filter(q => f.old || !old.includes(q)).map(q => row(`第 ${q.v} 版活動費`, q.pre && !q.at ? '預繳' : '', q.a, q.at, 'act', q.v)).join('');
+    const rows = !many ? '' : (s.early ? `<div class="fc-d ok"><p>${rm}台租</p><b>${qeFmt(s.early.a)}</b><small>${flMd(s.early.at)} 開始算<br>${flMd(s.early.ask)} 變沒繳</small>${L('先繳了', "flPay(true, false, 'rent')")}</div>` : ['b', 'ok'].includes(s.rent.k) ? row(`${rm}台租`, s.rent.e ? `含多 ${x.extra?.days ?? ''} 天 ${s.rent.e.toLocaleString()}` : '', s.rent.a + s.rent.e + s.rent.f, s.rent.k === 'ok' && (s.p.at || 1), 'rent') : '') + [...s.owed, ...s.paid].sort((p, q) => p.v - q.v).filter(q => f.old || !old.includes(q)).map(q => row(`第 ${q.v} 版活動費`, q.pre && !q.at ? '預繳' : '', q.a, q.at, 'act', q.v)).join('');
     const card = {
         ok: `<p>${mm}繳了</p><b>${qeFmt(s.got)}</b><small>${careDay(s.p?.at ?? Date.now())}${s.p?.by ? ` ${escAttr(s.p.by)} 登記` : ''}</small>`, own: '<p>公司台，不用繳租金</p>', zero: '<p>租金 0，不用繳台租</p><small>開新的一版還是會收活動費</small>', e: `<p>${x.name ? `${+x.since.slice(5)} 月開始租` : '空台，還沒租出去'}</p>` }[kind];
     const ten = x.name && x.name !== FL_MINE, vn = ten ? versOf(x.id) : 0, K = (cls, icon, txt, go) => `<button type="button" class="${cls}" ${busy} onclick="${go}"><i class="fa-solid fa-${icon}"></i>${txt}</button>`;
@@ -1858,10 +1859,10 @@ const flFee = s => _fl.cfg?.fee?.[s] ?? 500, flVers = s => _fl.cfg?.vers?.[s] ||
 const owedTxt = b => [b.rent && `台租 ${b.rent.toLocaleString()}`, b.extra && `多 ${b.days} 天 ${b.extra.toLocaleString()}`, ...b.acts.map(q => `第 ${q.v} 版活動費 ${q.a.toLocaleString()}`)].filter(Boolean).join(' ＋ ');
 function tnOf(name, m = _fl.mon) {
     const shops = tnShops().map(s => {
-        const d = _fl.tn.floors[s.id], xs = d.items.filter(x => x.name === name).sort((a, b) => flNo(a) - flNo(b)).map(x => { const q = flSt(x, m, d); return q.k === 'ok' && q.n !== name ? { x, k: 'e', due: 0, got: 0 } : { x, ...q }; });
-        const owe = xs.filter(q => q.k === 'b'), ok = xs.filter(q => q.got), add = k => xs.reduce((t, q) => t + q[k], 0), bills = billsOf(name, d, m, flNow(), x => flNo(x)); return { s, xs, owe, ok, bills, due: add('due'), got: add('got') };
+        const d = _fl.tn.floors[s.id], xs = d.items.filter(x => x.name === name).sort((a, b) => flNo(a) - flNo(b)).map(x => { const q = flSt(x, m, d, s.id); return q.k === 'ok' && q.n !== name ? { x, k: 'e', due: 0, got: 0 } : { x, ...q }; });
+        const owe = xs.filter(q => q.k === 'b'), ok = xs.filter(q => q.got), add = k => xs.reduce((t, q) => t + q[k], 0), bills = billsOf(name, d, m, flNow(), x => flNo(x), flDay(s.id)); return { s, xs, owe, ok, early: xs.filter(q => q.early), bills, due: add('due'), got: add('got') };
     }).filter(q => q.xs.length), sum = k => shops.reduce((t, q) => t + q[k], 0), cnt = k => shops.reduce((t, q) => t + q[k].length, 0);
-    return { name, shops, n: cnt('xs'), owe: cnt('owe'), ok: cnt('ok'), due: sum('due'), got: sum('got') };
+    return { name, shops, n: cnt('xs'), owe: cnt('owe'), ok: cnt('ok'), early: cnt('early'), due: sum('due'), got: sum('got') };
 }
 function tnAll() {
     const m = new Map(_fl.tn.men.map(x => [x.name, x.rent])); tnShops().forEach(s => _fl.tn.floors[s.id].items.forEach(x => { if (tnMine(x.name) && !m.has(x.name)) m.set(x.name, x.rent); }));
@@ -1890,7 +1891,7 @@ window.tnRow = i => tnWho(_fl.tn.rows[i]);
 window.tnStep = d => { if (_fl.busy) return; flStep(d); if (_fl.tn.bill) _fl.tn.bill.sel = null; tnRender(); };
 /** 有台、租金是 0：不收台租，活動費照收 */
 const tnZero = q => q.n > 0 && q.shops.every(p => p.xs.every(z => z.k === 'own'));
-const tnPill = q => !q.n ? '<u>還沒選台</u>' : q.owe ? `<u class="b">沒繳 ${qeFmt(q.due)}</u>` : q.ok ? '<u class="ok">繳了</u>' : tnZero(q) ? '<u>租金 0</u>' : '<u>不用繳</u>';
+const tnPill = q => !q.n ? '<u>還沒選台</u>' : q.owe ? `<u class="b">沒繳 ${qeFmt(q.due)}</u>` : q.ok || q.early ? '<u class="ok">繳了</u>' : tnZero(q) ? '<u>租金 0</u>' : '<u>不用繳</u>';
 function tnRender() {
     const f = _fl, tn = f.tn, el = document.getElementById('tn-pop'); if (!el) return; el.style.display = tn && !f.pick ? 'flex' : 'none'; if (!tn || f.pick) return;
     const busy = f.busy ? 'disabled' : '', head = (t, back, x = '') => `<div class="fl-h">${back ? `<button type="button" class="set-x" aria-label="回上一頁" onclick="${back}"><i class="fa-solid fa-chevron-left"></i></button>` : ''}<b>${t}</b>${x}<button type="button" class="set-x" aria-label="關閉" onclick="tnClose()"><i class="fa-solid fa-xmark"></i></button></div>`;
@@ -1935,7 +1936,7 @@ function tnRender() {
         el.innerHTML = head(escAttr(tnLine(tn.who)), 'tnWho(null)', mon) + `<div class="tn-b">
             ${q.owe ? `<button type="button" class="fl-go" ${busy} onclick="tnPay(true)">${f.busy ? '儲存中…' : `${q.owe > 1 ? all : '他繳錢了'} ${qeFmt(q.due)}`}</button>` : `<div class="tn-ok ${q.ok ? 'ok' : ''}">${!q.n ? '還沒選他租哪幾台' : q.ok ? `<i class="fa-solid fa-check"></i>${mm}都繳了 ${qeFmt(q.got)}` : tnZero(q) ? '租金 0，只收活動費' : `${mm}不用繳`}</div>`}
             ${tnZero(q) ? `<div class="fl-t" style="margin-bottom:12px;"><button type="button" ${busy} onclick="tnRent35()">漏設了，改成一台 ${qeFmt(FL_RENT)}</button></div>` : ''}
-            ${q.shops.map((p, i) => `<div class="tn-c"><div class="tn-s"><b>${escAttr(p.s.name || '未命名分店')}</b><small>${p.xs.length} 台</small>${p.owe.length ? `<u class="b">沒繳 ${qeFmt(p.due)}</u>` : p.ok.length ? `<u class="ok">繳了 ${qeFmt(p.got)}</u>` : p.xs.every(z => z.k === 'own') ? '<u>租金 0</u>' : '<u>不用繳</u>'}</div><div class="tn-n">${p.xs.map(z => `<span class="${z.k}">${flNo(z.x)}</span>`).join('')}</div>${p.bills.filter(g => g.owe).map(g => `<p style="margin-top:8px;">${g.from ? `${careDay(Date.parse(g.from))} 進來，` : ''}${g.m !== f.mon ? `${+g.m.slice(5)} 月` : ''}${owedTxt(g.owe)}</p>`).join('')}${p.bills.filter(g => g.ok).map(g => `<p style="margin-top:6px; color:#1C7358;"><i class="fa-solid fa-check"></i> 繳了：${g.m !== f.mon ? `${+g.m.slice(5)} 月` : ''}${owedTxt(g.ok)}${g.ok.at ? `（${careDay(g.ok.at)}）` : ''}</p>`).join('')}${p.bills.some(g => g.owe?.rent) && p.bills.some(g => g.owe?.fee) ? `<div class="fl-t"><button type="button" ${busy} onclick="tnPay(true, ${i}, 'rent')">只繳台租</button><button type="button" ${busy} onclick="tnPay(true, ${i}, 'act')">只繳活動費</button></div>` : ''}
+            ${q.shops.map((p, i) => `<div class="tn-c"><div class="tn-s"><b>${escAttr(p.s.name || '未命名分店')}</b><small>${p.xs.length} 台</small>${p.owe.length ? `<u class="b">沒繳 ${qeFmt(p.due)}</u>` : p.ok.length ? `<u class="ok">繳了 ${qeFmt(p.got)}</u>` : p.early.length ? `<u class="ok">${flMd(p.early[0].early.at)} 開始算</u>` : p.xs.every(z => z.k === 'own') ? '<u>租金 0</u>' : '<u>不用繳</u>'}</div><div class="tn-n">${p.xs.map(z => `<span class="${z.k}">${flNo(z.x)}</span>`).join('')}</div>${p.bills.filter(g => g.owe).map(g => `<p style="margin-top:8px;">${g.from ? `${careDay(Date.parse(g.from))} 進來，` : ''}${g.m !== f.mon ? `${+g.m.slice(5)} 月` : ''}${owedTxt(g.owe)}</p>`).join('')}${p.bills.filter(g => g.ok).map(g => `<p style="margin-top:6px; color:#1C7358;"><i class="fa-solid fa-check"></i> 繳了：${g.m !== f.mon ? `${+g.m.slice(5)} 月` : ''}${owedTxt(g.ok)}${g.ok.at ? `（${careDay(g.ok.at)}）` : ''}</p>`).join('')}${p.bills.some(g => g.owe?.rent) && p.bills.some(g => g.owe?.fee) ? `<div class="fl-t"><button type="button" ${busy} onclick="tnPay(true, ${i}, 'rent')">只繳台租</button><button type="button" ${busy} onclick="tnPay(true, ${i}, 'act')">只繳活動費</button></div>` : ''}
                 <div class="fl-t">${p.owe.length && (q.shops.length > 1) ? `<button type="button" ${busy} onclick="tnPay(true, ${i})">只繳這場</button>` : ''}${p.ok.length ? `<button type="button" ${busy} onclick="tnPay(false, ${i})">按錯了，改回沒繳</button>` : ''}</div></div>`).join('')}
             <div class="tn-c"><div class="tn-s"><b>LINE 綁定</b>${links.length ? '<small></small><u class="ok">綁定了</u>' : '<small></small><u>還沒綁定</u>'}</div>${links.map((l, i) => `<div class="tn-l">${l.p ? `<img src="${escAttr(l.p)}" alt="">` : ''}<span>${escAttr(l.n)}</span><button type="button" ${busy} onclick="tnUnlink(${i})">取消綁定</button></div>`).join('')}<div class="fl-t"><button type="button" class="${links.length ? '' : 'y'}" ${busy} onclick="tnInvite()">${links.length ? '多綁定一個人' : '傳綁定連結給他'}</button><button type="button" onclick="pvTenant()">看他的畫面</button></div></div>
             <div class="fl-t"><button type="button" class="${q.n ? '' : 'y'}" ${busy} onclick="tnPick()"><i class="fa-solid fa-hand-pointer"></i>選他租哪幾台</button></div>

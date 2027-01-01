@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { dueIn, gotIn, monthOf } from '../public/bill.js';
+import { dayOf, dueIn, gotIn, monthOf } from '../public/bill.js';
 import { HttpError } from './firestore.js';
 
 /* ── 房租、水電、買貨、公版費：開店的成本，加上台租和活動費收了多少，給損益報表用。
@@ -12,9 +12,9 @@ export function costRoutes(api, { canEdit, signer, boss, clean, feeOf, mine }) {
   const shops = async c => { const s = await c.var.store.machines(c.var.user.ledger); return s?.stores?.length ? s.stores : [{ id: 'S0', name: s?.shop?.branch ?? '' }]; };
   const report = async c => {
     const u = c.var.user, now = monthOf(Date.now()), q = c.req.query('m'), m = MON.test(q ?? '') && q <= now ? q : now, months = [5, 4, 3, 2, 1, 0].map(n => back(m, n)), list = await shops(c);
-    const [{ floors, cfg }, ...years] = await Promise.all([c.var.store.tenants(u.ledger, list.map(x => x.id)), ...[...new Set(months.map(k => k.slice(0, 4)))].map(y => c.var.store.costs(u.ledger, y))]);
+    const [{ men, floors, cfg }, ...years] = await Promise.all([c.var.store.tenants(u.ledger, list.map(x => x.id)), ...[...new Set(months.map(k => k.slice(0, 4)))].map(y => c.var.store.costs(u.ledger, y))]);
     return c.json({ now, m, months, edit: u.role === 'dev' || !!u.edit,
-      shops: list.map(x => { const f = floors[x.id]; return { id: x.id, name: x.name || '', own: (f?.items ?? []).filter(i => mine.includes(i.name)).length, fee: feeOf(cfg, x.id), due: f ? dueIn(f, m, now) : 0, got: Object.fromEntries(months.map(k => [k, f ? gotIn(f, k) : { rent: 0, act: 0 }])) }; }),
+      shops: list.map(x => { const f = floors[x.id]; return { id: x.id, name: x.name || '', own: (f?.items ?? []).filter(i => mine.includes(i.name)).length, fee: feeOf(cfg, x.id), due: f ? dueIn(f, m, now, dayOf(men, cfg, x.id)) : 0, got: Object.fromEntries(months.map(k => [k, f ? gotIn(f, k) : { rent: 0, act: 0 }])) }; }),
       list: years.flat().filter(e => months.includes(e.d.slice(0, 7))).sort((a, b) => b.d.localeCompare(a.d) || b.at - a.at) });
   };
   api.get('/costs', boss, report);

@@ -6,7 +6,7 @@ import { LIFF_URL } from './liff.js';
 import { myPays } from './pay.js';
 import { mySwaps } from './swap.js';
 import { myMenu, syncLater } from './menu.js';
-import { billsOf, monthOf, stateOf } from '../public/bill.js';
+import { billsOf, dayOf, monthOf, stateOf } from '../public/bill.js';
 
 /* ── 台主專區：租客自己登入看自己的台、每個月繳了沒。這裡的人不一定有記帳權限，只給他自己的資料 ── */
 export const FEE = 500;                                   // 活動費沒設定過時，每台一個月
@@ -38,12 +38,13 @@ export function tenantView(name, { men, floors, cfg }, stores, raw) {
   const shops = stores.map(s => ({ s, d: floors[s.id] })).filter(q => q.d), own = shops.map(({ s, d }) => ({ s, d, xs: d.items.filter(x => x.name === name) }));
   const months = [];
   for (let i = 0; i < 12; i++) {
-    const m = back(now, i), list = own.flatMap(({ s, d }) => billsOf(name, d, m, now, numOf).map(g => ({ sid: s.id, store: s.name, day: man?.day?.[s.id] ?? cfg?.day?.[s.id] ?? 15, ...g })));
+    const m = back(now, i), list = own.flatMap(({ s, d }) => billsOf(name, d, m, now, numOf, dayOf(men, cfg, s.id)).map(g => ({ sid: s.id, store: s.name, day: dayOf(men, cfg, s.id)(name), ...g })));
     if (list.length) months.push({ m, list });
   }
   /** 場地圖：每台寫誰租的、有沒有在修、回補圖；別人的錢、圖面和報修內容不給 */
-  const map = ({ s, d, xs }) => ({ v: d.v, w: d.w, h: d.h, walls: d.walls, doors: d.doors, items: d.items.map(x => { const q = care[s.id]?.[x.id] ?? {}, me = xs.includes(x); return { n: x.name ? shown(x.name) : undefined, fix: q.fix ? me ? q.fix : true : undefined, fill: q.fill?.map(({ id, at }) => ({ id, at })), face: me ? q.face : undefined, vers: x.name && x.name !== '公司台' ? (q.vers ?? []).filter(v => monthOf(v.at) === now).length : undefined, done: q.done, id: x.id, no: x.no, x: x.x, y: x.y, r: x.r, big: x.big || undefined, quad: x.quad || undefined, white: x.white, me: !me ? undefined : { b: 'b', ok: 'ok' }[stateOf(x, d, now, now).k] ?? 'own' }; }) });
-  return { name, now, shops: own.filter(q => q.xs.length).map(q => [q, q.s, q.xs]).map(([q, s, xs]) => ({ id: s.id, store: s.name, nos: xs.map(numOf).sort(byNo), map: map(q) })), months, bank: Object.fromEntries(own.filter(q => cfg?.bank?.[q.s.id]).map(q => [q.s.id, cfg.bank[q.s.id]])) };
+  const map = ({ s, d, xs }) => ({ v: d.v, w: d.w, h: d.h, walls: d.walls, doors: d.doors, items: d.items.map(x => { const q = care[s.id]?.[x.id] ?? {}, me = xs.includes(x); return { n: x.name ? shown(x.name) : undefined, fix: q.fix ? me ? q.fix : true : undefined, fill: q.fill?.map(({ id, at }) => ({ id, at })), face: me ? q.face : undefined, vers: x.name && x.name !== '公司台' ? (q.vers ?? []).filter(v => monthOf(v.at) === now).length : undefined, done: q.done, id: x.id, no: x.no, x: x.x, y: x.y, r: x.r, big: x.big || undefined, quad: x.quad || undefined, white: x.white, me: !me ? undefined : { b: 'b', ok: 'ok' }[stateOf(x, d, now, now, dayOf(men, cfg, s.id)).k] ?? 'own' }; }) });
+  const soon = own.flatMap(({ s, d, xs }) => xs.map(x => stateOf(x, d, now, now, dayOf(men, cfg, s.id)).early?.at)).filter(Boolean).sort()[0];      // 這個月還沒到日子的，最早哪天開始算
+  return { name, now, ...(soon && { soon }), shops: own.filter(q => q.xs.length).map(q => [q, q.s, q.xs]).map(([q, s, xs]) => ({ id: s.id, store: s.name, nos: xs.map(numOf).sort(byNo), map: map(q) })), months, bank: Object.fromEntries(own.filter(q => cfg?.bank?.[q.s.id]).map(q => [q.s.id, cfg.bank[q.s.id]])) };
 }
 
 export const shopsOf = async (store, ledger) => { const s = await store.machines(ledger); return { shop: (s?.shop?.name || '再夾5分鐘').replace(/^在夾/, '再夾'), stores: s?.stores?.length ? s.stores.map(x => ({ id: x.id, name: x.name || '' })) : [{ id: 'S0', name: s?.shop?.branch ?? '' }] }; };

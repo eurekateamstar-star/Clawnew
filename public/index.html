@@ -533,7 +533,8 @@
         .ht { min-width: 0; text-align: center; cursor: pointer; }
         .ht-p { position: relative; width: 70px; height: 70px; margin: 0 auto 8px; border-radius: 21px; box-shadow: 0 0 0 4px #FFF, 0 5px 12px rgba(32,60,130,0.25); } .ht-p.done { box-shadow: 0 0 0 5px #1F9D6B, 0 5px 12px rgba(32,60,130,0.25); }
         .ht-p .ma-pic { width: 70px; height: 70px; border-radius: 21px; background: #FFF; font-size: 34px; }
-        .ht-p i { position: absolute; right: -8px; top: -8px; width: 26px; height: 26px; border-radius: 13px; background: #1C7358; color: #FFF; font-size: 14px; line-height: 26px; }
+        .ht-p em { position: absolute; z-index: 1; right: -11px; top: -10px; min-width: 38px; height: 30px; padding: 0 6px; border: 2.5px solid #FFF; border-radius: 15px; color: #FFF; font: 400 16px/25px Huninn, "PingFang TC", sans-serif; white-space: nowrap; }
+        .ht-p i { position: absolute; left: -8px; top: -8px; width: 26px; height: 26px; border-radius: 13px; background: #1C7358; color: #FFF; font-size: 14px; line-height: 26px; }
         .ht-n { display: inline-block; vertical-align: top; box-sizing: border-box; max-width: calc(100% + 8px); margin: 0 -4px 2px; padding: 0 8px; border-radius: 13px; background: #FFF; font: 400 16px/26px Huninn, "PingFang TC", sans-serif; color: #171A4D; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .ht-n.l { padding: 0 6px; font-size: 14px; } .ht .ht-n b { display: inline; margin-right: 4px; color: #20249A; font: 900 1em/1 "Noto Sans TC", sans-serif; letter-spacing: 0; }
         .ht small.t { letter-spacing: -.5px; } .ht small.t u { margin-right: 4px; }
@@ -2807,9 +2808,10 @@ window.renderCompTable = () => {
         // 預估損益＝收幣 − 已出的獎 − 台上的獎；剛上獎還沒收幣的先不扣，免得看起來像虧錢
         const up = now ? r.net - r.est : 0, prize = r.cost + (r.curInc > 0 ? up : 0), est = r.inc - prize;
         prizes += prize;
+        const days = now && stBoard(r.id).length ? stDays(r.id) : 0;
         const nth = boardNth(r.id, dashboardMonth), word = r.inc || prize ? (est === 0 ? '打平' : (est > 0 ? '賺 ' : '虧 ') + qeFmt(Math.abs(est))) : up ? `獎 ${qeFmt(up)}` : '還沒上獎', long = word.length > 8;
-        return `<div class="ht" role="button" aria-label="${m.name}，今天${done ? '已巡' : '還沒巡'}" onclick="showMachineCurrentStatus('${r.id}')">
-            <div class="ht-p ${done ? 'done' : ''}">${maPic(m.id, true)}${done ? '<i class="fa-solid fa-check"></i>' : ''}</div>
+        return `<div class="ht" role="button" aria-label="${m.name}，今天${done ? '已巡' : '還沒巡'}${days ? `，這板開了 ${days} 天` : ''}" onclick="showMachineCurrentStatus('${r.id}')">
+            <div class="ht-p ${done ? 'done' : ''}">${maPic(m.id, true)}${done ? '<i class="fa-solid fa-check"></i>' : ''}${days ? `<em style="background:${stAge(days)};">${days}天</em>` : ''}</div>
             <div class="ht-n ${m.name.length > 3 && m.no ? 'l' : ''}">${m.no ? `<b>${m.no}</b>` : ''}${m.name}</div>
             <b class="${r.inc || prize ? '' : up ? 'pz' : 'none'}" style="${r.inc || prize ? `color:${est >= 0 ? '#0F5C44' : '#A81E48'};` : ''}${long ? 'font-size:15px;' : ''}">${word}</b>
             <small class="${r.inc > 9999 ? 't' : ''}">${nth ? `<u>${nth}${r.inc > 9999 ? '' : ' '}版</u>` : ''}收${r.inc > 9999 ? '' : ' '}${r.inc.toLocaleString()}</small>
@@ -2984,17 +2986,19 @@ const stLogCnt = x => {
 window._stLog = { bad: false, max: 8 };
 // 收 0、獎 0 的空結算：不列出來
 const stEmpty = x => !x.income && !x.cost && !x.profit && !stDiff(x);
+// 這板開幾天（上獎當天和隔天都算 1 天），首頁和結算頁同一套
+const stDays = id => { const at = stStart(id)?.date; return at ? Math.max(1, Math.round((new Date(today() + 'T00:00') - new Date(at + 'T00:00')) / 864e5)) : 1; };
+const stAge = d => d <= 3 ? '#1C7358' : d <= 7 ? '#B85C00' : '#C42552';
 window.renderScratchGrid = () => {
     const el = document.getElementById('scr-machine-grid'); if (!el) return;
     const day = document.getElementById('st-date'); if (!day.value) day.value = today();
     // 一台一排：獎的照片、獎多少、開幾天。條越長開越久：3 天內綠、7 天內橘、再久就紅。空的排後面。收幣是結算才照計數器算，所以這裡看天數
-    const now = new Date(today() + 'T00:00'), age = d => d <= 3 ? '#1C7358' : d <= 7 ? '#B85C00' : '#C42552';
-    el.innerHTML = getActiveMachines().map(m => { const inc = qeBase(m).inc, up = stBoard(m.id), cost = up.reduce((t, x) => t + (x.amount || 0), 0), at = stStart(m.id)?.date; return { m, up, cost, back: inc > 0 && inc >= cost, days: at ? Math.max(1, Math.round((now - new Date(at + 'T00:00')) / 864e5)) : 1 }; }).sort((x, y) => !x.up.length - !y.up.length).map(({ m, up, cost, back, days }) => {
+    el.innerHTML = getActiveMachines().map(m => { const inc = qeBase(m).inc, up = stBoard(m.id), cost = up.reduce((t, x) => t + (x.amount || 0), 0); return { m, up, cost, back: inc > 0 && inc >= cost, days: stDays(m.id) }; }).sort((x, y) => !x.up.length - !y.up.length).map(({ m, up, cost, back, days }) => {
         const pic = up.find(x => x.img), on = up.length > 0, word = on ? '換板' : '上獎', no = m.no ? `<b class="ma-no">${m.no}</b>` : '';
         return `<div class="bdl ${on ? '' : 'e'}" role="button" tabindex="0" aria-label="${m.name}，${on ? `獎 ${qeFmt(cost)}，開了 ${days} 天，` : '沒有獎，'}${word}" onclick="stOpen('${m.id}')">
             <span class="ma-pic">${pic ? `<img src="${timg(pic.img)}" alt="">` : `<i class="fa-solid ${on ? 'fa-gift' : 'fa-plus'}"></i>`}${no}</span>
-            <div class="bdl-t"><p><b>${m.name}</b>${on ? `<small>${qeFmt(cost)}${back ? '・<i class="fa-solid fa-check"></i>回本' : up.length > 1 ? `・${up.length} 個` : ''}</small>` : ''}</p>${on ? `<div class="bdl-g"><i style="width:${Math.min(100, days * 10)}%; background:${age(days)};"></i></div>` : '<small>台上沒有獎</small>'}</div>
-            ${on ? `<div class="bdl-d" style="color:${age(days)};"><b>${days}</b>天</div>` : ''}<em>${word}</em></div>`;
+            <div class="bdl-t"><p><b>${m.name}</b>${on ? `<small>${qeFmt(cost)}${back ? '・<i class="fa-solid fa-check"></i>回本' : up.length > 1 ? `・${up.length} 個` : ''}</small>` : ''}</p>${on ? `<div class="bdl-g"><i style="width:${Math.min(100, days * 10)}%; background:${stAge(days)};"></i></div>` : '<small>台上沒有獎</small>'}</div>
+            ${on ? `<div class="bdl-d" style="color:${stAge(days)};"><b>${days}</b>天</div>` : ''}<em>${word}</em></div>`;
     }).join('');
     const seen = new Set(), logs = (window._allRecords || []).filter(x => x.type === 'scratch_reset' && (!stEmpty(x) || stWrong(x.patrolId))).sort((a, b) => b.timestamp - a.timestamp);
     const lastOf = new Set(logs.filter(x => !seen.has(x.machineId) && seen.add(x.machineId)).map(x => x.id)), bad = logs.filter(x => stDiff(x)), L = window._stLog;

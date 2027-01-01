@@ -176,12 +176,13 @@ export async function shareNav(shops) {
   if (inLiff) await liffReady;
   if (!inLiff || !window.liff.isApiAvailable('shareTargetPicker')) return null;
   const box = (label, q, o) => ({ type: 'box', layout: 'vertical', flex: 1, cornerRadius: '14px', action: { type: 'uri', label: label.slice(0, 20), uri: `https://liff.line.me/${LIFF_ID}?${q}` }, ...o });
-  const pic = (n, ratio, o) => ({ type: 'image', url: `${location.origin}/card-${n}`, size: 'full', aspectRatio: ratio, aspectMode: 'cover', ...o });
-  const nav = ([k, t]) => box(t, k === 'patrol' ? 'patrol=1' : `go=${k}`, { cornerRadius: '0px', contents: [pic(`i-${k}.jpg`, '106:108')] });
-  const shop = (k, to, bg) => q => box(q.name, to + encodeURIComponent(q.id), { layout: 'horizontal', backgroundColor: bg, paddingStart: '12px', paddingEnd: '10px', height: '86px', alignItems: 'center', contents: [{ type: 'text', text: q.name, flex: 1, size: 'xl', weight: 'bold', color: '#171A4D', adjustMode: 'shrink-to-fit' }, pic(`go-${k}.png`, '1:1', { size: '26px', flex: 0 })] });
+  const nav = ([k, t]) => box(t, k === 'patrol' ? 'patrol=1' : `go=${k}`, { backgroundColor: '#EDF1FC', contents: [{ type: 'image', url: `${location.origin}/nav-${k}.png`, size: 'full', aspectRatio: '18:17', aspectMode: 'cover' }] });
+  const shop = (to, bg, color) => q => box(q.name, to + encodeURIComponent(q.id), { backgroundColor: bg, paddingAll: '8px', height: '64px', justifyContent: 'center', contents: [{ type: 'text', text: q.name, align: 'center', size: 'xl', weight: 'bold', color, adjustMode: 'shrink-to-fit' }] });
   const rows = (l, n, f) => { const out = []; for (let i = 0; i < l.length; i += n) out.push({ type: 'box', layout: 'horizontal', spacing: '8px', contents: l.slice(i, i + n).map(f) }); return out; };
-  const card = (top, contents) => ({ type: 'bubble', size: 'mega', hero: pic(`${top}.jpg`, '368:168'), body: { type: 'box', layout: 'vertical', spacing: '8px', paddingAll: '12px', contents } });
-  const cards = [card('home', rows(NAV, 3, nav)), ...(shops.length > 1 ? [['patrol', 'patrol=', '#E7F3EE'], ['settle', 'go=settle&s=', '#FFF0D1']] : []).map(o => card(o[0], rows(shops, 2, shop(...o))))];
+  const card = contents => ({ type: 'bubble', size: 'mega',
+    header: { type: 'box', layout: 'vertical', backgroundColor: '#BFE0FA', paddingAll: '12px', contents: [{ type: 'image', url: `${location.origin}/logo-line.png`, size: '190px', aspectRatio: '760:273', aspectMode: 'fit' }] },
+    body: { type: 'box', layout: 'vertical', spacing: '8px', paddingAll: '12px', contents } });
+  const cards = [card(rows(NAV, 3, nav)), ...(shops.length > 1 ? [['要巡哪一間？', 'patrol=', '#1C7358', '#FFFFFF'], ['要結算哪一間？', 'go=settle&s=', '#F7B93E', '#171A4D']] : []).map(([t, ...o]) => card([{ type: 'text', text: t, align: 'center', size: 'lg', weight: 'bold', color: '#171A4D' }, ...rows(shops, 2, shop(...o))]))];
   return !!await window.liff.shareTargetPicker([{ type: 'flex', altText: '再夾5分鐘：巡台、結算、地圖、中獎、摸彩、損益，點一下就開', contents: cards.length > 1 ? { type: 'carousel', contents: cards } : cards[0] }], { isMultiple: true });
 }
 /** 新年小卡：一張圖（pic 是圖的位置），傳給會員或群組。回傳跟 shareCard 一樣 */

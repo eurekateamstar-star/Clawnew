@@ -286,7 +286,7 @@
         .st-bt { display: flex; gap: 9px; } .qpanel .st-bt .qp-go { flex: 1; min-height: 56px; } .qpanel .st-bk { flex: 0 0 104px; height: 56px; border-radius: 16px; background: #DFE5FB; color: #20249A; font: 400 19px Huninn, "PingFang TC", sans-serif; }
         .st-who { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; } .st-who > span { font-size: 16px; font-weight: 700; color: #4A4F85; margin-right: 2px; }
         .qpanel .st-who button { min-height: 44px; max-width: 100%; padding: 0 14px; border-radius: 14px; background: #DFE5FB; color: #20249A; font-size: 17px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .qpanel .st-who button.on { background: #20249A; color: #FFF; }
-        .st-who input { flex: 1; min-width: 110px; height: 44px; padding: 0 12px; border: 3px solid #20249A; border-radius: 14px; background: #FFF; font: 700 17px sans-serif; color: #171A4D; }
+        .wf { position: relative; flex: none; display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; overflow: hidden; background: #20249A; color: #FFF; font: 400 21px/1 Huninn, "PingFang TC", sans-serif; } .wf img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #FFF; } .st-who > b { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 21px/28px Huninn, "PingFang TC", sans-serif; color: #171A4D; } .qpanel .st-who button { margin-left: auto; } .wl { display: inline-flex; align-items: center; gap: 6px; } .wl .wf { width: 24px; height: 24px; font-size: 13px; }
         .st-cap { font-size: 16px; font-weight: 700; color: #4A4F85; margin-bottom: -3px; }
         .st-up { display: flex; flex-direction: column; gap: 8px; max-height: 27vh; overflow-y: auto; }
 
@@ -2992,30 +2992,22 @@ window.renderScratchGrid = () => {
     const list = L.bad ? bad : logs, show = list.slice(0, L.max);
     document.getElementById('st-log').innerHTML = logs.length ? `<div class="st-head"><span>結算紀錄</span>${bad.length ? `<button type="button" class="st-flt ${L.bad ? 'on' : ''}" onclick="_stLog.bad = !_stLog.bad; _stLog.max = 8; renderScratchGrid()">${L.bad ? '看全部' : `只看對不上 ${bad.length} 筆`}</button>` : ''}</div><div class="st-log">` + show.map(x => {
         const m = machineList.find(k => k.id === x.machineId), p = x.profit || 0, last = lastOf.has(x.id);
-        return `<div><span style="flex:1; min-width:0;">${x.date.slice(5).replace('-', '/')} ${m ? m.name : ''}<br>收 ${stMoney(x.income || 0)} − 獎 ${stMoney(x.cost || 0)}${stLogCnt(x)}${x.who ? `<br>${escAttr(x.who)} 上套` : ''}${x.by ? `<br>${escAttr(x.by)} 登記` : ''}</span><b style="color:${p >= 0 ? '#1C7358' : '#B81F4E'};">${p >= 0 ? '賺' : '賠'} ${qeFmt(Math.abs(p))}</b>${last && x.patrolId ? (stWrong(x.patrolId) ? `<button type="button" style="background:#1C7358; color:#FFF;" onclick="stFix('${x.patrolId}')">改成上獎</button>` : `<button type="button" onclick="stUndo('${x.patrolId}')">復原</button>`) : ''}</div>`;
+        return `<div><span style="flex:1; min-width:0;">${x.date.slice(5).replace('-', '/')} ${m ? m.name : ''}<br>收 ${stMoney(x.income || 0)} − 獎 ${stMoney(x.cost || 0)}${stLogCnt(x)}${x.who ? `<br><span class="wl">${whoFace(x.who, x.whoPic)}${escAttr(x.who)} 上套</span>` : ''}${x.by ? `<br>${escAttr(x.by)} 登記` : ''}</span><b style="color:${p >= 0 ? '#1C7358' : '#B81F4E'};">${p >= 0 ? '賺' : '賠'} ${qeFmt(Math.abs(p))}</b>${last && x.patrolId ? (stWrong(x.patrolId) ? `<button type="button" style="background:#1C7358; color:#FFF;" onclick="stFix('${x.patrolId}')">改成上獎</button>` : `<button type="button" onclick="stUndo('${x.patrolId}')">復原</button>`) : ''}</div>`;
     }).join('') + '</div>' + (list.length > show.length ? '<button type="button" class="more-btn st-more" onclick="_stLog.max += 20; renderScratchGrid()">看更早的</button>' : '') : '';
 };
-/* ── 誰上套：每一板記一個名字；先帶自己，換人點一下就好 ── */
-const stMe = () => currentUser?.role === 'dev' ? '場主' : (currentUser?.name || '').slice(0, 20);
-let stMates = null;      // 店長和管理員的名字；店長自己拿不到名單，就用以前登記過的名字
-const stTeam = () => { if (stMates || isStaff) return; stMates = []; fetch('/api/members', { headers: window._as ? { 'X-View-As': _as } : {} }).then(r => r.ok ? r.json() : []).then(l => { stMates = l.filter(x => ['admin', 'staff'].includes(x.role)); if (window._st.id && !window._st.typing) stRender(); }).catch(() => { stMates = null; }); };
-const stNames = now => {
-    const old = (window._allRecords || []).filter(x => x.who || x.by).sort((a, b) => b.timestamp - a.timestamp).slice(0, 400);
-    return [...new Set([now, stMe(), ...old.map(x => x.who), ...(stMates || []).filter(x => x.role === 'admin' || !x.stores || x.stores.includes(storeId)).map(x => x.name.slice(0, 20)), ...old.map(x => (x.by || '').slice(0, 20))].filter(Boolean))].slice(0, 8);
-};
-const stWhoRow = (word, now, kind) => { const st = window._st; return `<div class="st-who"><span>${word}</span>${stNames(now).map(n => `<button type="button" class="${n === now ? 'on' : ''}" data-n="${escAttr(n)}" onclick="stWho('${kind}', this.dataset.n)">${escAttr(n)}</button>`).join('')}${st.typing === kind ? `<input type="text" maxlength="20" enterkeyhint="done" placeholder="打名字" aria-label="誰上套" onkeydown="if (event.key === 'Enter' && !event.isComposing) this.blur()" onblur="stWho('${kind}', this.value.trim())">` : `<button type="button" onclick="stType('${kind}')">＋別人</button>`}</div>`; };
-window.stType = kind => { window._st.typing = kind; stRow(null); stRender(); document.querySelector('#st-panel .st-who input')?.focus(); };
-/** next＝接下來要上的那板；now＝台上這板，馬上存 */
-window.stWho = async (kind, n) => {
-    const st = window._st; if (st.saving) return; st.typing = ''; if (!n) return stRender();
-    if (kind === 'next') { st.who = n; window._stWho = { who: n }; return stRender(); }
-    const s = stStart(st.id); st.edit = false; if (!s || s.who === n) return stRender();
+/* ── 誰上套：誰登入 LINE 按的就記誰，名字和大頭貼一起記。場主不露出自己的 LINE，寫「場主」配招牌圖 ── */
+const stMe = () => currentUser?.role === 'dev' ? { who: '場主', whoPic: '' } : { who: (currentUser?.name || '').slice(0, 20), whoPic: currentUser?.picture || '' };
+const whoFace = (n, p) => `<i class="wf">${escAttr([...(n || '？')][0])}${n === '場主' ? '<img src="/icon.png" alt="">' : p ? `<img src="${escAttr(p)}" alt="" onerror="this.remove()">` : ''}</i>`;
+const whoTag = (word, x, more = '') => `<div class="st-who"><span>${word}</span>${x?.who ? `${whoFace(x.who, x.whoPic)}<b>${escAttr(x.who)}</b>` : '<span>還沒記</span>'}${more}</div>`;
+/** 台上這板以前沒記、或記錯人：改成現在登入的這個人 */
+window.stMine = async () => {
+    const st = window._st, s = stStart(st.id), me = stMe(); if (st.saving || !s) return;
+    if (s.who && !(await appConfirm(`這板現在記的是 ${escAttr(s.who)}，要改成你（${escAttr(me.who)}）嗎？`))) return;
     st.saving = true;
-    try { await updateDoc(doc(db, 'records', s.id), { who: n }); await loadDashboard(); st.saving = false; if (st.id) stRender(); toast(`✓ 這板記成 ${n} 上套`); } catch (e) { st.saving = false; stRender(); appAlert(`沒有改成功：${escAttr(e.message)}`); }
+    try { await updateDoc(doc(db, 'records', s.id), me); await loadDashboard(); st.saving = false; if (st.id) stRender(); toast(`✓ 這板記成 ${me.who} 上套`); } catch (e) { st.saving = false; stRender(); appAlert(`沒有改成功：${escAttr(e.message)}`); }
 };
 window.stOpen = id => {
-    window._st = { id, cnt: { a: '' }, hol: { a: '' }, coin: cntList(id).at(-1)?.coin || 10, items: [], keep: new Set(), back: new Set(), goods: stGoods(id), who: window._stWho?.who ?? stMe(), edit: false, more: false, typing: '', step: 1, row: null, fresh: true, saving: false };
-    stTeam();
+    window._st = { id, cnt: { a: '' }, hol: { a: '' }, coin: cntList(id).at(-1)?.coin || 10, items: [], keep: new Set(), back: new Set(), goods: stGoods(id), more: false, step: 1, row: null, fresh: true, saving: false };
     if (!document.getElementById('st-pop')) document.body.insertAdjacentHTML('beforeend', '<div id="st-pop" onclick="stOutside(event)"><div class="qpanel" id="st-panel"></div><div class="numpad" id="st-pad"></div></div>');
     document.getElementById('st-pop').style.display = 'flex';
     stRender();
@@ -3588,7 +3580,7 @@ window.stGo = n => {
         const had = qeBase(machineList.find(x => x.id === st.id)).holes;
         if (stHoles() < had) { if (st.step !== 2) { st.step = 2; stRender(); } stRow('h'); return appAlert(`巡台已經記到 ${had} 洞，這裡要打這板總共幾洞，不能比較少`); }
     }
-    Object.assign(st, { step: n, row: n === 2 ? 'c' : null, fresh: true, edit: false, typing: '' }); stRender(); document.getElementById('st-panel').scrollTop = 0;
+    Object.assign(st, { step: n, row: n === 2 ? 'c' : null, fresh: true }); stRender(); document.getElementById('st-panel').scrollTop = 0;
 };
 window.stSet = (i, k) => { const st = window._st, id = stBoard(st.id)[i].id; if (st.saving) return; st.keep.delete(id); st.back.delete(id); if (k === 'k') st.keep.add(id); if (k === 'b') st.back.add(id); stRender(); };
 window.stRender = () => {
@@ -3613,7 +3605,7 @@ window.stRender = () => {
             <div class="st-nm up"><span></span>${!readOnly && stNewA(x) ? `<button type="button" class="st-np" onclick="stPrice(${i})">更新成 ${qeFmt(stNewA(x))}</button>` : ''}</div>
             <button type="button" class="qp-del" onclick="stTake(${i})" aria-label="放錯了，拿掉"><i class="fa-solid fa-xmark"></i></button>
             <div class="st-3">${[['', '出獎了', !st.keep.has(x.id) && !st.back.has(x.id)], ['k', '留著', st.keep.has(x.id)], ['b', '回收', st.back.has(x.id)]].map(([k, t, on]) => `<button type="button" class="${k} ${on ? 'on' : ''}" aria-pressed="${on}" onclick="stSet(${i}, '${k}')">${t}</button>`).join('')}</div>
-        </div>`).join('')}</div>${st.edit && !readOnly ? stWhoRow('這板誰上套？', stStart(st.id)?.who || '', 'now') : `<div class="st-who"><span>這板 ${stStart(st.id)?.who ? `${escAttr(stStart(st.id).who)} 上套` : '還沒記誰上套'}</span>${readOnly ? '' : `<button type="button" onclick="_st.edit = true; stRender()">${stStart(st.id)?.who ? '改' : '補記'}</button>`}</div>`}${step && !readOnly ? '<div class="qp-hint">留著：下一板還在　回收：沒出，拿下來</div><button type="button" class="qp-add" onclick="stMore(true)">＋加獎到這板，不換板</button>' : ''}` : ''}</div>
+        </div>`).join('')}</div>${whoTag('這板上套', stStart(st.id), readOnly || stStart(st.id)?.who === stMe().who ? '' : `<button type="button" onclick="stMine()">${stStart(st.id)?.who ? '改成我' : '記成我'}</button>`)}${step && !readOnly ? '<div class="qp-hint">留著：下一板還在　回收：沒出，拿下來</div><button type="button" class="qp-add" onclick="stMore(true)">＋加獎到這板，不換板</button>' : ''}` : ''}</div>
         <div class="ss c">${step ? '<div class="st-h">下一板放什麼？<button type="button" onclick="gdOpen()">管理貨</button></div>' : `<div class="st-cap r">${st.more ? '要加什麼獎？點一下' : up.length ? '下一板放什麼？點一下' : '放什麼獎？點一下'}<button type="button" class="gd-m" onclick="gdOpen()">管理貨</button></div>`}
         <div class="st-pick">
             <button type="button" onclick="stAdd()"><span class="st-pic"><i class="fa-solid fa-plus"></i></span><span>新東西</span><span>拍照</span></button>
@@ -3625,7 +3617,7 @@ window.stRender = () => {
             <div class="qp-f price" onclick="stRow(${i})"><label>$</label><input readonly tabindex="-1" aria-label="價格" placeholder="價格"></div>
             <button type="button" class="qp-del" onclick="stDel(${i})" aria-label="${x.q > 1 ? '少一個' : '拿掉'}"><i class="fa-solid fa-${x.q > 1 ? 'minus' : 'xmark'}"></i></button>
         </div>`).join('')}</div>` : ''}
-        ${!up.length || st.items.length || st.keep.size ? stWhoRow(up.length ? '下一板誰上套？' : '誰上套？', st.who, 'next') : ''}</div>
+        ${!up.length || st.items.length || st.keep.size ? whoTag(up.length ? '下一板上套' : '上套', stMe()) : ''}</div>
         <div class="qp-msg" id="st-msg"></div>
         ${step ? `<div class="st-bt">${step > 1 ? `<button type="button" class="st-bk" onclick="stGo(${step - 1})">上一步</button>` : ''}<button type="button" class="qp-go" id="st-go" onclick="${step < 3 ? `stGo(${step + 1})` : 'stSubmit()'}"></button></div>` : '<button type="button" class="qp-go" id="st-go" onclick="stSubmit(_st.more)"></button>'}
         ${st.more ? '<button type="button" class="qp-add" onclick="stMore(false)">不加了，回到結算</button>' : ''}`;
@@ -3691,7 +3683,7 @@ window.stShow = () => {
     if (st.more && !st.saving) { const on = st.items.length > 0; go.textContent = on ? '加到這板' : '先點要加的獎'; go.style.background = on ? '#1C7358' : '#6B7099'; go.style.boxShadow = on ? '0 5px 0 #12503D' : 'none'; go.style.color = '#FFF'; }
 };
 /** 還沒換板就要加獎：只留選獎的地方，不用打計數器，也不算賺賠 */
-window.stMore = on => { const st = window._st; if (st.saving) return; Object.assign(st, { more: on, row: null, edit: false, typing: '', miss: false }); if (!on) st.items = []; stRender(); };
+window.stMore = on => { const st = window._st; if (st.saving) return; Object.assign(st, { more: on, row: null, miss: false }); if (!on) st.items = []; stRender(); };
 window.stRow = i => { if (i === null && stStep() === 2) i = 'h'; window._st.row = i; window._st.fresh = true; if (i !== null) document.activeElement?.blur?.(); stShow(); };
 window.stAdd = () => { const st = window._st; if (st.saving || st.items.length >= 20) return; st.items.push({ n: '', a: '', img: '', q: 1 }); st.row = null; stRender(); const el = document.getElementById('st-items'); el.scrollTop = el.scrollHeight; };
 window.stDel = i => { if (window._st.saving) return; const x = window._st.items[i]; if (x.q > 1) x.q--; else window._st.items.splice(i, 1); window._st.row = null; stRender(); };
@@ -3755,11 +3747,11 @@ window.stSubmit = async (addOnly = false) => {
             // 補一筆差額，這板和整個月的收幣才會跟計數器一樣；復原結算會一起拿掉
             if (chk.adj) w.add({ ...base, type: 'income', amount: chk.adj, desc: '照計數器算', timestamp: now + 200 });
             if (addH > 0) w.add({ ...base, type: 'scratch_normal', amount: 0, holes: addH, desc: `結算記 ${stHoles()} 洞`, timestamp: now + 201 });
-            w.add({ ...base, type: 'scratch_start', amount: 0, desc: '🏁 新的一板', prizeIds: [...kept.map(x => x.id), ...refs], prizeNames: [...kept.map(x => x.desc || ''), ...names], oldPrizeIds: won.map(x => x.id), oldPrizeNames: won.map(x => x.desc || ''), ...(kept.length + refs.length && { who: st.who }), ...cnt, timestamp: now + 300 });
-            w.add({ ...base, type: 'scratch_reset', amount: 0, desc: '🏆 結清紀錄', ...(start?.who && { who: start.who }), income: inc, cost, profit, ...cnt, ...(cnt.coin && chk.prev !== undefined && { counterPrev: chk.prev, counterInc: chk.money }), timestamp: now + 400 });
+            w.add({ ...base, type: 'scratch_start', amount: 0, desc: '🏁 新的一板', prizeIds: [...kept.map(x => x.id), ...refs], prizeNames: [...kept.map(x => x.desc || ''), ...names], oldPrizeIds: won.map(x => x.id), oldPrizeNames: won.map(x => x.desc || ''), ...(kept.length + refs.length && stMe()), ...cnt, timestamp: now + 300 });
+            w.add({ ...base, type: 'scratch_reset', amount: 0, desc: '🏆 結清紀錄', ...(start?.who && { who: start.who, whoPic: start.whoPic || '' }), income: inc, cost, profit, ...cnt, ...(cnt.coin && chk.prev !== undefined && { counterPrev: chk.prev, counterInc: chk.money }), timestamp: now + 400 });
             won.forEach(x => w.update(x.id, { isUsed: true, usedDate: date, usedTimestamp: now }));
-        } else if (start) w.update(start.id, { prizeIds: [...up.map(x => x.id), ...refs], prizeNames: [...before, ...names], ...(!up.length && { who: st.who }), ...(cnt.coin && { ...cnt, counterAt: now }) });
-        else w.add({ ...base, type: 'scratch_start', amount: 0, desc: '🚀 開第一板', prizeIds: refs, prizeNames: names, oldPrizeIds: [], oldPrizeNames: [], who: st.who, ...cnt, timestamp: now + 300 });
+        } else if (start) w.update(start.id, { prizeIds: [...up.map(x => x.id), ...refs], prizeNames: [...before, ...names], ...(!up.length && stMe()), ...(cnt.coin && { ...cnt, counterAt: now }) });
+        else w.add({ ...base, type: 'scratch_start', amount: 0, desc: '🚀 開第一板', prizeIds: refs, prizeNames: names, oldPrizeIds: [], oldPrizeNames: [], ...stMe(), ...cnt, timestamp: now + 300 });
         await w.commit();
     } catch (err) { st.saving = false; stShow(); return appAlert('沒有存成功，請檢查網路再試一次'); }
     await stDone(settle ? `${m.name} 已結算，${profit >= 0 ? '賺' : '賠'} ${qeFmt(Math.abs(profit))}` : up.length ? `${m.name} 加了 ${items.length} 個獎` : `${m.name} 已上獎`);

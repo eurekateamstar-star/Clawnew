@@ -1565,7 +1565,7 @@ function storeSum(id, mon = dashboardMonth) {
         const segs = buildSegments(mine), cur = segs.find(g => g.isCurrent), on = ((cur && cur.prizeIds) || []).map(i => (window._everyRecords || []).find(y => y.id === i)).find(y => y && y.img);
         const prize = segs.reduce((t, g) => { const st = segStats(g, mine, goods); return t + ((g.isCurrent ? now && st.inc > 0 : hit(g.endDate || g.startDate)) ? st.cost : 0); }, 0);
         const inc = sum(here, coin, amt), holes = sum(here, x => x.type === 'scratch_normal', x => x.holes);
-        return { m, pic: m.img || (on ? on.img : ''), inc, prize, holes, est: inc - prize, avg: holes ? Math.round(inc / holes) : 0, done: mine.some(x => x.date === day && (x.type === 'income' || x.type === 'scratch_normal')) };
+        return { m, pic: m.img || (on ? on.img : ''), inc, prize, holes, est: inc - prize, avg: holes ? Math.round(inc / holes) : 0, done: mine.some(x => x.date === day && !bySettle(x) && (x.type === 'income' || x.type === 'scratch_normal')) };
     });
     const inMon = recs.filter(x => hit(x.date)), inc = sum(inMon, coin, amt), prize = rows.reduce((t, x) => t + x.prize, 0), spend = sum(inMon, x => x.type === 'expense' || x.type === 'rent', amt);
     return { rows: rows.filter(x => x.m.status !== 'retired' || x.inc || x.prize), inc, prize, spend, est: inc - prize - spend, today: sum(recs, x => x.date === day && x.type === 'income', amt), n: on.length, done: rows.filter(x => x.done && x.m.status !== 'retired').length };
@@ -2552,6 +2552,7 @@ function rdGroups(recs) {
 const rdPic = id => { const u = maImg(id); return u ? `<img src="${timg(u)}" alt="">` : `<i class="rd-x">${escAttr(machineList.find(x => x.id === id)?.icon || '🎰')}</i>`; };
 function rdText(g) {
     const m = machineList.find(x => x.id === g.machineId), name = m ? m.name : shop.branch || '整間店', r = g.recs[0];
+    if (g.kind === 'p' && bySettle(r)) return { t: name, s: `結算照計數器${g.holes ? `・${g.holes} 洞` : ''}`, v: `<em class="${g.inc < 0 ? 'dn' : 'up'}">${g.inc < 0 ? '−' : '+'}${qeFmt(Math.abs(g.inc))}</em>` };
     if (g.kind === 'p') return { t: name, s: g.holes ? `${g.holes} 洞${g.inc ? `・均出 $${Math.round(g.inc / g.holes)}` : ''}` : '沒記洞數', v: `<em class="up">+${qeFmt(g.inc)}</em>` };
     if (g.kind === 's') { const p = g.reset?.profit || 0; return { t: name, s: `${g.reset ? '結算換板' : `上獎 ${(g.start.prizeIds || []).length} 個`}${g.start?.who ? `・${g.start.who} 上套` : ''}`, v: g.reset ? `<em class="bl">${p >= 0 ? '賺' : '虧'} ${qeFmt(Math.abs(p))}</em>` : '<em class="bl">上獎</em>' }; }
     const plus = r.type === 'sell_income' && (r.amount || 0) >= 0;
@@ -2597,7 +2598,8 @@ window.rdRender = () => {
         const names = ids => (ids || []).map(id => (window._everyRecords || []).find(r => r.id === id)?.desc).filter(Boolean).map(escAttr).join('、') || '沒有';
         body = `<div class="rd-i">${g.reset ? `<p><span>收幣</span><b>${qeFmt(g.reset.income || 0)}</b></p><p><span>− 獎（${names(g.start?.oldPrizeIds)}）</span><b>${qeFmt(g.reset.cost || 0)}</b></p><p><span>${(g.reset.profit || 0) >= 0 ? '賺' : '虧'}</span><b>${qeFmt(Math.abs(g.reset.profit || 0))}</b></p>` : ''}<p><span>台上的獎</span><b style="font-size:16px;">${names(g.start?.prizeIds)}</b></p></div>
             ${readOnly ? '' : `<div class="qp-hint">${!mine ? '只能刪自己登記的，要刪請找管理員' : g.start?.id === stStart(g.machineId)?.id ? '要改獎或計數器，到結算頁' : '這台後面還有新的一板，要先刪新的那筆'}</div><button type="button" class="qp-go" style="background:#20249A; box-shadow:0 5px 0 #14176B;" onclick="rdClose(); switchPage('scratch', document.getElementById('nav-scratch'))">去結算頁</button>${mine && g.start && g.start.id === stStart(g.machineId)?.id ? '<button type="button" class="mb-x" onclick="rdUndo()">刪除這筆</button>' : ''}`}`;
-    } else if (!mine) body = `<div class="rd-i"><p><span>${g.kind === 'p' ? '收幣' : '金額'}</span><b>${qeFmt(Number(x.a))}</b></p>${g.kind === 'p' ? `<p><span>洞數</span><b>${g.holes}</b></p>` : ''}</div><div class="qp-hint">${readOnly ? '你的權限只能看' : '只能改自己登記的紀錄，要改請找管理員'}</div>`;
+    } else if (g.kind === 'p' && bySettle(g.recs[0])) body = `<div class="rd-i"><p><span>收幣</span><b>${g.inc < 0 ? '−' : ''}${qeFmt(Math.abs(g.inc))}</b></p>${g.holes ? `<p><span>洞數</span><b>${g.holes}</b></p>` : ''}</div><div class="qp-hint">結算時照計數器補的。要改，到結算頁把那次結算復原，再打一次</div>`;
+    else if (!mine) body = `<div class="rd-i"><p><span>${g.kind === 'p' ? '收幣' : '金額'}</span><b>${qeFmt(Number(x.a))}</b></p>${g.kind === 'p' ? `<p><span>洞數</span><b>${g.holes}</b></p>` : ''}</div><div class="qp-hint">${readOnly ? '你的權限只能看' : '只能改自己登記的紀錄，要改請找管理員'}</div>`;
     else body = `${g.kind === 'e' ? '<div class="qp-row"><input class="qp-name-in" id="rd-n" type="text" maxlength="60" enterkeyhint="done" aria-label="名稱" placeholder="買什麼？" onfocus="rdField(null)" oninput="_rd.n = this.value" onkeydown="if (event.key === \'Enter\' && !event.isComposing) this.blur()"></div>' : ''}
             ${field('a', g.kind === 'p' ? '收幣 $' : '金額 $')}${g.kind === 'p' ? field('h', '這次打幾洞') + '<div class="qp-hint" id="rd-hint"></div>' : ''}
             <button type="button" class="qp-go" id="rd-go" style="background:#1C7358; box-shadow:0 5px 0 #12503D;" onclick="rdSave()"></button>
@@ -2954,7 +2956,7 @@ const stDiff = x => {
 const stLogCnt = x => {
     const d = stDiff(x);
     if (d === null) return x.counter === undefined ? '' : `<br>計數器 ${x.counter.toLocaleString()}`;
-    return `<br>計數器 ${x.counterPrev.toLocaleString()} → ${x.counter.toLocaleString()}` + (d === 0 ? '<br><span style="color:#1C7358;">✓ 對得上</span>' : `<br><span class="st-bad">對不上，${d > 0 ? '多' : '少'} $${Math.abs(d).toLocaleString()}</span>`);
+    return `<br>計數器 ${x.counterPrev.toLocaleString()} → ${x.counter.toLocaleString()}` + (d === 0 ? '' : `<br><span class="st-bad">對不上，${d > 0 ? '多' : '少'} $${Math.abs(d).toLocaleString()}</span>`);
 };
 window._stLog = { bad: false, max: 8 };
 // 收 0、獎 0 的空結算：不列出來
@@ -3001,7 +3003,7 @@ window.stWho = async (kind, n) => {
     try { await updateDoc(doc(db, 'records', s.id), { who: n }); await loadDashboard(); st.saving = false; if (st.id) stRender(); toast(`✓ 這板記成 ${n} 上套`); } catch (e) { st.saving = false; stRender(); appAlert(`沒有改成功：${escAttr(e.message)}`); }
 };
 window.stOpen = id => {
-    window._st = { id, cnt: { a: '' }, coin: cntList(id).at(-1)?.coin || 10, items: [], keep: new Set(), back: new Set(), goods: stGoods(id), who: window._stWho?.who ?? stMe(), edit: false, more: false, typing: '', row: null, fresh: true, saving: false };
+    window._st = { id, cnt: { a: '' }, hol: { a: '' }, coin: cntList(id).at(-1)?.coin || 10, items: [], keep: new Set(), back: new Set(), goods: stGoods(id), who: window._stWho?.who ?? stMe(), edit: false, more: false, typing: '', row: null, fresh: true, saving: false };
     stTeam();
     if (!document.getElementById('st-pop')) document.body.insertAdjacentHTML('beforeend', '<div id="st-pop" onclick="stOutside(event)"><div class="qpanel" id="st-panel"></div><div class="numpad" id="st-pad"></div></div>');
     document.getElementById('st-pop').style.display = 'flex';
@@ -3572,7 +3574,7 @@ window.stRender = () => {
     document.getElementById('st-panel').innerHTML = `
         <div class="qp-head">
             ${maPic(m.id)}
-            <div class="qp-name">${m.name} ${st.more ? '加獎' : up.length ? '結算' : '上獎'}<small>${st.more ? '加到台上這板，不用結算' : up.length || b.inc || b.holes ? `這板收 ${qeFmt(b.inc)} · ${b.holes} 洞 · 均出 $${b.avg}` : '台上還沒有獎'}</small></div>
+            <div class="qp-name">${m.name} ${st.more ? '加獎' : up.length ? '結算' : '上獎'}<small id="st-sub">${st.more ? '加到台上這板，不用結算' : up.length || b.inc || b.holes ? `這板收 ${qeFmt(b.inc)} · ${b.holes} 洞 · 均出 $${b.avg}` : '台上還沒有獎'}</small></div>
             <button type="button" class="set-x" onclick="stClose()" aria-label="關閉"><i class="fa-solid fa-xmark"></i></button>
         </div>
         <div class="qp-row st-cr">
@@ -3580,6 +3582,7 @@ window.stRender = () => {
             <button type="button" class="st-coin" onclick="stCoin()" aria-label="每跳多少錢，點一下更換">每跳<b>$${st.coin}</b></button>
         </div>
         <div id="st-chk"></div>
+        ${up.length ? `<div class="qp-row st-cr"><div class="qp-f" id="st-hol" onclick="stRow('h')"><label>這板打了幾洞</label><input readonly tabindex="-1" aria-label="這板打了幾洞" placeholder="${b.holes || 0}"></div></div>` : ''}
         ${up.length ? `<div class="st-cap r"><span>台上的獎${st.more ? '' : `<small>${st.back.size ? '回收：不扣錢，下一板拿掉' : st.keep.size ? '留著：不扣錢，下一板還在' : '點按鈕換：出獎、留著、回收'}</small>`}</span>${st.more || readOnly ? '' : '<button type="button" class="st-plus" onclick="stMore(true)">＋加獎</button>'}</div><div class="st-up">${up.map((x, i) => `<div class="qp-row">
             <div class="st-photo"><span class="st-pic">${x.img ? `<img src="${timg(x.img)}" alt="">` : '<i class="fa-solid fa-gift"></i>'}</span></div>
             <div class="st-nm up"><span></span>${!readOnly && stNewA(x) ? `<button type="button" class="st-np" onclick="stPrice(${i})">更新成 ${qeFmt(stNewA(x))}</button>` : ''}</div>
@@ -3626,32 +3629,34 @@ const cntList = id => {
 };
 // 跳了幾下；數字跑滿會從 0 重來；比上次小就是打錯（-1）
 const cntJump = (prev, cur) => { const full = 10 ** String(prev).length; return cur >= prev ? cur - prev : prev > full * 0.9 ? cur + full - prev : -1; };
-const cntText = (prev, cur, coin, inc, word) => {
-    const n = v => v.toLocaleString(), jump = cntJump(prev, cur);
-    if (jump < 0) return { ok: false, text: `比上次的 ${n(prev)} 還小，打錯了嗎？` };
-    const money = jump * coin, d = inc - money;
-    return { ok: d === 0, text: `${n(cur)} − ${n(prev)} ＝ ${n(jump)} 跳 ＝ $${n(money)}<br>` + (d === 0 ? `✓ 跟${word} $${n(inc)} 一樣` : `${word} $${n(inc)}，${d > 0 ? '多' : '少'}了 $${n(Math.abs(d))}`) };
-};
-// 結算：整板從第一次記號碼對到現在
+// 結算的錢：照計數器算（現在的號碼 − 開板的號碼）× 每跳多少錢，巡台記的收幣不算。開板沒記號碼、或號碼不對才用巡台的
 const stCheck = () => {
-    const st = window._st, L = cntList(st.id), base = L[0], last = L[L.length - 1], up = stBoard(st.id).length;
-    if (st.cnt.a === '') return { ok: null, text: base ? `開板是 ${base.n.toLocaleString()}，打現在的號碼` : '看機台上的計數器，打現在的號碼' };
+    const st = window._st, L = cntList(st.id), base = L[0], last = L[L.length - 1], up = stBoard(st.id).length, n = v => v.toLocaleString(), b = qeBase(machineList.find(x => x.id === st.id));
+    if (st.cnt.a === '') return { ok: null, inc: b.inc, text: base ? `開板是 ${n(base.n)}，打現在的號碼` : '看機台上的計數器，打現在的號碼' };
     const cur = Number(st.cnt.a);
-    if (!base || !up) return { ok: null, cur, text: '先記下這個號碼，下次結算就能對帳' };
-    if (cntJump(last.n, cur) < 0) return { ok: false, cur, prev: base.n, inc: base.after, text: `比上次的 ${last.n.toLocaleString()} 還小，打錯了嗎？` };
-    return { ...cntText(base.n, cur, st.coin, base.after, '收幣'), cur, prev: base.n, inc: base.after };
+    if (!up) return { ok: null, cur, inc: b.inc, text: '先記下這個號碼，結算時就照它算錢' };
+    if (!base) return { ok: null, cur, inc: b.inc, text: `開板沒有記號碼，這板先用巡台收的 ${qeFmt(b.inc)} 算，下一板就會照計數器` };
+    if (cntJump(last.n, cur) < 0) return { ok: false, cur, inc: b.inc, text: `比上次的 ${n(last.n)} 還小，打錯了嗎？` };
+    const jump = cntJump(base.n, cur), money = jump * st.coin;
+    // 開板後才補記號碼的，補記以前收的照算
+    return { ok: true, cur, prev: base.n, money, adj: money - base.after, inc: b.inc - base.after + money, text: `${n(cur)} − ${n(base.n)} ＝ ${n(jump)} 跳 ＝ 收 ${qeFmt(money)}${b.inc - base.after > 0 ? `<br>再加上記號碼以前收的 ${qeFmt(b.inc - base.after)}` : ''}${base.after && base.after !== money ? `<br>巡台記的 ${qeFmt(base.after)} 不算，改照計數器` : ''}` };
 };
+// 洞數：沒打就用巡台記的
+const stHoles = () => { const st = window._st, b = qeBase(machineList.find(x => x.id === st.id)); return st.hol.a === '' ? b.holes : Number(st.hol.a); };
 window.stShow = () => {
-    const st = window._st, b = qeBase(machineList.find(x => x.id === st.id));
+    const st = window._st;
     document.querySelectorAll('#st-items .qp-f').forEach((el, i) => { el.classList.toggle('on', st.row === i); el.querySelector('input').value = st.items[i].a; });
     const cf = document.getElementById('st-cnt'), chk = stCheck(), ce = document.getElementById('st-chk');
     cf.classList.toggle('on', st.row === 'c'); cf.querySelector('input').value = st.cnt.a;
+    const hf = document.getElementById('st-hol'), holes = stHoles(); if (hf) { hf.classList.toggle('on', st.row === 'h'); hf.querySelector('input').value = st.hol.a; }
     ce.innerHTML = chk.text; ce.className = chk.ok === null ? '' : chk.ok ? 'good' : 'bad';
     document.getElementById('st-pad').classList.toggle('show', st.row !== null);
-    const up = stBoard(st.id), cost = up.reduce((t, x) => t + (st.keep.has(x.id) || st.back.has(x.id) ? 0 : x.amount || 0), 0), p = b.inc - cost, msg = document.getElementById('st-msg'), ok = !up.length || p >= 0;
+    const up = stBoard(st.id), cost = up.reduce((t, x) => t + (st.keep.has(x.id) || st.back.has(x.id) ? 0 : x.amount || 0), 0), p = chk.inc - cost, msg = document.getElementById('st-msg'), ok = !up.length || p >= 0;
+    if (up.length && !st.more) document.getElementById('st-sub').textContent = `這板收 ${qeFmt(chk.inc)} · ${holes} 洞 · 均出 $${holes ? Math.round(chk.inc / holes) : 0}`;
     const next = st.items.reduce((t, x) => t + (Number(x.a) || 0) * x.q, 0);
-    msg.textContent = up.length ? `收 ${qeFmt(b.inc)} − 獎 ${qeFmt(cost)} ＝ ${p >= 0 ? '賺' : '賠'} ${qeFmt(Math.abs(p))}` : `上獎 ${qeFmt(next)}，等這板結算才算賺賠`;
+    msg.textContent = up.length ? `收 ${qeFmt(chk.inc)} − 獎 ${qeFmt(cost)} ＝ ${p >= 0 ? '賺' : '賠'} ${qeFmt(Math.abs(p))}` : `上獎 ${qeFmt(next)}，等這板結算才算賺賠`;
     msg.style.color = ok ? '#1C7358' : '#B81F4E'; msg.style.background = ok ? '#ECFDF5' : '#FCE1E9';
+    if (up.length && st.cnt.a === '') { msg.textContent = `獎 ${qeFmt(cost)}，打了計數器就會算賺賠`; msg.style.color = '#20249A'; msg.style.background = '#EDF1FC'; }
     if (st.more) { const has = up.reduce((t, x) => t + (x.amount || 0), 0); msg.textContent = next ? `台上 ${qeFmt(has)} ＋ 加 ${qeFmt(next)} ＝ ${qeFmt(has + next)}` : `台上現在 ${qeFmt(has)}`; msg.style.color = '#20249A'; msg.style.background = '#EDF1FC'; }
     const go = document.getElementById('st-go'), color = up.length ? ['#FFC24A', '#C98A12'] : ['#1C7358', '#12503D'];
     const need = up.length > 0 && st.cnt.a === '';      // 換板一定要打計數器，不然對不了帳
@@ -3665,10 +3670,10 @@ window.stRow = i => { window._st.row = i; window._st.fresh = true; if (i !== nul
 window.stAdd = () => { const st = window._st; if (st.saving || st.items.length >= 20) return; st.items.push({ n: '', a: '', img: '', q: 1 }); st.row = null; stRender(); const el = document.getElementById('st-items'); el.scrollTop = el.scrollHeight; };
 window.stDel = i => { if (window._st.saving) return; const x = window._st.items[i]; if (x.q > 1) x.q--; else window._st.items.splice(i, 1); window._st.row = null; stRender(); };
 window.stKey = k => {
-    const st = window._st, x = st.row === 'c' ? st.cnt : st.items[st.row]; if (!x || st.saving) return;
+    const st = window._st, x = st.row === 'c' ? st.cnt : st.row === 'h' ? st.hol : st.items[st.row]; if (!x || st.saving) return;
     if (k === 'clear') x.a = '';
     else if (k === 'del') x.a = x.a.slice(0, -1);
-    else { const v = (st.fresh ? '' : x.a) + k; if (v.length > (st.row === 'c' ? 8 : 7)) return; x.a = String(Number(v)); }
+    else { const v = (st.fresh ? '' : x.a) + k; if (v.length > (st.row === 'c' ? 8 : st.row === 'h' ? 4 : 7)) return; x.a = String(Number(v)); }
     st.fresh = false; stShow();
 };
 window.stOutside = e => { if (e.target.closest('.qp-f, .numpad, button, .qp-name-in, .st-photo')) return; if (window._st.row !== null) stRow(null); else if (e.target.id === 'st-pop') stClose(); };
@@ -3709,12 +3714,15 @@ window.stSubmit = async (addOnly = false) => {
     const chk = stCheck();
     if (!addOnly) {
         if (chk.cur === undefined) { if (!(await appConfirm('還沒輸入計數器號碼，第一板結算時就不能對帳，要繼續嗎？'))) return; }
-        else if (chk.ok === false && !(await appConfirm(`計數器和收幣對不起來：<br>${chk.text}<br><br>確定還是要結算嗎？`))) return;
+        else if (chk.ok === false && !(await appConfirm(`計數器${chk.text}<br><br>換過計數器的話可以繼續，這板先用巡台收的 ${qeFmt(chk.inc)} 算。要繼續嗎？`))) return;
+        else if (chk.money > 50000 && !(await appConfirm(`照計數器算，這板收 ${qeFmt(chk.money)}，號碼沒有打錯嗎？`))) return;
     }
+    const addH = settle ? stHoles() - b.holes : 0;
+    if (addH < 0) return appAlert(`巡台已經記到 ${b.holes} 洞，這裡要打這板總共幾洞，不能比較少`);
     if (settle && !items.length && st.keep.size === 0 && !(await appConfirm('下一板還沒選獎，要先結算、台子空著嗎？<br>之後再點這台上獎就可以。'))) return;
     const cnt = addOnly || chk.cur === undefined ? {} : { counter: chk.cur, coin: st.coin };
     const won = up.filter(x => !st.keep.has(x.id) && !st.back.has(x.id)), kept = up.filter(x => st.keep.has(x.id));
-    const cost = won.reduce((t, x) => t + (x.amount || 0), 0), profit = b.inc - cost, now = Date.now(), patrolId = 's' + now;
+    const cost = won.reduce((t, x) => t + (x.amount || 0), 0), inc = settle ? chk.inc : b.inc, profit = inc - cost, now = Date.now(), patrolId = 's' + now;
     st.saving = true; st.row = null; stShow();
     try {
         // 新東西的照片先傳；傳過的不用重傳
@@ -3723,8 +3731,11 @@ window.stSubmit = async (addOnly = false) => {
         items.forEach((x, i) => w.add({ ...base, type: 'cost', isPrize: true, isUsed: false, amount: x.a, desc: x.n, img: x.x.img, timestamp: now + i }));
         const start = stStart(m.id), before = up.map(x => x.desc || '');
         if (settle) {
+            // 補一筆差額，這板和整個月的收幣才會跟計數器一樣；復原結算會一起拿掉
+            if (chk.adj) w.add({ ...base, type: 'income', amount: chk.adj, desc: '照計數器算', timestamp: now + 200 });
+            if (addH > 0) w.add({ ...base, type: 'scratch_normal', amount: 0, holes: addH, desc: `結算記 ${stHoles()} 洞`, timestamp: now + 201 });
             w.add({ ...base, type: 'scratch_start', amount: 0, desc: '🏁 新的一板', prizeIds: [...kept.map(x => x.id), ...refs], prizeNames: [...kept.map(x => x.desc || ''), ...names], oldPrizeIds: won.map(x => x.id), oldPrizeNames: won.map(x => x.desc || ''), ...(kept.length + refs.length && { who: st.who }), ...cnt, timestamp: now + 300 });
-            w.add({ ...base, type: 'scratch_reset', amount: 0, desc: '🏆 結清紀錄', ...(start?.who && { who: start.who }), income: b.inc, cost, profit, ...cnt, ...(cnt.coin && chk.prev !== undefined && { counterPrev: chk.prev, counterInc: chk.inc }), timestamp: now + 400 });
+            w.add({ ...base, type: 'scratch_reset', amount: 0, desc: '🏆 結清紀錄', ...(start?.who && { who: start.who }), income: inc, cost, profit, ...cnt, ...(cnt.coin && chk.prev !== undefined && { counterPrev: chk.prev, counterInc: chk.money }), timestamp: now + 400 });
             won.forEach(x => w.update(x.id, { isUsed: true, usedDate: date, usedTimestamp: now }));
         } else if (start) w.update(start.id, { prizeIds: [...up.map(x => x.id), ...refs], prizeNames: [...before, ...names], ...(!up.length && { who: st.who }), ...(cnt.coin && { ...cnt, counterAt: now }) });
         else w.add({ ...base, type: 'scratch_start', amount: 0, desc: '🚀 開第一板', prizeIds: refs, prizeNames: names, oldPrizeIds: [], oldPrizeNames: [], who: st.who, ...cnt, timestamp: now + 300 });
@@ -8069,10 +8080,12 @@ const qeFmt = v => '$' + Number(v).toLocaleString();
 window._qe = { sel: null, date: null, saving: false, flash: '' };
 
 // 某台機台在某天的巡台紀錄（同一次送出的收幣＋洞數算 1 次）
+// 結算時照計數器補的收幣、洞數（patrolId 是 s 開頭）
+function bySettle(r) { return /^s\d/.test(r.patrolId || ''); }
 function qePatrols(m, date) {
     const recs = (window._allRecords || []).filter(r =>
         (r.machineId === m.id || (!r.machineId && m.id === machineList[0].id)) &&
-        r.date === date && (r.type === 'income' || r.type === 'scratch_normal'));
+        r.date === date && !bySettle(r) && (r.type === 'income' || r.type === 'scratch_normal'));
     const groups = {};
     recs.forEach(r => {
         const key = r.patrolId || ('t' + Math.floor((r.timestamp || 0) / 3000));

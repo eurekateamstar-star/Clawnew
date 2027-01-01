@@ -687,14 +687,18 @@ test('摸彩券：印過的號碼不能再印，沒印到的可以放掉；沒�
   const raw = async (m, path, body, h = { 'X-Requested-With': 'claw' }) => { const r = await fetch(`${t.base}/api${path}`, { method: m, headers: { ...h, 'Content-Type': 'application/json' }, body: body && JSON.stringify(body) }); return { status: r.status, data: await r.json() }; };
   const put = (a, b, more) => raw('POST', p, { act: '月月抽|2027-1', sets: [{ p: '', a, b }], ...more });
   assert.deepEqual((await raw('GET', p)).data, { log: [] }); assert.equal((await raw('GET', '/raffle/aaaaaaaaaaaaaaaaaaaaaa')).status, 404); assert.equal((await raw('GET', '/raffle/x')).status, 404); assert.equal((await raw('GET', '/raffle-key')).status, 401);
-  const a = await put(1, 100); assert.equal(a.status, 201); assert.equal((await put(1, 100)).data.error, '0001 到 0100 已經印過了，不能再印'); assert.equal((await put(100, 109)).status, 409); assert.equal((await put(101, 110)).status, 201);
+  const a = await put(1, 100); assert.equal(a.status, 201); assert.equal((await put(1, 100)).data.error, '0001 到 0100 已經做過 PDF 了，要重做請先按取消'); assert.equal((await put(100, 109)).status, 409); assert.equal((await put(101, 110)).status, 201);
   // 別的月份、別的開頭各算各的；每間店分開只要一間撞到就整批不行
   assert.equal((await put(1, 100, { act: '月月抽|2027-2' })).status, 201); const abc = (x, y) => put(0, 0, { sets: ['A', 'B', 'C'].map((k, i) => ({ p: k, a: i === 2 ? y : x, b: 200 })) });
   assert.equal((await abc(101, 101)).status, 201); assert.equal((await put(0, 0, { sets: [{ p: 'A', a: 1, b: 100 }, { p: 'B', a: 1, b: 101 }] })).status, 409); assert.equal((await put(0, 0, { sets: [{ p: 'A', a: 1, b: 100 }] })).status, 201);
-  assert.equal((await put(1, 100, { sets: [{ p: '11601', a: 1, b: 100 }] })).status, 201); assert.equal((await put(1, 100, { sets: [{ p: '11601', a: 100, b: 109 }] })).data.error, '11601001 到 11601100 已經印過了，不能再印');
+  assert.equal((await put(1, 100, { sets: [{ p: '11601', a: 1, b: 100 }] })).status, 201); assert.equal((await put(1, 100, { sets: [{ p: '11601', a: 100, b: 109 }] })).data.error, '11601001 到 11601100 已經做過 PDF 了，要重做請先按取消');
   // 兩支手機同時按，只有一支成功
   assert.deepEqual((await Promise.all([put(501, 600), put(551, 650)])).map(r => r.status).sort(), [201, 409]);
   for (const x of [{ sets: [] }, { sets: [{ p: '', a: 5, b: 1 }] }, { sets: [{ p: '', a: -1, b: 1 }] }, { sets: [{ p: '<b>', a: 1, b: 2 }] }, { act: '' }, { sets: [{ p: 'A', a: 900, b: 901 }, { p: 'A', a: 900, b: 901 }] }]) assert.equal((await put(900, 901, x)).status, 400);
+  // 按了印過了就鎖死：不能取消、不能再印；沒有的編號、別把鑰匙都不行
+  const z = await put(2001, 2100), lk = await raw('POST', `${p}/${z.data.id}`); assert.equal(lk.status, 200); const at = lk.data.log.find(e => e.id === z.data.id).ok; assert.ok(at > 0); assert.equal((await raw('POST', `${p}/${z.data.id}`)).data.log.find(e => e.id === z.data.id).ok, at);
+  assert.equal((await raw('DELETE', `${p}/${z.data.id}`)).data.error, '這批印過了，已經鎖住，不能取消'); assert.equal((await put(2100, 2200)).data.error, '2001 到 2100 已經印過了，不能再印'); assert.equal((await raw('POST', `${p}/nope`)).status, 404); assert.equal((await raw('POST', `/raffle/aaaaaaaaaaaaaaaaaaaaaa/${z.data.id}`)).status, 404); assert.equal((await raw('POST', `${p}/${a.data.id}`, undefined, {})).status, 403);
+  const old = await put(3001, 3100, { ok: true }); assert.equal(old.status, 201); assert.equal((await raw('DELETE', `${p}/${old.data.id}`)).status, 409);
   assert.equal((await raw('POST', p, {}, {})).status, 403); assert.equal((await raw('DELETE', `${p}/${a.data.id}`)).status, 200); assert.equal((await raw('DELETE', `${p}/${a.data.id}`)).status, 404); assert.equal((await put(1, 100)).status, 201);
 });
 

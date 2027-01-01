@@ -27,7 +27,7 @@ details { border: 2px solid #CBD4F3; border-radius: 16px; } summary { display: f
 #jm { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 7px; } #jm button { height: 44px; padding: 0; border: 0; border-radius: 12px; background: #EDF1FC; color: #20249A; font: 400 17px Huninn, sans-serif; cursor: pointer; } #jm button[aria-pressed=true] { background: #20249A; color: #FFF; } #jm button[data-m=""] { grid-column: 1 / -1; }
 #shops { display: flex; flex-wrap: wrap; gap: 8px; } #shops button { flex: 1 0 21%; height: 46px; padding: 0 4px; border: 0; border-radius: 14px; background: #EDF1FC; color: #20249A; font: 400 18px Huninn, sans-serif; cursor: pointer; } #shops [aria-pressed=true] { background: #20249A; color: #FFF; }
 #jn { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 7px; } #jn button { min-height: 62px; padding: 8px 6px; border: 0; border-radius: 14px; background: #EDF1FC; color: #20249A; font: 400 19px/25px Huninn, sans-serif; cursor: pointer; } #jn small { display: block; font: 700 13px/18px "PingFang TC", "Noto Sans TC", sans-serif; opacity: .85; } #jn [aria-pressed=true] { background: #20249A; color: #FFF; }
-#log { display: grid; gap: 8px; } #log h2 { margin: 4px 0 0; } #log div { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #EDF1FC; border-radius: 14px; padding: 8px 8px 8px 14px; font-size: 18px; line-height: 1.35; } #log div small { display: block; color: #4A4F85; font-size: 14px; } #log button { flex: none; min-height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: #FFF; color: #20249A; font: 400 17px Huninn, sans-serif; cursor: pointer; } #log #only { min-height: 48px; background: none; border: 2px solid #CBD4F3; border-radius: 14px; }
+#log { display: grid; gap: 8px; } #log h2 { margin: 4px 0 0; } #log div { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #EDF1FC; border-radius: 14px; padding: 8px 8px 8px 14px; font-size: 18px; line-height: 1.35; } #log div small { display: block; color: #4A4F85; font-size: 14px; } #log button { flex: none; min-height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: #FFF; color: #20249A; font: 400 17px Huninn, sans-serif; cursor: pointer; } #log .w { display: grid; grid-template-columns: 1fr 1fr; padding: 10px 12px 12px; } #log .w span { grid-column: 1 / -1; } #log .w small { color: #8A4B00; font-size: 16px; } #log .w button { min-height: 50px; font-size: 19px; } #log .w .y { background: #1C7358; color: #FFF; } #log .k small { color: #14654C; font-size: 16px; } #log p { margin: 0; font-size: 16px; line-height: 1.5; color: #4A4F85; } #log #only { min-height: 48px; background: none; border: 2px solid #CBD4F3; border-radius: 14px; }
 #sum.no { background: #FDE8EE; color: #A81E48; } #next { height: 52px; border: 0; border-radius: 16px; background: #FFE08A; color: #5B3B00; font: 400 20px Huninn, sans-serif; cursor: pointer; }
 #sum { white-space: pre-line; } #sum { background: #EDF1FC; border-radius: 14px; padding: 11px 14px; text-align: center; } #msg { color: #A81E48; text-align: center; } #msg:empty { display: none; }
 #line { background: #FFE9A8; border-radius: 16px; padding: 12px 16px; color: #5B3B00; } #line a { color: #20249A; }
@@ -293,7 +293,7 @@ function act() {
 const sets = p => p.abc ? p.abc.map((_, i) => ({ p: LETTER[i] + ym(), a: p.start, b: p.start + p.each - 1 })) : [{ p: v.pre + ym(), a: p.start, b: p.start + p.total - 1 }];
 const mineLog = () => (log || []).filter(e => e.act === act());
 /** 這次要印的跟印過的撞到哪一段 */
-const clash = p => { for (const x of sets(p)) for (const e of mineLog()) if (e.id !== made?.id) for (const q of e.sets) if (q.p === x.p && q.a <= x.b && x.a <= q.b) return q; return null; };
+const clash = p => { for (const x of sets(p)) for (const e of mineLog()) if (e.id !== made?.id) for (const q of e.sets) if (q.p === x.p && q.a <= x.b && x.a <= q.b) return { ...q, ok: e.ok }; return null; };
 const nextNo = p => { const ps = sets(p).map(x => x.p); return Math.max(0, ...mineLog().flatMap(e => e.sets).filter(q => ps.includes(q.p)).map(q => q.b)) + 1; };
 const setStart = n => { v.start = form.elements.start.value = ym() ? no4(ym(), n) : String(n); };
 /** 換活動、換月份、換編號方式：起始號碼自動接在印過的後面 */
@@ -301,15 +301,21 @@ function follow() { if (!log) return; const p = plan(), k = act() + sets(p).map(
 const when = t => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 function showLog(p) {
     const bad = clash(p), n = nextNo(p), l = mineLog().sort((a, b) => b.at - a.at), box = $('log');
-    $('sum').className = bad ? 'no' : ''; if (bad) $('sum').textContent = `${no4(bad.p, bad.a)} 到 ${no4(bad.p, bad.b)}\n已經印過了，不能再印`;
+    $('sum').className = bad ? 'no' : ''; if (bad) $('sum').textContent = `${no4(bad.p, bad.a)} 到 ${no4(bad.p, bad.b)}\n${bad.ok ? '已經印過了，不能再印' : '做過 PDF 了，要重做先在下面按取消'}`;
     if (logErr) { $('sum').className = 'no'; $('sum').textContent = logErr; }
     $('next').hidden = !(bad || made); $('next').textContent = bad ? `改從 ${no4(ym(), n)} 開始` : `接著印下一批，從 ${no4(ym(), n)} 開始`;
-    $('make').disabled = !!(bad || logErr || !log); $('make').hidden = !!(made || bad); if (made) $('sum').textContent = `${sets(p).map(x => `${no4(x.p, x.a)} 到 ${no4(x.p, x.b)}`).join('\n')}\n做好了，已經記下來`; box.replaceChildren(); box.hidden = !log;
+    $('make').disabled = !!(bad || logErr || !log); $('make').hidden = !!(made || bad); if (made) $('sum').textContent = `${sets(p).map(x => `${no4(x.p, x.a)} 到 ${no4(x.p, x.b)}`).join('\n')}\nPDF 做好了\n印完請按下面的「印過了」`; box.replaceChildren(); box.hidden = !log;
     if (!log) return;
     const add = (tag, text, up = box) => { const e = document.createElement(tag); e.textContent = text; up.append(e); return e; };
-    if (l.length) add('h2', '印過的號碼');
-    for (const e of l) { const d = add('div', ''), s = add('span', e.sets.map(q => `${no4(q.p, q.a)} 到 ${no4(q.p, q.b)}`).join('\n'), d); s.style.whiteSpace = 'pre-line'; add('small', when(e.at), s); const b = add('button', '沒印到', d); b.type = 'button'; b.onclick = async () => { if (!confirm(`${s.firstChild.data} 真的沒有印出來嗎？\n\n按確定之後，這些號碼就可以再印。`)) return; b.disabled = true; try { await rk('DELETE', `/${e.id}`); made = null; stale(); setStart(e.sets[0].a); soon(); } catch (x) { $('msg').textContent = x.message; b.disabled = false; } }; }
-    if (!bad && !made) { const b = add('button', `${sets(p).map(x => `${no4(x.p, x.a)} 到 ${no4(x.p, x.b)}`).join('、')} 之前就印過了，記下來`); b.type = 'button'; b.id = 'only'; b.onclick = async () => { b.disabled = true; try { await rk('POST', '', { act: act(), sets: sets(plan()) }); ctx = null; soon(); } catch (x) { $('msg').textContent = x.message; b.disabled = false; } }; }
+    if (l.length) add('h2', '做過的號碼'); if (l.some(e => !e.ok)) add('p', '真的印出來了，按「印過了」就會鎖住。還沒印可以按「取消」。');
+    for (const e of l) {
+        const d = add('div', ''), s = add('span', e.sets.map(q => `${no4(q.p, q.a)} 到 ${no4(q.p, q.b)}`).join('\n'), d), name = s.textContent; s.style.whiteSpace = 'pre-line'; d.className = e.ok ? 'k' : 'w';
+        add('small', e.ok ? `🔒 印過了 ${when(e.ok)}` : `還沒印，PDF 是 ${when(e.at)} 做的`, s); if (e.ok) continue;
+        const act2 = (t, c, ask, run) => { const b = add('button', t, d); b.type = 'button'; b.className = c; b.onclick = async () => { if (!confirm(ask)) return; d.querySelectorAll('button').forEach(x => { x.disabled = true; }); $('msg').textContent = ''; try { await run(); } catch (x) { try { await rk('GET'); } catch {} await draw(); $('msg').textContent = x.message; } }; };
+        act2('印過了', 'y', `${name} 都印出來了嗎？\n\n按確定就會鎖住，這些號碼不能再印，也不能取消。`, async () => { await rk('POST', `/${e.id}`); await draw(); });
+        act2('取消', '', `${name} 還沒印，要取消嗎？\n\n按確定之後，這些號碼可以重新做。`, async () => { await rk('DELETE', `/${e.id}`); made = null; stale(); setStart(e.sets[0].a); soon(); });
+    }
+    if (!bad && !made) { const b = add('button', `${sets(p).map(x => `${no4(x.p, x.a)} 到 ${no4(x.p, x.b)}`).join('、')} 之前就印過了，記下來`); b.type = 'button'; b.id = 'only'; b.onclick = async () => { if (!confirm(`${b.textContent.replace(' 之前就印過了，記下來', '')} 之前就印過了嗎？\n\n按確定就會鎖住，不能再印，也不能取消。`)) return; b.disabled = true; try { await rk('POST', '', { act: act(), sets: sets(plan()), ok: true }); ctx = null; soon(); } catch (x) { $('msg').textContent = x.message; b.disabled = false; } }; }
 }
 $('next').onclick = () => { const n = nextNo(plan()); stale(); setStart(n); soon(); };
 const loadLog = async () => { try { if (!RK) throw new Error('請回記帳系統的場地圖按「摸彩」打開，\n才知道哪些號碼印過了'); await rk('GET'); } catch (e) { logErr = e.message; } };
@@ -348,7 +354,7 @@ form.addEventListener('submit', async e => {
     e.preventDefault(); const go = $('make'); if (go.disabled) return;
     go.disabled = true; go.textContent = '製作中…'; stale();
     try {
-        clearTimeout(timer); await draw(); go.disabled = true; const p = plan(); if (clash(p)) throw new Error('這些號碼已經印過了');
+        clearTimeout(timer); await draw(); go.disabled = true; const p = plan(); if (clash(p)) throw new Error('這些號碼已經做過了');
         const f = await pdf(), k = act(), r = await rk('POST', '', { act: k, sets: sets(p) });      // PDF 先做好才記，沒做成就不會佔掉號碼
         made = { id: r.id }; file = f; await draw(); if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(file);
         const can = /iP(hone|ad)|Android|Macintosh.*Mobile/.test(navigator.userAgent) && navigator.canShare?.({ files: [file] });

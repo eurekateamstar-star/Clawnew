@@ -4,7 +4,7 @@ import { LINE, lineCallback, liffLogin, lineLogin, logout, requireLogin, require
 import { connect, HttpError } from './firestore.js';
 import { createStore } from './store.js';
 import { careRoutes, fixCard, fixPhoto } from './care.js';
-import { raffleLog, rafflePrint, raffleUndo } from './raffle.js';
+import { raffleLog, rafflePrint, raffleLock, raffleUndo } from './raffle.js';
 import { swapRoutes } from './swap.js';
 import { payRoutes } from './pay.js';
 import { createMine } from './tenant.js';
@@ -53,6 +53,7 @@ export function createApp(overrides = () => ({})) {
   app.get('/api/fix/:key/photo/:id', fixPhoto);
   app.get('/api/raffle/:key', raffleLog);       // 摸彩券印過的號碼：做券那頁沒有登入，憑鑰匙
   app.post('/api/raffle/:key', rafflePrint);
+  app.post('/api/raffle/:key/:id', raffleLock);
   app.delete('/api/raffle/:key/:id', raffleUndo);
   app.use('/api/my/*', requireLogin);           // 台主專區：有登入就好，不用記帳的權限
   app.route('/api/my', payRoutes(swapRoutes(careRoutes(createMine()))));

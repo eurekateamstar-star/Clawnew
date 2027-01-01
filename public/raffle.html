@@ -295,6 +295,8 @@ const mineLog = () => (log || []).filter(e => e.act === act());
 /** 這次要印的跟印過的撞到哪一段 */
 const clash = p => { for (const x of sets(p)) for (const e of mineLog()) if (e.id !== made?.id) for (const q of e.sets) if (q.p === x.p && q.a <= x.b && x.a <= q.b) return { ...q, ok: e.ok }; return null; };
 const nextNo = p => { const ps = sets(p).map(x => x.p); return Math.max(0, ...mineLog().flatMap(e => e.sets).filter(q => ps.includes(q.p)).map(q => q.b)) + 1; };
+/** 取消以後從哪一號開始：接在前面還留著的最後一號後面。連著取消好幾批，不管先按哪一批，都會回到最前面空出來的那一號 */
+const back = q => Math.max(0, ...mineLog().flatMap(e => e.sets).filter(x => x.p === q.p && x.b < q.a).map(x => x.b)) + 1;
 const setStart = n => { v.start = form.elements.start.value = ym() ? no4(ym(), n) : String(n); };
 /** 換活動、換月份、換編號方式：起始號碼自動接在印過的後面 */
 function follow() { if (!log) return; const p = plan(), k = act() + sets(p).map(x => x.p).join(); if (k !== ctx) { ctx = k; setStart(nextNo(p)); } }
@@ -313,7 +315,7 @@ function showLog(p) {
         add('small', e.ok ? `🔒 印過了 ${when(e.ok)}` : `還沒印，PDF 是 ${when(e.at)} 做的`, s); if (e.ok) continue;
         const act2 = (t, c, ask, run) => { const b = add('button', t, d); b.type = 'button'; b.className = c; b.onclick = async () => { if (!confirm(ask)) return; d.querySelectorAll('button').forEach(x => { x.disabled = true; }); $('msg').textContent = ''; try { await run(); } catch (x) { try { await rk('GET'); } catch {} await draw(); $('msg').textContent = x.message; } }; };
         act2('印過了', 'y', `${name} 都印出來了嗎？\n\n按確定就會鎖住，這些號碼不能再印，也不能取消。`, async () => { await rk('POST', `/${e.id}`); await draw(); });
-        act2('取消', '', `${name} 還沒印，要取消嗎？\n\n按確定之後，這些號碼可以重新做。`, async () => { await rk('DELETE', `/${e.id}`); made = null; stale(); setStart(e.sets[0].a); soon(); });
+        act2('取消', '', `${name} 還沒印，要取消嗎？\n\n按確定之後，這些號碼可以重新做。`, async () => { await rk('DELETE', `/${e.id}`); made = null; stale(); setStart(back(e.sets[0])); soon(); });
     }
     if (!bad && !made) { const b = add('button', `${sets(p).map(x => `${no4(x.p, x.a)} 到 ${no4(x.p, x.b)}`).join('、')} 之前就印過了，記下來`); b.type = 'button'; b.id = 'only'; b.onclick = async () => { if (!confirm(`${b.textContent.replace(' 之前就印過了，記下來', '')} 之前就印過了嗎？\n\n按確定就會鎖住，不能再印，也不能取消。`)) return; b.disabled = true; try { await rk('POST', '', { act: act(), sets: sets(plan()), ok: true }); ctx = null; soon(); } catch (x) { $('msg').textContent = x.message; b.disabled = false; } }; }
 }

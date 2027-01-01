@@ -272,14 +272,25 @@
         .af { border-radius: 20px; overflow: hidden; background: #FFF; border: 2px solid #CBD4F3; text-align: center; } .af-h { padding: 12px; background: #BFE0FA; } .af-h img { display: block; width: 190px; margin: 0 auto; } .af-b { padding: 13px 14px 10px; } .af-b p { font: 700 16px/22px sans-serif; color: #4A4F85; } .af-b h3 { font: 800 23px/32px sans-serif; color: #20249A; } .af-b > b { display: block; font: 800 28px/38px sans-serif; color: #C42552; } .af-b em { display: block; font: 700 17px/24px sans-serif; color: #171A4D; } .af-b small { display: block; font: 500 14px/20px sans-serif; color: #4A4F85; }
         .af-k { margin: 9px 0; padding: 9px; border-radius: 14px; background: #EDF1FC; } .af-k strong { display: block; font: 800 20px/28px sans-serif; color: #171A4D; } .af-f { display: grid; gap: 8px; padding: 0 14px 14px; } .af-f span { height: 42px; border-radius: 10px; background: #DFE5FB; color: #20249A; font: 700 17px/42px sans-serif; } .af-f .g { background: #1C7358; color: #FFF; }
         .af-i { display: grid; gap: 5px; font: 700 16px/22px sans-serif; color: #4A4F85; } .af-i input { height: 48px; padding: 0 14px; border: 3px solid #CBD4F3; border-radius: 14px; font: 700 18px sans-serif; color: #171A4D; }
-        #st-panel.more :is(.st-cr, #st-chk, .st-who, .st-tog, .st-up .qp-del, .st-np) { display: none; } .qpanel .st-plus { width: auto; flex: none; min-height: 40px; padding: 0 15px; border-radius: 13px; background: #1C7358; color: #FFF; font-size: 17px; font-weight: 700; }
+        #st-panel.more :is(.st-3, .st-cr, #st-chk, .st-who, .st-tog, .st-up .qp-del, .st-np) { display: none; } .qpanel .st-plus { width: auto; flex: none; min-height: 40px; padding: 0 15px; border-radius: 13px; background: #1C7358; color: #FFF; font-size: 17px; font-weight: 700; }
+        /* 結算分三步：什麼獎 → 收多少 → 下一板；不是這一步的先藏起來 */
+        #st-panel .ss { display: contents; } #st-panel.s1 .ss:not(.a), #st-panel.s2 .ss:not(.b), #st-panel.s3 .ss:not(.c), #st-panel.s1 #st-msg { display: none; }
+        #st-panel:is(.s1, .s2, .s3) { max-height: calc(var(--vh, 100dvh) - 20px); overflow-y: auto; box-sizing: border-box; } #st-panel:is(.s1, .s2, .s3) > *, #st-panel:is(.s1, .s2, .s3) .ss > * { flex-shrink: 0; }
+        .st-sp { display: grid; grid-template-columns: 76px 1fr 76px 1fr 76px; align-items: center; } .qpanel .st-sp button { display: grid; justify-items: center; gap: 3px; padding: 0; background: none; color: #4A4F85; font: 400 16px/20px Huninn, "PingFang TC", sans-serif; white-space: nowrap; } .st-sp b { width: 38px; height: 38px; border-radius: 50%; background: #DFE5FB; color: #20249A; font: 800 20px/38px RoundNum, sans-serif; } .st-sp .on { color: #171A4D !important; } .st-sp .on b { background: #20249A; color: #FFF; } .st-sp .dn b { background: #1C7358; color: #FFF; font-size: 17px; } .st-sp > i { height: 4px; border-radius: 2px; background: #DFE5FB; margin: 0 -14px 23px; } .st-sp > i.dn { background: #1C7358; }
+        .st-h { text-align: center; font: 400 24px/30px Huninn, "PingFang TC", sans-serif; color: #171A4D; position: relative; } .qpanel .st-h button { position: absolute; right: 0; top: -4px; width: auto; height: 38px; padding: 0 12px; border-radius: 12px; background: #DFE5FB; color: #20249A; font-size: 16px; }
+        :is(.s1, .s2, .s3) .st-up { max-height: none; flex: 0 1 auto !important; min-height: 130px; } .s1 .st-up .qp-row { flex: none; flex-wrap: wrap; align-items: center; background: #F5F7FE; border-radius: 18px; padding: 10px; } .s1 .st-nm.up > span { font-size: 21px; line-height: 26px; max-height: 52px; } .s1 .qp-del { height: 44px; }
+        .st-3 { flex: 1 0 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; } .qpanel .st-3 button { height: 46px; border-radius: 13px; background: #DFE5FB; color: #20249A; font: 400 19px Huninn, "PingFang TC", sans-serif; } .qpanel .st-3 .on { background: #20249A; color: #FFF; } .qpanel .st-3 .on.k { background: #1C7358; } .qpanel .st-3 .on.b { background: #FFC24A; color: #171A4D; }
+        .s3 .st-pick { display: grid; grid-template-columns: repeat(3, 1fr); overflow-x: hidden; overflow-y: auto; flex: 0 1 auto !important; min-height: 124px; } .s3 .st-pick button { height: 118px; } .s3 .st-pic { height: 68px; } .s3 .st-pick span:not(.st-pic) { font-size: 16px; line-height: 20px; } .s3 #st-items { max-height: 124px; } .s3 #st-items .qp-row { flex: none; }
+        .numpad.in { display: grid; position: static; transform: none; width: 100%; border: 0; box-shadow: none; background: #DFE5FB; grid-auto-rows: 54px; animation: none; } .numpad.in button { background: #FFF; } .numpad.in .fn { background: #C6D0F7; font-size: 18px; }
+        .s2 .qp-f input { font-size: 38px; } .s2 .qp-f { min-height: 64px; }
+        .st-bt { display: flex; gap: 9px; } .qpanel .st-bt .qp-go { flex: 1; min-height: 56px; } .qpanel .st-bk { flex: 0 0 104px; height: 56px; border-radius: 16px; background: #DFE5FB; color: #20249A; font: 400 19px Huninn, "PingFang TC", sans-serif; }
         .st-who { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; } .st-who > span { font-size: 16px; font-weight: 700; color: #4A4F85; margin-right: 2px; }
         .qpanel .st-who button { min-height: 44px; max-width: 100%; padding: 0 14px; border-radius: 14px; background: #DFE5FB; color: #20249A; font-size: 17px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .qpanel .st-who button.on { background: #20249A; color: #FFF; }
         .st-who input { flex: 1; min-width: 110px; height: 44px; padding: 0 12px; border: 3px solid #20249A; border-radius: 14px; background: #FFF; font: 700 17px sans-serif; color: #171A4D; }
         .st-cap { font-size: 16px; font-weight: 700; color: #4A4F85; margin-bottom: -3px; }
         .st-up { display: flex; flex-direction: column; gap: 8px; max-height: 27vh; overflow-y: auto; }
-        .qpanel .st-tog { flex: 0 0 76px; border-radius: 14px; background: #20249A; color: #FFF; font-size: 17px; font-weight: 700; }
-        .qpanel .st-tog.keep { background: #DDF1E9; color: #155C46; } .qpanel .st-tog.back { background: #FFE3A6; color: #6B4300; } .st-cap small { margin-left: 8px; font-size: 13px; }
+
+        .st-cap small { margin-left: 8px; font-size: 13px; }
         .wp-l { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(96px, auto); gap: 10px; } .wp-l button { border: 0; border-radius: 20px; background: #1C7358; color: #FFF; font: 400 27px/34px Huninn, "PingFang TC", sans-serif; } .wp-l small { display: block; font: 700 16px/22px "PingFang TC", sans-serif; } .wp-l.y button { background: #F7B93E; color: #171A4D; }
         .nv-l { flex: none; display: flex; gap: 10px; margin: 0 -12px; padding: 0 12px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 12px; } .nv-l > :only-child { flex: 1; }
         .nv-c { flex: 0 0 86%; scroll-snap-align: start; border-radius: 18px; overflow: hidden; background: #FFF; box-shadow: inset 0 0 0 2px #DFE5FB; } .nv-c > div { background: #BFE0FA; padding: 12px; text-align: center; } .nv-c > div img { width: 200px; } .nv-c p { margin: 0; padding: 12px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .nv-c p.s { grid-template-columns: 1fr 1fr; } .nv-c p.s b { grid-column: 1 / -1; text-align: center; font: 400 20px/26px Huninn, "PingFang TC", sans-serif; color: #171A4D; } .nv-c p.s span { height: 60px; display: grid; place-items: center; border-radius: 14px; background: #1C7358; color: #FFF; font: 400 23px Huninn, "PingFang TC", sans-serif; } .nv-c p.y span { background: #F7B93E; color: #171A4D; } .nv-c p img { width: 100%; border-radius: 14px; display: block; }
@@ -3003,7 +3014,7 @@ window.stWho = async (kind, n) => {
     try { await updateDoc(doc(db, 'records', s.id), { who: n }); await loadDashboard(); st.saving = false; if (st.id) stRender(); toast(`✓ 這板記成 ${n} 上套`); } catch (e) { st.saving = false; stRender(); appAlert(`沒有改成功：${escAttr(e.message)}`); }
 };
 window.stOpen = id => {
-    window._st = { id, cnt: { a: '' }, hol: { a: '' }, coin: cntList(id).at(-1)?.coin || 10, items: [], keep: new Set(), back: new Set(), goods: stGoods(id), who: window._stWho?.who ?? stMe(), edit: false, more: false, typing: '', row: null, fresh: true, saving: false };
+    window._st = { id, cnt: { a: '' }, hol: { a: '' }, coin: cntList(id).at(-1)?.coin || 10, items: [], keep: new Set(), back: new Set(), goods: stGoods(id), who: window._stWho?.who ?? stMe(), edit: false, more: false, typing: '', step: 1, row: null, fresh: true, saving: false };
     stTeam();
     if (!document.getElementById('st-pop')) document.body.insertAdjacentHTML('beforeend', '<div id="st-pop" onclick="stOutside(event)"><div class="qpanel" id="st-panel"></div><div class="numpad" id="st-pad"></div></div>');
     document.getElementById('st-pop').style.display = 'flex';
@@ -3568,28 +3579,42 @@ window.stPhoto = (i, el) => {
     x.file = f; if (x.url) URL.revokeObjectURL(x.url); x.url = URL.createObjectURL(f); stRender();
 };
 window.stClose = () => { window._st.id = null; const p = document.getElementById('st-pop'); if (p) p.style.display = 'none'; };
+// 台上有獎才分三步；上獎、加獎一頁就好
+const stStep = () => { const st = window._st; return st.more || !stBoard(st.id).length ? 0 : st.step; };
+window.stGo = n => {
+    const st = window._st; if (st.saving) return;
+    if (n === 3) {
+        if (st.cnt.a === '') { st.miss = true; if (st.step !== 2) { st.step = 2; st.row = 'c'; return stRender(); } return stRow('c'); }
+        const had = qeBase(machineList.find(x => x.id === st.id)).holes;
+        if (stHoles() < had) { if (st.step !== 2) { st.step = 2; stRender(); } stRow('h'); return appAlert(`巡台已經記到 ${had} 洞，這裡要打這板總共幾洞，不能比較少`); }
+    }
+    Object.assign(st, { step: n, row: n === 2 ? 'c' : null, fresh: true, edit: false, typing: '' }); stRender(); document.getElementById('st-panel').scrollTop = 0;
+};
+window.stSet = (i, k) => { const st = window._st, id = stBoard(st.id)[i].id; if (st.saving) return; st.keep.delete(id); st.back.delete(id); if (k === 'k') st.keep.add(id); if (k === 'b') st.back.add(id); stRender(); };
 window.stRender = () => {
     const st = window._st, m = machineList.find(x => x.id === st.id), b = qeBase(m), up = stBoard(st.id);
-    document.getElementById('st-panel').classList.toggle('more', st.more);
+    const step = stStep(); document.getElementById('st-panel').className = `qpanel${st.more ? ' more' : step ? ` s${step}` : ''}`;
     document.getElementById('st-panel').innerHTML = `
         <div class="qp-head">
             ${maPic(m.id)}
             <div class="qp-name">${m.name} ${st.more ? '加獎' : up.length ? '結算' : '上獎'}<small id="st-sub">${st.more ? '加到台上這板，不用結算' : up.length || b.inc || b.holes ? `這板收 ${qeFmt(b.inc)} · ${b.holes} 洞 · 均出 $${b.avg}` : '台上還沒有獎'}</small></div>
             <button type="button" class="set-x" onclick="stClose()" aria-label="關閉"><i class="fa-solid fa-xmark"></i></button>
         </div>
-        <div class="qp-row st-cr">
+        ${step ? `<div class="st-sp">${['什麼獎', '收多少', '下一板'].map((t, i) => `${i ? `<i class="${i < step ? 'dn' : ''}"></i>` : ''}<button type="button" class="${i + 1 === step ? 'on' : i + 1 < step ? 'dn' : ''}" onclick="stGo(${i + 1})"><b>${i + 1 < step ? '<i class="fa-solid fa-check"></i>' : i + 1}</b>${t}</button>`).join('')}</div>` : ''}
+        <div class="ss b">${step ? '<div class="st-h">這板收多少？</div>' : ''}<div class="qp-row st-cr">
             <div class="qp-f" id="st-cnt" onclick="stRow('c')"><label>計數器號碼</label><input readonly tabindex="-1" aria-label="計數器號碼" placeholder="0"></div>
             <button type="button" class="st-coin" onclick="stCoin()" aria-label="每跳多少錢，點一下更換">每跳<b>$${st.coin}</b></button>
         </div>
         <div id="st-chk"></div>
         ${up.length ? `<div class="qp-row st-cr"><div class="qp-f" id="st-hol" onclick="stRow('h')"><label>這板打了幾洞</label><input readonly tabindex="-1" aria-label="這板打了幾洞" placeholder="${b.holes || 0}"></div></div>` : ''}
-        ${up.length ? `<div class="st-cap r"><span>台上的獎${st.more ? '' : `<small>${st.back.size ? '回收：不扣錢，下一板拿掉' : st.keep.size ? '留著：不扣錢，下一板還在' : '點按鈕換：出獎、留著、回收'}</small>`}</span>${st.more || readOnly ? '' : '<button type="button" class="st-plus" onclick="stMore(true)">＋加獎</button>'}</div><div class="st-up">${up.map((x, i) => `<div class="qp-row">
+        ${step ? `<div class="numpad in">${[1, 2, 3, 'del', 4, 5, 6, 'clear', 7, 8, 9, 0].map(k => `<button type="button" ${k === 'del' ? 'class="fn" aria-label="刪除一個數字"' : k === 'clear' ? 'class="fn"' : ''} onclick="stKey('${k}')">${k === 'del' ? '<i class="fa-solid fa-delete-left"></i>' : k === 'clear' ? '清除' : k}</button>`).join('')}</div>` : ''}</div>
+        <div class="ss a">${up.length ? `${step ? '<div class="st-h">哪些獎出掉了？</div>' : '<div class="st-cap r"><span>台上的獎</span></div>'}<div class="st-up">${up.map((x, i) => `<div class="qp-row">
             <div class="st-photo"><span class="st-pic">${x.img ? `<img src="${timg(x.img)}" alt="">` : '<i class="fa-solid fa-gift"></i>'}</span></div>
             <div class="st-nm up"><span></span>${!readOnly && stNewA(x) ? `<button type="button" class="st-np" onclick="stPrice(${i})">更新成 ${qeFmt(stNewA(x))}</button>` : ''}</div>
-            <button type="button" class="st-tog ${st.keep.has(x.id) ? 'keep' : st.back.has(x.id) ? 'back' : ''}" onclick="stKeep(${i})">${st.keep.has(x.id) ? '留著' : st.back.has(x.id) ? '回收' : '出獎了'}</button>
             <button type="button" class="qp-del" onclick="stTake(${i})" aria-label="放錯了，拿掉"><i class="fa-solid fa-xmark"></i></button>
-        </div>`).join('')}</div>${st.edit && !readOnly ? stWhoRow('這板誰上套？', stStart(st.id)?.who || '', 'now') : `<div class="st-who"><span>這板 ${stStart(st.id)?.who ? `${escAttr(stStart(st.id).who)} 上套` : '還沒記誰上套'}</span>${readOnly ? '' : `<button type="button" onclick="_st.edit = true; stRender()">${stStart(st.id)?.who ? '改' : '補記'}</button>`}</div>`}` : ''}
-        <div class="st-cap r">${st.more ? '要加什麼獎？點一下' : up.length ? '下一板放什麼？點一下' : '放什麼獎？點一下'}<button type="button" class="gd-m" onclick="gdOpen()">管理貨</button></div>
+            <div class="st-3">${[['', '出獎了', !st.keep.has(x.id) && !st.back.has(x.id)], ['k', '留著', st.keep.has(x.id)], ['b', '回收', st.back.has(x.id)]].map(([k, t, on]) => `<button type="button" class="${k} ${on ? 'on' : ''}" aria-pressed="${on}" onclick="stSet(${i}, '${k}')">${t}</button>`).join('')}</div>
+        </div>`).join('')}</div>${st.edit && !readOnly ? stWhoRow('這板誰上套？', stStart(st.id)?.who || '', 'now') : `<div class="st-who"><span>這板 ${stStart(st.id)?.who ? `${escAttr(stStart(st.id).who)} 上套` : '還沒記誰上套'}</span>${readOnly ? '' : `<button type="button" onclick="_st.edit = true; stRender()">${stStart(st.id)?.who ? '改' : '補記'}</button>`}</div>`}${step && !readOnly ? '<div class="qp-hint">留著：下一板還在　回收：沒出，拿下來</div><button type="button" class="qp-add" onclick="stMore(true)">＋加獎到這板，不換板</button>' : ''}` : ''}</div>
+        <div class="ss c">${step ? '<div class="st-h">下一板放什麼？<button type="button" onclick="gdOpen()">管理貨</button></div>' : `<div class="st-cap r">${st.more ? '要加什麼獎？點一下' : up.length ? '下一板放什麼？點一下' : '放什麼獎？點一下'}<button type="button" class="gd-m" onclick="gdOpen()">管理貨</button></div>`}
         <div class="st-pick">
             <button type="button" onclick="stAdd()"><span class="st-pic"><i class="fa-solid fa-plus"></i></span><span>新東西</span><span>拍照</span></button>
             ${st.goods.map((g, i) => { const x = st.items.find(k => k.g === g); return `<button type="button" class="${x ? 'on' : ''}" onclick="stPick(${i})">${x ? `<i class="n" style="font-style:normal;">${x.q}</i>` : ''}<span class="st-pic">${g.img ? `<img src="${timg(g.img)}" alt="">` : '<i class="fa-solid fa-gift"></i>'}</span><span class="nm"></span><span>$${g.a}</span></button>`; }).join('')}
@@ -3600,10 +3625,10 @@ window.stRender = () => {
             <div class="qp-f price" onclick="stRow(${i})"><label>$</label><input readonly tabindex="-1" aria-label="價格" placeholder="價格"></div>
             <button type="button" class="qp-del" onclick="stDel(${i})" aria-label="${x.q > 1 ? '少一個' : '拿掉'}"><i class="fa-solid fa-${x.q > 1 ? 'minus' : 'xmark'}"></i></button>
         </div>`).join('')}</div>` : ''}
-        ${!up.length || st.items.length || st.keep.size ? stWhoRow(up.length ? '下一板誰上套？' : '誰上套？', st.who, 'next') : ''}
+        ${!up.length || st.items.length || st.keep.size ? stWhoRow(up.length ? '下一板誰上套？' : '誰上套？', st.who, 'next') : ''}</div>
         <div class="qp-msg" id="st-msg"></div>
-        <button type="button" class="qp-go" id="st-go" onclick="stSubmit(_st.more)"></button>
-        ${st.more ? '<button type="button" class="qp-add" onclick="stMore(false)">不加了，回到結算</button>' : up.length && st.items.length ? '<button type="button" class="qp-add" onclick="stSubmit(true)">不換板，加到這板就好</button>' : ''}`;
+        ${step ? `<div class="st-bt">${step > 1 ? `<button type="button" class="st-bk" onclick="stGo(${step - 1})">上一步</button>` : ''}<button type="button" class="qp-go" id="st-go" onclick="${step < 3 ? `stGo(${step + 1})` : 'stSubmit()'}"></button></div>` : '<button type="button" class="qp-go" id="st-go" onclick="stSubmit(_st.more)"></button>'}
+        ${st.more ? '<button type="button" class="qp-add" onclick="stMore(false)">不加了，回到結算</button>' : ''}`;
     document.querySelectorAll('#st-panel .st-nm.up > span').forEach((el, i) => { el.textContent = `${up[i].desc || '獎品'} $${(up[i].amount || 0).toLocaleString()}`; });
     document.querySelectorAll('#st-panel .nm').forEach((el, i) => { el.textContent = st.goods[i].n; });
     document.querySelectorAll('#st-items .qp-row').forEach((el, i) => {
@@ -3650,7 +3675,7 @@ window.stShow = () => {
     cf.classList.toggle('on', st.row === 'c'); cf.querySelector('input').value = st.cnt.a;
     const hf = document.getElementById('st-hol'), holes = stHoles(); if (hf) { hf.classList.toggle('on', st.row === 'h'); hf.querySelector('input').value = st.hol.a; }
     ce.innerHTML = chk.text; ce.className = chk.ok === null ? '' : chk.ok ? 'good' : 'bad';
-    document.getElementById('st-pad').classList.toggle('show', st.row !== null);
+    document.getElementById('st-pad').classList.toggle('show', st.row !== null && stStep() !== 2);
     const up = stBoard(st.id), cost = up.reduce((t, x) => t + (st.keep.has(x.id) || st.back.has(x.id) ? 0 : x.amount || 0), 0), p = chk.inc - cost, msg = document.getElementById('st-msg'), ok = !up.length || p >= 0;
     if (up.length && !st.more) document.getElementById('st-sub').textContent = `這板收 ${qeFmt(chk.inc)} · ${holes} 洞 · 均出 $${holes ? Math.round(chk.inc / holes) : 0}`;
     const next = st.items.reduce((t, x) => t + (Number(x.a) || 0) * x.q, 0);
@@ -3662,11 +3687,12 @@ window.stShow = () => {
     const need = up.length > 0 && st.cnt.a === '';      // 換板一定要打計數器，不然對不了帳
     if (st.cnt.a !== '') st.miss = false; cf.classList.toggle('miss', !!st.miss); if (st.miss) { ce.textContent = '要先打計數器號碼，才能換板'; ce.className = 'bad'; }
     go.textContent = st.saving ? '儲存中…' : need ? '先打計數器號碼' : up.length ? '結算這板' : '上獎，開始這板'; go.style.background = st.saving || need ? '#6B7099' : color[0]; go.style.boxShadow = st.saving || need ? 'none' : `0 5px 0 ${color[1]}`; go.style.color = up.length && !st.saving && !need ? '#171A4D' : '#FFF';
+    if ([1, 2].includes(stStep())) { const no = stStep() === 2 && need; go.textContent = no ? '先打計數器號碼' : '下一步'; if (!no) { go.style.background = '#FFC24A'; go.style.boxShadow = '0 5px 0 #C98A12'; go.style.color = '#171A4D'; } }
     if (st.more && !st.saving) { const on = st.items.length > 0; go.textContent = on ? '加到這板' : '先點要加的獎'; go.style.background = on ? '#1C7358' : '#6B7099'; go.style.boxShadow = on ? '0 5px 0 #12503D' : 'none'; go.style.color = '#FFF'; }
 };
 /** 還沒換板就要加獎：只留選獎的地方，不用打計數器，也不算賺賠 */
 window.stMore = on => { const st = window._st; if (st.saving) return; Object.assign(st, { more: on, row: null, edit: false, typing: '', miss: false }); if (!on) st.items = []; stRender(); };
-window.stRow = i => { window._st.row = i; window._st.fresh = true; if (i !== null) document.activeElement?.blur?.(); stShow(); };
+window.stRow = i => { if (i === null && stStep() === 2) i = 'h'; window._st.row = i; window._st.fresh = true; if (i !== null) document.activeElement?.blur?.(); stShow(); };
 window.stAdd = () => { const st = window._st; if (st.saving || st.items.length >= 20) return; st.items.push({ n: '', a: '', img: '', q: 1 }); st.row = null; stRender(); const el = document.getElementById('st-items'); el.scrollTop = el.scrollHeight; };
 window.stDel = i => { if (window._st.saving) return; const x = window._st.items[i]; if (x.q > 1) x.q--; else window._st.items.splice(i, 1); window._st.row = null; stRender(); };
 window.stKey = k => {
@@ -3676,12 +3702,7 @@ window.stKey = k => {
     else { const v = (st.fresh ? '' : x.a) + k; if (v.length > (st.row === 'c' ? 8 : st.row === 'h' ? 4 : 7)) return; x.a = String(Number(v)); }
     st.fresh = false; stShow();
 };
-window.stOutside = e => { if (e.target.closest('.qp-f, .numpad, button, .qp-name-in, .st-photo')) return; if (window._st.row !== null) stRow(null); else if (e.target.id === 'st-pop') stClose(); };
-// 點一下換一種：出獎了（扣錢）→ 留著（下一板還在）→ 回收（沒出，拿下來，不扣錢）
-window.stKeep = i => { const st = window._st, id = stBoard(st.id)[i].id; if (st.saving) return;
-    if (st.keep.delete(id)) st.back.add(id); else if (!st.back.delete(id)) st.keep.add(id);
-    stRender();
-};
+window.stOutside = e => { if (e.target.closest('.qp-f, .numpad, button, .qp-name-in, .st-photo')) return; if (window._st.row !== null && stStep() !== 2) stRow(null); else if (e.target.id === 'st-pop') stClose(); };
 // 放錯的獎：直接從這板拿掉，不算成本
 window.stTake = async i => {
     const st = window._st, x = stBoard(st.id)[i], start = stStart(st.id);
@@ -3705,7 +3726,7 @@ window.stSubmit = async (addOnly = false) => {
     const st = window._st, m = machineList.find(x => x.id === st.id), b = qeBase(m), date = document.getElementById('st-date').value, up = stBoard(st.id);
     if (st.saving) return;
     if (!date) return appAlert('請選擇日期');
-    if (up.length && !addOnly && st.cnt.a === '') { st.miss = true; stRow('c'); return document.getElementById('st-cnt').scrollIntoView({ block: 'center' }); }
+    if (up.length && !addOnly && st.cnt.a === '') return stGo(3);
     if (st.items.some(x => !Number(x.a))) return appAlert('有東西還沒填價格');
     const items = st.items.flatMap(x => Array.from({ length: x.q }, () => ({ n: x.n.trim() || m.name, a: Number(x.a), x })));
     if (items.length > 200) return appAlert('東西太多了，一次最多 200 個');

@@ -414,6 +414,10 @@
         .hi-bar { flex: none; height: 10px; border-radius: 5px; background: #DFE5FB; overflow: hidden; } .hi-bar i { display: block; height: 100%; border-radius: 5px; background: #1C7358; }
         .hi-l { min-height: 80px; overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 10px; }
         .hi-l > * { flex: none; }
+        .tk { display: flex; border: 2px solid #DFE5FB; border-radius: 18px; overflow: hidden; background: #FFF; } .tk.now { border-color: #20249A; } .tk-n { flex: 0 0 66px; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #F5F7FE; border-right: 2px dashed #AEB9EC; color: #2F3470; } .tk-n small { font: 700 14px/20px sans-serif; } .tk-n b { font: 800 27px/32px RoundNum, sans-serif; } .tk.now .tk-n { background: #2A30B0; color: #FFF; }
+        .tk-r { flex: 1; min-width: 0; padding: 9px 10px; } .tk-h { display: flex; justify-content: space-between; gap: 8px; padding-bottom: 8px; border-bottom: 1px dashed #BCC6EE; } .tk-h > div { min-width: 0; } .tk-h small { display: block; font: 700 14px/19px sans-serif; color: #4A4F85; } .tk-h b { display: block; font: 400 18px/24px Huninn, "PingFang TC", sans-serif; color: #20249A; overflow-wrap: anywhere; } .tk-h > :last-child { flex: none; text-align: right; } .tk-h > :last-child b { font: 800 22px/27px RoundNum, sans-serif; color: #14654C; } .tk-h > .dn:last-child b { color: #C5221F; }
+        .tk-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 8px; } .tk-4 div { border-radius: 10px; padding: 4px 1px 5px; text-align: center; background: #ECFDF5; color: #14532D; } .tk-4 small { display: block; font: 700 13px/18px sans-serif; } .tk-4 b { display: block; font: 800 16px/20px RoundNum, sans-serif; white-space: nowrap; } .tk-4 b.l { font-size: 13px; letter-spacing: -.3px; } .tk-4 :nth-child(2) { background: #FEF2F2; color: #B91C1C; } .tk-4 :nth-child(3) { background: #EFF6FF; color: #1D4ED8; } .tk-4 :nth-child(4) { background: #F5F3FF; color: #6D28D9; } .tk-4 div > * { background: none !important; color: inherit !important; }
+        .tk-f { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 2px 8px; margin-top: 7px; font: 700 14px/20px sans-serif; color: #4A4F85; }
         .hi-b { background: #F5F7FE; border-radius: 16px; padding: 10px 12px 4px; }
         .hi-h { display: flex; align-items: baseline; gap: 8px; } .hi-h b { font: 400 20px Huninn, "PingFang TC", sans-serif; color: #171A4D; } .hi-h span { flex: 1; font-size: 14px; font-weight: 700; color: #4A4F85; } .hi-h em { font: 800 17px sans-serif; }
         .hi-h em.d { padding: 2px 10px; border-radius: 10px; background: #DDF1E9; color: #155C46; font-size: 15px; } .hi-b.now { background: #EDF1FC; box-shadow: inset 0 0 0 2px #CBD4F3; }
@@ -2745,7 +2749,7 @@ window.hiRender = () => {
             v.ids.push(x.id); v.inc += x.type === 'income' ? x.amount || 0 : 0; v.holes += x.type === 'scratch_normal' ? x.holes || 0 : 0; v.ts = Math.max(v.ts, x.timestamp);
         });
         const ids = g.isCurrent ? g.prizeIds : g.wonPrizeIds, names = (ids || []).map(id => goods.find(x => x.id === id)?.desc).filter(Boolean);
-        return { g, st, names, visits: Object.values(visits).sort((a, b) => b.ts - a.ts), reset: g.isCurrent ? null : recs.find(x => x.type === 'scratch_reset' && Math.abs(x.timestamp - g.endTs) < 5000) };
+        return { g, st, names, visits: Object.values(visits).sort((a, b) => b.ts - a.ts), reset: g.isCurrent ? null : recs.filter(x => x.type === 'scratch_reset' && Math.abs(x.timestamp - g.endTs) < 5000).sort((a, c) => Math.abs(a.timestamp - g.endTs) - Math.abs(c.timestamp - g.endTs))[0] };
     }).filter(b => b.g.isCurrent || b.visits.length || b.names.length).map((b, i) => ({ ...b, no: i + 1 })).reverse();
     const now = boards[0], st = now.st, up = now.names.length, total = m.totalHoles || 0, left = Math.max(0, total - st.holes), est = st.inc - st.cost;
     const say = !up ? '台上還沒有獎' : !st.inc ? '已上獎，還沒收幣' : est >= 0 ? `已經回本，現在賺 ${qeFmt(est)}` : `還差 ${qeFmt(-est)} 回本${st.avg ? `，大約再 ${Math.ceil(-est / st.avg)} 洞` : ''}`;
@@ -2757,11 +2761,15 @@ window.hiRender = () => {
     });
     const past = boards.filter(b => !b.g.isCurrent), avgDays = past.length ? Math.round(past.reduce((t, b) => t + b.days, 0) / past.length * 10) / 10 : 0;
     const cnts = cntList(m.id);
-    const card = b => `<div class="hi-b ${b.g.isCurrent ? 'now' : ''}">
-        <div class="hi-h"><b>第 ${b.no} 板</b><em class="d">${b.g.isCurrent ? `已開 ${b.days} 天` : `${b.days} 天換板`}</em><span></span>${b.g.isCurrent ? '<em style="color:#20249A;">現在</em>' : `<em style="color:${b.st.profit >= 0 ? '#1C7358' : '#B81F4E'};">${b.st.profit >= 0 ? '賺' : '賠'} ${qeFmt(Math.abs(b.st.profit))}</em>`}</div>
-        <div class="hi-s">${day(b.from)} ～ ${b.g.isCurrent ? '今天' : day(b.to)}<br>收 ${qeFmt(b.st.inc)} · ${b.st.holes} 洞 · 均出 $${b.st.avg}<br>${b.names.length ? `獎 ${qeFmt(b.st.cost)}：${escAttr(b.names.join('、'))}` : '沒有上獎'}${b.reset ? stLogCnt(b.reset) : b.g.isCurrent && cnts[0] ? `<br>開板計數器 ${cnts[0].n.toLocaleString()}` : ''}</div>
-
-    </div>`;
+    // 票券卡：左邊第幾板、幾天，右邊賺多少、每天多少，下面收幣、成本、洞數、每洞
+    const card = b => {
+        const cur = b.g.isCurrent, p = b.st.inc - b.st.cost, sg = v => `${v < 0 ? '−' : ''}${qeFmt(Math.abs(Math.round(v)))}`, w = cur ? stStart(m.id) : b.reset;
+        const cnt = b.reset ? stLogCnt(b.reset).replace(/^<br>/, '') : cur && cnts[0] ? `開板計數器 ${cnts[0].n.toLocaleString()}` : '', who = w?.who ? `<span class="wl">${whoFace(w.who, w.whoPic)}${escAttr(w.who)} 上套</span>` : '';
+        return `<div class="tk ${cur ? 'now' : ''}"><div class="tk-n"><small>${cur ? '進行中' : '第'}</small><b>${b.no}</b><small>${b.days} 天</small></div><div class="tk-r">
+            <div class="tk-h"><div><small>${day(b.from)} ～ ${cur ? '至今' : day(b.to)}</small><b>${b.names.length ? escAttr(b.names.join('、')) : '沒有上獎'}</b></div><div class="${p < 0 ? 'dn' : ''}"><b>${sg(p)}</b><small>每天 ${sg(p / b.days)}</small></div></div>
+            <div class="tk-4"><div><small>收幣</small><b class="${b.st.inc > 9999 ? 'l' : ''}">${qeFmt(b.st.inc)}</b></div><div><small>成本</small><b class="${b.st.cost > 9999 ? 'l' : ''}">${qeFmt(b.st.cost)}</b></div><div><small>洞數</small><b>${b.st.holes}洞</b></div><div><small>每洞</small><b>$${b.st.avg}</b></div></div>
+            ${cnt || who ? `<div class="tk-f"><span>${cnt}</span>${who}</div>` : ''}</div></div>`;
+    };
     document.getElementById('hi-panel').innerHTML = `
         <div class="qp-head">${maPic(m.id)}<div class="qp-name">${m.name}<small>${up ? '獎：' + escAttr(now.names.join('、')) : '還沒上獎'}</small></div>
             <button type="button" class="set-x" onclick="hiClose()" aria-label="關閉"><i class="fa-solid fa-xmark"></i></button></div>

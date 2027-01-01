@@ -213,6 +213,7 @@
         .qe-body { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 12px 12px; }
         #qe-flash { position: absolute; left: 14px; right: 14px; bottom: 14px; z-index: 5; pointer-events: none; box-shadow: 0 6px 20px rgba(23,26,77,0.25); border-radius: 12px; }
         #quick-date { height: 46px; width: 158px; padding: 0 8px; border: 2px solid #CBD4F3; border-radius: 12px; background: #FFF; color: #171A4D; font-size: 17px; font-weight: 800; }
+        #qe-cards .wide { grid-column: 1 / -1; }      /* 兌幣機單數台時自己一排，機台才會對齊 */
         #qe-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: clamp(112px, calc((100dvh - 212px) / 4), 138px); gap: 8px; margin-top: 8px; }
         .ma.patrolled { background: #E6F5EE; box-shadow: inset 0 0 0 4px #1F9D6B; } .ma.on { outline: 3px solid #20249A; outline-offset: -3px; }
         .ma span.ma-chip { line-height: 30px; }
@@ -8210,7 +8211,7 @@ window.qeRenderCards = () => {
             <div class="ma-foot"><span>${n ? '+' + last.holes + ' 洞' : b.holes + ' 洞'}</span>${n > 1 ? `<span>今天 ${n} 次</span>` : ''}</div>
         </div>`;
     }).join('');
-    document.getElementById('qe-cards').innerHTML = html + cnCards();
+    document.getElementById('qe-cards').innerHTML = cnCards() + html;      // 兌幣機放最前面
     const fl = document.getElementById('qe-flash');
     if (fl) fl.innerHTML = window._qe.flash ? `<div style="margin-top:8px; background:#ECFDF5; color:#1C7358; font-weight:900; font-size:16px; border-radius:12px; padding:9px 12px; border:2px solid #A7F3D0;">${window._qe.flash}</div>` : '';
     if (window._qe.flash) { clearTimeout(window._qeFlashT); window._qeFlashT = setTimeout(() => { window._qe.flash = ''; const el = document.getElementById('qe-flash'); if (el) el.innerHTML = ''; }, 3000); }
@@ -8229,7 +8230,7 @@ const cnTags = () => { if (!_fl.ed) document.querySelectorAll('#fl-in .fl-i.coin
 async function cnLoad() { try { await cnCall('GET'); } catch { return; } cnTags(); if (document.getElementById('qe-cards') && !window._cn.id) qeRenderCards(); }
 const cnPic = '<span class="ma-pic" style="background:#FFE08A; color:#7A4B00; font-size:26px;"><i class="fa-solid fa-coins"></i></span>';
 /** 補記前幾天的時候不放，兌幣機只記現在 */
-const cnCards = () => window._qe.date !== qeLocalDate() ? '' : cnList().map(m => `<div class="ma ${m.today ? 'patrolled' : ''}" role="button" onclick="cnPick('${m.id}')">
+const cnCards = () => window._qe.date !== qeLocalDate() ? '' : cnList().map((m, i, l) => `<div class="ma ${m.today ? 'patrolled' : ''} ${i === l.length - 1 && l.length % 2 ? 'wide' : ''}" role="button" onclick="cnPick('${m.id}')">
             <div class="ma-id">${cnPic}<div><span class="ma-name">${m.n}</span><small>${m.left === null ? '還沒開始記' : '機器裡有'}</small></div></div>
             <div class="ma-mid">${maAmt(m.left === null ? '－' : qeFmt(m.left))}<span class="ma-chip ${m.today ? 'done' : ''}">${m.today ? '已點' : '還沒點'}</span></div>
             <div class="ma-foot"><span>${m.avg ? `一天約換 ${qeFmt(m.avg)}` : '點鈔票、補幣'}</span></div></div>`).join('');

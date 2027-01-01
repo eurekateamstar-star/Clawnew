@@ -2576,7 +2576,7 @@ function rdText(g) {
     const m = machineList.find(x => x.id === g.machineId), name = m ? m.name : shop.branch || '整間店', r = g.recs[0];
     if (g.kind === 'p' && bySettle(r)) return { t: name, s: `結算照計數器${g.holes ? `・${g.holes} 洞` : ''}`, v: `<em class="${g.inc < 0 ? 'dn' : 'up'}">${g.inc < 0 ? '−' : '+'}${qeFmt(Math.abs(g.inc))}</em>` };
     if (g.kind === 'p') return { t: name, s: g.holes ? `${g.holes} 洞${g.inc ? `・均出 $${Math.round(g.inc / g.holes)}` : ''}` : '沒記洞數', v: `<em class="up">+${qeFmt(g.inc)}</em>` };
-    if (g.kind === 's') { const p = g.reset?.profit || 0; return { t: name, s: `${g.reset ? '結算換板' : `上獎 ${(g.start.prizeIds || []).length} 個`}${g.start?.who ? `・${g.start.who} 上套` : ''}`, v: g.reset ? `<em class="bl">${p >= 0 ? '賺' : '虧'} ${qeFmt(Math.abs(p))}</em>` : '<em class="bl">上獎</em>' }; }
+    if (g.kind === 's') { const p = g.reset?.profit || 0; return { t: name, s: `${g.reset ? '結算換板' : `上獎 ${(g.start.prizeIds || []).length} 個`}${g.start?.who ? `・${whoName(g.start.who)} 上套` : ''}`, v: g.reset ? `<em class="bl">${p >= 0 ? '賺' : '虧'} ${qeFmt(Math.abs(p))}</em>` : '<em class="bl">上獎</em>' }; }
     const plus = r.type === 'sell_income' && (r.amount || 0) >= 0;
     return { t: r.desc || '支出', s: m ? m.name : r.type === 'rent' ? '房租' : r.type === 'sell_income' ? '賣出' : '店裡支出', v: `<em class="${plus ? 'up' : 'dn'}">${plus ? '+' : '−'}${qeFmt(Math.abs(r.amount || 0))}</em>` };
 }
@@ -2771,7 +2771,7 @@ window.hiRender = () => {
     // 票券卡：左邊第幾板、幾天，右邊賺多少、每天多少，下面收幣、成本、洞數、每洞
     const card = b => {
         const cur = b.g.isCurrent, p = b.st.inc - b.st.cost, sg = v => `${v < 0 ? '−' : ''}${qeFmt(Math.abs(Math.round(v)))}`, w = cur ? stStart(m.id) : b.reset;
-        const cnt = b.reset ? stLogCnt(b.reset).replace(/^<br>/, '') : cur && cnts[0] ? `開板計數器 ${cnts[0].n.toLocaleString()}` : '', who = w?.who ? `<span class="wl">${whoFace(w.who, w.whoPic)}${escAttr(w.who)} 上套</span>` : '';
+        const cnt = b.reset ? stLogCnt(b.reset).replace(/^<br>/, '') : cur && cnts[0] ? `開板計數器 ${cnts[0].n.toLocaleString()}` : '', who = w?.who ? `<span class="wl">${whoFace(w.who, w.whoPic)}${escAttr(whoName(w.who))} 上套</span>` : '';
         return `<div class="tk ${cur ? 'now' : ''}"><div class="tk-n"><small>${cur ? '進行中' : '第'}</small><b>${b.no}</b><small>${b.days} 天</small></div><div class="tk-r">
             <div class="tk-h"><div><small>${day(b.from)} ～ ${cur ? '至今' : day(b.to)}</small><b>${b.names.length ? escAttr(b.names.join('、')) : '沒有上獎'}</b></div><div class="${p < 0 ? 'dn' : ''}"><b>${sg(p)}</b><small>每天 ${sg(p / b.days)}</small></div></div>
             <div class="tk-4"><div><small>收幣</small><b class="${b.st.inc > 9999 ? 'l' : ''}">${qeFmt(b.st.inc)}</b></div><div><small>成本</small><b class="${b.st.cost > 9999 ? 'l' : ''}">${qeFmt(b.st.cost)}</b></div><div><small>洞數</small><b>${b.st.holes}洞</b></div><div><small>每洞</small><b>$${b.st.avg}</b></div></div>
@@ -3007,19 +3007,21 @@ window.renderScratchGrid = () => {
     const list = L.bad ? bad : logs, show = list.slice(0, L.max);
     document.getElementById('st-log').innerHTML = logs.length ? `<div class="st-head"><span>結算紀錄</span>${bad.length ? `<button type="button" class="st-flt ${L.bad ? 'on' : ''}" onclick="_stLog.bad = !_stLog.bad; _stLog.max = 8; renderScratchGrid()">${L.bad ? '看全部' : `只看對不上 ${bad.length} 筆`}</button>` : ''}</div><div class="st-log">` + show.map(x => {
         const m = machineList.find(k => k.id === x.machineId), p = x.profit || 0, last = lastOf.has(x.id);
-        return `<div><span style="flex:1; min-width:0;">${x.date.slice(5).replace('-', '/')} ${m ? m.name : ''}<br>收 ${stMoney(x.income || 0)} − 獎 ${stMoney(x.cost || 0)}${stLogCnt(x)}${x.who ? `<br><span class="wl">${whoFace(x.who, x.whoPic)}${escAttr(x.who)} 上套</span>` : ''}${x.by ? `<br>${escAttr(x.by)} 登記` : ''}</span><b style="color:${p >= 0 ? '#1C7358' : '#B81F4E'};">${p >= 0 ? '賺' : '賠'} ${qeFmt(Math.abs(p))}</b>${last && x.patrolId ? (stWrong(x.patrolId) ? `<button type="button" style="background:#1C7358; color:#FFF;" onclick="stFix('${x.patrolId}')">改成上獎</button>` : `<button type="button" onclick="stUndo('${x.patrolId}')">復原</button>`) : ''}</div>`;
+        return `<div><span style="flex:1; min-width:0;">${x.date.slice(5).replace('-', '/')} ${m ? m.name : ''}<br>收 ${stMoney(x.income || 0)} − 獎 ${stMoney(x.cost || 0)}${stLogCnt(x)}${x.who ? `<br><span class="wl">${whoFace(x.who, x.whoPic)}${escAttr(whoName(x.who))} 上套</span>` : ''}${x.by ? `<br>${escAttr(x.by)} 登記` : ''}</span><b style="color:${p >= 0 ? '#1C7358' : '#B81F4E'};">${p >= 0 ? '賺' : '賠'} ${qeFmt(Math.abs(p))}</b>${last && x.patrolId ? (stWrong(x.patrolId) ? `<button type="button" style="background:#1C7358; color:#FFF;" onclick="stFix('${x.patrolId}')">改成上獎</button>` : `<button type="button" onclick="stUndo('${x.patrolId}')">復原</button>`) : ''}</div>`;
     }).join('') + '</div>' + (list.length > show.length ? '<button type="button" class="more-btn st-more" onclick="_stLog.max += 20; renderScratchGrid()">看更早的</button>' : '') : '';
 };
 /* ── 誰上套：誰登入 LINE 按的就記誰，名字和大頭貼一起記。場主不露出自己的 LINE，寫「場主」配招牌圖 ── */
+// 場主按的一律存「場主」，畫面上寫這個名字；要換名字改這裡就好，以前記的也會一起變
+const OWNER_NAME = '筱菁', whoName = n => n === '場主' ? OWNER_NAME : n;
 const stMe = () => currentUser?.role === 'dev' ? { who: '場主', whoPic: '' } : { who: (currentUser?.name || '').slice(0, 20), whoPic: currentUser?.picture || '' };
 const whoFace = (n, p) => `<i class="wf">${escAttr([...(n || '？')][0])}${n === '場主' ? '<img src="/icon.png" alt="">' : p ? `<img src="${escAttr(p)}" alt="" onerror="this.remove()">` : ''}</i>`;
-const whoTag = (word, x, more = '') => `<div class="st-who"><span>${word}</span>${x?.who ? `${whoFace(x.who, x.whoPic)}<b>${escAttr(x.who)}</b>` : '<span>還沒記</span>'}${more}</div>`;
+const whoTag = (word, x, more = '') => `<div class="st-who"><span>${word}</span>${x?.who ? `${whoFace(x.who, x.whoPic)}<b>${escAttr(whoName(x.who))}</b>` : '<span>還沒記</span>'}${more}</div>`;
 /** 台上這板以前沒記、或記錯人：改成現在登入的這個人 */
 window.stMine = async () => {
     const st = window._st, s = stStart(st.id), me = stMe(); if (st.saving || !s) return;
-    if (s.who && !(await appConfirm(`這板現在記的是 ${escAttr(s.who)}，要改成你（${escAttr(me.who)}）嗎？`))) return;
+    if (s.who && !(await appConfirm(`這板現在記的是 ${escAttr(whoName(s.who))}，要改成你（${escAttr(whoName(me.who))}）嗎？`))) return;
     st.saving = true;
-    try { await updateDoc(doc(db, 'records', s.id), me); await loadDashboard(); st.saving = false; if (st.id) stRender(); toast(`✓ 這板記成 ${me.who} 上套`); } catch (e) { st.saving = false; stRender(); appAlert(`沒有改成功：${escAttr(e.message)}`); }
+    try { await updateDoc(doc(db, 'records', s.id), me); await loadDashboard(); st.saving = false; if (st.id) stRender(); toast(`✓ 這板記成 ${whoName(me.who)} 上套`); } catch (e) { st.saving = false; stRender(); appAlert(`沒有改成功：${escAttr(e.message)}`); }
 };
 window.stOpen = id => {
     window._st = { id, cnt: { a: '' }, hol: { a: '' }, coin: cntList(id).at(-1)?.coin || 10, items: [], keep: new Set(), back: new Set(), goods: stGoods(id), more: false, step: 1, row: null, fresh: true, saving: false };

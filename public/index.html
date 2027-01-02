@@ -238,6 +238,7 @@
         .qp-seg { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: #EDF1FC; }
         .qpanel .qp-seg button { flex: 1; height: 36px; border-radius: 11px; background: transparent; color: #2F3470; font-size: 16px; font-weight: 700; }
         .qpanel .qp-seg button.on { background: #20249A; color: #FFF; }
+        #st-chk .st-now { font: 400 20px/28px Huninn, "PingFang TC", sans-serif; color: #20249A; }
         #qe-cnt:empty { display: none; } #qe-cnt { color: #20249A; font-size: 16px; }
         .qp-hint { text-align: center; font-size: 15px; font-weight: 700; color: #2F3470; min-height: 20px; margin: -2px 0; }
         .qp-msg { text-align: center; font-size: 16px; font-weight: 800; border-radius: 12px; padding: 8px 10px; }
@@ -3669,18 +3670,18 @@ const cntList = id => {
 // 跳了幾下，數字跑滿會從 0 重來
 const cntGap = (prev, cur) => cur >= prev ? cur - prev : cur + 10 ** String(prev).length - prev;
 // 跟上次的號碼比：變小又不像剛跑滿歸零，就是打錯（-1）
-const cntJump = (prev, cur) => { const g = cntGap(prev, cur); return cur >= prev || g < 10 ** String(prev).length * 0.1 ? g : -1; };
+const cntJump = (prev, cur) => { const g = cntGap(prev, cur); return cur >= prev || g < Math.min(3000, 10 ** String(prev).length * 0.2) ? g : -1; };
 // 結算的錢：照計數器算（現在的號碼 − 開板的號碼）× 每跳多少錢，巡台記的收幣不算。開板沒記號碼、或號碼不對才用巡台的
 const stCheck = () => {
     const st = window._st, L = cntList(st.id), base = L[0], last = L[L.length - 1], up = stBoard(st.id).length, n = v => v.toLocaleString(), b = qeBase(machineList.find(x => x.id === st.id));
-    if (st.cnt.a === '') return { ok: null, inc: b.inc, text: base ? `開板是 ${n(base.n)}，打現在的號碼` : '看機台上的計數器，打現在的號碼' };
+    if (st.cnt.a === '') return { ok: null, inc: b.inc, text: base ? base.after > 0 ? `開板 ${n(base.n)}，巡台收了 ${qeFmt(base.after)}（${n(Math.round(base.after / base.coin))} 個幣）<br><b class="st-now">現在應該到 ${n(qeCnt(st.id).now)}</b>` : `開板是 ${n(base.n)}，打現在的號碼` : '看機台上的計數器，打現在的號碼' };
     const cur = Number(st.cnt.a);
     if (!up) return { ok: null, cur, inc: b.inc, text: '先記下這個號碼，結算時就照它算錢' };
     if (!base) return { ok: null, cur, inc: b.inc, text: `開板沒有記號碼，這板先用巡台收的 ${qeFmt(b.inc)} 算，下一板就會照計數器` };
-    if (cntJump(last.n, cur) < 0) return { ok: false, cur, inc: b.inc, text: `比上次的 ${n(last.n)} 還小，打錯了嗎？` };
+    if (cntJump(last.n, cur) < 0) return { ok: false, cur, inc: b.inc, text: `比上次的 ${n(last.n)} 還小${base.after > 0 ? `，現在應該到 ${n(qeCnt(st.id).now)}` : '，打錯了嗎？'}` };
     const jump = cntGap(base.n, cur), money = jump * st.coin;
     // 開板後才補記號碼的，補記以前收的照算
-    return { ok: true, cur, prev: base.n, money, adj: money - base.after, inc: b.inc - base.after + money, text: `${n(cur)} − ${n(base.n)} ＝ ${n(jump)} 跳 ＝ 收 ${qeFmt(money)}${b.inc - base.after > 0 ? `<br>再加上記號碼以前收的 ${qeFmt(b.inc - base.after)}` : ''}${base.after && base.after !== money ? `<br>巡台記的 ${qeFmt(base.after)} 不算，改照計數器` : ''}` };
+    return { ok: true, cur, prev: base.n, money, adj: money - base.after, inc: b.inc - base.after + money, text: `${n(cur)} − ${n(base.n)} ＝ ${n(jump)} 跳 ＝ 收 ${qeFmt(money)}${b.inc - base.after > 0 ? `<br>再加上記號碼以前收的 ${qeFmt(b.inc - base.after)}` : ''}${!base.after ? '' : base.after === money ? '<br>跟巡台記的一樣' : money > base.after ? `<br>巡台記過 ${qeFmt(base.after)}，這次多 ${qeFmt(money - base.after)}` : `<br>比巡台記的 ${qeFmt(base.after)} 少 ${qeFmt(base.after - money)}，照計數器算`}` };
 };
 // 洞數：沒打就用巡台記的
 const stHoles = () => { const st = window._st, b = qeBase(machineList.find(x => x.id === st.id)); return st.hol.a === '' ? b.holes : Number(st.hol.a); };

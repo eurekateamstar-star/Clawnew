@@ -148,7 +148,8 @@ function boardData(d) {
   const s = [...g].sort((x, y) => x.a - y.a);
   if (s.some((x, i) => i && x.a <= s[i - 1].b)) throw bad('獎項的號碼重複了');
   if (g.reduce((t, x) => t + x.b - x.a + 1, 0) > 300) throw bad('中獎號碼最多 300 個');
-  return { name: clean(d.name.trim()), groups: g.map(({ a, b, p, v }) => ({ a, b, p: clean(p.trim()), v })) };
+  if (d.ver && !VER(d.ver)) throw bad('第幾版要寫數字');
+  return { name: clean(d.name.trim()), ...(d.ver !== undefined && { ver: d.ver || undefined }), groups: g.map(({ a, b, p, v }) => ({ a, b, p: clean(p.trim()), v })) };
 }
 const inBoard = (groups, n) => groups.some(g => n >= g.a && n <= g.b);
 const boardNow = (b, d) => { if (!b.cur || b.cur.id !== d.id) throw new HttpError(409, '這張板剛剛換過了，請重新打開'); return b.cur; };
@@ -451,7 +452,12 @@ export function createApi() {
     return id;
   };
   /* 中獎登記：店長只能用自己的店，可以登記中獎；開新的板、改獎項要管理員 */
-  api.get('/boards/:store', async c => c.json(await c.var.store.board(c.var.user.ledger, await boardStore(c))));
+  api.get('/boards/:store', async c => {
+    const s = await boardStore(c), b = await c.var.store.board(c.var.user.ledger, s);
+    // 以前開的板沒有記第幾版，就看活動費現在開到第幾版
+    if (b.cur && !b.cur.ver) { const v = (await c.var.store.tenants(c.var.user.ledger, [s])).cfg?.vers?.[s]?.at(-1)?.v; if (v) b.ver = v; }
+    return c.json(b);
+  });
   api.post('/boards/:store/share', canEdit, async c => {
     const store = await boardStore(c), b = await readBody(c, 900_000);
     if (mimeOf(b) !== 'image/jpeg') throw bad('圖片格式不正確');
@@ -464,7 +470,7 @@ export function createApi() {
     // 換新的一張，活動費跟著開新的一版：台主每台收一次，公司台不算
     if (what === 'new' && d.act) {
       const s = await boardStore(c), v = d.act.v; if (!VER(v)) throw bad('活動費要寫第幾版');
-      return c.json((await c.var.store.editTenants(u.ledger, [s], all => { boardEdit.new(all.board, d, { by: signer(u), byId: u.code }); tenantEdit.act(all, { store: s, v }, signer(u)); }, s)).board);
+      return c.json((await c.var.store.editTenants(u.ledger, [s], all => { const o = all.board.cur; if (o && !o.ver) o.ver = all.cfg.vers?.[s]?.at(-1)?.v; boardEdit.new(all.board, { ...d, ver: v }, { by: signer(u), byId: u.code }); tenantEdit.act(all, { store: s, v }, signer(u)); }, s)).board);
     }
     return c.json(await c.var.store.editBoard(u.ledger, await boardStore(c), b => boardEdit[what](b, d, { by: signer(u), byId: u.code, staff: u.role === 'staff' })));
   });

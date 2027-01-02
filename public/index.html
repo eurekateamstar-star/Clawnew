@@ -238,6 +238,7 @@
         .qp-seg { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: #EDF1FC; }
         .qpanel .qp-seg button { flex: 1; height: 36px; border-radius: 11px; background: transparent; color: #2F3470; font-size: 16px; font-weight: 700; }
         .qpanel .qp-seg button.on { background: #20249A; color: #FFF; }
+        #qe-cnt:empty { display: none; } #qe-cnt { color: #20249A; font-size: 16px; }
         .qp-hint { text-align: center; font-size: 15px; font-weight: 700; color: #2F3470; min-height: 20px; margin: -2px 0; }
         .qp-msg { text-align: center; font-size: 16px; font-weight: 800; border-radius: 12px; padding: 8px 10px; }
         .numpad { display: none; position: absolute; left: 50%; bottom: max(10px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 2; width: min(330px, calc(100% - 28px)); box-sizing: border-box; padding: 10px; border-radius: 22px; background: #FFF; border: 3px solid #20249A; box-shadow: 0 10px 34px rgba(23,26,77,0.45); grid-template-columns: repeat(4, 1fr); grid-auto-rows: 48px; gap: 7px; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
@@ -2575,7 +2576,7 @@ const rdPic = id => { const u = maImg(id); return u ? `<img src="${timg(u)}" alt
 function rdText(g) {
     const m = machineList.find(x => x.id === g.machineId), name = m ? m.name : shop.branch || '整間店', r = g.recs[0];
     if (g.kind === 'p' && bySettle(r)) return { t: name, s: `結算照計數器${g.holes ? `・${g.holes} 洞` : ''}`, v: `<em class="${g.inc < 0 ? 'dn' : 'up'}">${g.inc < 0 ? '−' : '+'}${qeFmt(Math.abs(g.inc))}</em>` };
-    if (g.kind === 'p') return { t: name, s: g.holes ? `${g.holes} 洞${g.inc ? `・均出 $${Math.round(g.inc / g.holes)}` : ''}` : '沒記洞數', v: `<em class="up">+${qeFmt(g.inc)}</em>` };
+    if (g.kind === 'p') return { t: name, s: (g.holes ? `${g.holes} 洞${g.inc ? `・均出 $${Math.round(g.inc / g.holes)}` : ''}` : '沒記洞數') + (q => q ? `・計數器 ${q.counter.toLocaleString()}` : '')(g.recs.find(q => q.counter !== undefined)), v: `<em class="up">+${qeFmt(g.inc)}</em>` };
     if (g.kind === 's') { const p = g.reset?.profit || 0; return { t: name, s: `${g.reset ? '結算換板' : `上獎 ${(g.start.prizeIds || []).length} 個`}${g.start?.who ? `・${whoName(g.start.who)} 上套` : ''}`, v: g.reset ? `<em class="bl">${p >= 0 ? '賺' : '虧'} ${qeFmt(Math.abs(p))}</em>` : '<em class="bl">上獎</em>' }; }
     const plus = r.type === 'sell_income' && (r.amount || 0) >= 0;
     return { t: r.desc || '支出', s: m ? m.name : r.type === 'rent' ? '房租' : r.type === 'sell_income' ? '賣出' : '店裡支出', v: `<em class="${plus ? 'up' : 'dn'}">${plus ? '+' : '−'}${qeFmt(Math.abs(r.amount || 0))}</em>` };
@@ -2771,7 +2772,7 @@ window.hiRender = () => {
     // 票券卡：左邊第幾板、幾天，右邊賺多少、每天多少，下面收幣、成本、洞數、每洞
     const card = b => {
         const cur = b.g.isCurrent, p = b.st.inc - b.st.cost, sg = v => `${v < 0 ? '−' : ''}${qeFmt(Math.abs(Math.round(v)))}`, w = cur ? stStart(m.id) : b.reset;
-        const cnt = b.reset ? stLogCnt(b.reset).replace(/^<br>/, '') : cur && cnts[0] ? `開板計數器 ${cnts[0].n.toLocaleString()}` : '', who = w?.who ? `<span class="wl">${whoFace(w.who, w.whoPic)}${escAttr(whoName(w.who))} 上套</span>` : '';
+        const cnt = b.reset ? stLogCnt(b.reset).replace(/^<br>/, '') : cur && cnts[0] ? `${cnts[0].open ? '開板' : ''}計數器 ${cnts[0].n.toLocaleString()}` : '', who = w?.who ? `<span class="wl">${whoFace(w.who, w.whoPic)}${escAttr(whoName(w.who))} 上套</span>` : '';
         return `<div class="tk ${cur ? 'now' : ''}"><div class="tk-n"><small>${cur ? '進行中' : '第'}</small><b>${b.no}</b><small>${b.days} 天</small></div><div class="tk-r">
             <div class="tk-h"><div><small>${day(b.from)} ～ ${cur ? '至今' : day(b.to)}</small><b>${b.names.length ? escAttr(b.names.join('、')) : '沒有上獎'}</b></div><div class="${p < 0 ? 'dn' : ''}"><b>${sg(p)}</b><small>每天 ${sg(p / b.days)}</small></div></div>
             <div class="tk-4"><div><small>收幣</small><b class="${b.st.inc > 9999 ? 'l' : ''}">${qeFmt(b.st.inc)}</b></div><div><small>成本</small><b class="${b.st.cost > 9999 ? 'l' : ''}">${qeFmt(b.st.cost)}</b></div><div><small>洞數</small><b>${b.st.holes}洞</b></div><div><small>每洞</small><b>$${b.st.avg}</b></div></div>
@@ -3665,8 +3666,10 @@ const cntList = id => {
     return seg.filter(x => x.counter !== undefined && x.type !== 'scratch_reset').sort((a, b) => at(a) - at(b))
         .map(x => ({ n: x.counter, at: at(x), date: x.date, open: x.type === 'scratch_start', coin: x.coin || 10, after: seg.filter(k => k.type === 'income' && k.timestamp > at(x)).reduce((t, k) => t + (k.amount || 0), 0) }));
 };
-// 跳了幾下；數字跑滿會從 0 重來；比上次小就是打錯（-1）
-const cntJump = (prev, cur) => { const full = 10 ** String(prev).length; return cur >= prev ? cur - prev : prev > full * 0.9 ? cur + full - prev : -1; };
+// 跳了幾下，數字跑滿會從 0 重來
+const cntGap = (prev, cur) => cur >= prev ? cur - prev : cur + 10 ** String(prev).length - prev;
+// 跟上次的號碼比：變小又不像剛跑滿歸零，就是打錯（-1）
+const cntJump = (prev, cur) => { const g = cntGap(prev, cur); return cur >= prev || g < 10 ** String(prev).length * 0.1 ? g : -1; };
 // 結算的錢：照計數器算（現在的號碼 − 開板的號碼）× 每跳多少錢，巡台記的收幣不算。開板沒記號碼、或號碼不對才用巡台的
 const stCheck = () => {
     const st = window._st, L = cntList(st.id), base = L[0], last = L[L.length - 1], up = stBoard(st.id).length, n = v => v.toLocaleString(), b = qeBase(machineList.find(x => x.id === st.id));
@@ -3675,7 +3678,7 @@ const stCheck = () => {
     if (!up) return { ok: null, cur, inc: b.inc, text: '先記下這個號碼，結算時就照它算錢' };
     if (!base) return { ok: null, cur, inc: b.inc, text: `開板沒有記號碼，這板先用巡台收的 ${qeFmt(b.inc)} 算，下一板就會照計數器` };
     if (cntJump(last.n, cur) < 0) return { ok: false, cur, inc: b.inc, text: `比上次的 ${n(last.n)} 還小，打錯了嗎？` };
-    const jump = cntJump(base.n, cur), money = jump * st.coin;
+    const jump = cntGap(base.n, cur), money = jump * st.coin;
     // 開板後才補記號碼的，補記以前收的照算
     return { ok: true, cur, prev: base.n, money, adj: money - base.after, inc: b.inc - base.after + money, text: `${n(cur)} − ${n(base.n)} ＝ ${n(jump)} 跳 ＝ 收 ${qeFmt(money)}${b.inc - base.after > 0 ? `<br>再加上記號碼以前收的 ${qeFmt(b.inc - base.after)}` : ''}${base.after && base.after !== money ? `<br>巡台記的 ${qeFmt(base.after)} 不算，改照計數器` : ''}` };
 };
@@ -8179,7 +8182,7 @@ window.qeSetDate = v => { window._qe.date = v || qeLocalDate(); qeRenderCards();
 // ★ 點機台卡 → 跳出輸入彈窗；送出或點外面就關掉
 window.qePick = id => {
     window._qe.sel = id; window._qe.flash = ''; window._qe.open = true;
-    window._qe.f = null; window._qe.hm = 'done';
+    window._qe.f = null; window._qe.hm = 'done'; window._qe.cm = qeCnt(id)?.used ? 'cnt' : 'inc';      // 這板上次是打計數器的，這次也先開計數器
     qeRenderCards(); qeRenderPanel();
 };
 window.qeClose = () => { window._qe.open = false; window._qe.f = null; qeRenderPanel(); };
@@ -8268,6 +8271,12 @@ window.cnSave = async () => {
     catch (e) { c.saving = false; cnRender(); appAlert(`沒有存成功：${escAttr(e.message)}`); }
 };
 
+/** 這台的計數器：open 開板（或第一次記）的號碼、now 加上之後收的幣現在應該到幾號、last 上次打的號碼、used 上次巡台是打計數器的 */
+const qeCnt = id => {
+    const L = cntList(id), b = L[0], z = L.at(-1); if (!b) return null;
+    return { open: b.n, after: b.after, coin: b.coin, now: b.n + Math.round(b.after / b.coin), last: z.n, used: !z.open && z.after === 0 };
+};
+window.qeMode = v => { const h = document.getElementById('qe-holes').value; window._qe.cm = v; qeRenderPanel(); document.getElementById('qe-holes').value = h; qeField('inc'); qeCheck(); };
 window.qeRenderPanel = () => {
     const pop = document.getElementById('qe-pop');
     const m = machineList.find(x => x.id === window._qe.sel);
@@ -8277,14 +8286,19 @@ window.qeRenderPanel = () => {
     const b = qeBase(m), n = qePatrols(m, window._qe.date).length;
     const hb = qeHoleBase(m);
     const hm = hb.total > 0 ? window._qe.hm : 'done';
-    const f = window._qe.f, key = k => `<button type="button" onclick="qeKey('${k}')">${k}</button>`;
+    const f = window._qe.f, c = qeCnt(m.id), cm = window._qe.cm === 'cnt', key = k => `<button type="button" onclick="qeKey('${k}')">${k}</button>`;
     document.getElementById('qe-panel').innerHTML = `
         <div class="qp-head">
             ${maPic(m.id)}
-            <div class="qp-name">${m.name}<small>${n ? `今天第 ${n + 1} 次` : '今天還沒巡'}${cntList(m.id)[0] ? `・開板計數器 ${cntList(m.id)[0].n.toLocaleString()}` : ''}</small></div>
+            <div class="qp-name">${m.name}<small>${n ? `今天第 ${n + 1} 次` : '今天還沒巡'}${c ? `・開板 ${c.open.toLocaleString()}` : ''}</small></div>
             <button type="button" class="set-x" onclick="qeClose()" aria-label="關閉"><i class="fa-solid fa-xmark"></i></button>
         </div>
-        <div class="qp-f ${f === 'inc' ? 'on' : ''}" id="qp-inc" onclick="qeField('inc')"><label for="qe-inc">這次收幣</label><input id="qe-inc" readonly tabindex="-1" placeholder="0"></div>
+        <div class="qp-seg" role="group" aria-label="這次怎麼記">
+            <button type="button" class="${cm ? '' : 'on'}" aria-pressed="${!cm}" onclick="qeMode('inc')">打收多少錢</button>
+            <button type="button" class="${cm ? 'on' : ''}" aria-pressed="${cm}" onclick="qeMode('cnt')">打計數器</button>
+        </div>
+        <div class="qp-f ${f === 'inc' ? 'on' : ''}" id="qp-inc" onclick="qeField('inc')"><label for="qe-inc">${cm ? '現在的號碼' : '這次收幣'}</label><input id="qe-inc" readonly tabindex="-1" placeholder="${cm ? c?.now ?? '' : 0}"></div>
+        <div id="qe-cnt" class="qp-hint"></div>
         ${hb.total > 0 ? `<div class="qp-seg">
             <button type="button" class="${hm === 'done' ? 'on' : ''}" onclick="qeHoleMode('done')">已經打了幾洞</button>
             <button type="button" class="${hm === 'left' ? 'on' : ''}" onclick="qeHoleMode('left')">牆上還剩幾洞</button>
@@ -8315,7 +8329,7 @@ window.qeOutside = e => {
 window.qeField = f => {
     window._qe.f = f; window._qe.fresh = true;
     for (const x of ['inc', 'holes']) document.getElementById('qp-' + x)?.classList.toggle('on', x === f);
-    const nx = document.getElementById('qe-next'); if (nx) nx.textContent = f === 'inc' ? '換洞數' : '換收幣';
+    const nx = document.getElementById('qe-next'); if (nx) nx.textContent = f === 'inc' ? '換洞數' : window._qe.cm === 'cnt' ? '換計數器' : '換收幣';
     document.getElementById('qe-pad')?.classList.toggle('show', !!f);
 };
 window.qeKey = k => {
@@ -8325,7 +8339,7 @@ window.qeKey = k => {
     if (k === 'next') return qeField(f === 'inc' ? 'holes' : 'inc');
     if (k === 'clear') el.value = '';
     else if (k === 'del') el.value = el.value.slice(0, -1);
-    else { const v = (window._qe.fresh ? '' : el.value) + k; if (v.length > 7) return; el.value = String(Number(v)); }
+    else { const v = (window._qe.fresh ? '' : el.value) + k; if (v.length > (f === 'inc' && window._qe.cm === 'cnt' ? 8 : 7)) return; el.value = String(Number(v)); }
     window._qe.fresh = false;
     qeCheck();
 };
@@ -8387,14 +8401,23 @@ function qeEval() {
     const hv = qeHolesValue(m), holes = hv.holes;
     const hasInc = incRaw !== '';
     // 每次收幣都把幣全部拿走，所以輸入的就是「這次收到的」；累計由系統加，換板才重算
-    const dInc = hasInc ? Number(incRaw) : 0, dH = holes - b.holes;
+    // 打計數器的：（現在的號碼 − 開板的號碼）× 一跳幾元，再減掉這板已經記過的，就是這次多出來的
+    const c = qeCnt(m.id), cm = window._qe.cm === 'cnt', cur = cm && hasInc ? Number(incRaw) : null, n = v => v.toLocaleString();
+    const low = cur !== null && c && cntJump(c.last, cur) < 0, raw = cur === null || !c || low ? 0 : cntGap(c.open, cur) * c.coin - c.after;
+    const dInc = cm ? Math.max(0, raw) : hasInc ? Number(incRaw) : 0, dH = holes - b.holes;
+    document.getElementById('qe-cnt').textContent = cm
+        ? !c ? '開板沒有記號碼，這次先記下來，下次就會算' : cur === null || low || raw < 0 ? `上次到 ${n(c.now)}，打機台上現在的號碼` : `${n(cur)} − ${n(c.now)} ＝ ${n(Math.round(raw / c.coin))} 個幣 ＝ 收 ${qeFmt(raw)}`
+        : c ? `計數器${hasInc ? '收完' : '現在'}應該到 ${n(c.now + Math.round(dInc / c.coin))}` : '';
     const hint = document.getElementById('qe-hint');
     if (hint) {
         const seg = Math.max(0, holes - hv.hb.offset);
         hint.textContent = `這板累計 ${qeFmt(b.inc + dInc)} · 已打 ${seg} 洞` + (hv.hb.total > 0 ? `，剩 ${Math.max(0, hv.hb.total - seg)} 洞` : '');
     }
     let msg = '輸入這次收幣和洞數，會自動累加', level = 'info', per = 0;
-    if (dH < 0) { msg = `洞數比上次 ${b.holes} 洞少，打錯了？換板請到「結算」`; level = 'error'; }
+    if (low) { msg = `比上次的 ${n(c.last)} 還小，打錯了嗎？`; level = 'error'; }
+    else if (dH < 0) { msg = `洞數比上次 ${b.holes} 洞少，打錯了？換板請到「結算」`; level = 'error'; }
+    else if (raw < 0) { msg = `比應該到的 ${n(c.now)} 少 ${n(Math.round(-raw / c.coin))}，再看一次號碼。沒錯就送出，這次先記 0，結算會照計數器算`; level = 'warn'; }
+    else if (!cm && dInc > 0 && c?.used) { msg = '上次是打計數器記的，那些錢已經算過了。錢如果是連上次的一起拿，請改打計數器'; level = 'warn'; }
     else if (hasInc && dInc > 3000) { msg = `這次收 ${qeFmt(dInc)}，確認一下`; level = 'warn'; }
     else if (dH > 100) { msg = `一次多 ${dH} 洞，確認一下`; level = 'warn'; }
     else if (dInc > 0 && dH === 0) { msg = '有收幣但洞數沒變？'; level = 'warn'; }
@@ -8403,8 +8426,10 @@ function qeEval() {
         if (b.avg && (per < b.avg * 0.5 || per > b.avg * 2)) { msg = `這次每洞 $${per}，平常 $${b.avg}，差很多`; level = 'warn'; }
         else { msg = `這次 +${qeFmt(dInc)} · +${dH} 洞 · 每洞 $${per} ✓`; level = 'ok'; }
     }
-    else if (dInc === 0 && dH > 0) { msg = `洞數 +${dH}（沒輸入收幣）`; level = 'ok'; }
-    return { m, b, hasInc, dInc, dH, holes, msg, level };
+    else if (cm && hasInc && !c) { msg = '這次只記號碼，不算錢'; }
+    else if (dInc === 0 && dH > 0) { msg = `洞數 +${dH}（${cm && hasInc ? '幣沒有增加' : '沒輸入收幣'}）`; level = 'ok'; }
+    else if (cm && hasInc) { msg = '號碼沒變，這次沒有收到幣'; }
+    return { m, b, hasInc, dInc, dH, holes, msg, level, cur, coin: c?.coin || 10 };
 }
 
 window.qeCheck = () => {
@@ -8425,12 +8450,13 @@ window.qeSubmit = async () => {
     const e = qeEval(), date = window._qe.date;
     if (!date) return appAlert('請選擇日期');
     if (e.level === 'error') return appAlert(e.msg);
-    if (e.dInc <= 0 && e.dH <= 0) return appAlert('還沒輸入這次的收幣或洞數喔！');
+    if (e.cur === null && e.dInc <= 0 && e.dH <= 0) return appAlert('還沒輸入這次的收幣或洞數喔！');
     const patrolId = 'p' + Date.now();
     let ts = Date.now();
     const ops = [];
     if (e.dInc > 0) ops.push({ machineId: e.m.id, type: 'income', date, amount: e.dInc, desc: '快速巡台收幣', patrolId, timestamp: ts++ });
-    if (e.dH > 0) ops.push({ machineId: e.m.id, type: 'scratch_normal', date, holes: e.dH, amount: 0, desc: `快速巡台累計 ${e.holes} 洞`, patrolId, timestamp: ts++ });
+    if (e.dH > 0 || (e.cur !== null && !ops.length)) ops.push({ machineId: e.m.id, type: 'scratch_normal', date, holes: Math.max(0, e.dH), amount: 0, desc: `快速巡台累計 ${e.holes} 洞`, patrolId, timestamp: ts++ });
+    if (e.cur !== null) Object.assign(ops.at(-1), { counter: e.cur, coin: e.coin });      // 號碼跟著最後一筆，前面那筆收幣才不會被當成之後又收的
     window._qe.saving = true; qeField(null); qeCheck();
     try {
         const batch = writeBatch(); ops.forEach(batch.add); await batch.commit();

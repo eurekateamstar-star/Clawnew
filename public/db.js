@@ -201,6 +201,8 @@ export const reportCare = (store, id, body, head) => call('POST', `/tenants/fix/
 export const fixedCare = (store, id) => call('POST', '/tenants/fixed', { store, id });
 /** 這台換了一版：add 記一次，不然減一次。回傳大家的次數 */
 export const setVers = (store, id, add) => call(add ? 'POST' : 'DELETE', `/vers/${store}/${id}`);
+/** 幫這台放、刪回補圖：管理員和店長 */
+export const addFill = (store, id, body, head) => call('POST', `/vers/${store}/${id}/fill`, body, head), delFill = (store, id, pic) => call('DELETE', `/vers/${store}/${id}/fill/${pic}`);
 export const getBot = () => call('GET', '/tenants/bot');
 /** 用官方帳號直接傳帳單給綁定的台主。回傳 [{n, why}]，why 是空的就是傳到了 */
 /** 台主說繳了：收到了、沒收到 */

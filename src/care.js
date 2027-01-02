@@ -53,6 +53,11 @@ export async function readPic(c) {
   return { id: randomUUID(), mime, thumb, full };
 }
 
+/** 放一張回補圖，最多留 6 張，舊的刪掉。m：{ by 誰, n 名字, o 管理員或店長放的時候是誰租 } */
+export async function addFill(c, owner, store, id, m) {
+  const { id: pid, mime, thumb, full } = await readPic(c);
+  await c.var.store.editCare(owner, store, d => { const q = d[id] ??= {}; q.fill = [{ id: pid, at: Date.now(), ...m }, ...q.fill ?? []]; return { add: { id: pid, mime, thumb, full, kind: 'fill', by: m.by }, del: q.fill.splice(KEEP).map(x => x.id) }; });
+}
 export function careRoutes(my) {
   my.get('/care/photo/:id', async c => {
     const id = c.req.param('id'), u = c.var.login, m = await c.var.store.member(u.id), boss = c.var.owners.includes(hash(u.id)) ? u.id : m?.role === 'admin' ? m.owner : null, owner = boss ?? (m?.role === 'staff' ? m.owner : null) ?? (await c.var.store.tenantIndex(u.id))?.owner;      // 店長只看得到回補圖
@@ -63,11 +68,11 @@ export function careRoutes(my) {
   });
   my.post('/care/:store/:id/photo', async c => {
     const kind = c.req.query('kind'), m = await mine(c); if (!KIND.includes(kind)) throw new HttpError(400, '照片格式不正確');
+    if (kind === 'fill') { await addFill(c, m.owner, m.store, m.id, { by: m.by, n: m.n }); return c.body(null, 204); }
     const { id, mime, thumb, full } = await readPic(c), pic = { id, at: Date.now(), by: m.by, n: m.n };
     await c.var.store.editCare(m.owner, m.store, d => {
       const q = d[m.id] ??= {}, del = [];
-      if (kind === 'fill') { q.fill = [pic, ...q.fill ?? []]; del.push(...q.fill.splice(KEEP)); }
-      else { if (q.face) del.push(q.face); q.face = pic; }
+      if (q.face) del.push(q.face); q.face = pic;
       return { add: { id: pic.id, mime, thumb, full, kind, by: m.by }, del: del.map(x => x.id) };
     });
     return c.body(null, 204);

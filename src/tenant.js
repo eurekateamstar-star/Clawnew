@@ -23,7 +23,8 @@ export function careFor({ men, floors }, care) {
     const q = care?.[s]?.[x.id]; if (!q) continue; const own = new Set((men.find(m => m.name === x.name)?.links ?? []).map(l => l.id)), pic = p => ({ id: p.id, at: p.at, n: p.n }), o = {};
     if (q.fix) { const { by, told, key, ...fix } = q.fix; o.fix = fix; }
     if (q.face && own.has(q.face.by)) o.face = pic(q.face);
-    const fill = (q.fill ?? []).filter(p => own.has(p.by)).map(pic); if (fill.length) o.fill = fill;
+    const fill = (q.fill ?? []).filter(p => own.has(p.by) || p.o === x.name).map(p => ({ ...pic(p), ...(p.o && { b: p.by }) }));      // b：場主、管理員、店長幫忙放的，是誰放的。o 是當時誰租，換人租就不再顯示
+    if (fill.length) o.fill = fill;
     if (q.done) o.done = q.done;
     const vers = x.name ? (q.vers ?? []).filter(v => v.n === x.name).map(({ at, by }) => ({ at, by })) : []; if (vers.length) o.vers = vers;      // 做了幾版：換人租就從頭算
     if (Object.keys(o).length) (out[s] ??= {})[x.id] = o;
@@ -42,7 +43,7 @@ export function tenantView(name, { men, floors, cfg }, stores, raw) {
     if (list.length) months.push({ m, list });
   }
   /** 場地圖：每台寫誰租的、有沒有在修、回補圖；別人的錢、圖面和報修內容不給 */
-  const map = ({ s, d, xs }) => ({ v: d.v, w: d.w, h: d.h, walls: d.walls, doors: d.doors, items: d.items.map(x => { const q = care[s.id]?.[x.id] ?? {}, me = xs.includes(x); return { n: x.name ? shown(x.name) : undefined, fix: q.fix ? me ? q.fix : true : undefined, fill: q.fill?.map(({ id, at }) => ({ id, at })), face: me ? q.face : undefined, vers: x.name && x.name !== '公司台' ? (q.vers ?? []).filter(v => monthOf(v.at) === now).length : undefined, done: q.done, id: x.id, no: x.no, x: x.x, y: x.y, r: x.r, big: x.big || undefined, quad: x.quad || undefined, white: x.white, me: !me ? undefined : { b: 'b', ok: 'ok' }[stateOf(x, d, now, now, dayOf(men, cfg, s.id)).k] ?? 'own' }; }) });
+  const map = ({ s, d, xs }) => ({ v: d.v, w: d.w, h: d.h, walls: d.walls, doors: d.doors, items: d.items.map(x => { const q = care[s.id]?.[x.id] ?? {}, me = xs.includes(x); return { n: x.name ? shown(x.name) : undefined, fix: q.fix ? me ? q.fix : true : undefined, fill: q.fill?.map(({ id, at, b }) => ({ id, at, ...(me && b && { b: 1 }) })), face: me ? q.face : undefined, vers: x.name && x.name !== '公司台' ? (q.vers ?? []).filter(v => monthOf(v.at) === now).length : undefined, done: q.done, id: x.id, no: x.no, x: x.x, y: x.y, r: x.r, big: x.big || undefined, quad: x.quad || undefined, white: x.white, me: !me ? undefined : { b: 'b', ok: 'ok' }[stateOf(x, d, now, now, dayOf(men, cfg, s.id)).k] ?? 'own' }; }) });
   const soon = own.flatMap(({ s, d, xs }) => xs.map(x => stateOf(x, d, now, now, dayOf(men, cfg, s.id)).early?.at)).filter(Boolean).sort()[0];      // 這個月還沒到日子的，最早哪天開始算
   return { name, now, ...(soon && { soon }), shops: own.filter(q => q.xs.length).map(q => [q, q.s, q.xs]).map(([q, s, xs]) => ({ id: s.id, store: s.name, nos: xs.map(numOf).sort(byNo), map: map(q) })), months, bank: Object.fromEntries(own.filter(q => cfg?.bank?.[q.s.id]).map(q => [q.s.id, cfg.bank[q.s.id]])) };
 }

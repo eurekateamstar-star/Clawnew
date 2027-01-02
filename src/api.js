@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import { DEV, hash, requireMember } from './auth.js';
 import { HttpError } from './firestore.js';
-import { fixed, report, tell } from './care.js';
+import { addFill, fixed, report, tell } from './care.js';
 import { actsOwed, effMonth, extraOf, joinOf, monthOf, stateOf } from '../public/bill.js';
 import { coinRoutes } from './coins.js';
 import { costRoutes } from './costs.js';
@@ -493,12 +493,12 @@ export function createApi() {
   const tenantsAll = async c => { const s = await storeIds(c), [all, asks, care] = await Promise.all([c.var.store.tenants(c.var.user.ledger, s), c.var.store.tenantAsks(), c.var.store.care(c.var.user.ledger, s)]); return { ...all, asks, care: careFor(all, care), pays: waiting(all, care), checked: checked(all, care) }; };
   /* ── 每一台這個月做了幾版：管理員、店長（只有自己的店）在地圖上點一台記。只給名字和次數，不給租金和繳費 ── */
   const COMPANY = '公司台';
-  const fillOf = p => p && { id: p.id, at: p.at };
+  const fillOf = (p, me) => p && { id: p.id, at: p.at, ...(p.b === me && { mine: true }) };
   const fixOf = f => f && { why: f.why, note: f.note, at: f.at };
   const versAll = async c => {
     const u = c.var.user, s = await c.var.store.machines(u.ledger), list = (s?.stores?.length ? s.stores : [{ id: 'S0', name: s?.shop?.branch ?? '' }]).filter(x => u.role !== 'staff' || u.stores.includes(x.id)), ids = list.map(x => x.id);
     const [all, raw] = await Promise.all([c.var.store.tenants(u.ledger, ids), c.var.store.care(u.ledger, ids)]), care = careFor(all, raw), shown = n => all.men.find(m => m.name === n)?.links?.[0]?.n ?? n;
-    return { now: monthNow(), edit: u.role === 'dev' || !!u.edit, shops: list.map(x => { const f = all.floors[x.id]; return { id: x.id, name: x.name || '', ...(f?.v >= 4 && { map: { v: f.v, w: f.w, h: f.h, walls: f.walls, doors: f.doors, items: f.items.map(q => ({ id: q.id, no: q.no, x: q.x, y: q.y, r: q.r, big: q.big || undefined, quad: q.quad || undefined, white: q.white, n: q.name ? shown(q.name) : undefined, t: (q.name && q.name !== COMPANY) || undefined, vers: care[x.id]?.[q.id]?.vers, fix: fixOf(care[x.id]?.[q.id]?.fix), fill: fillOf(care[x.id]?.[q.id]?.fill?.[0]) })) } }) }; }) };
+    return { now: monthNow(), edit: u.role === 'dev' || !!u.edit, shops: list.map(x => { const f = all.floors[x.id]; return { id: x.id, name: x.name || '', ...(f?.v >= 4 && { map: { v: f.v, w: f.w, h: f.h, walls: f.walls, doors: f.doors, items: f.items.map(q => ({ id: q.id, no: q.no, x: q.x, y: q.y, r: q.r, big: q.big || undefined, quad: q.quad || undefined, white: q.white, n: q.name ? shown(q.name) : undefined, t: (q.name && q.name !== COMPANY) || undefined, vers: care[x.id]?.[q.id]?.vers, fix: fixOf(care[x.id]?.[q.id]?.fix), fill: fillOf(care[x.id]?.[q.id]?.fill?.[0], u.code) })) } }) }; }) };
   };
   /** 不是台主自己報的：算場主這邊報的，修好了會通知租那台的人 */
   const bossReport = async (c, store, id) => {
@@ -525,6 +525,26 @@ export function createApi() {
     if (u.role === 'staff' && !u.stores.includes(store)) throw new HttpError(403, '你不能看這間店');
     if ((await c.var.store.care(u.ledger, [store]))[store]?.[id]?.fix) throw new HttpError(409, '這台已經在報修了');
     await bossReport(c, store, id); return hidden(c, await versAll(c));
+  });
+  /** 回補圖：管理員、店長幫哪一台放都可以（店長只有自己的店）。自己放的能刪，管理員也能刪店長放的，台主放的只有台主能刪 */
+  const fillAt = async c => {
+    const { store, id } = c.req.param(), u = c.var.user; if (!(await storeIds(c)).includes(store) || !/^F\d{1,6}$/.test(id)) throw bad('資料格式不正確');
+    if (u.role === 'staff' && !u.stores.includes(store)) throw new HttpError(403, '你不能看這間店');
+    return { store, id, u };
+  };
+  api.post('/vers/:store/:id/fill', async c => {
+    const { store, id, u } = await fillAt(c), x = (await c.var.store.tenants(u.ledger, [store])).floors[store]?.items.find(q => q.id === id); if (!x) throw new HttpError(404, '找不到這台');
+    if (!x.name) throw new HttpError(409, '這台是空台，不用放回補圖');
+    await addFill(c, u.ledger, store, id, { by: u.code, n: signer(u), o: x.name }); return hidden(c, await versAll(c));
+  });
+  api.delete('/vers/:store/:id/fill/:pic', async c => {
+    const { store, id, u } = await fillAt(c), pic = c.req.param('pic');
+    await c.var.store.editCare(u.ledger, store, d => {
+      const q = d[id] ?? {}, x = (q.fill ?? []).find(p => p.id === pic); if (!x) throw new HttpError(404, '這張已經刪掉了');
+      if (!x.o || (u.role === 'staff' && x.by !== u.code)) throw new HttpError(403, x.o ? '只能刪自己放的' : '這張是台主放的，要請他自己刪');
+      q.fill = q.fill.filter(p => p !== x); return { del: [pic] };
+    });
+    return hidden(c, await versAll(c));
   });
   /** 記錯了：拿掉這個月最後一次，以前的月份不動 */
   api.delete('/vers/:store/:id', canEdit, versEdit((l, n) => { const i = l.findLastIndex(v => v.n === n && monthOf(v.at) === monthNow()); if (i < 0) throw new HttpError(409, '這個月沒有可以減的'); return l.filter((_, k) => k !== i); }));

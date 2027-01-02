@@ -416,6 +416,7 @@
         #rd-panel, #mb-panel, #tb-panel, #ex-panel, #sr-panel, #hi-panel { max-height: calc(100% - 20px - env(safe-area-inset-bottom)); user-select: text; -webkit-user-select: text; }
         .hi-t { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
         .hi-t div { background: #F5F7FE; border-radius: 14px; padding: 7px 10px; } .hi-t small { display: block; font-size: 14px; font-weight: 700; color: #4A4F85; } .hi-t b { font: 800 21px/26px RoundNum, sans-serif; color: #171A4D; }
+        .hi-bar.be { position: relative; overflow: visible; margin-top: 8px; } .hi-bar u { position: absolute; top: -5px; bottom: -5px; width: 5px; margin-left: -2px; border-radius: 3px; background: #E58A00; box-shadow: 0 0 0 2px #FFF; } .hi-be { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: -2px; font: 700 14px/22px sans-serif; color: #4A4F85; white-space: nowrap; } .hi-be b { padding: 2px 11px; border-radius: 12px; background: #FFF0CF; color: #8A4B00; font: 400 16px/24px Huninn, "PingFang TC", sans-serif; } .hi-be b i { margin-right: 6px; font-size: 14px; } .hi-be b.no { background: #FCE1E9; color: #A81E48; }
         .hi-bar { flex: none; height: 10px; border-radius: 5px; background: #DFE5FB; overflow: hidden; } .hi-bar i { display: block; height: 100%; border-radius: 5px; background: #1C7358; }
         .hi-l { min-height: 80px; overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 10px; }
         .hi-l > * { flex: none; }
@@ -2761,7 +2762,8 @@ window.hiRender = () => {
         return { g, st, names, visits: Object.values(visits).sort((a, b) => b.ts - a.ts), reset: g.isCurrent ? null : recs.filter(x => x.type === 'scratch_reset' && Math.abs(x.timestamp - g.endTs) < 5000).sort((a, c) => Math.abs(a.timestamp - g.endTs) - Math.abs(c.timestamp - g.endTs))[0] };
     }).filter(b => b.g.isCurrent || b.visits.length || b.names.length).map((b, i) => ({ ...b, no: i + 1 })).reverse();
     const now = boards[0], st = now.st, up = now.names.length, total = m.totalHoles || 0, left = Math.max(0, total - st.holes), est = st.inc - st.cost;
-    const say = !up ? '台上還沒有獎' : !st.inc ? '已上獎，還沒收幣' : est >= 0 ? `已經回本，現在賺 ${qeFmt(est)}` : `還差 ${qeFmt(-est)} 回本${st.avg ? `，大約再 ${Math.ceil(-est / st.avg)} 洞` : ''}`;
+    const more = st.holes > 0 && st.inc > 0 ? Math.ceil(st.cost / (st.inc / st.holes)) - st.holes : 0;      // 大約再幾洞回本
+    const say = !up ? '台上還沒有獎' : !st.inc ? '已上獎，還沒收幣' : est >= 0 ? `已經回本，現在賺 ${qeFmt(est)}` : `還差 ${qeFmt(-est)} 回本${more > 0 && (!total || more <= left) ? `，大約再 ${more} 洞` : ''}`;
     const good = !up || !st.inc || est >= 0;
     // 幾天換板：從這板開始那天，算到結算那天（還沒結算就算到今天），當天換算 1 天
     boards.forEach(b => {
@@ -2770,12 +2772,19 @@ window.hiRender = () => {
     });
     const past = boards.filter(b => !b.g.isCurrent), avgDays = past.length ? Math.round(past.reduce((t, b) => t + b.days, 0) / past.length * 10) / 10 : 0;
     const cnts = cntList(m.id);
-    // 票券卡：左邊第幾板、幾天，右邊賺多少、每天多少，下面收幣、成本、洞數、每洞
+    // 洞數條上標出大約第幾洞回本：成本 ÷ 均出。這板還沒收幣就先用以前每一板的均出
+    const bar = () => {
+        const oh = past.reduce((t, b) => t + b.st.holes, 0), old = !st.avg && oh ? past.reduce((t, b) => t + b.st.inc, 0) / oh : 0, avg = st.holes > 0 && st.inc > 0 ? st.inc / st.holes : old;
+        const at = up && st.cost > 0 && avg > 0 ? Math.max(1, Math.ceil(st.cost / avg)) : 0, x = Math.min(100, at / total * 100), fit = at <= total;
+        const tip = !at ? '' : !fit ? `照現在均出，打完還差 ${qeFmt(Math.round(st.cost - avg * total))}` : `${est >= 0 && st.inc ? '大約第' : '預估第'} ${at} 洞回本${old ? '（照以前均出）' : ''}`;
+        return `<div class="hi-bar ${at && fit ? 'be' : ''}"><i style="width:${Math.min(100, st.holes / total * 100)}%;"></i>${at && fit ? `<u style="left:${x}%;"></u>` : ''}</div><div class="hi-be"><span>已打 ${st.holes} 洞</span>${tip ? `<b class="${fit ? '' : 'no'}">${fit ? '<i class="fa-solid fa-flag"></i>' : ''}${tip}</b>` : ''}<span>${total} 洞</span></div>`;
+    };
+    // 票券卡：左邊第幾板、幾天，右邊賺多少、一天多少（還在開的板不算一天多少），下面收幣、成本、洞數、每洞
     const card = b => {
-        const cur = b.g.isCurrent, p = b.st.inc - b.st.cost, sg = v => `${v < 0 ? '−' : ''}${qeFmt(Math.abs(Math.round(v)))}`, w = cur ? stStart(m.id) : b.reset;
+        const cur = b.g.isCurrent, p = b.st.inc - b.st.cost, w = cur ? stStart(m.id) : b.reset;
         const cnt = b.reset ? stLogCnt(b.reset).replace(/^<br>/, '') : cur && cnts[0] ? `${cnts[0].open ? '開板' : ''}計數器 ${cnts[0].n.toLocaleString()}` : '', who = w?.who ? `<span class="wl">${whoFace(w.who, w.whoPic)}${escAttr(whoName(w.who))} 上套</span>` : '';
         return `<div class="tk ${cur ? 'now' : ''}"><div class="tk-n"><small>${cur ? '進行中' : '第'}</small><b>${b.no}</b><small>${b.days} 天</small></div><div class="tk-r">
-            <div class="tk-h"><div><small>${day(b.from)} ～ ${cur ? '至今' : day(b.to)}</small><b>${b.names.length ? escAttr(b.names.join('、')) : '沒有上獎'}</b></div><div class="${p < 0 ? 'dn' : ''}"><b>${sg(p)}</b><small>每天 ${sg(p / b.days)}</small></div></div>
+            <div class="tk-h"><div><small>${day(b.from)} ～ ${cur ? '至今' : day(b.to)}</small><b>${b.names.length ? escAttr(b.names.join('、')) : '沒有上獎'}</b></div><div class="${p < 0 ? 'dn' : ''}"><small>${!p ? '打平' : p > 0 ? cur ? '現在賺' : '賺' : cur ? '還差' : '賠'}</small><b>${qeFmt(Math.abs(p))}</b>${cur || !p ? '' : `<small>一天${p > 0 ? '賺' : '賠'} ${qeFmt(Math.abs(Math.round(p / b.days)))}</small>`}</div></div>
             <div class="tk-4"><div><small>收幣</small><b class="${b.st.inc > 9999 ? 'l' : ''}">${qeFmt(b.st.inc)}</b></div><div><small>成本</small><b class="${b.st.cost > 9999 ? 'l' : ''}">${qeFmt(b.st.cost)}</b></div><div><small>洞數</small><b>${b.st.holes}洞</b></div><div><small>每洞</small><b>$${b.st.avg}</b></div></div>
             ${cnt || who ? `<div class="tk-f"><span>${cnt}</span>${who}</div>` : ''}</div></div>`;
     };
@@ -2784,7 +2793,7 @@ window.hiRender = () => {
             <button type="button" class="set-x" onclick="hiClose()" aria-label="關閉"><i class="fa-solid fa-xmark"></i></button></div>
         <div class="qp-msg" style="background:${good ? '#ECFDF5' : '#FCE1E9'}; color:${good ? '#1C7358' : '#B81F4E'};">${say}</div>
         <div class="hi-t"><div><small>這板收幣</small><b>${qeFmt(st.inc)}</b></div><div><small>均出</small><b>$${st.avg}</b></div><div><small>${total ? '剩幾洞' : '已打'}</small><b>${total ? left : st.holes}</b></div></div>
-        ${total ? `<div class="hi-bar"><i style="width:${Math.min(100, st.holes / total * 100)}%;"></i></div>` : ''}
+        ${total ? bar() : ''}
         <div class="hi-h"><b style="font-size:18px;">每一板紀錄</b><span style="text-align:right;">${avgDays ? `平均 ${avgDays} 天換一板` : ''}</span></div>
         <div class="hi-l">${boards.length === 1 && !up && !now.visits.length ? '<div class="hi-b"><div class="hi-s">還沒開始。到「結算」點這台上獎，就會從第 1 板開始記。</div></div>' : boards.slice(0, window._hi.max).map(card).join('')}${boards.length > window._hi.max ? '<button type="button" class="qp-add" onclick="_hi.max += 10; hiRender()">看更早的</button>' : ''}</div>`;
 };
